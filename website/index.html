@@ -107,17 +107,21 @@ button{font:inherit;color:inherit}
 .bv:focus-visible{outline:3px solid var(--a);outline-offset:3px}
 .xl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.8vw,22px);text-align:center;font-size:13px;font-weight:800;color:var(--mut)}
 .dn-wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}
-.dn-wrap svg{width:150px;height:150px;flex:none}
+.dn-wrap svg{width:170px;height:170px;flex:none}
 .leg{flex:1 1 190px}
 .dn-wrap circle.sg{cursor:pointer;transition:stroke-width .2s}
 .dn-wrap circle.sg:hover,.dn-wrap circle.sg:focus-visible{stroke-width:30;outline:none}
-.leg button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 6px;border-radius:10px}
+.leg button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:12px minmax(0,1fr) auto 52px;gap:10px;align-items:center;padding:7px 8px;border-radius:12px;border-bottom:1px solid var(--line)}
+.leg li:last-child button{border-bottom:0}
+.leg .lv{color:var(--mut);font-weight:700;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.leg .lp{font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.dn-c{font-family:Nunito,sans-serif}
 .leg button:hover{background:var(--frame)}
 .leg button:focus-visible{outline:3px solid var(--a)}
 .leg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
-.leg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
+.leg li{display:block}
 .leg i{width:12px;height:12px;border-radius:50%}
-.leg button span:last-child{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.leg button .unused{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty{color:var(--mut);font-size:14px;padding:18px;border-radius:18px;background:var(--frame);text-align:center}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:700px;font-size:15px}
@@ -338,7 +342,7 @@ function donut(){const d=IND[cur],c=d.y[dy];
  if(!parts){el.innerHTML=`<div class="empty">LPP tidak memuat rincian ${esc(d.n.toLowerCase())} per kelompok untuk dibuat donat. ${esc(c.t||"")}</div>`;return;}
  const tot=parts.reduce((a,p)=>a+p[1],0);const C=2*Math.PI*44;let off=0;
  const segs=parts.map((p,k)=>{const L=p[1]/tot*C;const s=`<circle class="sg" data-k="${k}" tabindex="0" role="button" aria-label="${esc(p[0])} ${nf(p[1]/tot*100,1)}%, lihat detail" cx="60" cy="60" r="44" fill="none" stroke="${DC[k%6]}" stroke-width="24" stroke-dasharray="${L} ${C-L}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=L;return s}).join("");
- el.innerHTML=`<div class="dn-wrap"><svg viewBox="0 0 120 120" role="img" aria-label="Komposisi ${esc(d.n)} ${YR[dy]}"><circle cx="60" cy="60" r="44" fill="none" stroke="var(--line)" stroke-width="24"/>${segs}<circle cx="60" cy="60" r="31" fill="var(--card)"/></svg><ul class="leg">${parts.map((p,k)=>`<li><button data-k="${k}" aria-haspopup="dialog"><i style="background:${DC[k%6]}"></i><span>${esc(p[0])}</span><span>${nf(p[1]/tot*100,1)}%</span></button></li>`).join("")}</ul></div><p class="sm" style="margin:8px 0 0">Klik irisan atau keterangan untuk melihat detailnya.</p>`;}
+ el.innerHTML=`<div class="dn-wrap"><svg viewBox="0 0 120 120" role="img" aria-label="Komposisi ${esc(d.n)} ${YR[dy]}"><circle cx="60" cy="60" r="44" fill="none" stroke="var(--line)" stroke-width="24"/>${segs}<circle cx="60" cy="60" r="31" fill="var(--card)"/><text class="dn-c" x="60" y="57" text-anchor="middle" font-size="${c.pr?13:11.5}" font-weight="900" fill="var(--ink)">${esc(c.pr?nf(c.v,pd(c.v))+"%":short(d,tot))}</text><text class="dn-c" x="60" y="70" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--mut)">${c.pr?"lewat JMO":"total "+YR[dy]}</text></svg><ul class="leg">${parts.map((p,k)=>`<li><button data-k="${k}" aria-haspopup="dialog"><i style="background:${DC[k%6]}"></i><span>${esc(p[0])}</span><span class="lv">${c.pr?"":esc(short(d,p[1]))}</span><span class="lp">${nf(p[1]/tot*100,1)}%</span></button></li>`).join("")}</ul></div><p class="sm" style="margin:8px 0 0">Klik irisan atau keterangan untuk melihat detailnya.</p>`;}
 const dnEl=document.getElementById("donut");
 dnEl.addEventListener("click",e=>{const t=e.target.closest("[data-k]");if(t)openPart(+t.dataset.k)});
 dnEl.addEventListener("keydown",e=>{const t=e.target.closest("circle[data-k]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openPart(+t.dataset.k)}});

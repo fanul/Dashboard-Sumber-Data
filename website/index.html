@@ -129,6 +129,11 @@ button{font:inherit;color:inherit}
 .nb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:99px;background:var(--frame);color:light-dark(#5b45c4,#d9cfff);font-size:13px;font-weight:800;box-shadow:0 3px 8px var(--sh),inset 0 2px 0 var(--hi)}
 .nb:hover{background:color-mix(in srgb,#8b74e8 22%,var(--frame))}
 .nb:focus-visible{outline:3px solid #8b74e8;outline-offset:2px}
+.rg{display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:5px 6px 5px 12px;border-radius:99px;background:var(--frame);box-shadow:inset 0 2px 5px var(--sh);font-size:13px;font-weight:800;color:var(--mut)}
+.rg svg{color:#6f59d4}
+.rg select{font:inherit;font-weight:900;font-size:13.5px;color:var(--ink);border:0;border-radius:99px;min-height:32px;padding:0 28px 0 12px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236f59d4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;box-shadow:0 3px 8px var(--sh),inset 0 2px 0 var(--hi);cursor:pointer;font-variant-numeric:tabular-nums}
+.rg select:focus-visible{outline:3px solid #8b74e8;outline-offset:2px}
+.csvbox{width:100%;height:220px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;border:0;border-radius:14px;padding:10px;background:var(--frame);color:var(--ink);resize:vertical}
 .db .nt h4:first-child{margin-top:4px}
 .db ol{margin:6px 0;padding-left:20px}
 .db ol li{margin-bottom:8px}
@@ -169,9 +174,11 @@ button{font:inherit;color:inherit}
 .leg button .unused{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty{color:var(--mut);font-size:14px;padding:18px;border-radius:18px;background:var(--frame);text-align:center}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:1500px;font-size:14.5px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
 th,td{padding:11px 10px;border-bottom:2px solid var(--line);text-align:right;vertical-align:top}
 th:first-child,td:first-child{text-align:left;min-width:200px;position:sticky;left:0;background:var(--card);z-index:1}
+th.hid,td.hid{display:none}
+th[data-j],td[data-j]{min-width:150px}
 th.on,td.on{background:color-mix(in srgb,#8b74e8 9%,var(--card))}
 thead th{font-weight:900;font-size:14px;color:var(--mut);white-space:nowrap}
 td:first-child b{display:inline-flex;gap:8px;align-items:center;font-weight:800}
@@ -269,7 +276,9 @@ dialog::backdrop{background:rgba(60,40,120,.35)}
     </div>
 
     <section class="clay panel">
-      <div class="ph"><div class="pht"><h3>Semua indikator</h3><button class="nb" id="nb" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Catatan data</button></div><span class="sm">Klik angka mana saja untuk membuka detailnya</span></div>
+      <div class="ph"><div class="pht"><h3>Semua indikator</h3><button class="nb" id="nb" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Catatan data</button><button class="nb" id="xb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export CSV</button></div>
+        <div class="rg" role="group" aria-label="Filter rentang tahun tabel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><label for="ra">Tahun</label><select id="ra"></select><span>s.d.</span><select id="rb" aria-label="Sampai tahun"></select></div></div>
+      <p class="sm" style="margin:-4px 0 0" id="tbh">Klik angka mana saja untuk membuka detailnya</p>
       <div class="scroll"><table id="tb"><thead><tr id="th"></tr></thead><tbody></tbody></table></div>
     </section>
 
@@ -514,6 +523,30 @@ document.getElementById("nb").addEventListener("click",()=>{setC({a:"#8b74e8",t:
  document.getElementById("dx").focus()});
 document.getElementById("th").innerHTML="<th>Indikator</th>"+YR.map((y,j)=>`<th data-j="${j}">${j===12?"30/06/2026":y}</th>`).join("");
 document.querySelector("#tb tbody").innerHTML=IND.map((d,i)=>`<tr style="--a:${d.a}"><td><b>${esc(d.n)}</b></td>${d.y.map((c,j)=>c.v==null?`<td data-j="${j}"><button class="cell na" data-i="${i}" data-j="${j}" aria-haspopup="dialog">Tidak ada data</button></td>`:`<td data-j="${j}"><button class="cell" data-i="${i}" data-j="${j}" aria-haspopup="dialog">${esc(full(d,c.v))}</button><br><span class="sm">${esc(c.s.split(";")[0].replace(", halaman PDF"," hal.").replace(/, kolom realisasi \d+/,""))}</span></td>`).join("")}</tr>`).join("");
+const ra=document.getElementById("ra"),rb=document.getElementById("rb");
+const yOpt=YR.map((y,j)=>`<option value="${j}">${j===12?"30/06/2026":y}</option>`).join("");ra.innerHTML=yOpt;rb.innerHTML=yOpt;ra.value=0;rb.value=LAST;
+function rng(){let a=+ra.value,b=+rb.value;if(a>b){if(this===ra)rb.value=b=a;else ra.value=a=b}
+ for(const c of document.querySelectorAll("#tb th[data-j],#tb td[data-j]")){const j=+c.dataset.j;c.classList.toggle("hid",j<a||j>b)}
+ document.getElementById("tbh").textContent=`Menampilkan ${a===b?YR[a]:(YR[a]+" sampai "+(b===12?"30/06/2026":YR[b]))}. Klik angka mana saja untuk membuka detailnya`;}
+ra.addEventListener("change",rng);rb.addEventListener("change",rng);rng.call(ra);
+let DL=null;try{window.claude?.use?.("downloads")?.then(d=>{DL=d}).catch(()=>{})}catch(e){}
+const SAT={org:"orang",pers:"perusahaan",rp:"rupiah",kasus:"kasus",pct:"persen"};
+const cq=v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function csv(){const a=+ra.value,b=+rb.value,js=[];for(let j=a;j<=b;j++)js.push(j);
+ const lab=j=>j===12?"30/06/2026":YR[j];
+ const L=[["Indikator","Satuan",...js.flatMap(j=>[lab(j),"Sumber "+lab(j)])]];
+ for(const d of IND)L.push([d.n,SAT[d.u],...js.flatMap(j=>{const c=d.y[j];return c.v==null?["Tidak ada data",c.t||""]:[String(c.v).replace(".",","),c.s]})]);
+ return {name:`sumber-data-${lab(a).replace(/\//g,"-")}-sd-${lab(b).replace(/\//g,"-")}.csv`,text:"﻿"+L.map(r=>r.map(cq).join(";")).join("\r\n")+"\r\n"};}
+function csvBox(f,msg){setC({a:"#8b74e8",t:"#ece6ff"});document.getElementById("di").innerHTML=svg("clip");
+ document.getElementById("dt").textContent="Export CSV";document.getElementById("dp").textContent=f.name;
+ const db=document.getElementById("db");db.innerHTML=`<p>${esc(msg)}</p><textarea class="csvbox" readonly></textarea><p><button class="nb" id="cpy">Salin CSV</button> <span class="sm" id="cpm"></span></p>`;
+ db.querySelector("textarea").value=f.text.slice(1);
+ db.querySelector("#cpy").addEventListener("click",()=>{navigator.clipboard.writeText(f.text.slice(1)).then(()=>{document.getElementById("cpm").textContent="Tersalin. Tempel ke Excel atau editor teks."},()=>{const t=db.querySelector("textarea");t.select();document.getElementById("cpm").textContent="Tekan Ctrl+C atau Cmd+C untuk menyalin."})});
+ try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}}
+document.getElementById("xb").addEventListener("click",async()=>{const f=csv();
+ if(DL){try{await DL.save({filename:f.name,data:f.text});return}catch(e){if(e&&e.code==="declined")return;csvBox(f,"File tidak bisa disimpan dari tampilan ini. Salin isinya di bawah.");return}}
+ if(!window.claude){try{const u=URL.createObjectURL(new Blob([f.text],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return}catch(e){}}
+ csvBox(f,"Unduhan tidak tersedia di tampilan ini. Salin isinya di bawah lalu tempel ke Excel.")});
 const ypb=document.getElementById("ypb"),ypp=document.getElementById("ypp"),ypq=document.getElementById("ypq"),wl=document.getElementById("wl"),wn=document.getElementById("wn");
 wl.innerHTML=YR.map((y,j)=>`<li role="option" id="w${j}" data-j="${j}" aria-selected="false"${j===12?' class="off"':""}>${j===12?"30/06/2026 · belum ada data":y}</li>`).join("");
 const wItems=()=>[...wl.querySelectorAll("li:not([hidden])")];

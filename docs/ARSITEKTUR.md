@@ -74,6 +74,7 @@ flowchart LR
 | `ditulis_dalam` | tidak | `juta` atau `miliar`, hanya untuk satuan rupiah |
 | `rincian` | tidak | daftar `{nama, nilai}` untuk donat dan tabel rincian |
 | `proporsi` | tidak | daftar `{nama, nilai}` dalam persen |
+| `tabel` | tidak | tabel LPP yang disajikan dalam dua ukuran, misalnya per tenaga kerja dan per transaksi: daftar `{judul, kolom, baris: [{nama, nilai: [angka per kolom]}], sumber}`; pop up menampilkannya berdampingan, baris bernama `Jumlah` dicetak tebal |
 | `info` | tidak | satu kalimat tambahan di pop up |
 | `catatan_rincian` | tidak | peringatan di bawah donat, misalnya bila komponen memakai satuan berbeda |
 | `tidak_sebanding` | tidak | alasan angka ini tidak boleh dibandingkan dengan periode sebelumnya; kartu dan pop up tidak menghitung naik atau turun, dan batangnya diberi arsir |

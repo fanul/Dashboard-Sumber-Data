@@ -4,6 +4,7 @@ import { esc, nf, full, plain, decimals, unitWord, isRupiah, isPercent, longDate
 import { state, currentIndicator } from "../state.js";
 import { showDialog } from "./dialog.js";
 import { partsOf } from "./donut.js";
+import { lppTables } from "./lpp-tables.js";
 
 const tag = (text) => `<span class="tag">${esc(text)}</span>`;
 
@@ -66,6 +67,7 @@ export function openValue(i, j) {
     body = emptyBody(cell, period);
     const parts = cell.rincian || cell.proporsi;
     if (parts) body += looseParts(ind, cell, parts);
+    body += lppTables(cell.tabel);
     if (cell.info) body += `<p>${esc(cell.info)}</p>`;
     if (cell.sumber) body += `<h4>Sumber</h4><p>${esc(cell.sumber)}</p>`;
   }
@@ -76,7 +78,7 @@ export function openValue(i, j) {
     else if (j > 0) body += deltaLine(ind, cell, ind.seri[j - 1], prevLabel);
     if (cell.info) body += `<p>${esc(cell.info)}</p>`;
     if (cell.rincian) body += breakdown(ind, cell.rincian);
-    body += sourceAndNote(cell);
+    body += lppTables(cell.tabel) + sourceAndNote(cell);
   }
   showDialog({
     icon: ind.ikon, accent: ind, body,

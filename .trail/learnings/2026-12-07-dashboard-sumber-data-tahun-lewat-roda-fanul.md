@@ -3,7 +3,7 @@ title: "Dashboard Sumber Data: tahun lewat roda vertikal di kanan, export CSV bu
 author: Fanul
 date: 2026-12-07
 branch: main
-cost: { minutes: 34, tokens: 434889 }
+cost: { minutes: 35, tokens: 436422 }
 id: l-aaf3306e
 scope: repo
 status: active
@@ -35,6 +35,7 @@ touches:
 - The user ruled that every headline number must be apple-to-apple across years; details may be classified differently. When an LPP year only has a different measure, the record's nilai is null with keterangan, and the other measure goes in rincian or proporsi (shown in the popup without a total).
 - Jumlah kasus klaim: JKM counted only deaths up to 2022; LPP 2023 and 2024 added scholarships (beasiswa), so 2023 is 4.492.134 and 2024 is 4.121.625 without beasiswa. 2025 is null: LPP 2025 dropped the case count from the SLA table and gives JKK only per worker (319.382) or per transaction (989.402), neither matching earlier JKK cases (payment growth +26% fits neither -31% nor +114%).
 - Pengguna JMO headline is registered users only: 2021 (active) and 2022 (new active) are null with the figures in rincian. Proporsi klaim JHT via JMO 2025 (66,3% of all JHT claims) is null; 2023 and 2024 use claims under Rp10 juta.
+User (Izza) minta: kalau LPP menyajikan dua tabel untuk hal yang sama (misalnya JKK per tenaga kerja dan per transaksi), keduanya ditulis di detail. Because sebelumnya satu ukuran masuk rincian dan ukuran lain hanya disebut di kalimat info, sehingga pembaca tidak melihat komposisi ukuran kedua. Rekaman mendapat kunci opsional `tabel` yang dirender berdampingan, satu kolom per ukuran, baris `Jumlah` tebal, sumber per tabel.
 
 ## Tried and ruled out
 - Export from the claude.ai artifact: the artifact frame refuses page-started downloads. The `downloads` capability was declared, but for the public link it resolved null and fell back to a copy pop-up, which the user did not want.
@@ -59,3 +60,6 @@ In the code: data/jumlah_kasus_klaim/2025/..., data/pengguna_jmo/2022 and 2023, 
 - Check each new LPP table's title and unit against the previous year before adding a headline number; JKM per worker (95.374) tracked payment growth, per transaction did not.
 
 In the code: data/jumlah_kasus_klaim/2023..2025, data/pengguna_jmo/2021 and 2022, data/proporsi_klaim_jht_jmo/2025, data/katalog.json (catatan 3, 4, 6, 8, 11), js/ui/detail.js (looseParts), js/ui/tiles.js, js/ui/donut.js
+Hanya LPP 2025 yang punya tabel ganda (JKK III.16/III.17, JKM III.18/III.19, JKP III.22 kasus dan TK), because pencarian bank_data.sqlite tidak menemukan tabel "per transaksi" di tahun lain. Angka di `tabel` tidak dipakai untuk angka utama, otherwise aturan apple to apple dilanggar. Klaim JHT di Tabel III.20 satuannya tenaga kerja, bukan kasus.
+
+In the code: js/ui/lpp-tables.js, js/ui/detail.js, scripts/validate_data.py check_tables, data/jumlah_kasus_klaim/2025/12/jumlah_kasus_klaim_2025_12_31.json

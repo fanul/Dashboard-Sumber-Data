@@ -24,7 +24,116 @@
       "nilai": 431086
     }
   ],
-  "info": "LPP 2025 juga mencatat JKK 989.402 transaksi (Tabel III.17), JKM 161.761 transaksi meninggal dunia (Tabel III.19), beasiswa JKM 97.983 anak atau 108.603 transaksi, dan JKP 90.513 tenaga kerja. Klaim JHT karena mengundurkan diri 2.244.751 kasus (57,52%).",
-  "sumber": "LPP 2025 (Audited), halaman PDF 133 sampai 138, Tabel III.16, III.18, III.20, III.21, III.22",
+  "tabel": [
+    {
+      "judul": "JKK: per tenaga kerja dan per transaksi",
+      "kolom": [
+        "Tenaga kerja",
+        "Transaksi"
+      ],
+      "baris": [
+        {
+          "nama": "Cacat sebagian anatomis",
+          "nilai": [
+            2113,
+            3230
+          ]
+        },
+        {
+          "nama": "Cacat sebagian fungsi",
+          "nilai": [
+            1989,
+            3195
+          ]
+        },
+        {
+          "nama": "Cacat total tetap",
+          "nilai": [
+            31,
+            40
+          ]
+        },
+        {
+          "nama": "Masih pengobatan",
+          "nilai": [
+            269266,
+            927833
+          ]
+        },
+        {
+          "nama": "Meninggal dunia",
+          "nilai": [
+            9834,
+            11404
+          ]
+        },
+        {
+          "nama": "Kasus sembuh",
+          "nilai": [
+            36149,
+            43700
+          ]
+        },
+        {
+          "nama": "Jumlah",
+          "nilai": [
+            319382,
+            989402
+          ]
+        }
+      ],
+      "sumber": "LPP 2025 (Audited), Tabel III.16 (halaman PDF 133) dan Tabel III.17 (halaman PDF 134)"
+    },
+    {
+      "judul": "JKM: per tenaga kerja dan per transaksi",
+      "kolom": [
+        "Tenaga kerja (beasiswa: anak)",
+        "Transaksi"
+      ],
+      "baris": [
+        {
+          "nama": "Meninggal dunia",
+          "nilai": [
+            95374,
+            161761
+          ]
+        },
+        {
+          "nama": "Beasiswa",
+          "nilai": [
+            97983,
+            108603
+          ]
+        },
+        {
+          "nama": "Jumlah",
+          "nilai": [
+            193357,
+            270364
+          ]
+        }
+      ],
+      "sumber": "LPP 2025 (Audited), Tabel III.18 (halaman PDF 134 sampai 135) dan Tabel III.19 (halaman PDF 135)"
+    },
+    {
+      "judul": "JKP: per kasus dan per tenaga kerja",
+      "kolom": [
+        "Kasus",
+        "Tenaga kerja"
+      ],
+      "baris": [
+        {
+          "nama": "Jumlah",
+          "nilai": [
+            431086,
+            90513
+          ]
+        }
+      ],
+      "sumber": "LPP 2025 (Audited), Tabel III.22 (halaman PDF 138)"
+    }
+  ],
+  "info": "Klaim JHT karena mengundurkan diri 2.244.751 tenaga kerja (57,52% dari 3.902.875, Tabel III.20).",
+  "sumber": "LPP 2025 (Audited), halaman PDF 133 sampai 138, Tabel III.16 sampai III.22",
   "keterangan": "LPP 2025 tidak lagi mencetak jumlah kasus di tabel SLA klaim (sumber total 2020 sampai 2024) dan mengganti satuan JKK menjadi tenaga kerja dan transaksi. Tidak satu pun setara dengan kasus JKK tahun sebelumnya, jadi total yang sebanding tidak bisa disusun (catatan data 6)."
 }

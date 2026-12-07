@@ -94,6 +94,15 @@ dialog::backdrop {
   padding: 8px 4px;
 }
 
+.db table.lpp th {
+  padding: 8px 4px;
+  white-space: normal;
+}
+
+.db table.lpp :is(th,td):first-child {
+  min-width: 0;
+}
+
 .db tr.tot td {
   font-weight: 900;
   border-top: 2px solid var(--ink);

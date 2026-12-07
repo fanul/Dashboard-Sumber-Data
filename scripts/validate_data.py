@@ -15,7 +15,7 @@ IKON = {"users", "act", "bld", "wal", "clip", "grow", "ph", "pct"}
 HEX = re.compile(r"^#[0-9a-f]{6}$")
 KUNCI_IND = {"id", "nama", "satuan", "deskripsi", "ikon", "warna", "kata_kunci"}
 KUNCI_REKAMAN = {"indikator", "tanggal", "nilai", "ditulis_dalam", "rincian",
-                 "proporsi", "catatan_rincian", "info", "sumber", "keterangan",
+                 "proporsi", "tabel", "catatan_rincian", "info", "sumber", "keterangan",
                  "tidak_sebanding"}
 KUNCI_TEKS = ("catatan_rincian", "info", "sumber", "keterangan", "tidak_sebanding")
 
@@ -52,6 +52,19 @@ def check_parts(rows, where, err):
             err(f"{where}: setiap komponen harus {{nama: teks, nilai: angka}}")
 
 
+def check_tables(tables, where, err):
+    if not isinstance(tables, list) or not tables:
+        return err(f"{where}: harus daftar berisi minimal satu tabel")
+    for t in tables:
+        if set(t) != {"judul", "kolom", "baris", "sumber"} or not t["kolom"]:
+            err(f"{where}: setiap tabel harus {{judul, kolom, baris, sumber}}")
+            continue
+        for r in t["baris"]:
+            ok = isinstance(r.get("nilai"), list) and len(r["nilai"]) == len(t["kolom"])
+            if not ok or not all(is_num(v) for v in r["nilai"]):
+                err(f"{where}: baris {r.get('nama')} harus berisi satu angka per kolom")
+
+
 def check_record(rel, rec, katalog, err):
     parsed = parse_record_path(rel)
     if not parsed:
@@ -85,6 +98,8 @@ def check_record(rel, rec, katalog, err):
     for key in ("rincian", "proporsi"):
         if key in rec:
             check_parts(rec[key], f"{rel}: {key}", err)
+    if "tabel" in rec:
+        check_tables(rec["tabel"], f"{rel}: tabel", err)
 
 
 def main():

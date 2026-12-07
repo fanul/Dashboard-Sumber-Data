@@ -1,5 +1,5 @@
 // Tabel semua indikator dengan filter rentang tahun.
-import { esc, full, star } from "../format.js";
+import { esc, full, short, star } from "../format.js";
 import { state } from "../state.js";
 import { $ } from "./dom.js";
 
@@ -10,7 +10,7 @@ function cell(ind, c, i, j) {
   if (c.nilai == null) {
     return `<td data-j="${j}"><button class="cell na" data-i="${i}" data-j="${j}" aria-haspopup="dialog">Tidak ada data</button></td>`;
   }
-  return `<td data-j="${j}"><button class="cell" data-i="${i}" data-j="${j}" aria-haspopup="dialog">${esc(full(ind, c.nilai) + star(c))}</button>` +
+  return `<td data-j="${j}"><button class="cell" data-i="${i}" data-j="${j}" aria-haspopup="dialog" title="${esc(full(ind, c.nilai))}">${esc(short(ind, c.nilai) + star(c))}</button>` +
     `<br><span class="sm">${esc(shortSource(c.sumber || ""))}</span></td>`;
 }
 

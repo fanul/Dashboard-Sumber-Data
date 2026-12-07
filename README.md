@@ -7,7 +7,7 @@ Dasbor kepesertaan dan layanan jaminan BPJS Ketenagakerjaan 2014 sampai 2025, di
 
 ## Isi dasbor
 
-Delapan indikator per tahun: tenaga kerja terdaftar, tenaga kerja aktif, pemberi kerja aktif, pembayaran manfaat, jumlah kasus klaim, dana kelolaan, pengguna JMO, dan proporsi klaim JHT via JMO. Setiap angka bisa diklik untuk melihat nilai lengkap, rincian, dan halaman sumber di LPP. Angka yang tidak ada di dokumen ditulis "Tidak ada data". Tabel bisa difilter per rentang tahun dan diekspor ke CSV.
+Delapan indikator per tahun: tenaga kerja terdaftar, tenaga kerja aktif, pemberi kerja aktif, pembayaran manfaat, jumlah kasus klaim, dana kelolaan, pengguna JMO, dan proporsi klaim JHT via JMO. Dasbor memakai angka ringkas (misalnya 69,31 juta atau Rp68,25 T); setiap angka bisa diklik untuk melihat nilai lengkap, rincian, dan halaman sumber di LPP. Angka yang tidak ada di dokumen ditulis "Tidak ada data". Tabel bisa difilter per rentang tahun dan diekspor ke CSV dengan angka lengkap.
 
 ## Menjalankan di komputer
 

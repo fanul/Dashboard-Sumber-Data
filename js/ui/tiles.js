@@ -10,7 +10,7 @@ function changeText(ind, dy, periods) {
   if (cell.nilai == null) {
     const why = cell.rincian || cell.proporsi
       ? "Tidak ada angka yang sebanding, lihat rincian"
-      : cell.keterangan ? `LPP ${periods[dy].label} tidak memuat angka ini` : "Belum ada laporan";
+      : cell.keterangan ? `Laporan ${periods[dy].label} tidak memuat angka ini` : "Belum ada laporan";
     return `<span class="ch na">${esc(why)}</span>`;
   }
   if (cell.tidak_sebanding && dy > 0) {

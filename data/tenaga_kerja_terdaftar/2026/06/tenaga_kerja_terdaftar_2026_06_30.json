@@ -1,0 +1,20 @@
+{
+  "indikator": "tenaga_kerja_terdaftar",
+  "tanggal": "2026-06-30",
+  "nilai": 68095066,
+  "perbedaan": [
+    "Sumber berbeda: laporan bulanan ke OJK, bukan LPP tahunan. Angka terdaftar dijumlah dari peserta aktif 47.182.920 dan nonaktif 20.912.146, karena laporan bulanan tidak mencetak total terdaftar."
+  ],
+  "rincian": [
+    {
+      "nama": "Peserta aktif",
+      "nilai": 47182920
+    },
+    {
+      "nama": "Peserta nonaktif",
+      "nilai": 20912146
+    }
+  ],
+  "sumber": "Laporan Bulanan Pengelolaan Program BPJS Ketenagakerjaan Juni 2026 (surat B/4328/072026 ke OJK), halaman PDF 64",
+  "keterangan": "Peserta nonaktif terdiri dari Penerima Upah 19.364.912 dan Bukan Penerima Upah 1.547.234."
+}

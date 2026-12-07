@@ -1,0 +1,10 @@
+{
+  "indikator": "pemberi_kerja_aktif",
+  "tanggal": "2026-06-30",
+  "nilai": 902815,
+  "perbedaan": [
+    "Sumber berbeda: laporan bulanan ke OJK, bukan LPP tahunan. Angka ini adalah pemberi kerja segmen Penerima Upah; laporan juga mencatat 52.482 wadah/mitra BPU dan 118.530 proyek jasa konstruksi (total 1.073.827), yang tidak dihitung supaya sebanding dengan LPP.",
+    "Laporan bulanan tidak merinci skala usaha, jadi rincian skala usaha tidak ada."
+  ],
+  "sumber": "Laporan Bulanan Pengelolaan Program BPJS Ketenagakerjaan Juni 2026 (surat B/4328/072026 ke OJK), halaman PDF 64"
+}

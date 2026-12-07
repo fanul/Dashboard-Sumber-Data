@@ -1,0 +1,37 @@
+{
+  "indikator": "jumlah_kasus_klaim",
+  "tanggal": "2026-06-30",
+  "nilai": 2720436,
+  "asumsi": "Laporan bulanan Juni 2026 mencatat klaim tahun berjalan, jadi angka ini diasumsikan hasil Januari sampai Juni 2026 (satu semester). Seperti 2025, satu tenaga kerja dianggap satu kasus dan beasiswa tidak dihitung.",
+  "perbedaan": [
+    "Sumber berbeda: laporan bulanan ke OJK, bukan LPP tahunan.",
+    "JKK 173.563 tenaga kerja kecelakaan kerja (180.112 dikurangi beasiswa 6.549) ditambah 42 Penyakit Akibat Kerja tanpa beasiswa.",
+    "Beasiswa yang tidak dihitung: JKK 6.549, JKM 62.221, PAK 68.",
+    "JKP memakai klaim dibayarkan 233.105 (diajukan 240.351, ditolak 7.082)."
+  ],
+  "rincian": [
+    {
+      "nama": "JKK tanpa beasiswa (tenaga kerja)",
+      "nilai": 173605
+    },
+    {
+      "nama": "JKM meninggal dunia (tenaga kerja)",
+      "nilai": 49481
+    },
+    {
+      "nama": "JHT (tenaga kerja)",
+      "nilai": 2087930
+    },
+    {
+      "nama": "JP sekaligus dan berkala",
+      "nilai": 176315
+    },
+    {
+      "nama": "JKP dibayarkan (tenaga kerja)",
+      "nilai": 233105
+    }
+  ],
+  "catatan_rincian": "Satuan campuran: JKK, JKM, JHT, dan JKP dalam tenaga kerja, JP dalam jumlah klaim sekaligus dan bulanan.",
+  "sumber": "Laporan Bulanan Pengelolaan Program BPJS Ketenagakerjaan Juni 2026 (surat B/4328/072026 ke OJK), halaman PDF 76 sampai 78 (Rekapitulasi Klaim)",
+  "tidak_sebanding": "Angka satu semester (Januari sampai Juni 2026), tidak sebanding dengan angka setahun penuh."
+}

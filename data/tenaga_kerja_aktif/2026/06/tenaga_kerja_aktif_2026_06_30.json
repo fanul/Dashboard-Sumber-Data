@@ -1,0 +1,25 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2026-06-30",
+  "nilai": 47182920,
+  "perbedaan": [
+    "Sumber berbeda: laporan bulanan ke OJK, bukan LPP tahunan.",
+    "Laporan bulanan tidak memisahkan Pekerja Migran Indonesia (PMI); PMI diasumsikan masuk Penerima Upah, seperti LPP 2023 dan 2024."
+  ],
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU)",
+      "nilai": 28244076
+    },
+    {
+      "nama": "Jasa Konstruksi",
+      "nilai": 6108414
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 12830430
+    }
+  ],
+  "sumber": "Laporan Bulanan Pengelolaan Program BPJS Ketenagakerjaan Juni 2026 (surat B/4328/072026 ke OJK), halaman PDF 64 (Rekapitulasi Kepesertaan per Segmen) dan 79",
+  "keterangan": "Laporan juga mencatat peserta masuk 12.865.174 dan keluar 14.525.572."
+}

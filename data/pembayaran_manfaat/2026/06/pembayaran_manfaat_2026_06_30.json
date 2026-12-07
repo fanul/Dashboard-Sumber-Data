@@ -1,0 +1,34 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2026-06-30",
+  "nilai": 36091089273850,
+  "asumsi": "Laporan bulanan Juni 2026 mencatat klaim tahun berjalan, jadi angka ini diasumsikan hasil Januari sampai Juni 2026 (satu semester).",
+  "perbedaan": [
+    "Sumber berbeda: laporan bulanan ke OJK, bukan LPP tahunan. Nilai diambil dari baris klaim dibayarkan per program.",
+    "JKK termasuk Penyakit Akibat Kerja Rp967.082.330."
+  ],
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 2287494464960
+    },
+    {
+      "nama": "JKM",
+      "nilai": 2276497000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 30024697111838
+    },
+    {
+      "nama": "JP",
+      "nilai": 899732343430
+    },
+    {
+      "nama": "JKP",
+      "nilai": 602668353622
+    }
+  ],
+  "sumber": "Laporan Bulanan Pengelolaan Program BPJS Ketenagakerjaan Juni 2026 (surat B/4328/072026 ke OJK), halaman PDF 76 sampai 78 (Rekapitulasi Klaim)",
+  "tidak_sebanding": "Angka satu semester (Januari sampai Juni 2026), tidak sebanding dengan angka setahun penuh."
+}

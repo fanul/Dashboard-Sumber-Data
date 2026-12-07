@@ -4,12 +4,7 @@
   "subjudul": "Kepesertaan dan layanan jaminan dari LPP BPJS Ketenagakerjaan",
   "periode": {
     "tahun_awal": 2014,
-    "tambahan": [
-      {
-        "tanggal": "2026-06-30",
-        "keterangan": "Tambahkan laporan semester I 2026 ke folder agar angka ini bisa diisi."
-      }
-    ]
+    "tambahan": []
   },
   "indikator": [
     {

@@ -43,12 +43,36 @@ button{font:inherit;color:inherit}
 .promo p{margin:4px 0 0;font-size:13px;line-height:1.4}
 .main{background:var(--main);border-radius:28px;padding:clamp(14px,2vw,26px);display:flex;flex-direction:column;gap:clamp(14px,1.6vw,20px)}
 .top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.yrs{position:relative;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:6px 4px;flex:1 1 320px;scrollbar-width:thin;scrollbar-color:#c9bdf3 transparent}
-.yrs button{all:unset;cursor:pointer;flex:none;min-height:36px;padding:0 13px;border-radius:99px;font-size:13.5px;font-weight:800;color:var(--ink);background:var(--card);box-shadow:0 4px 10px var(--sh),inset 0 2px 0 var(--hi);display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
-.yrs button:hover{background:color-mix(in srgb,#8b74e8 16%,var(--card))}
-.yrs button[aria-pressed=true]{background:linear-gradient(180deg,#9a85ec,#6f59d4);color:#fff;box-shadow:0 6px 14px rgba(110,90,200,.4),inset 0 2px 0 rgba(255,255,255,.4)}
-.yrs button:focus-visible{outline:3px solid #8b74e8;outline-offset:2px}
-.yrs button.off{color:var(--mut);background:transparent;box-shadow:inset 0 0 0 2px var(--line);font-weight:700}
+.yp{position:relative;flex:none}
+.ypb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 14px;border-radius:99px;background:linear-gradient(180deg,#9a85ec,#6f59d4);color:#fff;font-weight:900;font-size:15px;font-variant-numeric:tabular-nums;box-shadow:0 8px 16px rgba(110,90,200,.35),inset 0 2px 0 rgba(255,255,255,.4)}
+.ypb:hover{filter:brightness(1.06)}
+.ypb:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ypb small{font-weight:700;font-size:12.5px;opacity:.85}
+.ypb .cv{transition:rotate .25s cubic-bezier(.16,1,.3,1)}
+.ypb[aria-expanded=true] .cv{rotate:180deg}
+.ypp{position:absolute;z-index:16;top:calc(100% + 10px);right:0;width:250px;padding:12px;background:var(--card);border-radius:24px;box-shadow:0 18px 40px rgba(60,40,140,.24),inset 0 2px 0 var(--hi);display:flex;flex-direction:column;gap:10px;transform-origin:top right;animation:pop .22s cubic-bezier(.16,1,.3,1)}
+.ypp[hidden]{display:none}
+@keyframes pop{from{opacity:0;scale:.94;translate:0 -6px}}
+.yps{position:relative}
+.yps svg{position:absolute;left:12px;top:50%;translate:0 -50%;width:16px;height:16px;color:var(--mut);pointer-events:none}
+.yps input{width:100%;font:inherit;font-size:15px;color:var(--ink);min-height:40px;padding:8px 12px 8px 36px;border:0;border-radius:14px;background:var(--frame);box-shadow:inset 0 2px 5px var(--sh);outline:none}
+.yps input:focus-visible{box-shadow:0 0 0 3px #b9a9f6,inset 0 2px 5px var(--sh)}
+.wheel{position:relative;height:200px;border-radius:18px;background:var(--frame);overflow:hidden;box-shadow:inset 0 3px 8px var(--sh)}
+.wheel::before,.wheel::after{content:"";position:absolute;left:0;right:0;height:56px;z-index:2;pointer-events:none}
+.wheel::before{top:0;background:linear-gradient(var(--frame),transparent)}
+.wheel::after{bottom:0;background:linear-gradient(transparent,var(--frame))}
+.lens{position:absolute;z-index:0;left:8px;right:8px;top:80px;height:40px;border-radius:12px;background:var(--card);box-shadow:0 4px 10px var(--sh),inset 0 2px 0 var(--hi);pointer-events:none}
+.wl{position:relative;z-index:1;list-style:none;margin:0;padding:80px 0;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;outline:none}
+.wl::-webkit-scrollbar{display:none}
+.wl li{height:40px;display:flex;align-items:center;justify-content:center;gap:6px;scroll-snap-align:center;cursor:pointer;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;color:var(--mut);transition:color .15s}
+.wl li[aria-selected=true]{color:#5b45c4;font-weight:900;font-size:19px}
+.wl li.off{font-size:13.5px;font-weight:700}
+.wl li.off[aria-selected=true]{font-size:14px}
+.wl li[hidden]{display:none}
+.wl:focus-visible+.lens{outline:3px solid #8b74e8;outline-offset:2px}
+.yph{margin:0;font-size:12.5px;color:var(--mut);text-align:center}
+.wnone[hidden]{display:none}
+.wnone{position:absolute;inset:0;display:grid;place-items:center;font-size:13.5px;color:var(--mut);z-index:3;text-align:center;padding:0 16px}
 .ham{all:unset;cursor:pointer;flex:none;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--card);color:#5a46c4;box-shadow:0 6px 14px var(--sh),inset 0 2px 0 var(--hi)}
 .ham:focus-visible{outline:3px solid #8b74e8;outline-offset:2px}
 .search{position:relative;flex:1 1 300px;max-width:480px;min-width:240px}
@@ -180,6 +204,7 @@ dialog::backdrop{background:rgba(60,40,120,.35)}
 .db p{margin:6px 0}
 @media(max-width:980px){.row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}.hero svg.art{display:none}.note{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.yp{flex:1 1 100%}.ypb{width:100%;justify-content:center}.ypp{left:0;right:0;width:auto;transform-origin:top center}}
 @media(max-width:420px){.tile{padding:13px}.num{font-size:20px}}
 @keyframes bob{0%,100%{translate:0 0;rotate:0deg}30%{translate:0 -3px;rotate:-4deg}60%{translate:0 -1px;rotate:3deg}}
 @keyframes drift{0%,100%{translate:0 0}50%{translate:0 -4px}}
@@ -190,7 +215,7 @@ dialog::backdrop{background:rgba(60,40,120,.35)}
 .row>.clay:nth-child(2){animation-delay:-3.5s}
 .dh .ico,.res li[aria-selected=true] .ico{animation:bob 3.8s ease-in-out infinite}
 .logo{animation:drift 6s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.tile,.tile .ico,.main>.clay,.row>.clay,.dh .ico,.res .ico,.logo{animation:none}.col .bt{transition:none}.bar,.tile,.side,.scrim,.dn-wrap circle.sg{transition:none}.flash{animation:none}}
+@media(prefers-reduced-motion:reduce){.ypp{animation:none}.ypb .cv{transition:none}.tile,.tile .ico,.main>.clay,.row>.clay,.dh .ico,.res .ico,.logo{animation:none}.col .bt{transition:none}.bar,.tile,.side,.scrim,.dn-wrap circle.sg{transition:none}.flash{animation:none}}
 </style>
 </head>
 <body>
@@ -214,7 +239,14 @@ dialog::backdrop{background:rgba(60,40,120,.35)}
         <input id="q" type="search" autocomplete="off" placeholder="Cari indikator, misalnya klaim JMO" role="combobox" aria-expanded="false" aria-controls="res" aria-autocomplete="list">
         <ul class="res" id="res" role="listbox" hidden></ul>
       </div>
-      <div class="yrs" id="yrs" role="group" aria-label="Pilih tahun"></div>
+      <div class="yp" id="yp">
+        <button class="ypb" id="ypb" aria-haspopup="listbox" aria-expanded="false" aria-controls="ypp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><small>Tahun</small><span id="ypv">2025</span><svg class="cv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="ypp" id="ypp" hidden>
+          <div class="yps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="ypq" type="search" inputmode="numeric" autocomplete="off" placeholder="Ketik tahun, misal 2018" aria-label="Cari tahun" aria-controls="wl"></div>
+          <div class="wheel"><ul class="wl" id="wl" role="listbox" tabindex="0" aria-label="Tahun"></ul><div class="lens"></div><div class="wnone" id="wn" hidden>Tahun itu tidak ada. Data tersedia 2014 sampai 2025.</div></div>
+          <p class="yph">Gulir atau ketik tahun, lalu tekan Enter</p>
+        </div>
+      </div>
     </div>
     <div class="head" id="dash-kepesertaan">
       <h1 id="dh">Sumber Data</h1>
@@ -482,13 +514,34 @@ document.getElementById("nb").addEventListener("click",()=>{setC({a:"#8b74e8",t:
  document.getElementById("dx").focus()});
 document.getElementById("th").innerHTML="<th>Indikator</th>"+YR.map((y,j)=>`<th data-j="${j}">${j===12?"30/06/2026":y}</th>`).join("");
 document.querySelector("#tb tbody").innerHTML=IND.map((d,i)=>`<tr style="--a:${d.a}"><td><b>${esc(d.n)}</b></td>${d.y.map((c,j)=>c.v==null?`<td data-j="${j}"><button class="cell na" data-i="${i}" data-j="${j}" aria-haspopup="dialog">Tidak ada data</button></td>`:`<td data-j="${j}"><button class="cell" data-i="${i}" data-j="${j}" aria-haspopup="dialog">${esc(full(d,c.v))}</button><br><span class="sm">${esc(c.s.split(";")[0].replace(", halaman PDF"," hal.").replace(/, kolom realisasi \d+/,""))}</span></td>`).join("")}</tr>`).join("");
-const yrs=document.getElementById("yrs");
-yrs.innerHTML=YR.slice(0,12).map((y,j)=>`<button data-j="${j}" aria-pressed="${j===dy}">${y}</button>`).join("")+`<button class="off" data-j="12" aria-pressed="false" title="Laporan semester I 2026 belum ada di folder">30/06/2026 belum ada data</button>`;
-function setYear(j){dy=j;for(const b of yrs.querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.j===j);
+const ypb=document.getElementById("ypb"),ypp=document.getElementById("ypp"),ypq=document.getElementById("ypq"),wl=document.getElementById("wl"),wn=document.getElementById("wn");
+wl.innerHTML=YR.map((y,j)=>`<li role="option" id="w${j}" data-j="${j}" aria-selected="false"${j===12?' class="off"':""}>${j===12?"30/06/2026 · belum ada data":y}</li>`).join("");
+const wItems=()=>[...wl.querySelectorAll("li:not([hidden])")];
+let wAct=LAST,wT=0;
+function wMark(){const mid=wl.scrollTop+wl.clientHeight/2;let best=null,bd=1e9;
+ for(const li of wItems()){const c=li.offsetTop+li.offsetHeight/2,dd=Math.abs(c-mid);if(dd<bd){bd=dd;best=li}
+  const k=Math.min(1,dd/100);li.style.opacity=1-k*.6;li.style.transform=`perspective(300px) rotateX(${(c<mid?1:-1)*k*22}deg) scale(${1-k*.12})`}
+ for(const li of wl.children)li.setAttribute("aria-selected",li===best);
+ if(best){wAct=+best.dataset.j;wl.setAttribute("aria-activedescendant",best.id)}}
+function wTo(j,sm){const li=document.getElementById("w"+j);if(!li||li.hidden)return;wl.scrollTo({top:li.offsetTop-wl.clientHeight/2+li.offsetHeight/2,behavior:sm&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto"});wAct=j;wMark()}
+wl.addEventListener("scroll",()=>{wMark()},{passive:true});
+function ypOpen(o){ypp.hidden=!o;ypb.setAttribute("aria-expanded",o);
+ if(o){ypq.value="";for(const li of wl.children)li.hidden=false;wn.hidden=true;wTo(dy);requestAnimationFrame(()=>{wTo(dy);ypq.focus()})}}
+function ypPick(j){ypOpen(false);setYear(j);ypb.focus()}
+ypb.addEventListener("click",()=>ypOpen(ypp.hidden));
+wl.addEventListener("click",e=>{const li=e.target.closest("li");if(!li)return;const j=+li.dataset.j;if(j===wAct)ypPick(j);else wTo(j,true)});
+ypq.addEventListener("input",()=>{const q=ypq.value.trim().toLowerCase();let first=null;
+ for(const li of wl.children){const j=+li.dataset.j,t=(j===12?"2026 30/06/2026 juni semester belum":YR[j]);const ok=!q||t.includes(q);li.hidden=!ok;if(ok&&first==null)first=j}
+ wn.hidden=first!=null;if(first!=null){const ex=[...wl.children].find(li=>!li.hidden&&(YR[+li.dataset.j]===q));wTo(ex?+ex.dataset.j:first)}});
+const wKey=e=>{const it=wItems(),k=it.findIndex(li=>+li.dataset.j===wAct);
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=it[Math.max(0,Math.min(it.length-1,k+(e.key==="ArrowDown"?1:-1)))];if(n)wTo(+n.dataset.j,true)}
+ else if(e.key==="Enter"){e.preventDefault();if(it.length)ypPick(wAct)}
+ else if(e.key==="Escape"){e.preventDefault();ypOpen(false);ypb.focus()}};
+ypq.addEventListener("keydown",wKey);wl.addEventListener("keydown",wKey);
+document.addEventListener("pointerdown",e=>{if(!ypp.hidden&&!e.target.closest("#yp"))ypOpen(false)});
+function setYear(j){dy=j;document.getElementById("ypv").textContent=j===12?"30/06/2026":YR[j];
  for(const c of document.querySelectorAll("#tb [data-j]"))if(c.tagName!=="BUTTON")c.classList.toggle("on",+c.dataset.j===j);
- const yb=yrs.querySelector(`[data-j="${j}"]`);yrs.scrollLeft=yb.offsetLeft-yrs.clientWidth/2+yb.offsetWidth/2;
  drawTiles();sel(cur);const sc=document.querySelector("#tb").parentElement,th=document.querySelector(`#th [data-j="${j}"]`);if(th)sc.scrollLeft=Math.max(0,th.offsetLeft-sc.clientWidth+th.offsetWidth+40);}
-yrs.addEventListener("click",e=>{const b=e.target.closest("button");if(b)setYear(+b.dataset.j)});
 const KW={tk:"peserta terdaftar total kepesertaan coverage tenaga kerja aktif nonaktif registered pekerja tk",
  ta:"peserta aktif tenaga kerja aktif pekerja aktif tk aktif penerima upah bukan penerima upah pu bpu jakon jasa konstruksi pmi pekerja migran",
  pk:"pemberi kerja perusahaan badan usaha employer pk aktif usaha mikro kecil menengah besar",

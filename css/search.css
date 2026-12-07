@@ -1,0 +1,146 @@
+/* Kotak cari indikator dan daftar hasilnya */
+
+.search {
+  position: relative;
+  flex: 1 1 300px;
+  max-width: 480px;
+  min-width: 240px;
+}
+
+.search svg.mg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--mut);
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  min-height: 46px;
+  padding: 10px 16px 10px 44px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow: 0 6px 14px var(--sh),inset 0 2px 0 var(--hi);
+  outline: none;
+}
+
+.search input::placeholder {
+  color: var(--mut);
+}
+
+.search input:focus-visible {
+  box-shadow: 0 0 0 3px #b9a9f6,0 6px 14px var(--sh);
+}
+
+.res {
+  position: absolute;
+  z-index: 15;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(60,40,140,.22),inset 0 2px 0 var(--hi);
+  max-height: min(420px,70vh);
+  overflow: auto;
+}
+
+.res[hidden] {
+  display: none;
+}
+
+.res li {
+  display: grid;
+  grid-template-columns: 36px minmax(0,1fr) 56px;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.res li[aria-selected=true],
+.res li:hover {
+  background: color-mix(in srgb,var(--k) 14%,var(--card));
+}
+
+.res .ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+.res .ico svg {
+  width: 18px;
+  height: 18px;
+}
+
+.res b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.res small {
+  font-size: 12.5px;
+  color: var(--mut);
+}
+
+.res .sc {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.res .sc i {
+  display: block;
+  height: 100%;
+  background: var(--k);
+  border-radius: 99px;
+}
+
+.res .none {
+  display: block;
+  padding: 12px;
+  color: var(--mut);
+  cursor: default;
+}
+
+.res .gh {
+  display: block;
+  padding: 4px 10px 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--mut);
+  cursor: default;
+}
+
+.res .gh:hover {
+  background: none;
+}
+
+.flash {
+  animation: fl 1.2s cubic-bezier(.16,1,.3,1);
+}
+
+@keyframes fl {
+  0% {
+    box-shadow: 0 0 0 6px color-mix(in srgb,var(--a) 55%,transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}

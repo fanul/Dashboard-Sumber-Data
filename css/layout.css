@@ -1,0 +1,125 @@
+/* Rangka aplikasi: bar atas, judul, grid, dan breakpoint */
+
+.app {
+  max-width: 1320px;
+  margin: 0 auto;
+  background: var(--frame);
+  border-radius: 34px;
+  padding: clamp(10px,1.6vw,20px);
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: clamp(12px,1.6vw,20px);
+  box-shadow: 0 20px 50px var(--sh);
+}
+
+.main {
+  background: var(--main);
+  border-radius: 28px;
+  padding: clamp(14px,2vw,26px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px,1.6vw,20px);
+}
+
+.top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ham {
+  all: unset;
+  cursor: pointer;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  color: #5a46c4;
+  box-shadow: 0 6px 14px var(--sh),inset 0 2px 0 var(--hi);
+}
+
+.ham:focus-visible {
+  outline: 3px solid #8b74e8;
+  outline-offset: 2px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.head h1 {
+  font-size: clamp(24px,2.6vw,32px);
+  font-weight: 900;
+  margin: 0;
+  letter-spacing: -.01em;
+  line-height: 1.1;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: clamp(10px,1.4vw,16px);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0,1.25fr) minmax(0,1fr);
+  gap: clamp(12px,1.6vw,20px);
+}
+
+.panel {
+  padding: clamp(16px,2vw,22px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ph {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ph h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.pht {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media(max-width: 980px) {
+  .row {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+@media(max-width: 760px) {
+  .tiles {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width: 420px) {
+  .tile {
+    padding: 13px;
+  }
+  .num {
+    font-size: 20px;
+  }
+}

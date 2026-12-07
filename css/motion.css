@@ -1,0 +1,96 @@
+/* Animasi idle dan versi gerak dikurangi */
+
+@keyframes bob {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  30% {
+    translate: 0 -3px;
+    rotate: -4deg;
+  }
+  60% {
+    translate: 0 -1px;
+    rotate: 3deg;
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 10px 24px var(--sh),inset 0 2px 0 var(--hi),inset 0 -4px 10px color-mix(in srgb,var(--sh) 50%,transparent);
+  }
+  50% {
+    box-shadow: 0 16px 32px color-mix(in srgb,#8b74e8 22%,transparent),inset 0 2px 0 var(--hi),inset 0 -4px 10px color-mix(in srgb,var(--sh) 50%,transparent);
+  }
+}
+
+.tile {
+  animation: drift 5.5s ease-in-out infinite;
+  animation-delay: calc(var(--n,0) * -.7s);
+}
+
+.tile .ico {
+  animation: bob 3.8s ease-in-out infinite;
+  animation-delay: calc(var(--n,0) * -.45s);
+}
+
+.main>.clay,
+.row>.clay {
+  animation: glow 7s ease-in-out infinite;
+}
+
+.row>.clay:nth-child(2) {
+  animation-delay: -3.5s;
+}
+
+.dh .ico,
+.res li[aria-selected=true] .ico {
+  animation: bob 3.8s ease-in-out infinite;
+}
+
+.logo {
+  animation: drift 6s ease-in-out infinite;
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .ypp {
+    animation: none;
+  }
+  .ypb .cv {
+    transition: none;
+  }
+  .tile,
+  .tile .ico,
+  .main>.clay,
+  .row>.clay,
+  .dh .ico,
+  .res .ico,
+  .logo {
+    animation: none;
+  }
+  .col .bt {
+    transition: none;
+  }
+  .bar,
+  .tile,
+  .side,
+  .scrim,
+  .dn-wrap circle.sg {
+    transition: none;
+  }
+  .flash {
+    animation: none;
+  }
+}

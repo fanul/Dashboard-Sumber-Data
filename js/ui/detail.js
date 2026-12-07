@@ -1,0 +1,97 @@
+// Isi pop up detail: satu angka (indikator x periode) atau satu komponen donat.
+import { DONUT_COLORS } from "../config.js";
+import { esc, nf, full, plain, decimals, unitWord, isRupiah, isPercent, longDate } from "../format.js";
+import { state, currentIndicator } from "../state.js";
+import { showDialog } from "./dialog.js";
+import { partsOf } from "./donut.js";
+
+const tag = (text) => `<span class="tag">${esc(text)}</span>`;
+
+function writtenAs(ind, cell) {
+  if (!isRupiah(ind)) return esc(unitWord(ind));
+  if (cell.ditulis_dalam === "miliar") return `Ditulis di LPP sebagai Rp${esc(nf(cell.nilai / 1e9))} miliar`;
+  if (cell.ditulis_dalam === "juta") return `Ditulis di LPP sebagai Rp${esc(nf(cell.nilai / 1e6))} juta`;
+  return "Ditulis di LPP dalam rupiah penuh";
+}
+
+function emptyBody(cell, period) {
+  if (period.kosong) {
+    const { periode, terakhir } = state.model;
+    return `<div class="big">Tidak ada data</div>
+      <p class="unit">Folder sumber data berisi LPP ${periode[0].label} sampai ${periode[terakhir].label}.
+      Angka posisi ${period.panjang} belum ada di dokumen mana pun di folder itu.</p>
+      <p>${esc(period.keterangan || "Tambahkan laporannya ke folder agar angka ini bisa diisi.")}</p>`;
+  }
+  const why = cell.keterangan || `LPP ${period.label} tidak memuat angka ini.`;
+  return `<div class="big">Tidak ada data</div><p class="unit">${esc(why)}</p>`;
+}
+
+function deltaLine(ind, cell, prev, prevLabel) {
+  if (!prev || prev.nilai == null) return "";
+  const dv = cell.nilai - prev.nilai;
+  const amount = isPercent(ind)
+    ? `${nf(Math.abs(dv), 1)} poin persentase`
+    : `${plain(ind, Math.abs(dv))} ${unitWord(ind)} (${nf(Math.abs((dv / prev.nilai) * 100), 2)}%)`;
+  return `<p>${tag(`${dv >= 0 ? "Naik" : "Turun"} ${amount}`)} dibanding ${prevLabel} (${esc(full(ind, prev.nilai))})</p>`;
+}
+
+function breakdown(ind, rows) {
+  const total = rows.reduce((a, r) => a + r.nilai, 0);
+  const body = rows.map((r) => `<tr><td>${esc(r.nama)}</td><td>${esc(plain(ind, r.nilai))}</td></tr>`).join("");
+  return `<h4>Rincian</h4><table><tbody>${body}<tr class="tot"><td>Jumlah</td><td>${esc(plain(ind, total))}</td></tr></tbody></table>`;
+}
+
+const sourceAndNote = (cell) =>
+  `<h4>Sumber</h4><p>${esc(cell.sumber)}</p>` + (cell.keterangan ? `<h4>Keterangan</h4><p>${esc(cell.keterangan)}</p>` : "");
+
+/** Pop up untuk angka indikator i pada periode j. */
+export function openValue(i, j) {
+  const ind = state.model.indikator[i];
+  const period = state.model.periode[j];
+  const cell = ind.seri[j];
+  let body;
+  if (cell.nilai == null) body = emptyBody(cell, period);
+  else {
+    body = `<div class="big">${esc(full(ind, cell.nilai))}</div><p class="unit">${writtenAs(ind, cell)}</p>`;
+    if (j > 0) body += deltaLine(ind, cell, ind.seri[j - 1], state.model.periode[j - 1].label);
+    if (cell.info) body += `<p>${esc(cell.info)}</p>`;
+    if (cell.rincian) body += breakdown(ind, cell.rincian);
+    body += sourceAndNote(cell);
+  }
+  showDialog({
+    icon: ind.ikon, accent: ind, body,
+    title: `${ind.nama} ${period.label}`,
+    subtitle: `Posisi ${longDate(cell.tanggal || period.tanggal)}`,
+  });
+}
+
+/** Pop up untuk komponen ke-k dari donat yang sedang tampil. */
+export function openPart(k) {
+  const ind = currentIndicator();
+  const { dy } = state;
+  const label = state.model.periode[dy].label;
+  const cell = ind.seri[dy];
+  const parts = partsOf(cell);
+  const part = parts[k];
+  const pct = isPercent(ind) || !cell.rincian;
+  const total = parts.reduce((a, x) => a + x.nilai, 0);
+  const show = (v) => (pct ? `${nf(v, decimals(v))}%` : plain(ind, v));
+  let body = `<div class="big">${esc(show(part.nilai))}</div><p class="unit">${pct ? "dari seluruh pengajuan" : esc(unitWord(ind))}</p>`;
+  if (!pct) body += `<p>${tag(`${nf((part.nilai / total) * 100, 2)}% dari total`)} ${esc(ind.nama)} ${label}: ${esc(plain(ind, total))}</p>`;
+  const prevParts = dy > 0 ? partsOf(ind.seri[dy - 1]) || [] : [];
+  const prev = prevParts.find((x) => x.nama === part.nama);
+  if (prev) {
+    const dv = part.nilai - prev.nilai;
+    const amount = pct ? `${nf(Math.abs(dv), 1)} poin` : plain(ind, Math.abs(dv)) + (prev.nilai ? ` (${nf(Math.abs((dv / prev.nilai) * 100), 2)}%)` : "");
+    body += `<p>${tag(`${dv >= 0 ? "Naik" : "Turun"} ${amount}`)} dibanding ${state.model.periode[dy - 1].label} (${esc(show(prev.nilai))})</p>`;
+  }
+  const rows = parts.map((x, m) => `<tr${m === k ? ' style="font-weight:900"' : ""}>
+    <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${DONUT_COLORS[m % DONUT_COLORS.length]};margin-right:8px"></span>${esc(x.nama)}</td>
+    <td>${esc(show(x.nilai))}</td><td>${nf((x.nilai / total) * 100, 1)}%</td></tr>`).join("");
+  body += `<h4>Semua komponen ${label}</h4><table><tbody>${rows}</tbody></table>` + sourceAndNote(cell);
+  showDialog({
+    icon: ind.ikon, accent: ind, body,
+    title: part.nama,
+    subtitle: `Komposisi ${ind.nama.toLowerCase()} ${label}`,
+  });
+}

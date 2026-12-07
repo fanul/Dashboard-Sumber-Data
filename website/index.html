@@ -93,6 +93,13 @@ button{font:inherit;color:inherit}
 .panel{padding:clamp(16px,2vw,22px);display:flex;flex-direction:column;gap:12px}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .ph h3{margin:0;font-size:17px;font-weight:900}
+.pht{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:99px;background:var(--frame);color:light-dark(#5b45c4,#d9cfff);font-size:13px;font-weight:800;box-shadow:0 3px 8px var(--sh),inset 0 2px 0 var(--hi)}
+.nb:hover{background:color-mix(in srgb,#8b74e8 22%,var(--frame))}
+.nb:focus-visible{outline:3px solid #8b74e8;outline-offset:2px}
+.db .nt h4:first-child{margin-top:4px}
+.db ol{margin:6px 0;padding-left:20px}
+.db ol li{margin-bottom:8px}
 .seg{display:inline-flex;background:var(--frame);border-radius:99px;padding:4px;box-shadow:inset 0 2px 5px var(--sh)}
 .seg button{all:unset;cursor:pointer;min-height:36px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:800;color:var(--mut);display:grid;place-items:center}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 3px 8px var(--sh)}
@@ -223,11 +230,11 @@ dialog::backdrop{background:rgba(60,40,120,.35)}
     </div>
 
     <section class="clay panel">
-      <div class="ph"><h3>Semua indikator</h3><span class="sm">Klik angka mana saja untuk membuka detailnya</span></div>
+      <div class="ph"><div class="pht"><h3>Semua indikator</h3><button class="nb" id="nb" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Catatan data</button></div><span class="sm">Klik angka mana saja untuk membuka detailnya</span></div>
       <div class="scroll"><table id="tb"><thead><tr><th>Indikator</th><th>2023</th><th>2024</th><th>2025</th><th>30/06/2026</th></tr></thead><tbody></tbody></table></div>
     </section>
 
-    <section class="note">
+    <template id="nt">
       <div>
         <h3>Kenapa 30 Juni 2026 tidak ada data</h3>
         <p>Folder sumber data berisi LPP 2014 sampai 2025. Laporan posisi semester I 2026 belum ada, jadi kolom 30/06/2026 masih kosong. Begitu laporannya ditambahkan ke folder, angkanya bisa diisi.</p>
@@ -243,7 +250,7 @@ dialog::backdrop{background:rgba(60,40,120,.35)}
           <li>LPP 2025 tidak mencetak total kasus klaim dan memakai satuan berbeda per program (transaksi, tenaga kerja, kasus). Total 2025 dijumlah dari JKK 989.402 transaksi, JKM 161.761 transaksi kematian (tanpa 108.603 transaksi beasiswa), JHT 3.902.875 tenaga kerja, JP 178.840 kasus, dan JKP 431.086 kasus.</li>
         </ol>
       </div>
-    </section>
+    </template>
     <p class="sm" style="margin:0 6px">Sumber: LPP 2023.pdf, LPP 2024 - Laporan Pengelolaan Program tahun 2024.pdf, dan LPP 2025 (Audited).pdf di folder sumber data; halaman yang disebut adalah halaman PDF. Disusun 7 Desember 2026, bukan publikasi resmi BPJS Ketenagakerjaan.</p>
   </main>
 </div>
@@ -383,6 +390,14 @@ document.getElementById("dx").addEventListener("click",close);
 dlg.addEventListener("click",e=>{if(e.target===dlg)close()});
 dlg.addEventListener("close",()=>setC(IND[cur]));
 document.addEventListener("click",e=>{const b=e.target.closest(".num,.bv,.cell");if(b){sel(+b.dataset.i);open(+b.dataset.i,+b.dataset.j)}});
+document.getElementById("nb").addEventListener("click",()=>{setC({a:"#8b74e8",t:"#ece6ff"});
+ document.getElementById("di").innerHTML=svg("clip");
+ document.getElementById("dt").textContent="Catatan data";
+ document.getElementById("dp").textContent="Penjelasan angka dan kolom 30/06/2026";
+ const t=document.getElementById("nt").content.cloneNode(true);t.querySelectorAll("h3").forEach(h=>{const n=document.createElement("h4");n.textContent=h.textContent;h.replaceWith(n)});
+ const w=document.createElement("div");w.className="nt";w.append(t);const db=document.getElementById("db");db.replaceChildren(w);
+ try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}
+ document.getElementById("dx").focus()});
 document.getElementById("go").addEventListener("click",()=>{sel(1);open(1,2)});
 document.querySelector("#tb tbody").innerHTML=IND.map((d,i)=>`<tr style="--a:${d.a}"><td><b>${esc(d.n)}</b></td>${d.y.map((c,j)=>c.v==null?`<td><button class="cell na" data-i="${i}" data-j="${j}">Tidak ada data</button></td>`:`<td><button class="cell" data-i="${i}" data-j="${j}" aria-haspopup="dialog">${esc(full(d,c.v))}</button><br><span class="sm">${esc(c.s.split(";")[0].replace(", halaman PDF"," hal."))}</span></td>`).join("")}</tr>`).join("");
 const KW={tk:"peserta terdaftar total kepesertaan coverage tenaga kerja aktif nonaktif registered pekerja tk",

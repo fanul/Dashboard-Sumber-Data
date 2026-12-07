@@ -3,6 +3,10 @@
   "tanggal": "2025-12-31",
   "nilai": 4927557,
   "asumsi": "LPP 2025 tidak mencetak total kasus klaim. Angka ini dijumlah dari rincian per program: JKK, JKM meninggal dunia, dan JHT memakai jumlah tenaga kerja, sedangkan JP dan JKP memakai jumlah kasus. Satu tenaga kerja diasumsikan sama dengan satu kasus agar kenaikan dari 2024 bisa dihitung. Beasiswa JKM tidak ikut, sama seperti 2023 dan 2024. Pada JKK asumsi ini paling lemah: 2024 mencatat 462.241 kasus, 2025 mencatat 319.382 tenaga kerja (catatan data 6).",
+  "perbedaan": [
+    "LPP 2025 tidak mencetak total kasus dan mengganti satuan: JKK, JKM, dan JHT dihitung per tenaga kerja (JKK dan JKM juga per transaksi), JP dan JKP per kasus. Total bertanda * memakai asumsi satu tenaga kerja sama dengan satu kasus (catatan data 6).",
+    "JKK 2024 dicatat 462.241 kasus, JKK 2025 dicatat 319.382 tenaga kerja. Satuannya beda, jadi selisih keduanya tidak bisa dibaca sebagai turunnya klaim JKK."
+  ],
   "rincian": [
     {
       "nama": "JKK (tenaga kerja)",

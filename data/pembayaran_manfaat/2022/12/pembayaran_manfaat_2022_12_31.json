@@ -2,6 +2,9 @@
   "indikator": "pembayaran_manfaat",
   "tanggal": "2022-12-31",
   "nilai": 49038383000000,
+  "perbedaan": [
+    "Komponen baru: JKP mulai dibayarkan tahun ini."
+  ],
   "ditulis_dalam": "juta",
   "rincian": [
     {

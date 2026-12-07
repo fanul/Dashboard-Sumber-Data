@@ -15,7 +15,7 @@ IKON = {"users", "act", "bld", "wal", "clip", "grow", "ph", "pct"}
 HEX = re.compile(r"^#[0-9a-f]{6}$")
 KUNCI_IND = {"id", "nama", "satuan", "deskripsi", "ikon", "warna", "kata_kunci"}
 KUNCI_REKAMAN = {"indikator", "tanggal", "nilai", "ditulis_dalam", "rincian",
-                 "proporsi", "tabel", "asumsi", "catatan_rincian", "info", "sumber", "keterangan",
+                 "proporsi", "tabel", "asumsi", "perbedaan", "catatan_rincian", "info", "sumber", "keterangan",
                  "tidak_sebanding"}
 KUNCI_TEKS = ("asumsi", "catatan_rincian", "info", "sumber", "keterangan", "tidak_sebanding")
 
@@ -98,6 +98,9 @@ def check_record(rel, rec, katalog, err):
     for key in ("rincian", "proporsi"):
         if key in rec:
             check_parts(rec[key], f"{rel}: {key}", err)
+    beda = rec.get("perbedaan", ["x"])
+    if not isinstance(beda, list) or not beda or not all(isinstance(t, str) and t.strip() for t in beda):
+        err(f"{rel}: perbedaan harus daftar teks yang tidak kosong")
     if "tabel" in rec:
         check_tables(rec["tabel"], f"{rel}: tabel", err)
 

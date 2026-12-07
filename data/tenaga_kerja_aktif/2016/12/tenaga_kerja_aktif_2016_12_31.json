@@ -2,6 +2,9 @@
   "indikator": "tenaga_kerja_aktif",
   "tanggal": "2016-12-31",
   "nilai": 22631094,
+  "perbedaan": [
+    "Rincian hanya PU dan BPU; Jasa Konstruksi masih masuk PU. LPP 2017 memecah 2016 menjadi PU 14.571.791, Jasa Konstruksi 6.680.231, dan BPU 1.379.072. Total tetap sebanding."
+  ],
   "rincian": [
     {
       "nama": "Penerima Upah (PU)",

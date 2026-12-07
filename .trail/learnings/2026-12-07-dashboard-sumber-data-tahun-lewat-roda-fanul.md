@@ -3,7 +3,7 @@ title: "Dashboard Sumber Data: tahun lewat roda vertikal di kanan, export CSV bu
 author: Fanul
 date: 2026-12-07
 branch: main
-cost: { minutes: 37, tokens: 464437 }
+cost: { minutes: 41, tokens: 505550 }
 id: l-aaf3306e
 scope: repo
 status: active
@@ -37,6 +37,7 @@ touches:
 - Pengguna JMO headline is registered users only: 2021 (active) and 2022 (new active) are null with the figures in rincian. Proporsi klaim JHT via JMO 2025 (66,3% of all JHT claims) is null; 2023 and 2024 use claims under Rp10 juta.
 User (Izza) minta: kalau LPP menyajikan dua tabel untuk hal yang sama (misalnya JKK per tenaga kerja dan per transaksi), keduanya ditulis di detail. Because sebelumnya satu ukuran masuk rincian dan ukuran lain hanya disebut di kalimat info, sehingga pembaca tidak melihat komposisi ukuran kedua. Rekaman mendapat kunci opsional `tabel` yang dirender berdampingan, satu kolom per ukuran, baris `Jumlah` tebal, sumber per tabel.
 User (Izza) menilai "tidak ada data" untuk kasus klaim 2025 aneh, because angka per program ada di LPP. Jadi total 2025 diisi 4.927.557 (jumlah rincian: JKK, JKM meninggal, JHT per tenaga kerja; JP, JKP per kasus; tanpa beasiswa seperti 2023 dan 2024) dan diberi tanda *, dengan kunci rekaman baru `asumsi` yang menjelaskan bahwa satu tenaga kerja dianggap satu kasus. Kenaikan dari 2024 tetap dihitung (+19,55%), otherwise pembaca kehilangan tren. Ini pengecualian dari aturan apple to apple: angka dengan asumsi boleh, asal bertanda * dan asumsinya tertulis.
+User (Izza) minta pop up detail menunjukkan bila suatu tahun beda dengan tahun lain, dan penjelasannya tersimpan di folder data, because catatan umum di katalog tidak terlihat saat orang membuka satu angka. Rekaman mendapat kunci `perbedaan` (daftar kalimat), dirender sebagai kotak "Beda dengan tahun lain" tepat di bawah angka dan kenaikan. 43 rekaman diisi: istilah perusahaan terdaftar 2014 sampai 2022, angka miliar 2014/2015/2017, JP belum ada 2014, JKP baru 2021/2022, PMI dipisah 2025, beasiswa JKM 2023/2024, satuan 2025, ukuran JMO 2021/2022, dasar proporsi JMO, sajian ulang LPP berikutnya.
 
 ## Tried and ruled out
 - Export from the claude.ai artifact: the artifact frame refuses page-started downloads. The `downloads` capability was declared, but for the public link it resolved null and fell back to a copy pop-up, which the user did not want.
@@ -67,3 +68,6 @@ In the code: js/ui/lpp-tables.js, js/ui/detail.js, scripts/validate_data.py chec
 Asumsi paling lemah di JKK (2024 462.241 kasus, 2025 319.382 tenaga kerja); kalimat asumsi menyebutnya. Versi transaksi (5.663.964) tidak dipakai karena satuan transaksi lebih jauh dari kasus.
 
 In the code: js/format.js star(), tiles/table/chart/detail/export memakai star dan asumsi; scripts/validate_data.py KUNCI_TEKS; data/katalog.json catatan 6.
+Kalimat perbedaan hanya boleh menyatakan apa yang tertulis di LPP, otherwise jadi tafsiran: misalnya jangan menyimpulkan klaim JKK 2025 turun atau tidak, cukup sebut satuannya beda.
+
+In the code: js/ui/detail.js differences(), css/dialog.css .beda, scripts/validate_data.py, docs/ARSITEKTUR.md

@@ -2,6 +2,9 @@
   "indikator": "tenaga_kerja_terdaftar",
   "tanggal": "2016-12-31",
   "nilai": 41737990,
+  "perbedaan": [
+    "Sumber berbeda: LPP 2016 tidak mencetak jumlah terdaftar, jadi angka diambil dari kolom realisasi 2016 di LPP 2017. Tahun lain memakai LPP tahun itu sendiri."
+  ],
   "rincian": [
     {
       "nama": "Peserta aktif",

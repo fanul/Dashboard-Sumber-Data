@@ -2,6 +2,9 @@
   "indikator": "pengguna_jmo",
   "tanggal": "2023-12-31",
   "nilai": 21500000,
+  "perbedaan": [
+    "LPP 2023 menulis jumlah terdaftar dalam bentuk bulat (21,5 juta); LPP 2025 mencantumkan angka rinci (catatan data 5)."
+  ],
   "rincian": [
     {
       "nama": "Pengguna aktif tahun 2023",

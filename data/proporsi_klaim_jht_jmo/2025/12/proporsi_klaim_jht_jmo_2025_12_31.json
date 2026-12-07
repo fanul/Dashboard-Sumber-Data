@@ -2,6 +2,9 @@
   "indikator": "proporsi_klaim_jht_jmo",
   "tanggal": "2025-12-31",
   "nilai": null,
+  "perbedaan": [
+    "Dasar perhitungan berbeda: LPP 2025 memakai seluruh pengajuan klaim JHT (66,3%), sedangkan 2023 dan 2024 hanya klaim bersaldo di bawah Rp10 juta (catatan data 4)."
+  ],
   "proporsi": [
     {
       "nama": "Lewat JMO (dari seluruh klaim JHT)",

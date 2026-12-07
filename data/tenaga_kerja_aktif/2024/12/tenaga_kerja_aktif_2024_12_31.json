@@ -2,6 +2,9 @@
   "indikator": "tenaga_kerja_aktif",
   "tanggal": "2024-12-31",
   "nilai": 45224676,
+  "perbedaan": [
+    "Pekerja Migran Indonesia (PMI) masih termasuk dalam PU."
+  ],
   "rincian": [
     {
       "nama": "Penerima Upah (PU), termasuk PMI",

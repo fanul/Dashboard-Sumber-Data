@@ -2,6 +2,9 @@
   "indikator": "pengguna_jmo",
   "tanggal": "2022-12-31",
   "nilai": null,
+  "perbedaan": [
+    "Ukuran berbeda: LPP 2022 mencatat pengguna aktif baru, bukan pengguna terdaftar seperti 2023 sampai 2025 (catatan data 8)."
+  ],
   "rincian": [
     {
       "nama": "Pengguna aktif baru",

@@ -2,6 +2,9 @@
   "indikator": "tenaga_kerja_aktif",
   "tanggal": "2015-12-31",
   "nilai": 19275061,
+  "perbedaan": [
+    "Rincian hanya Penerima Upah (PU) dan Bukan Penerima Upah (BPU). Jasa Konstruksi baru dipisah mulai LPP 2017; sebelumnya masuk PU. Total tetap sebanding."
+  ],
   "rincian": [
     {
       "nama": "Penerima Upah (PU)",

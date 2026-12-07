@@ -2,6 +2,10 @@
   "indikator": "dana_kelolaan",
   "tanggal": "2014-12-31",
   "nilai": 186964000000000,
+  "perbedaan": [
+    "Belum ada program JP (JP mulai Juli 2015).",
+    "Ditulis LPP dalam miliar rupiah, sedangkan tahun lain dalam juta atau rupiah penuh, jadi angkanya lebih bulat."
+  ],
   "ditulis_dalam": "miliar",
   "rincian": [
     {

@@ -108,6 +108,22 @@ dialog::backdrop {
   border-top: 2px solid var(--ink);
 }
 
+.db .beda {
+  background: light-dark(var(--t),color-mix(in srgb,var(--a) 22%,#251d45));
+  border-radius: 16px;
+  padding: 2px 16px 10px;
+  margin: 14px 0;
+}
+
+.db .beda ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.db .beda li + li {
+  margin-top: 6px;
+}
+
 .db h4 {
   font-size: 15px;
   font-weight: 900;

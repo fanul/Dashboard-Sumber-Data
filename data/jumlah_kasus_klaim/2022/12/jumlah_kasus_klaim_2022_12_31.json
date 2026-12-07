@@ -2,6 +2,9 @@
   "indikator": "jumlah_kasus_klaim",
   "tanggal": "2022-12-31",
   "nilai": 3937699,
+  "perbedaan": [
+    "Komponen baru: kasus JKP mulai tercatat."
+  ],
   "rincian": [
     {
       "nama": "JKK",

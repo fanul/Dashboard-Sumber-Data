@@ -2,6 +2,10 @@
   "indikator": "jumlah_kasus_klaim",
   "tanggal": "2023-12-31",
   "nilai": 4492134,
+  "perbedaan": [
+    "LPP 2023 ikut menghitung beasiswa JKM (83.173) sebagai kasus JKM; tahun sebelumnya tidak. Beasiswa dikeluarkan dari total supaya setara (catatan data 11).",
+    "Total tercetak 3.936.838 tidak sama dengan jumlah rinciannya 4.575.307; dasbor menjumlah rincian (catatan data 3)."
+  ],
   "rincian": [
     {
       "nama": "JKK",

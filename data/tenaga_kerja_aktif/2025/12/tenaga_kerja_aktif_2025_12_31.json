@@ -2,6 +2,9 @@
   "indikator": "tenaga_kerja_aktif",
   "tanggal": "2025-12-31",
   "nilai": 48649425,
+  "perbedaan": [
+    "PMI dipisah dari PU menjadi komponen sendiri (701.850), jadi PU 2025 tidak sebanding langsung dengan PU 2023 dan 2024. Total tetap sebanding."
+  ],
   "rincian": [
     {
       "nama": "Penerima Upah (PU)",

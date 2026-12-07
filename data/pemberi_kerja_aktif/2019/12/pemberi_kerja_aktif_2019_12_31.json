@@ -2,6 +2,9 @@
   "indikator": "pemberi_kerja_aktif",
   "tanggal": "2019-12-31",
   "nilai": 681429,
+  "perbedaan": [
+    "LPP tahun ini menulis istilah \"perusahaan terdaftar\". Mulai LPP 2023 istilahnya pemberi kerja aktif, dan LPP 2023 mencatat angka 2022 yang sama (735.295) dengan istilah baru (catatan data 7)."
+  ],
   "sumber": "LPP 2019, halaman PDF 69",
   "keterangan": "Catatan data 7."
 }

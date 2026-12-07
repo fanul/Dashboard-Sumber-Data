@@ -2,6 +2,9 @@
   "indikator": "jumlah_kasus_klaim",
   "tanggal": "2024-12-31",
   "nilai": 4121625,
+  "perbedaan": [
+    "LPP 2024 ikut menghitung beasiswa JKM (97.430) sebagai kasus JKM dan mencetak total 4.219.055. Beasiswa dikeluarkan dari total supaya setara (catatan data 11)."
+  ],
   "rincian": [
     {
       "nama": "JKK",

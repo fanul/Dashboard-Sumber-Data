@@ -2,6 +2,10 @@
   "indikator": "pembayaran_manfaat",
   "tanggal": "2014-12-31",
   "nilai": 14001000000000,
+  "perbedaan": [
+    "Belum ada program JP (JP mulai Juli 2015), jadi rincian hanya JKK, JKM, dan JHT.",
+    "Ditulis LPP dalam miliar rupiah, sedangkan tahun lain dalam juta atau rupiah penuh, jadi angkanya lebih bulat."
+  ],
   "ditulis_dalam": "miliar",
   "rincian": [
     {

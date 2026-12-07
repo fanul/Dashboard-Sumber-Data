@@ -2,6 +2,10 @@
   "indikator": "jumlah_kasus_klaim",
   "tanggal": "2014-12-31",
   "nilai": 1051820,
+  "perbedaan": [
+    "LPP 2014 tidak mencetak total kasus; total dijumlah dari kasus per program (catatan data 10). Tahun 2020 sampai 2024 memakai total dari tabel klaim.",
+    "Belum ada program JP, jadi rincian hanya JKK, JKM, dan JHT."
+  ],
   "rincian": [
     {
       "nama": "JKK",

@@ -2,6 +2,9 @@
   "indikator": "proporsi_klaim_jht_jmo",
   "tanggal": "2024-12-31",
   "nilai": 61.4,
+  "perbedaan": [
+    "Dasar perhitungan: klaim JHT bersaldo di bawah Rp10 juta di semua kanal. LPP 2025 memakai dasar seluruh klaim JHT (catatan data 4)."
+  ],
   "proporsi": [
     {
       "nama": "Lewat JMO",

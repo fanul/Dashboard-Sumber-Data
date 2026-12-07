@@ -54,6 +54,11 @@ function looseParts(ind, cell, parts) {
   return `<h4>Rincian (ukuran berbeda, tidak dijumlah)</h4><table><tbody>${rows}</tbody></table>`;
 }
 
+/** Catatan bila definisi, satuan, komponen, atau sumber tahun ini beda dengan tahun lain. */
+const differences = (cell) => (cell.perbedaan
+  ? `<div class="beda"><h4>Beda dengan tahun lain</h4><ul>${cell.perbedaan.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`
+  : "");
+
 const sourceAndNote = (cell) =>
   `<h4>Sumber</h4><p>${esc(cell.sumber)}</p>` + (cell.keterangan ? `<h4>Keterangan</h4><p>${esc(cell.keterangan)}</p>` : "");
 
@@ -64,7 +69,7 @@ export function openValue(i, j) {
   const cell = ind.seri[j];
   let body;
   if (cell.nilai == null) {
-    body = emptyBody(cell, period);
+    body = emptyBody(cell, period) + differences(cell);
     const parts = cell.rincian || cell.proporsi;
     if (parts) body += looseParts(ind, cell, parts);
     body += lppTables(cell.tabel);
@@ -76,6 +81,7 @@ export function openValue(i, j) {
     const prevLabel = j > 0 ? state.model.periode[j - 1].label : "";
     if (cell.tidak_sebanding) body += `<p>${tag(`Tidak dibandingkan dengan ${prevLabel}`)} ${esc(cell.tidak_sebanding)}</p>`;
     else if (j > 0) body += deltaLine(ind, cell, ind.seri[j - 1], prevLabel);
+    body += differences(cell);
     if (cell.asumsi) body += `<p>${tag("* Asumsi")} ${esc(cell.asumsi)}</p>`;
     if (cell.info) body += `<p>${esc(cell.info)}</p>`;
     if (cell.rincian) body += breakdown(ind, cell.rincian);

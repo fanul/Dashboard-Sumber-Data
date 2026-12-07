@@ -2,6 +2,9 @@
   "indikator": "pembayaran_manfaat",
   "tanggal": "2015-12-31",
   "nilai": 17920000000000,
+  "perbedaan": [
+    "Ditulis LPP dalam miliar rupiah, sedangkan tahun lain dalam juta atau rupiah penuh, jadi angkanya lebih bulat."
+  ],
   "ditulis_dalam": "miliar",
   "rincian": [
     {

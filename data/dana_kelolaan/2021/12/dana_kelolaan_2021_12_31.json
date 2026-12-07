@@ -2,6 +2,9 @@
   "indikator": "dana_kelolaan",
   "tanggal": "2021-12-31",
   "nilai": 554213981000000,
+  "perbedaan": [
+    "Komponen baru: dana JKP mulai tercatat tahun ini."
+  ],
   "ditulis_dalam": "juta",
   "rincian": [
     {

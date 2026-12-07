@@ -1,0 +1,51 @@
+# Jaga kualitas data dan kode setiap kali repo berubah.
+# - Pull request: validasi data, manifest harus mutakhir, batas 200 baris per file.
+# - Push ke main: sama, tetapi manifest yang belum mutakhir dibuat ulang dan di-commit otomatis.
+name: Data dan kode
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  periksa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validasi katalog dan rekaman
+        run: python3 scripts/validate_data.py
+
+      - name: Batas 200 baris per file kode
+        run: python3 scripts/check_loc.py
+
+      - name: Manifest harus mutakhir (pull request)
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/build_manifest.py --check
+
+      - name: Bangun ulang manifest (main)
+        if: github.event_name != 'pull_request'
+        run: |
+          python3 scripts/build_manifest.py
+          if git diff --quiet -- data/manifest.json; then
+            echo "Manifest sudah mutakhir"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add data/manifest.json
+          git commit -m "Perbarui data/manifest.json"
+          git push

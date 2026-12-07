@@ -1,0 +1,111 @@
+# Arsitektur dasbor Sumber Data
+
+Dasbor statis (HTML, CSS, dan modul ES tanpa build) yang membaca angka dari file JSON di folder `data/`. Data dan tampilan terpisah, jadi angka baru cukup ditambahkan sebagai file baru lewat commit ke GitHub, tanpa menyentuh kode.
+
+## Prinsip
+
+1. **Data terpisah dari kode.** Semua angka, teks catatan, warna, dan kata kunci pencarian ada di `data/`. Kode tidak menyimpan angka.
+2. **Satu file, satu tanggung jawab.** Setiap modul JS dan file CSS mengurus satu bagian layar atau satu lapisan, dan tidak lebih dari 200 baris (dicek otomatis).
+3. **Lapisan satu arah.** `data` (ambil dan susun) → `state` (keadaan) → `ui` (tampilan). Komponen UI tidak memanggil `fetch`; hanya `js/data/repository.js` yang melakukannya.
+4. **Kontrak data dicek mesin.** Setiap perubahan data divalidasi di GitHub Actions sebelum dipakai.
+5. **Siap harian.** Satu file per tanggal posisi. Dasbor memakai tanggal terbaru tiap tahun, jadi file harian baru langsung tampil.
+6. **Tanpa ketergantungan.** Tidak ada npm, bundler, atau pustaka JS. Skrip memakai Python standar.
+
+## Struktur folder
+
+```
+index.html                 markup saja, memuat css/ dan js/main.js
+css/                       11 file: tokens, sidebar, picker, wheel, search, cards,
+                           chart, table, dialog, layout (breakpoint), motion
+js/
+  main.js                  titik masuk: muat data, pasang komponen, render
+  config.js                konstanta (folder data, warna donat, nama bulan)
+  format.js                format angka dan tanggal (fungsi murni)
+  state.js                 keadaan UI dan langganan perubahan
+  data/paths.js            konvensi path file data
+  data/repository.js       fetch katalog, manifest, dan rekaman
+  data/model.js            susun periode dan seri per indikator
+  search/engine.js         indeks TF-IDF kata dan trigram huruf
+  ui/*.js                  satu komponen per file
+data/
+  katalog.json             metadata indikator, periode, catatan data
+  manifest.json            daftar tanggal per indikator (dibuat skrip)
+  <indikator>/<tahun>/<bulan>/<indikator>_<tahun>_<bulan>_<hari>.json
+scripts/
+  datalib.py               konvensi folder, dipakai skrip lain
+  build_manifest.py        tulis atau cek manifest
+  validate_data.py         validasi katalog dan rekaman
+  add_record.py            tambah satu rekaman dari baris perintah
+  check_loc.py             batas 200 baris per file kode
+  build_index.py           bangun bank_data.sqlite dari PDF (lokal)
+.github/workflows/data.yml validasi, cek baris, manifest otomatis
+website/index.html         pengalih untuk tautan lama
+```
+
+## Alur data
+
+```mermaid
+flowchart LR
+  K[katalog.json] --> R[repository.js]
+  M[manifest.json] --> R
+  F["data/&lt;indikator&gt;/&lt;tahun&gt;/&lt;bulan&gt;/*.json"] --> R
+  R --> MD[model.js]
+  MD --> S[state.js]
+  S --> UI[ui/*.js]
+  UI -- "pilih indikator atau tahun" --> S
+```
+
+1. `repository.js` memuat `katalog.json` dan `manifest.json`.
+2. Untuk setiap indikator dan tahun, diambil tanggal terbaru di manifest, lalu file rekaman tanggal itu dimuat. Semua permintaan berjalan paralel dengan `cache: "no-cache"`, jadi browser selalu memeriksa versi terbaru.
+3. `model.js` membentuk satu periode per tahun, dari `periode.tahun_awal` sampai tahun data terakhir. Tahun yang belum punya file tetapi tercantum di `periode.tambahan` (misalnya 30/06/2026) tampil sebagai kolom kosong. Label periode adalah tahunnya bila tanggalnya 31 Desember, atau `dd/mm/yyyy` bila belum akhir tahun.
+4. `state.js` menyimpan model, indikator terpilih, dan periode terpilih. Komponen menggambar ulang saat keadaan berubah.
+
+## Kontrak data
+
+**Rekaman** (`data/<indikator>/<tahun>/<bulan>/<indikator>_<tahun>_<bulan>_<hari>.json`):
+
+| Kunci | Wajib | Isi |
+|---|---|---|
+| `indikator` | ya | sama dengan nama folder dan `id` di katalog |
+| `tanggal` | ya | `YYYY-MM-DD`, sama dengan nama file |
+| `nilai` | ya | angka dalam satuan dasar (rupiah penuh, orang, persen), atau `null` |
+| `sumber` | bila `nilai` angka | dokumen dan halaman PDF |
+| `keterangan` | bila `nilai` null | alasan tidak ada data, atau catatan tambahan |
+| `ditulis_dalam` | tidak | `juta` atau `miliar`, hanya untuk satuan rupiah |
+| `rincian` | tidak | daftar `{nama, nilai}` untuk donat dan tabel rincian |
+| `proporsi` | tidak | daftar `{nama, nilai}` dalam persen |
+| `info` | tidak | satu kalimat tambahan di pop up |
+
+**Katalog** (`data/katalog.json`): `judul`, `subjudul`, `periode` (`tahun_awal`, `tambahan`), `indikator` (`id`, `nama`, `satuan`, `deskripsi`, `ikon`, `warna.aksen`, `warna.latar`, `kata_kunci`), `catatan` (`kosong`, `daftar`), `sumber`, dan `jumlah_halaman_terindeks`.
+
+Aturan pengisian tetap sama: hanya angka dari dokumen di folder sumber data, yang tidak ada ditulis `null` dengan keterangan, dan setiap tahun memakai LPP tahun itu sendiri.
+
+## Menambah data harian
+
+```bash
+python3 scripts/add_record.py tenaga_kerja_aktif 2026-12-07 49012345 --sumber "Nama dokumen, halaman 3"
+python3 scripts/validate_data.py
+git add data && git commit -m "Data tenaga kerja aktif 7 Desember 2026" && git push
+```
+
+Bisa juga membuat file JSON langsung di GitHub (Add file). Bila manifest lupa diperbarui, workflow di `main` membuatnya ulang dan meng-commit sendiri. Indikator baru cukup ditambahkan ke `katalog.json` lalu diberi folder datanya.
+
+## Penjagaan otomatis
+
+Workflow `.github/workflows/data.yml` berjalan pada setiap push dan pull request:
+
+- `validate_data.py`: nama file sesuai pola, isi sesuai path, kunci dikenal, nilai kosong wajib berketerangan, nilai angka wajib bersumber.
+- `check_loc.py`: tidak ada file `.html`, `.css`, `.js`, `.py`, atau `.yml` lebih dari 200 baris.
+- `build_manifest.py --check` (pull request) atau tulis ulang dan commit (main).
+
+## Penerbitan
+
+- **GitHub Pages** (`main`, folder akar): https://fanul.github.io/Dashboard-Sumber-Data/. File `.nojekyll` membuat semua file disajikan apa adanya. Export CSV langsung mengunduh.
+- **Artifact claude.ai**: file yang sama diterbitkan sebagai artifact multi-file. Di sana unduhan dari halaman dibatasi, jadi Export CSV menampilkan kotak salin.
+- **Lokal**: modul ES dan `fetch` tidak jalan dari `file://`. Jalankan `python3 -m http.server` di akar repo lalu buka `http://localhost:8000`.
+
+## Keputusan dan pertimbangan
+
+- **Satu file per tanggal, bukan satu file besar.** Memudahkan pembaruan harian, riwayat git per angka, dan review. Biayanya sekitar 100 permintaan kecil saat halaman dibuka; masih ringan karena paralel dan di-cache. Bila jumlah file tumbuh besar, manifest bisa menunjuk file ringkasan per tahun tanpa mengubah komponen UI.
+- **Manifest, bukan daftar folder.** Hosting statis tidak bisa mendaftar isi folder, jadi manifest menjadi indeks yang dibuat otomatis.
+- **Tanpa build step.** Repo bisa disajikan langsung oleh GitHub Pages dan artifact, dan siapa pun bisa mengedit tanpa memasang alat.

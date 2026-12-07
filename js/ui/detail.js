@@ -22,7 +22,8 @@ function emptyBody(cell, period) {
       Angka posisi ${period.panjang} belum ada di dokumen mana pun di folder itu.</p>
       <p>${esc(period.keterangan || "Tambahkan laporannya ke folder agar angka ini bisa diisi.")}</p>`;
   }
-  const why = cell.keterangan || `LPP ${period.label} tidak memuat angka ini.`;
+  // Tanpa keterangan berarti belum ada file untuk indikator ini pada periode itu.
+  const why = cell.keterangan || `Belum ada laporan untuk posisi ${period.panjang}.`;
   return `<div class="big">Tidak ada data</div><p class="unit">${esc(why)}</p>`;
 }
 

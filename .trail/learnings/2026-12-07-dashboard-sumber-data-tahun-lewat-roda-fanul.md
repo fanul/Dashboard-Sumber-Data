@@ -3,7 +3,7 @@ title: "Dashboard Sumber Data: tahun lewat roda vertikal di kanan, export CSV bu
 author: Fanul
 date: 2026-12-07
 branch: main
-cost: { minutes: 18, tokens: 301700 }
+cost: { minutes: 30, tokens: 373125 }
 id: l-aaf3306e
 scope: repo
 status: active
@@ -29,6 +29,9 @@ touches:
 - Each number lives in its own file data/<indikator>/<tahun>/<bulan>/<indikator>_<tahun>_<bulan>_<hari>.json so daily updates are just new files; the page shows, per year, the latest date in data/manifest.json. Static hosting cannot list folders, so the manifest is the index, built by scripts/build_manifest.py and rebuilt by the GitHub Actions workflow on main.
 - No build step and no npm: index.html at the repo root loads css/*.css and js/main.js as ES modules, so GitHub Pages and the claude.ai artifact serve the same files. Every code file stays at or under 200 lines (scripts/check_loc.py, enforced in CI).
 - Only js/data/repository.js calls fetch; ui modules read from js/state.js.
+- The user worried the dashboard showed growth that is really a change of unit. LPP 2025 counts claims per program in mixed units (JKK and JKM per transaction, JHT per worker, JP and JKP per case) from a different report than LPP 2024 (cases, from the OJK report), so 2025 total claims (+34%) is not real growth. Same for JMO users 2022 and 2023 (active, new active, registered) and the JHT-via-JMO share 2025 (different denominator).
+- Such records carry a text field tidak_sebanding (the reason). Cards and popups then show no up or down change, and the bar is hatched with a line explaining it. Records whose components mix units carry catatan_rincian, shown under the donut.
+- Numbers themselves were kept as the LPP prints them; LPP 2025 also gives JKK per worker 319.382 (Tabel III.16) and JKM 95.374 workers who died, mentioned in the reason text.
 
 ## Tried and ruled out
 - Export from the claude.ai artifact: the artifact frame refuses page-started downloads. The `downloads` capability was declared, but for the public link it resolved null and fell back to a copy pop-up, which the user did not want.
@@ -47,3 +50,6 @@ In the code:
 - First load on Pages makes about 98 small requests and takes a few seconds; if data grows, point the manifest at a per-year summary file instead of changing the UI.
 
 In the code: data/katalog.json, data/manifest.json, js/data/model.js (buildPeriods), scripts/validate_data.py, scripts/add_record.py, .github/workflows/data.yml, docs/ARSITEKTUR.md
+- Before showing a year-on-year change, check that the LPP table title and unit match the previous year's; new LPPs change units without saying why.
+
+In the code: data/jumlah_kasus_klaim/2025/..., data/pengguna_jmo/2022 and 2023, data/proporsi_klaim_jht_jmo/2025, js/ui/tiles.js, js/ui/detail.js, js/ui/chart.js, js/ui/donut.js, scripts/validate_data.py

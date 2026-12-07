@@ -75,6 +75,8 @@ flowchart LR
 | `rincian` | tidak | daftar `{nama, nilai}` untuk donat dan tabel rincian |
 | `proporsi` | tidak | daftar `{nama, nilai}` dalam persen |
 | `info` | tidak | satu kalimat tambahan di pop up |
+| `catatan_rincian` | tidak | peringatan di bawah donat, misalnya bila komponen memakai satuan berbeda |
+| `tidak_sebanding` | tidak | alasan angka ini tidak boleh dibandingkan dengan periode sebelumnya; kartu dan pop up tidak menghitung naik atau turun, dan batangnya diberi arsir |
 
 **Katalog** (`data/katalog.json`): `judul`, `subjudul`, `periode` (`tahun_awal`, `tambahan`), `indikator` (`id`, `nama`, `satuan`, `deskripsi`, `ikon`, `warna.aksen`, `warna.latar`, `kata_kunci`), `catatan` (`kosong`, `daftar`), `sumber`, dan `jumlah_halaman_terindeks`.
 

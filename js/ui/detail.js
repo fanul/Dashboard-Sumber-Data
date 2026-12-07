@@ -7,7 +7,11 @@ import { partsOf } from "./donut.js";
 
 const tag = (text) => `<span class="tag">${esc(text)}</span>`;
 
+/** Satuan di akhir nama komponen, misalnya "JKK (transaksi)" menjadi "transaksi". */
+const partUnit = (ind, nama) => nama.match(/\((transaksi|tenaga kerja|kasus|orang)\)$/)?.[1] || unitWord(ind);
+
 function writtenAs(ind, cell) {
+  if (cell.catatan_rincian) return "satuan campuran, lihat rincian";
   if (!isRupiah(ind)) return esc(unitWord(ind));
   if (cell.ditulis_dalam === "miliar") return `Ditulis di LPP sebagai Rp${esc(nf(cell.nilai / 1e9))} miliar`;
   if (cell.ditulis_dalam === "juta") return `Ditulis di LPP sebagai Rp${esc(nf(cell.nilai / 1e6))} juta`;
@@ -54,7 +58,9 @@ export function openValue(i, j) {
   if (cell.nilai == null) body = emptyBody(cell, period);
   else {
     body = `<div class="big">${esc(full(ind, cell.nilai))}</div><p class="unit">${writtenAs(ind, cell)}</p>`;
-    if (j > 0) body += deltaLine(ind, cell, ind.seri[j - 1], state.model.periode[j - 1].label);
+    const prevLabel = j > 0 ? state.model.periode[j - 1].label : "";
+    if (cell.tidak_sebanding) body += `<p>${tag(`Tidak dibandingkan dengan ${prevLabel}`)} ${esc(cell.tidak_sebanding)}</p>`;
+    else if (j > 0) body += deltaLine(ind, cell, ind.seri[j - 1], prevLabel);
     if (cell.info) body += `<p>${esc(cell.info)}</p>`;
     if (cell.rincian) body += breakdown(ind, cell.rincian);
     body += sourceAndNote(cell);
@@ -77,10 +83,10 @@ export function openPart(k) {
   const pct = isPercent(ind) || !cell.rincian;
   const total = parts.reduce((a, x) => a + x.nilai, 0);
   const show = (v) => (pct ? `${nf(v, decimals(v))}%` : plain(ind, v));
-  let body = `<div class="big">${esc(show(part.nilai))}</div><p class="unit">${pct ? "dari seluruh pengajuan" : esc(unitWord(ind))}</p>`;
+  let body = `<div class="big">${esc(show(part.nilai))}</div><p class="unit">${pct ? "dari seluruh pengajuan" : esc(partUnit(ind, part.nama))}</p>`;
   if (!pct) body += `<p>${tag(`${nf((part.nilai / total) * 100, 2)}% dari total`)} ${esc(ind.nama)} ${label}: ${esc(plain(ind, total))}</p>`;
   const prevParts = dy > 0 ? partsOf(ind.seri[dy - 1]) || [] : [];
-  const prev = prevParts.find((x) => x.nama === part.nama);
+  const prev = cell.tidak_sebanding ? null : prevParts.find((x) => x.nama === part.nama);
   if (prev) {
     const dv = part.nilai - prev.nilai;
     const amount = pct ? `${nf(Math.abs(dv), 1)} poin` : plain(ind, Math.abs(dv)) + (prev.nilai ? ` (${nf(Math.abs((dv / prev.nilai) * 100), 2)}%)` : "");
@@ -89,7 +95,9 @@ export function openPart(k) {
   const rows = parts.map((x, m) => `<tr${m === k ? ' style="font-weight:900"' : ""}>
     <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${DONUT_COLORS[m % DONUT_COLORS.length]};margin-right:8px"></span>${esc(x.nama)}</td>
     <td>${esc(show(x.nilai))}</td><td>${nf((x.nilai / total) * 100, 1)}%</td></tr>`).join("");
-  body += `<h4>Semua komponen ${label}</h4><table><tbody>${rows}</tbody></table>` + sourceAndNote(cell);
+  body += `<h4>Semua komponen ${label}</h4><table><tbody>${rows}</tbody></table>`;
+  if (cell.catatan_rincian) body += `<p class="sm">${esc(cell.catatan_rincian)}</p>`;
+  body += sourceAndNote(cell);
   showDialog({
     icon: ind.ikon, accent: ind, body,
     title: part.nama,

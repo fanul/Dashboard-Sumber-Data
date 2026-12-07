@@ -11,6 +11,9 @@ function changeText(ind, dy, periods) {
     const why = cell.keterangan ? `LPP ${periods[dy].label} tidak memuat angka ini` : "Belum ada laporan";
     return `<span class="ch na">${esc(why)}</span>`;
   }
+  if (cell.tidak_sebanding && dy > 0) {
+    return `<span class="ch na">Ukuran beda dari ${periods[dy - 1].label}, tidak dibandingkan</span>`;
+  }
   if (!prev || prev.nilai == null) {
     return `<span class="ch na">Tidak ada pembanding ${dy ? periods[dy - 1].label : ""}</span>`;
   }

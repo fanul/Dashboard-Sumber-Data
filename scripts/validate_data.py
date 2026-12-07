@@ -15,7 +15,9 @@ IKON = {"users", "act", "bld", "wal", "clip", "grow", "ph", "pct"}
 HEX = re.compile(r"^#[0-9a-f]{6}$")
 KUNCI_IND = {"id", "nama", "satuan", "deskripsi", "ikon", "warna", "kata_kunci"}
 KUNCI_REKAMAN = {"indikator", "tanggal", "nilai", "ditulis_dalam", "rincian",
-                 "proporsi", "info", "sumber", "keterangan"}
+                 "proporsi", "catatan_rincian", "info", "sumber", "keterangan",
+                 "tidak_sebanding"}
+KUNCI_TEKS = ("catatan_rincian", "info", "sumber", "keterangan", "tidak_sebanding")
 
 
 def is_num(v):
@@ -77,6 +79,9 @@ def check_record(rel, rec, katalog, err):
     if "ditulis_dalam" in rec and (rec["ditulis_dalam"] not in {"juta", "miliar"}
                                    or katalog[ind_id]["satuan"] != "rupiah"):
         err(f"{rel}: ditulis_dalam hanya juta/miliar untuk satuan rupiah")
+    for key in KUNCI_TEKS:
+        if key in rec and (not isinstance(rec[key], str) or not rec[key].strip()):
+            err(f"{rel}: {key} harus teks yang tidak kosong")
     for key in ("rincian", "proporsi"):
         if key in rec:
             check_parts(rec[key], f"{rel}: {key}", err)

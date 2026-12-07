@@ -74,6 +74,10 @@
   transition: height .4s cubic-bezier(.16,1,.3,1);
 }
 
+.bar.beda {
+  background: repeating-linear-gradient(135deg, var(--bc) 0 6px, color-mix(in srgb, var(--bc) 45%, #fff) 6px 12px);
+}
+
 .bar.na {
   height: 16%;
   background: none;

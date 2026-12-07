@@ -58,6 +58,7 @@ export function renderDonut() {
     </svg>
     <ul class="leg">${legend(ind, cell, parts, total)}</ul>
   </div>
+  ${cell.catatan_rincian ? `<p class="sm" style="margin:8px 0 0"><b>${esc(cell.catatan_rincian)}</b></p>` : ""}
   <p class="sm" style="margin:8px 0 0">Klik irisan atau keterangan untuk melihat detailnya.</p>`;
 }
 

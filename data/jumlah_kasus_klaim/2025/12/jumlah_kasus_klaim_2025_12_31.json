@@ -24,6 +24,8 @@
       "nilai": 431086
     }
   ],
+  "catatan_rincian": "Komponen memakai satuan berbeda (transaksi, tenaga kerja, kasus), jadi persentase komposisi hanya gambaran kasar.",
   "sumber": "LPP 2025 (Audited), halaman PDF 134 sampai 138, Tabel III.17, III.19, III.20, III.21, III.22",
-  "keterangan": "LPP 2025 tidak mencetak total kasus, jadi angka ini dijumlah dari rincian per program (catatan data 6). Klaim JHT karena mengundurkan diri 2.244.751 kasus (57,52%)."
+  "keterangan": "LPP 2025 tidak mencetak total kasus, jadi angka ini dijumlah dari rincian per program (catatan data 6). Klaim JHT karena mengundurkan diri 2.244.751 kasus (57,52%).",
+  "tidak_sebanding": "LPP 2025 menghitung klaim dengan satuan berbeda per program (JKK dan JKM per transaksi, JHT per tenaga kerja, JP dan JKP per kasus) dari laporan Direktorat Pelayanan, sedangkan LPP 2024 mencatat kasus dari laporan ke OJK. Kenaikan dari 2024 sebagian besar karena perubahan satuan, bukan pertumbuhan klaim. Sebagai pembanding, LPP 2025 juga mencatat JKK per tenaga kerja 319.382 orang (Tabel III.16, halaman PDF 133) dan JKM 95.374 tenaga kerja meninggal dunia (halaman PDF 135)."
 }

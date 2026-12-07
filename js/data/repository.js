@@ -21,19 +21,26 @@ export function latestPerYear(dates) {
 
 /**
  * Muat katalog, manifest, dan rekaman terbaru setiap tahun per indikator.
+ * onProgress(selesai, total) dipanggil setiap satu file selesai; total baru
+ * diketahui setelah manifest terbaca, jadi panggilan pertama memakai total 0.
  * Hasil: { katalog, records } dengan records[id][tahun] = isi file JSON.
  */
-export async function loadAll() {
+export async function loadAll(onProgress = () => {}) {
+  onProgress(0, 0);
   const [katalog, manifest] = await Promise.all([getJson(katalogUrl()), getJson(manifestUrl())]);
-  const jobs = [];
-  const records = {};
+  const plan = [];
   for (const ind of katalog.indikator) {
-    records[ind.id] = {};
     const latest = latestPerYear(manifest.indikator[ind.id] || []);
-    for (const [year, tanggal] of Object.entries(latest)) {
-      jobs.push(getJson(recordUrl(ind.id, tanggal)).then((rec) => (records[ind.id][year] = rec)));
-    }
+    for (const [year, tanggal] of Object.entries(latest)) plan.push([ind.id, year, tanggal]);
   }
-  await Promise.all(jobs);
+  const total = plan.length + 2;
+  let done = 2;
+  onProgress(done, total);
+  const records = Object.fromEntries(katalog.indikator.map((ind) => [ind.id, {}]));
+  await Promise.all(plan.map(([id, year, tanggal]) =>
+    getJson(recordUrl(id, tanggal)).then((rec) => {
+      records[id][year] = rec;
+      onProgress(++done, total);
+    })));
   return { katalog, records };
 }

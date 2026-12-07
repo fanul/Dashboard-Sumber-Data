@@ -15,6 +15,7 @@ import { initSearch } from "./ui/search.js";
 import { renderSidebar, initSidebar } from "./ui/sidebar.js";
 import { initNotes } from "./ui/notes.js";
 import { initExport } from "./ui/export.js";
+import { showLoading, updateLoading } from "./ui/loading.js";
 
 function renderAll(_state, changed = ["cur", "dy"]) {
   setAccent(currentIndicator());
@@ -68,7 +69,8 @@ function showError(err) {
 
 async function start() {
   try {
-    const model = buildModel(await loadAll());
+    showLoading();
+    const model = buildModel(await loadAll(updateLoading));
     Object.assign(state, { model, cur: 0, dy: model.terakhir });
   } catch (err) {
     showError(err);

@@ -1,5 +1,5 @@
 // Delapan kartu angka untuk tahun terpilih, dengan perubahan dari tahun sebelumnya.
-import { esc, nf, short, isPercent } from "../format.js";
+import { esc, nf, short, star, isPercent } from "../format.js";
 import { state, update } from "../state.js";
 import { $ } from "./dom.js";
 import { iconSvg } from "./icons.js";
@@ -22,7 +22,7 @@ function changeText(ind, dy, periods) {
   const pct = isPercent(ind);
   const dv = pct ? cell.nilai - prev.nilai : (cell.nilai / prev.nilai - 1) * 100;
   const sign = dv >= 0 ? "+" : "";
-  return `<span class="ch${dv < 0 ? " dn" : ""}">${sign}${nf(dv, 1)}${pct ? " poin" : "%"} dari ${periods[dy - 1].label}</span>`;
+  return `<span class="ch${dv < 0 ? " dn" : ""}">${sign}${nf(dv, 1)}${pct ? " poin" : "%"} dari ${periods[dy - 1].label}${star(cell)}</span>`;
 }
 
 function tile(ind, i, { cur, dy, model }) {
@@ -31,7 +31,7 @@ function tile(ind, i, { cur, dy, model }) {
   return `<div class="tile${i === cur ? " on" : ""}" data-i="${i}" style="--a:${ind.aksen};--t:${ind.latar};--n:${i}">
     <div class="ico">${iconSvg(ind.ikon)}</div>
     <p class="lb">${esc(ind.nama)} ${label}</p>
-    <button class="num${cell.nilai == null ? " na" : ""}" data-i="${i}" data-j="${dy}" aria-haspopup="dialog">${esc(short(ind, cell.nilai))}</button>
+    <button class="num${cell.nilai == null ? " na" : ""}" data-i="${i}" data-j="${dy}" aria-haspopup="dialog">${esc(short(ind, cell.nilai) + star(cell))}</button>
     ${changeText(ind, dy, model.periode)}
   </div>`;
 }

@@ -77,6 +77,7 @@ flowchart LR
 | `tabel` | tidak | tabel LPP yang disajikan dalam dua ukuran, misalnya per tenaga kerja dan per transaksi: daftar `{judul, kolom, baris: [{nama, nilai: [angka per kolom]}], sumber}`; pop up menampilkannya berdampingan, baris bernama `Jumlah` dicetak tebal |
 | `info` | tidak | satu kalimat tambahan di pop up |
 | `catatan_rincian` | tidak | peringatan di bawah donat, misalnya bila komponen memakai satuan berbeda |
+| `asumsi` | tidak | angka utama yang disusun dengan asumsi; kartu, tabel, grafik, dan pop up memberi tanda `*`, kenaikan tetap dihitung, dan pop up menuliskan asumsinya |
 | `tidak_sebanding` | tidak | alasan angka ini tidak boleh dibandingkan dengan periode sebelumnya; kartu dan pop up tidak menghitung naik atau turun, dan batangnya diberi arsir |
 
 **Katalog** (`data/katalog.json`): `judul`, `subjudul`, `periode` (`tahun_awal`, `tambahan`), `indikator` (`id`, `nama`, `satuan`, `deskripsi`, `ikon`, `warna.aksen`, `warna.latar`, `kata_kunci`), `catatan` (`kosong`, `daftar`), `sumber`, dan `jumlah_halaman_terindeks`.

@@ -1,5 +1,5 @@
 // Grafik batang tahunan untuk indikator terpilih.
-import { esc, full, short, isPercent } from "../format.js";
+import { esc, full, short, star, isPercent } from "../format.js";
 import { state, currentIndicator } from "../state.js";
 import { $ } from "./dom.js";
 
@@ -13,10 +13,10 @@ function bar(ind, cell, j, top) {
 function column(ind, cell, j, top) {
   const p = state.model.periode[j];
   const value = (cell.nilai == null ? "tidak ada data" : full(ind, cell.nilai)) +
-    (cell.tidak_sebanding ? ", ukuran beda dari tahun sebelumnya" : "");
+    (cell.tidak_sebanding ? ", ukuran beda dari tahun sebelumnya" : "") + (cell.asumsi ? ", dengan asumsi" : "");
   return `<button class="col${j === state.dy ? " on" : ""}" data-i="${state.cur}" data-j="${j}" aria-haspopup="dialog"
     aria-label="${esc(ind.nama)} ${p.panjang}: ${esc(value)}">
-    <span class="bt">${esc(short(ind, cell.nilai))}</span>${bar(ind, cell, j, top)}<span class="yl">${p.pendek}</span>
+    <span class="bt">${esc(short(ind, cell.nilai) + star(cell))}</span>${bar(ind, cell, j, top)}<span class="yl">${p.pendek}</span>
   </button>`;
 }
 

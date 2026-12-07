@@ -15,9 +15,9 @@ IKON = {"users", "act", "bld", "wal", "clip", "grow", "ph", "pct"}
 HEX = re.compile(r"^#[0-9a-f]{6}$")
 KUNCI_IND = {"id", "nama", "satuan", "deskripsi", "ikon", "warna", "kata_kunci"}
 KUNCI_REKAMAN = {"indikator", "tanggal", "nilai", "ditulis_dalam", "rincian",
-                 "proporsi", "tabel", "catatan_rincian", "info", "sumber", "keterangan",
+                 "proporsi", "tabel", "asumsi", "catatan_rincian", "info", "sumber", "keterangan",
                  "tidak_sebanding"}
-KUNCI_TEKS = ("catatan_rincian", "info", "sumber", "keterangan", "tidak_sebanding")
+KUNCI_TEKS = ("asumsi", "catatan_rincian", "info", "sumber", "keterangan", "tidak_sebanding")
 
 
 def is_num(v):

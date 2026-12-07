@@ -20,7 +20,7 @@ export function buildCsv() {
   const rows = [["Indikator", "Satuan", ...periods.flatMap((p) => [p.label, `Sumber ${p.label}`])]];
   for (const ind of state.model.indikator) {
     const cells = ind.seri.slice(a, b + 1).flatMap((c) =>
-      c.nilai == null ? ["Tidak ada data", c.keterangan || ""] : [String(c.nilai).replace(".", ","), c.sumber]);
+      c.nilai == null ? ["Tidak ada data", c.keterangan || ""] : [String(c.nilai).replace(".", ","), c.asumsi ? `${c.sumber}. ${c.asumsi}` : c.sumber]);
     rows.push([ind.nama, ind.satuan, ...cells]);
   }
   return {

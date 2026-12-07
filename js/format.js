@@ -1,6 +1,9 @@
 // Format angka dan teks untuk tampilan. Fungsi murni, tanpa DOM.
 import { MONTHS } from "./config.js";
 
+/** Tanda * untuk angka yang memakai asumsi (lihat kunci `asumsi`). */
+export const star = (cell) => (cell.asumsi ? "*" : "");
+
 export const nf = (v, digits = 0) =>
   v.toLocaleString("id-ID", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 

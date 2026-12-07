@@ -1,7 +1,8 @@
 {
   "indikator": "jumlah_kasus_klaim",
   "tanggal": "2025-12-31",
-  "nilai": null,
+  "nilai": 4927557,
+  "asumsi": "LPP 2025 tidak mencetak total kasus klaim. Angka ini dijumlah dari rincian per program: JKK, JKM meninggal dunia, dan JHT memakai jumlah tenaga kerja, sedangkan JP dan JKP memakai jumlah kasus. Satu tenaga kerja diasumsikan sama dengan satu kasus agar kenaikan dari 2024 bisa dihitung. Beasiswa JKM tidak ikut, sama seperti 2023 dan 2024. Pada JKK asumsi ini paling lemah: 2024 mencatat 462.241 kasus, 2025 mencatat 319.382 tenaga kerja (catatan data 6).",
   "rincian": [
     {
       "nama": "JKK (tenaga kerja)",
@@ -24,6 +25,7 @@
       "nilai": 431086
     }
   ],
+  "catatan_rincian": "Satuan campuran: JKK, JKM, dan JHT dalam tenaga kerja, JP dan JKP dalam kasus.",
   "tabel": [
     {
       "judul": "JKK: per tenaga kerja dan per transaksi",
@@ -134,6 +136,5 @@
     }
   ],
   "info": "Klaim JHT karena mengundurkan diri 2.244.751 tenaga kerja (57,52% dari 3.902.875, Tabel III.20).",
-  "sumber": "LPP 2025 (Audited), halaman PDF 133 sampai 138, Tabel III.16 sampai III.22",
-  "keterangan": "LPP 2025 tidak lagi mencetak jumlah kasus di tabel SLA klaim (sumber total 2020 sampai 2024) dan mengganti satuan JKK menjadi tenaga kerja dan transaksi. Tidak satu pun setara dengan kasus JKK tahun sebelumnya, jadi total yang sebanding tidak bisa disusun (catatan data 6)."
+  "sumber": "LPP 2025 (Audited), halaman PDF 133 sampai 138, Tabel III.16 sampai III.22"
 }

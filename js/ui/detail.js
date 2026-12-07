@@ -1,6 +1,6 @@
 // Isi pop up detail: satu angka (indikator x periode) atau satu komponen donat.
 import { DONUT_COLORS } from "../config.js";
-import { esc, nf, full, plain, decimals, unitWord, isRupiah, isPercent, longDate } from "../format.js";
+import { esc, nf, full, star, plain, decimals, unitWord, isRupiah, isPercent, longDate } from "../format.js";
 import { state, currentIndicator } from "../state.js";
 import { showDialog } from "./dialog.js";
 import { partsOf } from "./donut.js";
@@ -72,10 +72,11 @@ export function openValue(i, j) {
     if (cell.sumber) body += `<h4>Sumber</h4><p>${esc(cell.sumber)}</p>`;
   }
   else {
-    body = `<div class="big">${esc(full(ind, cell.nilai))}</div><p class="unit">${writtenAs(ind, cell)}</p>`;
+    body = `<div class="big">${esc(full(ind, cell.nilai) + star(cell))}</div><p class="unit">${writtenAs(ind, cell)}</p>`;
     const prevLabel = j > 0 ? state.model.periode[j - 1].label : "";
     if (cell.tidak_sebanding) body += `<p>${tag(`Tidak dibandingkan dengan ${prevLabel}`)} ${esc(cell.tidak_sebanding)}</p>`;
     else if (j > 0) body += deltaLine(ind, cell, ind.seri[j - 1], prevLabel);
+    if (cell.asumsi) body += `<p>${tag("* Asumsi")} ${esc(cell.asumsi)}</p>`;
     if (cell.info) body += `<p>${esc(cell.info)}</p>`;
     if (cell.rincian) body += breakdown(ind, cell.rincian);
     body += lppTables(cell.tabel) + sourceAndNote(cell);

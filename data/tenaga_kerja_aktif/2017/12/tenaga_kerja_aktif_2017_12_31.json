@@ -1,0 +1,21 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2017-12-31",
+  "nilai": 26242032,
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU)",
+      "nilai": 16068453
+    },
+    {
+      "nama": "Jasa Konstruksi",
+      "nilai": 8459410
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 1714169
+    }
+  ],
+  "sumber": "LPP 2017, halaman PDF 89",
+  "keterangan": "Capaian 104,10% dari target RKAT 2017. Catatan data 2."
+}

@@ -1,0 +1,29 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2025-12-31",
+  "nilai": 68247045184528,
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 4428937896229
+    },
+    {
+      "nama": "JKM",
+      "nilai": 4349812750000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 57251860050618
+    },
+    {
+      "nama": "JP",
+      "nilai": 1204756406681
+    },
+    {
+      "nama": "JKP",
+      "nilai": 1011678081000
+    }
+  ],
+  "sumber": "LPP 2025 (Audited), halaman PDF 131, Tabel III.14",
+  "keterangan": "RKAT 2025: Rp67.632.992.480.382, capaian 100,91%. JKP 160,80% dari estimasi karena PP 6/2025 menaikkan manfaat uang tunai menjadi 60% upah selama 6 bulan."
+}

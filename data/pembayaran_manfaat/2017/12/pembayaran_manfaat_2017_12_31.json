@@ -1,0 +1,26 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2017-12-31",
+  "nilai": 21366813000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 971953000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 612140000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 19706697000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 76023000000
+    }
+  ],
+  "sumber": "LPP 2017, halaman PDF 100, Tabel III.17",
+  "keterangan": "Capaian 89,56% dari target."
+}

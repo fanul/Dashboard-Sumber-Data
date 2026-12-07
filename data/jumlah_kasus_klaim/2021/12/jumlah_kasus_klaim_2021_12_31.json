@@ -1,0 +1,24 @@
+{
+  "indikator": "jumlah_kasus_klaim",
+  "tanggal": "2021-12-31",
+  "nilai": 3038684,
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 234370
+    },
+    {
+      "nama": "JKM",
+      "nilai": 104769
+    },
+    {
+      "nama": "JHT",
+      "nilai": 2556757
+    },
+    {
+      "nama": "JP",
+      "nilai": 142788
+    }
+  ],
+  "sumber": "LPP 2021, halaman PDF 97"
+}

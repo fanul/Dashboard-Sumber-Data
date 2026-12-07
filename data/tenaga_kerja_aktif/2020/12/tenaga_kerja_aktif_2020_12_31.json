@@ -1,0 +1,21 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2020-12-31",
+  "nilai": 29980082,
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU)",
+      "nilai": 19963696
+    },
+    {
+      "nama": "Jasa Konstruksi",
+      "nilai": 7521392
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 2494994
+    }
+  ],
+  "sumber": "LPP 2020, halaman PDF 80",
+  "keterangan": "Capaian 101,63% dari target RKAT 2020. Catatan data 2."
+}

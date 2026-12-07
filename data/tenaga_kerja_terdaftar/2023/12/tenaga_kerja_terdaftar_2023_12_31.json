@@ -1,0 +1,17 @@
+{
+  "indikator": "tenaga_kerja_terdaftar",
+  "tanggal": "2023-12-31",
+  "nilai": 61077951,
+  "rincian": [
+    {
+      "nama": "Peserta aktif",
+      "nilai": 41560938
+    },
+    {
+      "nama": "Peserta nonaktif",
+      "nilai": 19517013
+    }
+  ],
+  "sumber": "LPP 2023, halaman PDF 95",
+  "keterangan": "Catatan data 1."
+}

@@ -1,0 +1,25 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2025-12-31",
+  "nilai": 48649425,
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU)",
+      "nilai": 26704881
+    },
+    {
+      "nama": "Pekerja Migran Indonesia (PMI)",
+      "nilai": 701850
+    },
+    {
+      "nama": "Jasa Konstruksi",
+      "nilai": 7047512
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 14195182
+    }
+  ],
+  "sumber": "LPP 2025 (Audited), halaman PDF 120 dan 121, Tabel III.2",
+  "keterangan": "Target RKAT 2025: 57.556.168 peserta, capaian 84,53%. BPU naik 43,4% dari 2024. Catatan data 2."
+}

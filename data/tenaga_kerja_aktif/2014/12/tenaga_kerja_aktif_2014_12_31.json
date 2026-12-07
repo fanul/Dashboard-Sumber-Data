@@ -1,0 +1,17 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2014-12-31",
+  "nilai": 16791397,
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU)",
+      "nilai": 16100961
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 690436
+    }
+  ],
+  "sumber": "LPP 2014, halaman PDF 48",
+  "keterangan": "LPP 2014 hanya membagi peserta aktif menjadi Penerima Upah dan Bukan Penerima Upah."
+}

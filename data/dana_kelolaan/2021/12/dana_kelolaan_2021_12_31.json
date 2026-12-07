@@ -1,0 +1,34 @@
+{
+  "indikator": "dana_kelolaan",
+  "tanggal": "2021-12-31",
+  "nilai": 554213981000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 45960741000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 14527941000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 372500227000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 101660391000000
+    },
+    {
+      "nama": "JKP",
+      "nilai": 7727403000000
+    },
+    {
+      "nama": "Dana BPJS",
+      "nilai": 11837278000000
+    }
+  ],
+  "sumber": "LPP 2021, halaman PDF 124, Tabel IV.12",
+  "keterangan": "Capaian 102,18% dari RKAT 2021."
+}

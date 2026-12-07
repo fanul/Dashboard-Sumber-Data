@@ -1,0 +1,17 @@
+{
+  "indikator": "pengguna_jmo",
+  "tanggal": "2024-12-31",
+  "nilai": 25300000,
+  "rincian": [
+    {
+      "nama": "Pengguna aktif tahun 2024",
+      "nilai": 15700000
+    },
+    {
+      "nama": "Terdaftar, tidak aktif",
+      "nilai": 9600000
+    }
+  ],
+  "sumber": "LPP 2024, halaman PDF 120",
+  "keterangan": "LPP menulis 25,3 juta terdaftar dan 15,7 juta pengguna aktif, naik 10,7% dari tahun sebelumnya (catatan data 5). Angka tidak aktif adalah selisih keduanya."
+}

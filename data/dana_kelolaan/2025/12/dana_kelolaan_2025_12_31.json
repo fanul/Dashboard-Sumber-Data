@@ -1,0 +1,33 @@
+{
+  "indikator": "dana_kelolaan",
+  "tanggal": "2025-12-31",
+  "nilai": 897850709876804,
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 76272715491531
+    },
+    {
+      "nama": "JKM",
+      "nilai": 19036516429612
+    },
+    {
+      "nama": "JHT",
+      "nilai": 542100158385692
+    },
+    {
+      "nama": "JP",
+      "nilai": 229497811290344
+    },
+    {
+      "nama": "JKP",
+      "nilai": 17153698052133
+    },
+    {
+      "nama": "Dana BPJS",
+      "nilai": 13789810227492
+    }
+  ],
+  "sumber": "LPP 2025 (Audited), halaman PDF 164, Tabel IV.12",
+  "keterangan": "Dana Jaminan Sosial (DJS) Rp884.060.899.649.312. Target RKAT 2025 Rp900.550.284.505.002, capaian 99,70%. Hasil investasi 2025 Rp59,70 triliun."
+}

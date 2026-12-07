@@ -1,0 +1,25 @@
+{
+  "indikator": "jumlah_kasus_klaim",
+  "tanggal": "2015-12-31",
+  "nilai": 1836167,
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 110285
+    },
+    {
+      "nama": "JKM",
+      "nilai": 36453
+    },
+    {
+      "nama": "JHT",
+      "nilai": 1689180
+    },
+    {
+      "nama": "JP",
+      "nilai": 249
+    }
+  ],
+  "sumber": "LPP 2015, halaman PDF 69 sampai 71",
+  "keterangan": "LPP 2015 tidak mencetak total kasus, jadi angka ini dijumlah dari kasus per program (catatan data 10)."
+}

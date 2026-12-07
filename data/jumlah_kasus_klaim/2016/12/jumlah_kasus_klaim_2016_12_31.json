@@ -1,0 +1,25 @@
+{
+  "indikator": "jumlah_kasus_klaim",
+  "tanggal": "2016-12-31",
+  "nilai": 2329424,
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 101367
+    },
+    {
+      "nama": "JKM",
+      "nilai": 21996
+    },
+    {
+      "nama": "JHT",
+      "nilai": 2190221
+    },
+    {
+      "nama": "JP",
+      "nilai": 15840
+    }
+  ],
+  "sumber": "LPP 2016, halaman PDF 98 sampai 101",
+  "keterangan": "LPP 2016 tidak mencetak total kasus, jadi angka ini dijumlah dari kasus per program (catatan data 10)."
+}

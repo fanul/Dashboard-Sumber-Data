@@ -1,0 +1,132 @@
+{
+  "versi_skema": 1,
+  "judul": "Sumber Data",
+  "subjudul": "Kepesertaan dan layanan jaminan dari LPP BPJS Ketenagakerjaan",
+  "periode": {
+    "tahun_awal": 2014,
+    "tambahan": [
+      {
+        "tanggal": "2026-06-30",
+        "keterangan": "Laporan posisi semester I 2026 belum ada di folder sumber data."
+      }
+    ]
+  },
+  "indikator": [
+    {
+      "id": "tenaga_kerja_terdaftar",
+      "nama": "Tenaga kerja terdaftar",
+      "satuan": "orang",
+      "deskripsi": "Peserta aktif dan nonaktif yang belum mengklaim saldo JHT.",
+      "ikon": "users",
+      "warna": {
+        "aksen": "#8b74e8",
+        "latar": "#ece6ff"
+      },
+      "kata_kunci": "peserta terdaftar total kepesertaan coverage tenaga kerja aktif nonaktif registered pekerja tk"
+    },
+    {
+      "id": "tenaga_kerja_aktif",
+      "nama": "Tenaga kerja aktif",
+      "satuan": "orang",
+      "deskripsi": "Peserta Penerima Upah, PMI, Jasa Konstruksi, dan Bukan Penerima Upah yang masih membayar iuran.",
+      "ikon": "act",
+      "warna": {
+        "aksen": "#ee6f92",
+        "latar": "#ffe3ea"
+      },
+      "kata_kunci": "peserta aktif tenaga kerja aktif pekerja aktif tk aktif penerima upah bukan penerima upah pu bpu jakon jasa konstruksi pmi pekerja migran"
+    },
+    {
+      "id": "pemberi_kerja_aktif",
+      "nama": "Pemberi kerja aktif",
+      "satuan": "perusahaan",
+      "deskripsi": "Perusahaan atau badan usaha aktif yang mendaftarkan pekerjanya.",
+      "ikon": "bld",
+      "warna": {
+        "aksen": "#eaa92a",
+        "latar": "#fff1cf"
+      },
+      "kata_kunci": "pemberi kerja perusahaan badan usaha employer pk aktif usaha mikro kecil menengah besar"
+    },
+    {
+      "id": "pembayaran_manfaat",
+      "nama": "Pembayaran manfaat (jaminan)",
+      "satuan": "rupiah",
+      "deskripsi": "Beban jaminan seluruh program dalam setahun.",
+      "ikon": "wal",
+      "warna": {
+        "aksen": "#5b8def",
+        "latar": "#e1ecff"
+      },
+      "kata_kunci": "pembayaran manfaat jaminan beban jaminan klaim dibayar benefit rupiah triliun jkk jkm jht jp jkp"
+    },
+    {
+      "id": "jumlah_kasus_klaim",
+      "nama": "Jumlah kasus klaim",
+      "satuan": "kasus",
+      "deskripsi": "Kasus pembayaran manfaat semua program dalam setahun.",
+      "ikon": "clip",
+      "warna": {
+        "aksen": "#3fb27a",
+        "latar": "#dcf5e6"
+      },
+      "kata_kunci": "jumlah kasus klaim pengajuan transaksi claim kecelakaan kematian hari tua pensiun kehilangan pekerjaan"
+    },
+    {
+      "id": "dana_kelolaan",
+      "nama": "Jumlah dana kelolaan",
+      "satuan": "rupiah",
+      "deskripsi": "Dana investasi DJS ditambah dana BPJS pada akhir tahun.",
+      "ikon": "grow",
+      "warna": {
+        "aksen": "#f0874a",
+        "latar": "#ffe6d6"
+      },
+      "kata_kunci": "dana kelolaan dana investasi aset investasi aum djs dana bpjs hasil investasi triliun"
+    },
+    {
+      "id": "pengguna_jmo",
+      "nama": "Pengguna aplikasi JMO",
+      "satuan": "orang",
+      "deskripsi": "Peserta yang terdaftar di aplikasi Jamsostek Mobile.",
+      "ikon": "ph",
+      "warna": {
+        "aksen": "#2fb0d6",
+        "latar": "#dbf3fb"
+      },
+      "kata_kunci": "pengguna aplikasi jmo jamsostek mobile user digital aplikasi"
+    },
+    {
+      "id": "proporsi_klaim_jht_jmo",
+      "nama": "Proporsi klaim JHT via JMO",
+      "satuan": "persen",
+      "deskripsi": "Bagian pengajuan klaim JHT yang masuk lewat JMO.",
+      "ikon": "pct",
+      "warna": {
+        "aksen": "#b56ee0",
+        "latar": "#f5e3ff"
+      },
+      "kata_kunci": "proporsi klaim jht via jmo lewat melalui aplikasi persentase porsi digital kanal online pengajuan klaim jht jmo"
+    }
+  ],
+  "catatan": {
+    "kosong": {
+      "judul": "Kenapa 30 Juni 2026 tidak ada data",
+      "teks": "Folder sumber data berisi LPP 2014 sampai 2025. Laporan posisi semester I 2026 belum ada, jadi kolom 30/06/2026 masih kosong. Begitu laporannya ditambahkan ke folder, angkanya bisa diisi. Tahun 2014 sampai 2022 yang kosong berarti LPP tahun itu tidak memuat angkanya."
+    },
+    "daftar": [
+      "Tenaga kerja terdaftar adalah peserta aktif ditambah nonaktif yang belum mengklaim saldo JHT.",
+      "Peserta aktif Jasa Konstruksi dihitung per proyek, sehingga satu orang bisa tercatat lebih dari sekali.",
+      "LPP 2023 Tabel III.14 mencetak total 3.936.838 kasus, padahal rinciannya berjumlah 4.575.307. Dasbor memakai jumlah rincian.",
+      "Proporsi klaim JHT via JMO 2023 dan 2024 dihitung terhadap klaim JHT bersaldo di bawah Rp10 juta di semua kanal; LPP 2025 menyebut porsi dari seluruh pengajuan klaim JHT.",
+      "Pengguna JMO 2023 dan 2024 ditulis LPP dalam bentuk bulat (21,5 juta dan 25,3 juta); LPP 2025 mencantumkan angka rinci.",
+      "LPP 2025 tidak mencetak total kasus klaim dan memakai satuan berbeda per program (transaksi, tenaga kerja, kasus). Total 2025 dijumlah dari JKK 989.402 transaksi, JKM 161.761 transaksi kematian (tanpa 108.603 transaksi beasiswa), JHT 3.902.875 tenaga kerja, JP 178.840 kasus, dan JKP 431.086 kasus.",
+      "LPP 2014 sampai 2022 menulis \"perusahaan terdaftar\" di teks. Tabel di LPP tahun berikutnya mencatat angka yang sama sebagai pemberi kerja aktif, misalnya 735.295 untuk 2022 di LPP 2023.",
+      "Pengguna JMO 2021 adalah pengguna aktif dan 2022 adalah pengguna aktif baru, sesuai tulisan LPP. Mulai 2023 LPP mencatat pengguna terdaftar, jadi lonjakan dari 2022 ke 2023 sebagian karena beda ukuran. JMO belum ada sebelum 2021.",
+      "Beberapa LPP menyajikan ulang angka tahun sebelumnya dengan nilai berbeda, misalnya pembayaran manfaat 2018 dan dana kelolaan 2022. Dasbor selalu memakai LPP tahun itu sendiri.",
+      "LPP 2014 sampai 2019 tidak mencetak total kasus klaim. Totalnya dijumlah dari kasus JKK, JKM, JHT, dan JP yang ditulis di bab layanan."
+    ]
+  },
+  "sumber": "Sumber: LPP 2014.pdf sampai LPP 2023.pdf, LPP 2024 - Laporan Pengelolaan Program tahun 2024.pdf, dan LPP 2025 (Audited).pdf di folder sumber data; halaman yang disebut adalah halaman PDF. Disusun 7 Desember 2026, bukan publikasi resmi BPJS Ketenagakerjaan.",
+  "jumlah_halaman_terindeks": "1.972"
+}

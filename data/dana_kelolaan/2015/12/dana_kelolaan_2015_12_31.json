@@ -1,0 +1,30 @@
+{
+  "indikator": "dana_kelolaan",
+  "tanggal": "2015-12-31",
+  "nilai": 206585000000000,
+  "ditulis_dalam": "miliar",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 13803000000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 4542000000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 178793000000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 2380000000000
+    },
+    {
+      "nama": "Dana BPJS",
+      "nilai": 7067000000000
+    }
+  ],
+  "sumber": "LPP 2015, halaman PDF 76, Tabel 4.13",
+  "keterangan": "Ditulis dalam miliar rupiah. Capaian 98,23% dari target."
+}

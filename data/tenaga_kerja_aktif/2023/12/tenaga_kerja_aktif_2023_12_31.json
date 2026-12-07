@@ -1,0 +1,21 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2023-12-31",
+  "nilai": 41560938,
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU)",
+      "nilai": 25004383
+    },
+    {
+      "nama": "Jasa Konstruksi",
+      "nilai": 7363800
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 9192755
+    }
+  ],
+  "sumber": "LPP 2023, halaman PDF 95",
+  "keterangan": "Capaian 94,63% dari target RKAT 2023. PMI termasuk dalam PU. Catatan data 2."
+}

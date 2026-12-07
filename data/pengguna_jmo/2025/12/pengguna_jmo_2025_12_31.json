@@ -1,0 +1,17 @@
+{
+  "indikator": "pengguna_jmo",
+  "tanggal": "2025-12-31",
+  "nilai": 33682397,
+  "rincian": [
+    {
+      "nama": "Pengguna aktif tahun 2025",
+      "nilai": 22334827
+    },
+    {
+      "nama": "Terdaftar, tidak aktif",
+      "nilai": 11347570
+    }
+  ],
+  "sumber": "LPP 2025 (Audited), halaman PDF 149, Tabel III.31",
+  "keterangan": "Tingkat kepuasan pengguna JMO 5,34 dari skala 6. Angka tidak aktif adalah selisih terdaftar dan aktif."
+}

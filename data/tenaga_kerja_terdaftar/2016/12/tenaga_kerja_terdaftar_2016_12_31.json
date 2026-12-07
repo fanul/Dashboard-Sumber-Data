@@ -1,0 +1,17 @@
+{
+  "indikator": "tenaga_kerja_terdaftar",
+  "tanggal": "2016-12-31",
+  "nilai": 41737990,
+  "rincian": [
+    {
+      "nama": "Peserta aktif",
+      "nilai": 22631094
+    },
+    {
+      "nama": "Peserta nonaktif",
+      "nilai": 19106896
+    }
+  ],
+  "sumber": "LPP 2017, halaman PDF 89, kolom realisasi 2016",
+  "keterangan": "LPP 2016 tidak mencetak jumlah terdaftar, jadi angka diambil dari kolom realisasi 2016 di LPP 2017. Catatan data 1."
+}

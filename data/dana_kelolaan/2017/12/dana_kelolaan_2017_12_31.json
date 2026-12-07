@@ -1,0 +1,30 @@
+{
+  "indikator": "dana_kelolaan",
+  "tanggal": "2017-12-31",
+  "nilai": 317119000000000,
+  "ditulis_dalam": "miliar",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 23784000000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 8211000000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 249050000000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 25286000000000
+    },
+    {
+      "nama": "Dana BPJS",
+      "nilai": 10787000000000
+    }
+  ],
+  "sumber": "LPP 2017, halaman PDF 118, Tabel IV.10",
+  "keterangan": "Ditulis dalam miliar rupiah; rincian berselisih Rp1 miliar karena pembulatan. Capaian 106,80% dari RKAT 2017."
+}

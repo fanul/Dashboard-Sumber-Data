@@ -1,0 +1,26 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2019-12-31",
+  "nilai": 29716412000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 1576697000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 862727000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 27080768000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 196220000000
+    }
+  ],
+  "sumber": "LPP 2019, halaman PDF 77, Tabel III.14",
+  "keterangan": "Capaian 96,28% dari estimasi."
+}

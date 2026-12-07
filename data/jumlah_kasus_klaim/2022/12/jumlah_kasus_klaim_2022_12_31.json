@@ -1,0 +1,28 @@
+{
+  "indikator": "jumlah_kasus_klaim",
+  "tanggal": "2022-12-31",
+  "nilai": 3937699,
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 297725
+    },
+    {
+      "nama": "JKM",
+      "nilai": 103349
+    },
+    {
+      "nama": "JHT",
+      "nilai": 3395961
+    },
+    {
+      "nama": "JP",
+      "nilai": 130870
+    },
+    {
+      "nama": "JKP",
+      "nilai": 9794
+    }
+  ],
+  "sumber": "LPP 2022, halaman PDF 114"
+}

@@ -1,0 +1,29 @@
+{
+  "indikator": "jumlah_kasus_klaim",
+  "tanggal": "2023-12-31",
+  "nilai": 4575307,
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 370747
+    },
+    {
+      "nama": "JKM",
+      "nilai": 152246
+    },
+    {
+      "nama": "JHT",
+      "nilai": 3619708
+    },
+    {
+      "nama": "JP",
+      "nilai": 195056
+    },
+    {
+      "nama": "JKP",
+      "nilai": 237550
+    }
+  ],
+  "sumber": "LPP 2023, halaman PDF 105, Tabel III.14",
+  "keterangan": "Total tercetak di tabel 3.936.838 tidak sama dengan jumlah rinciannya (catatan data 3). Klaim JHT karena mengundurkan diri 2.103.840 kasus (58,10%)."
+}

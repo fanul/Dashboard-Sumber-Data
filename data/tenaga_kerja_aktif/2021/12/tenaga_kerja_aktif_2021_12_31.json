@@ -1,0 +1,21 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2021-12-31",
+  "nilai": 30660901,
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU)",
+      "nilai": 20832255
+    },
+    {
+      "nama": "Jasa Konstruksi",
+      "nilai": 6276788
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 3551858
+    }
+  ],
+  "sumber": "LPP 2021, halaman PDF 90, Tabel III.2",
+  "keterangan": "Teks halaman 89 menulis 30.660.091, sedangkan Tabel III.2 dan jumlah rinciannya 30.660.901. Dasbor memakai angka tabel. Catatan data 2."
+}

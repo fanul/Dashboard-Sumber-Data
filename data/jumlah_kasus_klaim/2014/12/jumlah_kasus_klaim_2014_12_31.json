@@ -1,0 +1,21 @@
+{
+  "indikator": "jumlah_kasus_klaim",
+  "tanggal": "2014-12-31",
+  "nilai": 1051820,
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 105182
+    },
+    {
+      "nama": "JKM",
+      "nilai": 21098
+    },
+    {
+      "nama": "JHT",
+      "nilai": 925540
+    }
+  ],
+  "sumber": "LPP 2014, halaman PDF 55 sampai 57",
+  "keterangan": "LPP 2014 tidak mencetak total kasus, jadi angka ini dijumlah dari kasus per program (catatan data 10)."
+}

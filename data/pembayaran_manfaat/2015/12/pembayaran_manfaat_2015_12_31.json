@@ -1,0 +1,26 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2015-12-31",
+  "nilai": 17920000000000,
+  "ditulis_dalam": "miliar",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 661000000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 464000000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 16759000000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 36000000000
+    }
+  ],
+  "sumber": "LPP 2015, halaman PDF 65",
+  "keterangan": "Ditulis dalam miliar rupiah. Capaian 98,74% dari target."
+}

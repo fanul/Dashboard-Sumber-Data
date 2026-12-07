@@ -1,0 +1,21 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2022-12-31",
+  "nilai": 35864017,
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU)",
+      "nilai": 22839463
+    },
+    {
+      "nama": "Jasa Konstruksi",
+      "nilai": 7020533
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 6004021
+    }
+  ],
+  "sumber": "LPP 2022, halaman PDF 105",
+  "keterangan": "Capaian 94,55% dari target RKAT 2022. Catatan data 2."
+}

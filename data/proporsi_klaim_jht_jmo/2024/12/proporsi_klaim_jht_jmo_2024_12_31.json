@@ -1,0 +1,18 @@
+{
+  "indikator": "proporsi_klaim_jht_jmo",
+  "tanggal": "2024-12-31",
+  "nilai": 61.4,
+  "proporsi": [
+    {
+      "nama": "Lewat JMO",
+      "nilai": 61.4
+    },
+    {
+      "nama": "Kanal lain",
+      "nilai": 38.6
+    }
+  ],
+  "info": "1.225.843 klaim JHT diajukan lewat JMO.",
+  "sumber": "LPP 2024, halaman PDF 120",
+  "keterangan": "Dibandingkan pengajuan klaim JHT bersaldo di bawah Rp10 juta di semua kanal (catatan data 4). Klaim via JMO sempat turun 40,91% pada Oktober 2024 setelah pengetatan verifikasi wajah (halaman PDF 61)."
+}

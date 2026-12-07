@@ -1,0 +1,30 @@
+{
+  "indikator": "dana_kelolaan",
+  "tanggal": "2020-12-31",
+  "nilai": 487058868000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 40550539000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 14653163000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 340751086000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 79437126000000
+    },
+    {
+      "nama": "Dana BPJS",
+      "nilai": 11666954000000
+    }
+  ],
+  "sumber": "LPP 2020, halaman PDF 116, Tabel IV.10",
+  "keterangan": "Capaian 106,68% dari RKAT 2020."
+}

@@ -1,0 +1,29 @@
+{
+  "indikator": "jumlah_kasus_klaim",
+  "tanggal": "2024-12-31",
+  "nilai": 4219055,
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 462241
+    },
+    {
+      "nama": "JKM",
+      "nilai": 178381
+    },
+    {
+      "nama": "JHT",
+      "nilai": 3111301
+    },
+    {
+      "nama": "JP",
+      "nilai": 216538
+    },
+    {
+      "nama": "JKP",
+      "nilai": 250594
+    }
+  ],
+  "sumber": "LPP 2024, halaman PDF 108, Tabel III.14",
+  "keterangan": "Klaim JHT karena mengundurkan diri 1.817.086 kasus (58,40%)."
+}

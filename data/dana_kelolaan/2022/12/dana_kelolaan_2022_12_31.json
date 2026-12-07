@@ -1,0 +1,34 @@
+{
+  "indikator": "dana_kelolaan",
+  "tanggal": "2022-12-31",
+  "nilai": 627694599000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 52320917000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 15485388000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 410324268000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 128469819000000
+    },
+    {
+      "nama": "JKP",
+      "nilai": 9143863000000
+    },
+    {
+      "nama": "Dana BPJS",
+      "nilai": 11950345000000
+    }
+  ],
+  "sumber": "LPP 2022, halaman PDF 139, Tabel IV.12",
+  "keterangan": "Capaian 102,54% dari RKAT 2022. LPP 2023 menyajikan realisasi 2022 sebesar Rp627.727.180 juta (catatan data 9)."
+}

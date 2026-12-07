@@ -1,0 +1,30 @@
+{
+  "indikator": "dana_kelolaan",
+  "tanggal": "2019-12-31",
+  "nilai": 431987052000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 35598732000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 13046733000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 312561774000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 58916346000000
+    },
+    {
+      "nama": "Dana BPJS",
+      "nilai": 11863467000000
+    }
+  ],
+  "sumber": "LPP 2019, halaman PDF 97, Tabel IV.10",
+  "keterangan": "Capaian 97,47% dari RKAT 2019."
+}

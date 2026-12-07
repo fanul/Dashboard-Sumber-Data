@@ -1,0 +1,17 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2015-12-31",
+  "nilai": 19275061,
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU)",
+      "nilai": 18988996
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 286065
+    }
+  ],
+  "sumber": "LPP 2015, halaman PDF 60",
+  "keterangan": "LPP 2015 hanya membagi peserta aktif menjadi Penerima Upah dan Bukan Penerima Upah. Capaian 100,92% dari target RKAT 2015."
+}

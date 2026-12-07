@@ -1,0 +1,21 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2019-12-31",
+  "nilai": 34166257,
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU)",
+      "nilai": 20174472
+    },
+    {
+      "nama": "Jasa Konstruksi",
+      "nilai": 11279754
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 2712031
+    }
+  ],
+  "sumber": "LPP 2019, halaman PDF 69",
+  "keterangan": "Capaian 99,45% dari target RKAT 2019. Catatan data 2."
+}

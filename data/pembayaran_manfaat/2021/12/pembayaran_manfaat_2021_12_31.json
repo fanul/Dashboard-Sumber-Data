@@ -1,0 +1,26 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2021-12-31",
+  "nilai": 42778360000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 1790006000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 3164041000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 37088364000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 735949000000
+    }
+  ],
+  "sumber": "LPP 2021, halaman PDF 96, Tabel III.13",
+  "keterangan": "Capaian 122,62% dari RKAT 2021."
+}

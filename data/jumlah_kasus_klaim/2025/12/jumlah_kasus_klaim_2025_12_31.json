@@ -1,0 +1,29 @@
+{
+  "indikator": "jumlah_kasus_klaim",
+  "tanggal": "2025-12-31",
+  "nilai": 5663964,
+  "rincian": [
+    {
+      "nama": "JKK (transaksi)",
+      "nilai": 989402
+    },
+    {
+      "nama": "JKM kematian (transaksi)",
+      "nilai": 161761
+    },
+    {
+      "nama": "JHT (tenaga kerja)",
+      "nilai": 3902875
+    },
+    {
+      "nama": "JP (kasus)",
+      "nilai": 178840
+    },
+    {
+      "nama": "JKP (kasus)",
+      "nilai": 431086
+    }
+  ],
+  "sumber": "LPP 2025 (Audited), halaman PDF 134 sampai 138, Tabel III.17, III.19, III.20, III.21, III.22",
+  "keterangan": "LPP 2025 tidak mencetak total kasus, jadi angka ini dijumlah dari rincian per program (catatan data 6). Klaim JHT karena mengundurkan diri 2.244.751 kasus (57,52%)."
+}

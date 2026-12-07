@@ -1,0 +1,21 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2024-12-31",
+  "nilai": 45224676,
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU), termasuk PMI",
+      "nilai": 29308491
+    },
+    {
+      "nama": "Jasa Konstruksi",
+      "nilai": 6016847
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 9899338
+    }
+  ],
+  "sumber": "LPP 2024, halaman PDF 99 dan 100, Tabel III.2",
+  "keterangan": "Target RKAT 2024: 53.957.460 peserta, capaian 83,82%. Catatan data 2."
+}

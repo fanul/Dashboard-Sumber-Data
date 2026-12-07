@@ -1,0 +1,18 @@
+{
+  "indikator": "proporsi_klaim_jht_jmo",
+  "tanggal": "2023-12-31",
+  "nilai": 72,
+  "proporsi": [
+    {
+      "nama": "Lewat JMO",
+      "nilai": 72
+    },
+    {
+      "nama": "Kanal lain",
+      "nilai": 28
+    }
+  ],
+  "info": "1.411.112 klaim JHT diajukan lewat JMO.",
+  "sumber": "LPP 2023, halaman PDF 115",
+  "keterangan": "Dibandingkan pengajuan klaim JHT bersaldo di bawah Rp10 juta di semua kanal (catatan data 4)."
+}

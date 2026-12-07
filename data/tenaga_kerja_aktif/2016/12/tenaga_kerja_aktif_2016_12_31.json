@@ -1,0 +1,17 @@
+{
+  "indikator": "tenaga_kerja_aktif",
+  "tanggal": "2016-12-31",
+  "nilai": 22631094,
+  "rincian": [
+    {
+      "nama": "Penerima Upah (PU)",
+      "nilai": 21252022
+    },
+    {
+      "nama": "Bukan Penerima Upah (BPU)",
+      "nilai": 1379072
+    }
+  ],
+  "sumber": "LPP 2016, halaman PDF 90",
+  "keterangan": "Capaian 103,25% dari target RKAT 2016. LPP 2017 memecah angka 2016 menjadi PU 14.571.791, Jasa Konstruksi 6.680.231, dan BPU 1.379.072."
+}

@@ -1,0 +1,17 @@
+{
+  "indikator": "tenaga_kerja_terdaftar",
+  "tanggal": "2019-12-31",
+  "nilai": 54967458,
+  "rincian": [
+    {
+      "nama": "Peserta aktif",
+      "nilai": 34166257
+    },
+    {
+      "nama": "Peserta nonaktif",
+      "nilai": 20801201
+    }
+  ],
+  "sumber": "LPP 2019, halaman PDF 69",
+  "keterangan": "Catatan data 1."
+}

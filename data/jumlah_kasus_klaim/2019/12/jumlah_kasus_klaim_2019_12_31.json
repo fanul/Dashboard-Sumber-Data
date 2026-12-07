@@ -1,0 +1,25 @@
+{
+  "indikator": "jumlah_kasus_klaim",
+  "tanggal": "2019-12-31",
+  "nilai": 2469527,
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 182835
+    },
+    {
+      "nama": "JKM",
+      "nilai": 31324
+    },
+    {
+      "nama": "JHT",
+      "nilai": 2215621
+    },
+    {
+      "nama": "JP",
+      "nilai": 39747
+    }
+  ],
+  "sumber": "LPP 2019, halaman PDF 78 sampai 81",
+  "keterangan": "LPP 2019 tidak mencetak total kasus, jadi angka ini dijumlah dari kasus per program (catatan data 10)."
+}

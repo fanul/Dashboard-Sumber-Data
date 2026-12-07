@@ -1,0 +1,30 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2024-12-31",
+  "nilai": 57172223000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 3501476000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 3775412000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 47873052000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 1643420000000
+    },
+    {
+      "nama": "JKP",
+      "nilai": 378863000000
+    }
+  ],
+  "sumber": "LPP 2024, halaman PDF 107, Tabel III.13",
+  "keterangan": "Estimasi 2024: Rp62.468.689 juta, capaian 91,52%."
+}

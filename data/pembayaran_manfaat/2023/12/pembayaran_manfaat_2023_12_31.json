@@ -1,0 +1,30 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2023-12-31",
+  "nilai": 53513116000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 3041603000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 3210437000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 45634637000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 1259234000000
+    },
+    {
+      "nama": "JKP",
+      "nilai": 367205000000
+    }
+  ],
+  "sumber": "LPP 2023, halaman PDF 104; rincian dari LPP 2024 Tabel III.13 (realisasi 2023)",
+  "keterangan": "Capaian 105,15% dari estimasi 2023."
+}

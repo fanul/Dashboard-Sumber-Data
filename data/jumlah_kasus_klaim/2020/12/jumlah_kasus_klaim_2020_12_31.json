@@ -1,0 +1,24 @@
+{
+  "indikator": "jumlah_kasus_klaim",
+  "tanggal": "2020-12-31",
+  "nilai": 2904593,
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 221740
+    },
+    {
+      "nama": "JKM",
+      "nilai": 32094
+    },
+    {
+      "nama": "JHT",
+      "nilai": 2552942
+    },
+    {
+      "nama": "JP",
+      "nilai": 97817
+    }
+  ],
+  "sumber": "LPP 2020, halaman PDF 90"
+}

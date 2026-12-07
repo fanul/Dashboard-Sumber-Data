@@ -1,0 +1,22 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2014-12-31",
+  "nilai": 14001000000000,
+  "ditulis_dalam": "miliar",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 651000000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 455000000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 12894000000000
+    }
+  ],
+  "sumber": "LPP 2014, halaman PDF 53",
+  "keterangan": "Ditulis dalam miliar rupiah. Rincian berjumlah Rp14.000 miliar karena pembulatan. LPP 2014 belum memuat program JP."
+}

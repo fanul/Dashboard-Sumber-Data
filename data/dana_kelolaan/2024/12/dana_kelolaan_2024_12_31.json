@@ -1,0 +1,34 @@
+{
+  "indikator": "dana_kelolaan",
+  "tanggal": "2024-12-31",
+  "nilai": 791659673000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 67317203000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 17359999000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 489275090000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 189153105000000
+    },
+    {
+      "nama": "JKP",
+      "nilai": 14922135000000
+    },
+    {
+      "nama": "Dana BPJS",
+      "nilai": 13632141000000
+    }
+  ],
+  "sumber": "LPP 2024, halaman PDF 135, Tabel IV.12",
+  "keterangan": "Dana Jaminan Sosial (DJS) Rp778.027.532 juta. Target RKAT 2024 Rp812.665.711 juta, capaian 97,42%."
+}

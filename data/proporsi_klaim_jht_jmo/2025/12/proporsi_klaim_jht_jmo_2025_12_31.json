@@ -1,0 +1,18 @@
+{
+  "indikator": "proporsi_klaim_jht_jmo",
+  "tanggal": "2025-12-31",
+  "nilai": 66.3,
+  "proporsi": [
+    {
+      "nama": "Lewat JMO",
+      "nilai": 66.3
+    },
+    {
+      "nama": "Kanal lain",
+      "nilai": 33.7
+    }
+  ],
+  "info": "JMO juga menangani 50,9% pengajuan konfirmasi JP berkala.",
+  "sumber": "LPP 2025 (Audited), halaman PDF 149",
+  "keterangan": "LPP 2025 menyebut porsi dari seluruh pengajuan klaim JHT, tanpa batasan saldo dan tanpa jumlah klaimnya (catatan data 4)."
+}

@@ -1,0 +1,17 @@
+{
+  "indikator": "tenaga_kerja_terdaftar",
+  "tanggal": "2022-12-31",
+  "nilai": 55379720,
+  "rincian": [
+    {
+      "nama": "Peserta aktif",
+      "nilai": 35864017
+    },
+    {
+      "nama": "Peserta nonaktif",
+      "nilai": 19515703
+    }
+  ],
+  "sumber": "LPP 2022, halaman PDF 105",
+  "keterangan": "Catatan data 1."
+}

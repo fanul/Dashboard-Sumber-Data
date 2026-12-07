@@ -1,0 +1,34 @@
+{
+  "indikator": "dana_kelolaan",
+  "tanggal": "2023-12-31",
+  "nilai": 712300727000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 59710907000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 16508875000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 452196242000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 158781784000000
+    },
+    {
+      "nama": "JKP",
+      "nilai": 11774009000000
+    },
+    {
+      "nama": "Dana BPJS",
+      "nilai": 13328910000000
+    }
+  ],
+  "sumber": "LPP 2023, halaman PDF 129, Tabel IV.12",
+  "keterangan": "Dana Jaminan Sosial (DJS) Rp698.971.817 juta. Tumbuh 13,47% atau Rp84,57 triliun dari 2022."
+}

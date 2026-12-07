@@ -1,0 +1,26 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2016-12-31",
+  "nilai": 19561696000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 832775000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 594130000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 17973040000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 161751000000
+    }
+  ],
+  "sumber": "LPP 2016, halaman PDF 97, Tabel 3.16",
+  "keterangan": "Capaian 75,27% dari target RKAT 2016."
+}

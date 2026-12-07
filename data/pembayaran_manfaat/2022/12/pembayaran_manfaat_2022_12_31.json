@@ -1,0 +1,30 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2022-12-31",
+  "nilai": 49038383000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 2391237000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 2704951000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 43248261000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 649418000000
+    },
+    {
+      "nama": "JKP",
+      "nilai": 44516000000
+    }
+  ],
+  "sumber": "LPP 2022, halaman PDF 112, Tabel III.13",
+  "keterangan": "Capaian 95,83% dari RKAT 2022. JKP mulai dibayarkan tahun ini."
+}

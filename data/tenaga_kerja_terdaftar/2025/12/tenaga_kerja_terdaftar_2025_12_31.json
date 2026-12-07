@@ -1,0 +1,17 @@
+{
+  "indikator": "tenaga_kerja_terdaftar",
+  "tanggal": "2025-12-31",
+  "nilai": 69312125,
+  "rincian": [
+    {
+      "nama": "Peserta aktif",
+      "nilai": 48649425
+    },
+    {
+      "nama": "Peserta nonaktif",
+      "nilai": 20662700
+    }
+  ],
+  "sumber": "LPP 2025 (Audited), halaman PDF 120",
+  "keterangan": "Catatan data 1."
+}

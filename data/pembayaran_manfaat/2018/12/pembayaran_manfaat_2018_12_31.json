@@ -1,0 +1,26 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2018-12-31",
+  "nilai": 27604777000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 1226809000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 708023000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 25446766000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 223179000000
+    }
+  ],
+  "sumber": "LPP 2018, halaman PDF 109, Tabel III.21",
+  "keterangan": "Capaian 95,98% dari estimasi. LPP 2019 menyajikan realisasi 2018 sebesar Rp24.476.805 juta; dasbor memakai angka LPP 2018 (catatan data 9)."
+}

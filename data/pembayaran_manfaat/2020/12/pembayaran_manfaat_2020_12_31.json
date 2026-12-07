@@ -1,0 +1,26 @@
+{
+  "indikator": "pembayaran_manfaat",
+  "tanggal": "2020-12-31",
+  "nilai": 36445474000000,
+  "ditulis_dalam": "juta",
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 1556943000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 1346736000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 33101924000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 439871000000
+    }
+  ],
+  "sumber": "LPP 2020, halaman PDF 89, Tabel III.15",
+  "keterangan": "Capaian 106,03% dari estimasi."
+}

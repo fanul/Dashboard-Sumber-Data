@@ -2,6 +2,31 @@
   "indikator": "pemberi_kerja_aktif",
   "tanggal": "2023-12-31",
   "nilai": 901912,
-  "sumber": "LPP 2023, halaman PDF 95 dan 99",
+  "perbedaan": [
+    "Kategori baru \"Non ASN\" (220.441) muncul di tabel skala usaha, jadi porsi usaha mikro turun dari 81,16% (2022) menjadi 59,12%."
+  ],
+  "rincian": [
+    {
+      "nama": "Usaha besar",
+      "nilai": 50885
+    },
+    {
+      "nama": "Usaha menengah",
+      "nilai": 30200
+    },
+    {
+      "nama": "Usaha kecil",
+      "nilai": 67148
+    },
+    {
+      "nama": "Usaha mikro",
+      "nilai": 533238
+    },
+    {
+      "nama": "Non ASN",
+      "nilai": 220441
+    }
+  ],
+  "sumber": "LPP 2023, halaman PDF 95 dan 99; rincian skala usaha dari LPP 2023, Tabel III.7, halaman PDF 100",
   "keterangan": "Capaian 106,11% dari target RKAT 2023. Komposisi terbesar usaha mikro 59,12%, terkecil usaha menengah 3,35%."
 }

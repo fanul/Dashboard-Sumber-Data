@@ -2,5 +2,8 @@
   "indikator": "pengguna_jmo",
   "tanggal": "2018-12-31",
   "nilai": null,
+  "perbedaan": [
+    "Aplikasi BPJSTKU mobile (pendahulu JMO) mulai berjalan di Android dan iOS, tetapi LPP 2018 tidak mencatat jumlah penggunanya (halaman PDF 69)."
+  ],
   "keterangan": "LPP 2018 belum memuat aplikasi JMO. Peluncuran JMO tercatat di LPP 2021, halaman PDF 109."
 }

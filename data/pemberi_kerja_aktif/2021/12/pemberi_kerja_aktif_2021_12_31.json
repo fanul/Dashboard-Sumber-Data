@@ -3,8 +3,27 @@
   "tanggal": "2021-12-31",
   "nilai": 725829,
   "perbedaan": [
-    "LPP tahun ini menulis istilah \"perusahaan terdaftar\". Mulai LPP 2023 istilahnya pemberi kerja aktif, dan LPP 2023 mencatat angka 2022 yang sama (735.295) dengan istilah baru (catatan data 7)."
+    "Komposisi skala usaha bergeser tajam dari 2020: usaha besar 0,96% menjadi 6,86%, usaha mikro 65,13% menjadi 81,99%. LPP tidak menjelaskan perubahan pengelompokan ini.",
+    "Jumlah tabel skala usaha 725.356, selisih 473 dari total pemberi kerja aktif 725.829 (halaman PDF 93)."
   ],
-  "sumber": "LPP 2021, halaman PDF 89 dan 90",
-  "keterangan": "Catatan data 7."
+  "rincian": [
+    {
+      "nama": "Usaha besar",
+      "nilai": 49724
+    },
+    {
+      "nama": "Usaha menengah",
+      "nilai": 22643
+    },
+    {
+      "nama": "Usaha kecil",
+      "nilai": 58248
+    },
+    {
+      "nama": "Usaha mikro",
+      "nilai": 594741
+    }
+  ],
+  "catatan_rincian": "Jumlah rincian skala usaha (725.356) selisih 473 dari total pemberi kerja aktif di LPP 2021.",
+  "sumber": "LPP 2021, halaman PDF 89 dan 90; rincian skala usaha dari LPP 2021, Tabel III.7, halaman PDF 93"
 }

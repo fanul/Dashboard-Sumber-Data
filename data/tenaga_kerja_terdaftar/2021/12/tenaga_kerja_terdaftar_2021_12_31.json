@@ -2,6 +2,9 @@
   "indikator": "tenaga_kerja_terdaftar",
   "tanggal": "2021-12-31",
   "nilai": 50919500,
+  "perbedaan": [
+    "Teks LPP 2021 menulis peserta aktif 30.660.091, sedangkan Tabel III.2 dan jumlah rinciannya 30.660.901. Dasbor memakai angka tabel."
+  ],
   "rincian": [
     {
       "nama": "Peserta aktif",

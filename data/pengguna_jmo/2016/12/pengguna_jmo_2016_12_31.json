@@ -2,5 +2,8 @@
   "indikator": "pengguna_jmo",
   "tanggal": "2016-12-31",
   "nilai": null,
+  "perbedaan": [
+    "LPP 2016 menyebut pembangunan BPJSTK-Mobile Gen.II (halaman PDF 52) dan 1.103 keluhan aplikasi mobile (21,49% dari keluhan, halaman PDF 103), tanpa jumlah pengguna."
+  ],
   "keterangan": "LPP 2016 belum memuat aplikasi JMO. Peluncuran JMO tercatat di LPP 2021, halaman PDF 109."
 }

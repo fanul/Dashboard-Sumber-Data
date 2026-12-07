@@ -2,6 +2,32 @@
   "indikator": "pemberi_kerja_aktif",
   "tanggal": "2025-12-31",
   "nilai": 875641,
-  "sumber": "LPP 2025 (Audited), halaman PDF 121 dan 125, Tabel III.2",
+  "perbedaan": [
+    "LPP 2025 tidak mencantumkan target RKAT pemberi kerja (N/A).",
+    "LPP 2025 menyajikan ulang angka 2024 sebagai 889.050, sedangkan LPP 2024 mencatat 889.086 (halaman PDF 236). Dasbor memakai LPP 2024 sendiri."
+  ],
+  "rincian": [
+    {
+      "nama": "Usaha besar",
+      "nilai": 49924
+    },
+    {
+      "nama": "Usaha menengah",
+      "nilai": 36569
+    },
+    {
+      "nama": "Usaha kecil",
+      "nilai": 83251
+    },
+    {
+      "nama": "Usaha mikro",
+      "nilai": 496285
+    },
+    {
+      "nama": "Non ASN",
+      "nilai": 209612
+    }
+  ],
+  "sumber": "LPP 2025 (Audited), halaman PDF 121 dan 125, Tabel III.2; rincian skala usaha dari LPP 2025 (Audited), Tabel III.8, halaman PDF 126",
   "keterangan": "Komposisi terbesar usaha mikro 56,68%, terkecil usaha menengah 4,19%. LPP 2025 tidak mencantumkan target RKAT untuk indikator ini."
 }

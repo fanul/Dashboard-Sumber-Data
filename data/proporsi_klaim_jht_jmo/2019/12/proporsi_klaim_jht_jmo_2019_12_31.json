@@ -2,5 +2,8 @@
   "indikator": "proporsi_klaim_jht_jmo",
   "tanggal": "2019-12-31",
   "nilai": null,
+  "perbedaan": [
+    "Belum ada JMO. LPP 2019 menyebut pengembangan e-Klaim untuk JHT, JKK, JKM, dan JP, tanpa porsi klaim (halaman PDF 67)."
+  ],
   "keterangan": "LPP 2019 tidak memuat porsi klaim JHT yang diajukan lewat JMO."
 }

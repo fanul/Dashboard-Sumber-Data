@@ -2,5 +2,8 @@
   "indikator": "proporsi_klaim_jht_jmo",
   "tanggal": "2018-12-31",
   "nilai": null,
+  "perbedaan": [
+    "Belum ada JMO. Aplikasi BPJSTKU mobile mulai berjalan, tanpa porsi klaim (halaman PDF 69)."
+  ],
   "keterangan": "LPP 2018 tidak memuat porsi klaim JHT yang diajukan lewat JMO."
 }

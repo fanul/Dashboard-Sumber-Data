@@ -4,7 +4,8 @@
   "nilai": 66.3,
   "asumsi": "LPP 2025 menghitung porsi klaim JHT via JMO dari seluruh pengajuan klaim JHT, sedangkan 2023 dan 2024 hanya dari klaim bersaldo di bawah Rp10 juta. Kedua dasar diasumsikan setara agar kenaikan dari 2024 bisa dihitung (catatan data 4).",
   "perbedaan": [
-    "Dasar perhitungan berbeda: LPP 2025 memakai seluruh pengajuan klaim JHT, sedangkan 2023 dan 2024 hanya klaim bersaldo di bawah Rp10 juta. Angka bertanda * memakai asumsi kedua dasar setara (catatan data 4)."
+    "Dasar perhitungan berbeda: LPP 2025 memakai seluruh pengajuan klaim JHT, sedangkan 2023 dan 2024 hanya klaim bersaldo di bawah Rp10 juta. Angka bertanda * memakai asumsi kedua dasar setara (catatan data 4).",
+    "Batas saldo JHT yang bisa diklaim lewat kanal digital naik dari Rp10 juta menjadi Rp15 juta (halaman PDF 149)."
   ],
   "proporsi": [
     {

@@ -2,5 +2,23 @@
   "indikator": "pengguna_jmo",
   "tanggal": "2014-12-31",
   "nilai": null,
+  "perbedaan": [
+    "Belum ada JMO. Yang tercatat adalah pemanfaatan aplikasi pendahulunya, BPJSTK Mobile, per platform (59.413 jika dijumlah). Ukurannya beda dengan pengguna terdaftar JMO, jadi tidak dijadikan angka utama."
+  ],
+  "rincian": [
+    {
+      "nama": "BPJSTK Mobile Android",
+      "nilai": 51567
+    },
+    {
+      "nama": "BPJSTK Mobile Blackberry",
+      "nilai": 5098
+    },
+    {
+      "nama": "BPJSTK Mobile iOS",
+      "nilai": 2748
+    }
+  ],
+  "sumber": "LPP 2014, halaman PDF 36",
   "keterangan": "LPP 2014 belum memuat aplikasi JMO. Peluncuran JMO tercatat di LPP 2021, halaman PDF 109."
 }

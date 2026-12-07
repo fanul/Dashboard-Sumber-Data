@@ -2,6 +2,10 @@
   "indikator": "jumlah_kasus_klaim",
   "tanggal": "2020-12-31",
   "nilai": 2904593,
+  "perbedaan": [
+    "Sejak tahun ini total diambil dari tabel klaim LPP, tidak lagi dijumlah sendiri dari kasus per program.",
+    "Klaim bisa diajukan lewat LAPAK ASIK (Layanan Tanpa Kontak Fisik) sejak Maret 2020; kanal online dipakai untuk 80 persen pengajuan (halaman PDF 89)."
+  ],
   "rincian": [
     {
       "nama": "JKK",

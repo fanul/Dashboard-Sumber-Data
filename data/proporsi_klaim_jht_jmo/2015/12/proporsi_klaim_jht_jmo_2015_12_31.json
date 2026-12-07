@@ -2,5 +2,8 @@
   "indikator": "proporsi_klaim_jht_jmo",
   "tanggal": "2015-12-31",
   "nilai": null,
+  "perbedaan": [
+    "Belum ada JMO. e-Klaim (klaim JHT fast track) melayani 1.785 klaim, tanpa porsi terhadap seluruh klaim (halaman PDF 41)."
+  ],
   "keterangan": "LPP 2015 tidak memuat porsi klaim JHT yang diajukan lewat JMO."
 }

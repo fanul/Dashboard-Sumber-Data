@@ -2,5 +2,8 @@
   "indikator": "pengguna_jmo",
   "tanggal": "2019-12-31",
   "nilai": null,
+  "perbedaan": [
+    "LPP 2019 mencatat aplikasi BPJSTKU lewat 347.359 keluhan (70,96% dari keluhan), tanpa jumlah pengguna (halaman PDF 82)."
+  ],
   "keterangan": "LPP 2019 belum memuat aplikasi JMO. Peluncuran JMO tercatat di LPP 2021, halaman PDF 109."
 }

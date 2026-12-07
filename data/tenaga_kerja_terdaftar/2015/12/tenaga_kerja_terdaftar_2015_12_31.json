@@ -2,5 +2,8 @@
   "indikator": "tenaga_kerja_terdaftar",
   "tanggal": "2015-12-31",
   "nilai": null,
+  "perbedaan": [
+    "LPP 2015 hanya mencatat peserta aktif. Kata \"tenaga kerja terdaftar\" di LPP 2015 (276.142) adalah peserta yang mendaftar layanan rincian saldo JHT lewat email, bukan jumlah peserta terdaftar (halaman PDF 41)."
+  ],
   "keterangan": "LPP 2015 hanya mencatat peserta aktif, tanpa peserta nonaktif, jadi jumlah terdaftar tidak bisa disusun."
 }

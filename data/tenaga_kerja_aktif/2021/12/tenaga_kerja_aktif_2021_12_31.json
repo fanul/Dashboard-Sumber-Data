@@ -2,6 +2,9 @@
   "indikator": "tenaga_kerja_aktif",
   "tanggal": "2021-12-31",
   "nilai": 30660901,
+  "perbedaan": [
+    "Teks halaman PDF 89 menulis 30.660.091, sedangkan Tabel III.2 dan jumlah rinciannya 30.660.901. Dasbor memakai angka tabel."
+  ],
   "rincian": [
     {
       "nama": "Penerima Upah (PU)",

@@ -2,5 +2,8 @@
   "indikator": "proporsi_klaim_jht_jmo",
   "tanggal": "2017-12-31",
   "nilai": null,
+  "perbedaan": [
+    "Belum ada JMO. e-Klaim hanya tercatat lewat 1.120 keluhan, tanpa porsi klaim (halaman PDF 106)."
+  ],
   "keterangan": "LPP 2017 tidak memuat porsi klaim JHT yang diajukan lewat JMO."
 }

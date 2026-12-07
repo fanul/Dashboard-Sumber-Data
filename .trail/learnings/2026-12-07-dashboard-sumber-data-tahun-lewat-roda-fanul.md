@@ -3,7 +3,7 @@ title: "Dashboard Sumber Data: tahun lewat roda vertikal di kanan, export CSV bu
 author: Fanul
 date: 2026-12-07
 branch: main
-cost: { minutes: 41, tokens: 505550 }
+cost: { minutes: 47, tokens: 606427 }
 id: l-aaf3306e
 scope: repo
 status: active
@@ -38,6 +38,7 @@ touches:
 User (Izza) minta: kalau LPP menyajikan dua tabel untuk hal yang sama (misalnya JKK per tenaga kerja dan per transaksi), keduanya ditulis di detail. Because sebelumnya satu ukuran masuk rincian dan ukuran lain hanya disebut di kalimat info, sehingga pembaca tidak melihat komposisi ukuran kedua. Rekaman mendapat kunci opsional `tabel` yang dirender berdampingan, satu kolom per ukuran, baris `Jumlah` tebal, sumber per tabel.
 User (Izza) menilai "tidak ada data" untuk kasus klaim 2025 aneh, because angka per program ada di LPP. Jadi total 2025 diisi 4.927.557 (jumlah rincian: JKK, JKM meninggal, JHT per tenaga kerja; JP, JKP per kasus; tanpa beasiswa seperti 2023 dan 2024) dan diberi tanda *, dengan kunci rekaman baru `asumsi` yang menjelaskan bahwa satu tenaga kerja dianggap satu kasus. Kenaikan dari 2024 tetap dihitung (+19,55%), otherwise pembaca kehilangan tren. Ini pengecualian dari aturan apple to apple: angka dengan asumsi boleh, asal bertanda * dan asumsinya tertulis.
 User (Izza) minta pop up detail menunjukkan bila suatu tahun beda dengan tahun lain, dan penjelasannya tersimpan di folder data, because catatan umum di katalog tidak terlihat saat orang membuka satu angka. Rekaman mendapat kunci `perbedaan` (daftar kalimat), dirender sebagai kotak "Beda dengan tahun lain" tepat di bawah angka dan kenaikan. 43 rekaman diisi: istilah perusahaan terdaftar 2014 sampai 2022, angka miliar 2014/2015/2017, JP belum ada 2014, JKP baru 2021/2022, PMI dipisah 2025, beasiswa JKM 2023/2024, satuan 2025, ukuran JMO 2021/2022, dasar proporsi JMO, sajian ulang LPP berikutnya.
+User minta detail unik tiap tahun diungkap sampai 2014, termasuk tahun tanpa data, dan informasi LPP diaudit ulang. Semua angka utama dan rincian dicocokkan otomatis ke teks halaman sumber di bank_data.sqlite; yang tidak ketemu hanya angka hasil jumlah atau selisih yang memang disusun dasbor. Catatan data 7 diganti because LPP 2017 sampai 2025 sudah memakai "Pemberi Kerja/Badan Usaha Aktif" di tabel, bukan hanya mulai 2023. Rincian skala usaha pemberi kerja 2017 sampai 2025 dan pemanfaatan BPJSTK Mobile 2014/2015 ditambahkan, otherwise donat pemberi kerja kosong dan tahun JMO kosong tidak menjelaskan apa yang sebenarnya dicatat LPP.
 
 ## Tried and ruled out
 - Export from the claude.ai artifact: the artifact frame refuses page-started downloads. The `downloads` capability was declared, but for the public link it resolved null and fell back to a copy pop-up, which the user did not want.
@@ -71,3 +72,6 @@ In the code: js/format.js star(), tiles/table/chart/detail/export memakai star d
 Kalimat perbedaan hanya boleh menyatakan apa yang tertulis di LPP, otherwise jadi tafsiran: misalnya jangan menyimpulkan klaim JKK 2025 turun atau tidak, cukup sebut satuannya beda.
 
 In the code: js/ui/detail.js differences(), css/dialog.css .beda, scripts/validate_data.py, docs/ARSITEKTUR.md
+Saat membuat teks dengan angka berformat Indonesia, jangan replace(",", ".") pada kalimat utuh; itu mengubah koma kalimat menjadi titik. Format angkanya saja. Klaim seperti "pertama kali" harus dicek ke semua tahun di bank data dulu (komposisi skala usaha ternyata sudah ada sejak 2017).
+
+In the code: data/pemberi_kerja_aktif/*, data/pengguna_jmo/2014-2017, data/proporsi_klaim_jht_jmo/*, data/katalog.json catatan 7

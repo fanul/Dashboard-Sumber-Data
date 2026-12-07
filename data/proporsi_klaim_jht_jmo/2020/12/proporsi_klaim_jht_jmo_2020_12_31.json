@@ -2,5 +2,8 @@
   "indikator": "proporsi_klaim_jht_jmo",
   "tanggal": "2020-12-31",
   "nilai": null,
+  "perbedaan": [
+    "Belum ada JMO. Ukuran lain yang tercatat: kanal online LAPAK ASIK dipakai untuk 80 persen pengajuan klaim semua program, bukan porsi klaim JHT lewat aplikasi (halaman PDF 89)."
+  ],
   "keterangan": "LPP 2020 tidak memuat porsi klaim JHT yang diajukan lewat JMO."
 }

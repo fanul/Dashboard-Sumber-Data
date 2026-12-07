@@ -2,6 +2,9 @@
   "indikator": "tenaga_kerja_aktif",
   "tanggal": "2020-12-31",
   "nilai": 29980082,
+  "perbedaan": [
+    "Tahun pandemi Covid-19: LPP 2020 menurunkan target RKAT peserta aktif Penerima Upah 17,74% (halaman PDF 16) dan memberi relaksasi iuran kepada pemberi kerja yang terdampak (halaman PDF 88)."
+  ],
   "rincian": [
     {
       "nama": "Penerima Upah (PU)",

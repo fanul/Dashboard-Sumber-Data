@@ -2,5 +2,8 @@
   "indikator": "proporsi_klaim_jht_jmo",
   "tanggal": "2021-12-31",
   "nilai": null,
+  "perbedaan": [
+    "JMO sudah ada (10.102.300 pengguna aktif), tetapi LPP 2021 tidak mencatat porsi klaim JHT lewat JMO."
+  ],
   "keterangan": "LPP 2021 tidak memuat porsi klaim JHT yang diajukan lewat JMO."
 }

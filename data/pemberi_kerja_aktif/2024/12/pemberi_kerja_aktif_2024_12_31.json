@@ -2,6 +2,28 @@
   "indikator": "pemberi_kerja_aktif",
   "tanggal": "2024-12-31",
   "nilai": 889086,
-  "sumber": "LPP 2024, halaman PDF 100, Tabel III.2",
+  "rincian": [
+    {
+      "nama": "Usaha besar",
+      "nilai": 51589
+    },
+    {
+      "nama": "Usaha menengah",
+      "nilai": 33357
+    },
+    {
+      "nama": "Usaha kecil",
+      "nilai": 79721
+    },
+    {
+      "nama": "Usaha mikro",
+      "nilai": 502709
+    },
+    {
+      "nama": "Non ASN",
+      "nilai": 221710
+    }
+  ],
+  "sumber": "LPP 2024, halaman PDF 100, Tabel III.2; rincian skala usaha dari LPP 2024, Tabel III.7, halaman PDF 103",
   "keterangan": "Target RKAT 2024: 1.100.000 perusahaan, capaian 80,83%."
 }

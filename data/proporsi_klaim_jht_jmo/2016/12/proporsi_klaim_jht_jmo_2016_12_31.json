@@ -2,5 +2,8 @@
   "indikator": "proporsi_klaim_jht_jmo",
   "tanggal": "2016-12-31",
   "nilai": null,
+  "perbedaan": [
+    "Belum ada JMO. LPP 2016 menyebut peningkatan e-Klaim dan BPJSTK Kiosk, tanpa porsi klaim (halaman PDF 78)."
+  ],
   "keterangan": "LPP 2016 tidak memuat porsi klaim JHT yang diajukan lewat JMO."
 }

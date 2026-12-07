@@ -529,7 +529,7 @@ function rng(){let a=+ra.value,b=+rb.value;if(a>b){if(this===ra)rb.value=b=a;els
  for(const c of document.querySelectorAll("#tb th[data-j],#tb td[data-j]")){const j=+c.dataset.j;c.classList.toggle("hid",j<a||j>b)}
  document.getElementById("tbh").textContent=`Menampilkan ${a===b?YR[a]:(YR[a]+" sampai "+(b===12?"30/06/2026":YR[b]))}. Klik angka mana saja untuk membuka detailnya`;}
 ra.addEventListener("change",rng);rb.addEventListener("change",rng);rng.call(ra);
-let DL=null;try{window.claude?.use?.("downloads")?.then(d=>{DL=d}).catch(()=>{})}catch(e){}
+let DL=null,DLp=null;const getDL=()=>{if(!window.claude)return Promise.resolve(null);if(!DLp){try{DLp=Promise.resolve(window.claude?.use?.("downloads")).then(d=>DL=d||null,()=>null)}catch(e){DLp=Promise.resolve(null)}}return DLp};getDL();
 const SAT={org:"orang",pers:"perusahaan",rp:"rupiah",kasus:"kasus",pct:"persen"};
 const cq=v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function csv(){const a=+ra.value,b=+rb.value,js=[];for(let j=a;j<=b;j++)js.push(j);
@@ -543,8 +543,12 @@ function csvBox(f,msg){setC({a:"#8b74e8",t:"#ece6ff"});document.getElementById("
  db.querySelector("textarea").value=f.text.slice(1);
  db.querySelector("#cpy").addEventListener("click",()=>{navigator.clipboard.writeText(f.text.slice(1)).then(()=>{document.getElementById("cpm").textContent="Tersalin. Tempel ke Excel atau editor teks."},()=>{const t=db.querySelector("textarea");t.select();document.getElementById("cpm").textContent="Tekan Ctrl+C atau Cmd+C untuk menyalin."})});
  try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}}
-document.getElementById("xb").addEventListener("click",async()=>{const f=csv();
- if(DL){try{await DL.save({filename:f.name,data:f.text});return}catch(e){if(e&&e.code==="declined")return;csvBox(f,"File tidak bisa disimpan dari tampilan ini. Salin isinya di bawah.");return}}
+const xb=document.getElementById("xb");
+xb.addEventListener("click",async()=>{const f=csv();
+ if(window.claude){const d=DL||await getDL();
+  if(d){try{await d.save({filename:f.name,data:f.text});return}catch(e){const c=e&&e.code;if(c==="declined")return;
+   if(c==="rate_limited"){xb.lastChild.textContent="Tunggu sebentar, lalu klik lagi";setTimeout(()=>xb.lastChild.textContent="Export CSV",2500);return}
+   csvBox(f,"File tidak bisa disimpan dari tampilan ini ("+(c||"tidak diketahui")+"). Salin isinya di bawah, atau buka dasbor di browser komputer.");return}}}
  if(!window.claude){try{const u=URL.createObjectURL(new Blob([f.text],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return}catch(e){}}
  csvBox(f,"Unduhan tidak tersedia di tampilan ini. Salin isinya di bawah lalu tempel ke Excel.")});
 const ypb=document.getElementById("ypb"),ypp=document.getElementById("ypp"),ypq=document.getElementById("ypq"),wl=document.getElementById("wl"),wn=document.getElementById("wn");

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kepesertaan dan Layanan Jaminan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work dengan rasa ramah: dasbor kolega yang lembut, mengikuti contoh pengguna
+   IDEA aplikasi dasbor clay pastel: rangka lavender, sidebar ungu, kartu empuk berwarna permen
+   PICTURE grafik batang bulat per tahun dan donat komposisi per program untuk indikator terpilih
+   COLOUR lavender #e3daf9 rangka, ungu #9580e6 sidebar, kartu putih susu; delapan pastel untuk delapan indikator
+   TYPE Nunito 800 dan 900 untuk judul dan angka, Nunito 600 untuk teks
+   LAYOUT laptop: sidebar kiri; kanan banner, 8 kartu angka, grafik dan donat berdampingan, tabel, catatan; ponsel: menu indikator bergulir di atas, semua bertumpuk */
+:root{color-scheme:light;--bg:light-dark(#f3eeff,#140f26);--frame:light-dark(#ece5fd,#1d1636);--main:light-dark(#faf8ff,#231b40);--card:light-dark(#ffffff,#2c2350);--ink:light-dark(#2b2350,#f3efff);--mut:light-dark(#625a88,#bdb4e0);--line:light-dark(#ebe5f7,#3b3163);--side1:light-dark(#a693ee,#5d4bb5);--side2:light-dark(#8a76e2,#463694);--sh:light-dark(rgba(110,90,190,.14),rgba(0,0,0,.4));--hi:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08));--a:#8b74e8;--t:#ece6ff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding:clamp(8px,2vw,24px)}
+::selection{background:var(--a);color:#fff}
+button{font:inherit;color:inherit}
+.clay{background:var(--card);border-radius:24px;box-shadow:0 10px 24px var(--sh),inset 0 2px 0 var(--hi),inset 0 -4px 10px color-mix(in srgb,var(--sh) 50%,transparent)}
+.app{max-width:1320px;margin:0 auto;background:var(--frame);border-radius:34px;padding:clamp(10px,1.6vw,20px);display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(12px,1.6vw,20px);box-shadow:0 20px 50px var(--sh)}
+.side{position:fixed;z-index:30;top:12px;bottom:12px;left:12px;width:260px;transform:translateX(calc(-100% - 24px));visibility:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1),visibility .3s;overflow:auto;background:linear-gradient(180deg,var(--side1),var(--side2));border-radius:28px;padding:22px 14px;display:flex;flex-direction:column;gap:18px;color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -6px 14px rgba(60,40,140,.25)}
+.who{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.logo{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 8px 18px rgba(60,40,140,.3),inset 0 -4px 8px rgba(120,100,200,.2)}
+.who b{font-size:18px;font-weight:900;line-height:1.2}
+.who span{font-size:13px}
+.nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nav button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;min-height:44px;padding:9px 12px;border-radius:16px;cursor:pointer;color:#fff;font-weight:700;font-size:14.5px;line-height:1.2}
+.nav button:hover{background:rgba(255,255,255,.16)}
+.nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.nav button[aria-pressed=true]{background:#fff;color:#4a3a9a;box-shadow:0 6px 14px rgba(60,40,140,.28),inset 0 -3px 6px rgba(120,100,200,.18)}
+.nav svg{width:20px;height:20px;flex:none}
+.side.open{transform:none;visibility:visible}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(60,40,120,.28);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.open{opacity:1;pointer-events:auto}
+.xs{all:unset;cursor:pointer;align-self:flex-end;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2)}
+.xs:focus-visible{outline:3px solid #fff}
+.promo{margin-top:auto;background:#ffe1ea;color:#5b2340;border-radius:22px;padding:16px;text-align:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 8px 16px rgba(60,40,140,.2)}
+.promo b{display:block;font-size:15px;font-weight:900}
+.promo p{margin:4px 0 0;font-size:13px;line-height:1.4}
+.main{background:var(--main);border-radius:28px;padding:clamp(14px,2vw,26px);display:flex;flex-direction:column;gap:clamp(14px,1.6vw,20px)}
+.top{display:flex;gap:12px;align-items:center}
+.ham{all:unset;cursor:pointer;flex:none;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--card);color:#5a46c4;box-shadow:0 6px 14px var(--sh),inset 0 2px 0 var(--hi)}
+.ham:focus-visible{outline:3px solid #8b74e8;outline-offset:2px}
+.search{position:relative;flex:1;max-width:560px}
+.search svg.mg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mut);pointer-events:none}
+.search input{width:100%;font:inherit;font-size:16px;color:var(--ink);min-height:46px;padding:10px 16px 10px 44px;border:0;border-radius:99px;background:var(--card);box-shadow:0 6px 14px var(--sh),inset 0 2px 0 var(--hi);outline:none}
+.search input::placeholder{color:var(--mut)}
+.search input:focus-visible{box-shadow:0 0 0 3px #b9a9f6,0 6px 14px var(--sh)}
+.res{position:absolute;z-index:15;top:calc(100% + 8px);left:0;right:0;list-style:none;margin:0;padding:8px;background:var(--card);border-radius:20px;box-shadow:0 18px 40px rgba(60,40,140,.22),inset 0 2px 0 var(--hi);max-height:min(420px,70vh);overflow:auto}
+.res[hidden]{display:none}
+.res li{display:grid;grid-template-columns:36px minmax(0,1fr) 56px;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;cursor:pointer}
+.res li[aria-selected=true],.res li:hover{background:color-mix(in srgb,var(--k) 14%,var(--card))}
+.res .ico{width:36px;height:36px;border-radius:11px}
+.res .ico svg{width:18px;height:18px}
+.res b{display:block;font-size:15px;font-weight:800;line-height:1.2}
+.res small{font-size:12.5px;color:var(--mut)}
+.res .sc{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.res .sc i{display:block;height:100%;background:var(--k);border-radius:99px}
+.res .none{display:block;padding:12px;color:var(--mut);cursor:default}
+.res .gh{display:block;padding:4px 10px 6px;font-size:12.5px;font-weight:800;color:var(--mut);cursor:default}
+.res .gh:hover{background:none}
+.flash{animation:fl 1.2s cubic-bezier(.16,1,.3,1)}
+@keyframes fl{0%{box-shadow:0 0 0 6px color-mix(in srgb,var(--a) 55%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.head h1{font-size:clamp(24px,2.6vw,32px);font-weight:900;margin:0;letter-spacing:-.01em;line-height:1.1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips span{font-size:13px;font-weight:800;padding:7px 13px;border-radius:99px;white-space:nowrap;background:var(--card);box-shadow:0 4px 10px var(--sh),inset 0 2px 0 var(--hi)}
+.chips span.off{color:var(--mut);background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.hero{background:linear-gradient(120deg,light-dark(#efe9ff,#3a2d6e),light-dark(#e2d8fd,#4a3a8a));border-radius:26px;padding:clamp(18px,2.6vw,30px);display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:center;box-shadow:0 10px 24px var(--sh),inset 0 2px 0 var(--hi)}
+.hero h2{font-size:clamp(24px,2.8vw,34px);font-weight:900;line-height:1.1;margin:0;text-wrap:balance;max-width:26ch}
+.hero p{margin:10px 0 16px;color:var(--mut);max-width:62ch}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:99px;background:linear-gradient(180deg,#9a85ec,#6f59d4);color:#fff;font-weight:800;box-shadow:0 8px 16px rgba(110,90,200,.35),inset 0 2px 0 rgba(255,255,255,.4)}
+.btn:hover{filter:brightness(1.06)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.hero svg.art{width:100%;height:auto;max-height:170px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,16px)}
+.tile{border-radius:22px;padding:16px;cursor:pointer;background:light-dark(var(--t),color-mix(in srgb,var(--a) 24%,#251d45));box-shadow:0 8px 18px var(--sh),inset 0 2px 0 var(--hi),inset 0 -4px 10px color-mix(in srgb,var(--a) 16%,transparent);border:2px solid transparent;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.tile:hover{transform:translateY(-2px)}
+.tile.on{border-color:var(--a)}
+.ico{width:42px;height:42px;border-radius:13px;background:var(--a);display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 6px 12px color-mix(in srgb,var(--a) 45%,transparent),inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 6px rgba(0,0,0,.12)}
+.ico svg{width:22px;height:22px}
+.tile .lb{margin:12px 0 2px;font-size:14px;color:var(--mut);font-weight:700;line-height:1.25}
+.num{all:unset;cursor:pointer;font-size:clamp(22px,2.2vw,28px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;border-bottom:2px dotted color-mix(in srgb,var(--a) 70%,transparent)}
+.num:hover{color:var(--a)}
+.num:focus-visible{outline:3px solid var(--a);outline-offset:3px;border-radius:4px}
+.tile .ch{display:block;margin-top:4px;font-size:13px;font-weight:800;color:light-dark(#257a4c,#7fe0a8)}
+.tile .ch.dn{color:light-dark(#b23a56,#ff9bb2)}
+.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(12px,1.6vw,20px)}
+.panel{padding:clamp(16px,2vw,22px);display:flex;flex-direction:column;gap:12px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ph h3{margin:0;font-size:17px;font-weight:900}
+.seg{display:inline-flex;background:var(--frame);border-radius:99px;padding:4px;box-shadow:inset 0 2px 5px var(--sh)}
+.seg button{all:unset;cursor:pointer;min-height:36px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:800;color:var(--mut);display:grid;place-items:center}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 3px 8px var(--sh)}
+.seg button:focus-visible{outline:3px solid var(--a)}
+.sub{margin:0;color:var(--mut);font-size:14px}
+.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.8vw,22px);height:250px;align-items:end;padding-top:8px;border-bottom:2px solid var(--line)}
+.col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
+.bar{width:min(58px,100%);border-radius:18px 18px 8px 8px;background:linear-gradient(180deg,color-mix(in srgb,var(--bc) 65%,#fff),var(--bc));box-shadow:0 8px 14px color-mix(in srgb,var(--bc) 35%,transparent),inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 8px rgba(0,0,0,.08);transition:height .4s cubic-bezier(.16,1,.3,1)}
+.bar.na{height:34%;background:none;box-shadow:none;border:2px dashed light-dark(#d4cbee,#4a3f78)}
+.bv{all:unset;cursor:pointer;font-weight:900;font-size:clamp(14px,1.6vw,18px);white-space:nowrap;border-bottom:2px dotted var(--a);font-variant-numeric:tabular-nums}
+.bv.na{font-weight:700;font-size:13px;color:var(--mut);border-bottom-color:var(--line);white-space:normal;text-align:center}
+.bv:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+.xl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.8vw,22px);text-align:center;font-size:13px;font-weight:800;color:var(--mut)}
+.dn-wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center}
+.dn-wrap svg{width:150px;height:150px;flex:none}
+.leg{flex:1 1 190px}
+.dn-wrap circle.sg{cursor:pointer;transition:stroke-width .2s}
+.dn-wrap circle.sg:hover,.dn-wrap circle.sg:focus-visible{stroke-width:30;outline:none}
+.leg button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 6px;border-radius:10px}
+.leg button:hover{background:var(--frame)}
+.leg button:focus-visible{outline:3px solid var(--a)}
+.leg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.leg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
+.leg i{width:12px;height:12px;border-radius:50%}
+.leg button span:last-child{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{color:var(--mut);font-size:14px;padding:18px;border-radius:18px;background:var(--frame);text-align:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:700px;font-size:15px}
+th,td{padding:11px 10px;border-bottom:2px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left;min-width:200px}
+thead th{font-weight:900;font-size:14px;color:var(--mut);white-space:nowrap}
+td:first-child b{display:inline-flex;gap:8px;align-items:center;font-weight:800}
+td:first-child b::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--a);flex:none}
+.cell{all:unset;cursor:pointer;font-weight:900;white-space:nowrap;border-bottom:2px dotted var(--a);font-variant-numeric:tabular-nums}
+.cell.na{font-weight:600;color:var(--mut);border-bottom-color:var(--line)}
+.cell:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+.sm{font-size:13px;color:var(--mut)}
+.note{background:linear-gradient(120deg,light-dark(#c4b4f7,#4b3a91),light-dark(#ae9bee,#3a2d78));color:light-dark(#21184a,#fff);border-radius:24px;padding:clamp(16px,2.2vw,24px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 32px;box-shadow:0 10px 24px var(--sh),inset 0 2px 0 rgba(255,255,255,.35)}
+.note h3{margin:0 0 6px;font-size:17px;font-weight:900}
+.note p,.note ol{margin:0;font-size:14px}
+.note ol{padding-left:20px}
+.note li{margin-bottom:6px}
+dialog{border:0;border-radius:28px;padding:0;width:min(600px,calc(100vw - 24px));max-height:calc(100svh - 40px);background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(60,40,140,.35),inset 0 2px 0 var(--hi)}
+dialog::backdrop{background:rgba(60,40,120,.35)}
+.dh{background:light-dark(var(--t),color-mix(in srgb,var(--a) 30%,#251d45));padding:18px 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.dh h2{font-size:22px;font-weight:900;margin:0;line-height:1.15}
+.dh p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.x{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 4px 10px var(--sh),inset 0 2px 0 var(--hi)}
+.x:focus-visible{outline:3px solid var(--a)}
+.x svg{width:18px;height:18px}
+.db{padding:18px 22px 24px;overflow:auto}
+.big{font-size:clamp(28px,6vw,40px);font-weight:900;line-height:1.1;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.unit{color:var(--mut);margin:2px 0 14px}
+.tag{display:inline-block;background:light-dark(var(--t),color-mix(in srgb,var(--a) 30%,#251d45));border-radius:10px;padding:3px 10px;font-size:14px;font-weight:800}
+.db table{min-width:0;font-size:15px}
+.db td{padding:8px 4px}
+.db tr.tot td{font-weight:900;border-top:2px solid var(--ink)}
+.db h4{font-size:15px;font-weight:900;margin:18px 0 6px}
+.db p{margin:6px 0}
+@media(max-width:980px){.row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,1fr)}.hero svg.art{display:none}.note{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.tile{padding:13px}.num{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.bar,.tile,.side,.scrim,.dn-wrap circle.sg{transition:none}.flash{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side" aria-label="Menu" aria-hidden="true">
+    <button class="xs" id="xs" aria-label="Tutup menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="who">
+      <div class="logo"><svg width="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6a5f5"/><stop offset="1" stop-color="#7d68dc"/></linearGradient></defs><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="url(#lg)"/><path d="M24 4l16 6v12c0 10-7 18-16 22z" fill="#000" opacity=".08"/><path d="M17 24l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><b>Bank data LPP</b><br><span>BPJS Ketenagakerjaan</span></div>
+    </div>
+    <ul class="nav" id="nav"></ul>
+    <div class="promo"><b>1.972 halaman</b><p>LPP 2014 sampai 2025 sudah terindeks di bank_data.sqlite</p></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <div class="top">
+      <button class="ham" id="ham" aria-label="Buka menu" aria-controls="side" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <div class="search" role="search">
+        <svg class="mg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="search" autocomplete="off" placeholder="Cari indikator, misalnya dana investasi atau klaim JMO" role="combobox" aria-expanded="false" aria-controls="res" aria-autocomplete="list">
+        <ul class="res" id="res" role="listbox" hidden></ul>
+      </div>
+    </div>
+    <div class="head" id="dash-kepesertaan">
+      <h1 id="dh">Kepesertaan dan Layanan Jaminan</h1>
+      <div class="chips"><span>2023</span><span>2024</span><span>2025</span><span class="off">30/06/2026: tidak ada data</span></div>
+    </div>
+
+    <section class="hero">
+      <div>
+        <h2>Peserta aktif naik 3,42 juta menjadi 48,65 juta orang pada 2025</h2>
+        <p>Dana kelolaan naik 13,4% menjadi Rp897,85 triliun dan pembayaran manfaat Rp68,25 triliun. Semua angka dari LPP 2023, 2024, dan 2025 (Audited) di folder sumber data.</p>
+        <button class="btn" id="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Lihat rincian peserta aktif 2025</button>
+      </div>
+      <svg class="art" viewBox="0 0 200 170" aria-hidden="true">
+        <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f3b63d"/></linearGradient><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d9bd"/><stop offset="1" stop-color="#e2b48c"/></linearGradient><linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ed79a"/><stop offset="1" stop-color="#5fae6a"/></linearGradient></defs>
+        <ellipse cx="100" cy="158" rx="88" ry="9" fill="#6b55c9" opacity=".18"/>
+        <g id="coin"><ellipse cx="0" cy="8" rx="30" ry="10" fill="#e0a12e"/><rect x="-30" y="0" width="60" height="8" fill="#e0a12e"/><ellipse cx="0" cy="0" rx="30" ry="10" fill="url(#cg)"/><ellipse cx="0" cy="0" rx="18" ry="5.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/></g>
+        <use href="#coin" x="62" y="146"/><use href="#coin" x="64" y="134"/><use href="#coin" x="60" y="122"/><use href="#coin" x="63" y="110"/><use href="#coin" x="61" y="98"/>
+        <use href="#coin" x="112" y="146"/><use href="#coin" x="110" y="134"/><use href="#coin" x="113" y="122"/>
+        <path d="M150 112h38l-5 42h-28z" fill="url(#pg)"/><rect x="146" y="106" width="46" height="10" rx="5" fill="#f0c9a6"/>
+        <path d="M169 106c-2-22-18-30-28-30 2 14 12 26 28 30z" fill="url(#lf)"/><path d="M169 106c1-26 12-40 24-42-1 18-10 34-24 42z" fill="url(#lf)"/><path d="M169 106c-6-18-2-36 6-46 6 14 4 32-6 46z" fill="#7cc27c"/>
+      </svg>
+    </section>
+
+    <section class="tiles" id="tiles" aria-label="Angka 2025"></section>
+
+    <div class="row">
+      <section class="clay panel">
+        <div class="ph"><h3 id="bt">Perbandingan tahunan</h3><span class="sm">Klik angka untuk detail</span></div>
+        <p class="sub" id="bd"></p>
+        <div class="bars" id="bars"></div>
+        <div class="xl"><span>2023</span><span>2024</span><span>2025</span><span>30/06/2026</span></div>
+      </section>
+      <section class="clay panel">
+        <div class="ph"><h3>Komposisi</h3><div class="seg" role="group" aria-label="Tahun komposisi"><button id="y0" aria-pressed="false">2023</button><button id="y1" aria-pressed="false">2024</button><button id="y2" aria-pressed="true">2025</button></div></div>
+        <p class="sub" id="dd"></p>
+        <div id="donut"></div>
+      </section>
+    </div>
+
+    <section class="clay panel">
+      <div class="ph"><h3>Semua indikator</h3><span class="sm">Klik angka mana saja untuk membuka detailnya</span></div>
+      <div class="scroll"><table id="tb"><thead><tr><th>Indikator</th><th>2023</th><th>2024</th><th>2025</th><th>30/06/2026</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="note">
+      <div>
+        <h3>Kenapa 30 Juni 2026 tidak ada data</h3>
+        <p>Folder sumber data berisi LPP 2014 sampai 2025. Laporan posisi semester I 2026 belum ada, jadi kolom 30/06/2026 masih kosong. Begitu laporannya ditambahkan ke folder, angkanya bisa diisi.</p>
+      </div>
+      <div>
+        <h3>Catatan data</h3>
+        <ol>
+          <li>Tenaga kerja terdaftar adalah peserta aktif ditambah nonaktif yang belum mengklaim saldo JHT.</li>
+          <li>Peserta aktif Jasa Konstruksi dihitung per proyek, sehingga satu orang bisa tercatat lebih dari sekali.</li>
+          <li>LPP 2023 Tabel III.14 mencetak total 3.936.838 kasus, padahal rinciannya berjumlah 4.575.307. Dasbor memakai jumlah rincian.</li>
+          <li>Proporsi klaim JHT via JMO 2023 dan 2024 dihitung terhadap klaim JHT bersaldo di bawah Rp10 juta di semua kanal; LPP 2025 menyebut porsi dari seluruh pengajuan klaim JHT.</li>
+          <li>Pengguna JMO 2023 dan 2024 ditulis LPP dalam bentuk bulat (21,5 juta dan 25,3 juta); LPP 2025 mencantumkan angka rinci.</li>
+          <li>LPP 2025 tidak mencetak total kasus klaim dan memakai satuan berbeda per program (transaksi, tenaga kerja, kasus). Total 2025 dijumlah dari JKK 989.402 transaksi, JKM 161.761 transaksi kematian (tanpa 108.603 transaksi beasiswa), JHT 3.902.875 tenaga kerja, JP 178.840 kasus, dan JKP 431.086 kasus.</li>
+        </ol>
+      </div>
+    </section>
+    <p class="sm" style="margin:0 6px">Sumber: LPP 2023.pdf, LPP 2024 - Laporan Pengelolaan Program tahun 2024.pdf, dan LPP 2025 (Audited).pdf di folder sumber data; halaman yang disebut adalah halaman PDF. Disusun 7 Desember 2026, bukan publikasi resmi BPJS Ketenagakerjaan.</p>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dh"><div class="ico" id="di"></div><div><h2 id="dt"></h2><p id="dp"></p></div><button class="x" id="dx" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="db" id="db"></div>
+</dialog>
+
+<script>
+{
+const IC={
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',
+ act:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.6 3.4-5.5 6.5-5.5 1.4 0 2.6.4 3.6 1"/><path d="M15.5 18.5l2 2 4-4.5"/>',
+ bld:'<path d="M4 21V5l8-3v19M12 9l8 3v9M2 21h20M7.5 8h1M7.5 12h1M7.5 16h1M15.5 14h1M15.5 17.5h1"/>',
+ wal:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2M6 6l9-3 1.5 3"/>',
+ clip:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/>',
+ grow:'<path d="M3 20h18M6 16v-3M11 16V9M16 16v-6M5 9l5-4 4 3 6-5M17 3h3v3"/>',
+ ph:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+ pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>'};
+const svg=(k,w=22)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const YR=["2023","2024","2025","2026"],YL=["31 Desember 2023","31 Desember 2024","31 Desember 2025","30 Juni 2026"],NA={v:null};
+const IND=[
+ {k:"tk",ic:"users",a:"#8b74e8",t:"#ece6ff",n:"Tenaga kerja terdaftar",u:"org",d:"Peserta aktif dan nonaktif yang belum mengklaim saldo JHT.",
+  y:[{v:61077951,s:"LPP 2023, halaman PDF 95",r:[["Peserta aktif",41560938],["Peserta nonaktif",19517013]],t:"Catatan data 1."},
+     {v:65224670,s:"LPP 2024, halaman PDF 99",r:[["Peserta aktif",45224676],["Peserta nonaktif",19999994]],t:"Catatan data 1."},
+     {v:69312125,s:"LPP 2025 (Audited), halaman PDF 120",r:[["Peserta aktif",48649425],["Peserta nonaktif",20662700]],t:"Catatan data 1."},NA]},
+ {k:"ta",ic:"act",a:"#ee6f92",t:"#ffe3ea",n:"Tenaga kerja aktif",u:"org",d:"Peserta Penerima Upah, PMI, Jasa Konstruksi, dan Bukan Penerima Upah yang masih membayar iuran.",
+  y:[{v:41560938,s:"LPP 2023, halaman PDF 95",r:[["Penerima Upah (PU)",25004383],["Jasa Konstruksi",7363800],["Bukan Penerima Upah (BPU)",9192755]],t:"Capaian 94,63% dari target RKAT 2023. PMI termasuk dalam PU. Catatan data 2."},
+     {v:45224676,s:"LPP 2024, halaman PDF 99 dan 100, Tabel III.2",r:[["Penerima Upah (PU), termasuk PMI",29308491],["Jasa Konstruksi",6016847],["Bukan Penerima Upah (BPU)",9899338]],t:"Target RKAT 2024: 53.957.460 peserta, capaian 83,82%. Catatan data 2."},
+     {v:48649425,s:"LPP 2025 (Audited), halaman PDF 120 dan 121, Tabel III.2",r:[["Penerima Upah (PU)",26704881],["Pekerja Migran Indonesia (PMI)",701850],["Jasa Konstruksi",7047512],["Bukan Penerima Upah (BPU)",14195182]],t:"Target RKAT 2025: 57.556.168 peserta, capaian 84,53%. BPU naik 43,4% dari 2024. Catatan data 2."},NA]},
+ {k:"pk",ic:"bld",a:"#eaa92a",t:"#fff1cf",n:"Pemberi kerja aktif",u:"pers",d:"Perusahaan atau badan usaha aktif yang mendaftarkan pekerjanya.",
+  y:[{v:901912,s:"LPP 2023, halaman PDF 95 dan 99",t:"Capaian 106,11% dari target RKAT 2023. Komposisi terbesar usaha mikro 59,12%, terkecil usaha menengah 3,35%."},
+     {v:889086,s:"LPP 2024, halaman PDF 100, Tabel III.2",t:"Target RKAT 2024: 1.100.000 perusahaan, capaian 80,83%."},
+     {v:875641,s:"LPP 2025 (Audited), halaman PDF 121 dan 125, Tabel III.2",t:"Komposisi terbesar usaha mikro 56,68%, terkecil usaha menengah 4,19%. LPP 2025 tidak mencantumkan target RKAT untuk indikator ini."},NA]},
+ {k:"pm",ic:"wal",a:"#5b8def",t:"#e1ecff",n:"Pembayaran manfaat (jaminan)",u:"rp",d:"Beban jaminan seluruh program dalam setahun.",
+  y:[{v:53513116e6,jt:1,s:"LPP 2023, halaman PDF 104; rincian dari LPP 2024 Tabel III.13 (realisasi 2023)",r:[["JKK",3041603e6],["JKM",3210437e6],["JHT",45634637e6],["JP",1259234e6],["JKP",367205e6]],t:"Capaian 105,15% dari estimasi 2023."},
+     {v:57172223e6,jt:1,s:"LPP 2024, halaman PDF 107, Tabel III.13",r:[["JKK",3501476e6],["JKM",3775412e6],["JHT",47873052e6],["JP",1643420e6],["JKP",378863e6]],t:"Estimasi 2024: Rp62.468.689 juta, capaian 91,52%."},
+     {v:68247045184528,s:"LPP 2025 (Audited), halaman PDF 131, Tabel III.14",r:[["JKK",4428937896229],["JKM",4349812750000],["JHT",57251860050618],["JP",1204756406681],["JKP",1011678081000]],t:"RKAT 2025: Rp67.632.992.480.382, capaian 100,91%. JKP 160,80% dari estimasi karena PP 6/2025 menaikkan manfaat uang tunai menjadi 60% upah selama 6 bulan."},NA]},
+ {k:"kk",ic:"clip",a:"#3fb27a",t:"#dcf5e6",n:"Jumlah kasus klaim",u:"kasus",d:"Kasus pembayaran manfaat semua program dalam setahun.",
+  y:[{v:4575307,s:"LPP 2023, halaman PDF 105, Tabel III.14",r:[["JKK",370747],["JKM",152246],["JHT",3619708],["JP",195056],["JKP",237550]],t:"Total tercetak di tabel 3.936.838 tidak sama dengan jumlah rinciannya (catatan data 3). Klaim JHT karena mengundurkan diri 2.103.840 kasus (58,10%)."},
+     {v:4219055,s:"LPP 2024, halaman PDF 108, Tabel III.14",r:[["JKK",462241],["JKM",178381],["JHT",3111301],["JP",216538],["JKP",250594]],t:"Klaim JHT karena mengundurkan diri 1.817.086 kasus (58,40%)."},
+     {v:5663964,s:"LPP 2025 (Audited), halaman PDF 134 sampai 138, Tabel III.17, III.19, III.20, III.21, III.22",r:[["JKK (transaksi)",989402],["JKM kematian (transaksi)",161761],["JHT (tenaga kerja)",3902875],["JP (kasus)",178840],["JKP (kasus)",431086]],t:"LPP 2025 tidak mencetak total kasus, jadi angka ini dijumlah dari rincian per program (catatan data 6). Klaim JHT karena mengundurkan diri 2.244.751 kasus (57,52%)."},NA]},
+ {k:"dk",ic:"grow",a:"#f0874a",t:"#ffe6d6",n:"Jumlah dana kelolaan",u:"rp",d:"Dana investasi DJS ditambah dana BPJS pada akhir tahun.",
+  y:[{v:712300727e6,jt:1,s:"LPP 2023, halaman PDF 129, Tabel IV.12",r:[["JKK",59710907e6],["JKM",16508875e6],["JHT",452196242e6],["JP",158781784e6],["JKP",11774009e6],["Dana BPJS",13328910e6]],t:"Dana Jaminan Sosial (DJS) Rp698.971.817 juta. Tumbuh 13,47% atau Rp84,57 triliun dari 2022."},
+     {v:791659673e6,jt:1,s:"LPP 2024, halaman PDF 135, Tabel IV.12",r:[["JKK",67317203e6],["JKM",17359999e6],["JHT",489275090e6],["JP",189153105e6],["JKP",14922135e6],["Dana BPJS",13632141e6]],t:"Dana Jaminan Sosial (DJS) Rp778.027.532 juta. Target RKAT 2024 Rp812.665.711 juta, capaian 97,42%."},
+     {v:897850709876804,s:"LPP 2025 (Audited), halaman PDF 164, Tabel IV.12",r:[["JKK",76272715491531],["JKM",19036516429612],["JHT",542100158385692],["JP",229497811290344],["JKP",17153698052133],["Dana BPJS",13789810227492]],t:"Dana Jaminan Sosial (DJS) Rp884.060.899.649.312. Target RKAT 2025 Rp900.550.284.505.002, capaian 99,70%. Hasil investasi 2025 Rp59,70 triliun."},NA]},
+ {k:"jm",ic:"ph",a:"#2fb0d6",t:"#dbf3fb",n:"Pengguna aplikasi JMO",u:"org",d:"Peserta yang terdaftar di aplikasi Jamsostek Mobile.",
+  y:[{v:21500000,s:"LPP 2023, halaman PDF 115",r:[["Pengguna aktif tahun 2023",14254027],["Terdaftar, tidak aktif",7245973]],t:"LPP menulis 21,5 juta terdaftar dan 14.254.027 pengguna aktif (catatan data 5). Angka tidak aktif adalah selisih keduanya."},
+     {v:25300000,s:"LPP 2024, halaman PDF 120",r:[["Pengguna aktif tahun 2024",15700000],["Terdaftar, tidak aktif",9600000]],t:"LPP menulis 25,3 juta terdaftar dan 15,7 juta pengguna aktif, naik 10,7% dari tahun sebelumnya (catatan data 5). Angka tidak aktif adalah selisih keduanya."},
+     {v:33682397,s:"LPP 2025 (Audited), halaman PDF 149, Tabel III.31",r:[["Pengguna aktif tahun 2025",22334827],["Terdaftar, tidak aktif",11347570]],t:"Tingkat kepuasan pengguna JMO 5,34 dari skala 6. Angka tidak aktif adalah selisih terdaftar dan aktif."},NA]},
+ {k:"pj",ic:"pct",a:"#b56ee0",t:"#f5e3ff",n:"Proporsi klaim JHT via JMO",u:"pct",d:"Bagian pengajuan klaim JHT yang masuk lewat JMO.",
+  y:[{v:72,s:"LPP 2023, halaman PDF 115",x:"1.411.112 klaim JHT diajukan lewat JMO.",pr:[["Lewat JMO",72],["Kanal lain",28]],t:"Dibandingkan pengajuan klaim JHT bersaldo di bawah Rp10 juta di semua kanal (catatan data 4)."},
+     {v:61.4,s:"LPP 2024, halaman PDF 120",x:"1.225.843 klaim JHT diajukan lewat JMO.",pr:[["Lewat JMO",61.4],["Kanal lain",38.6]],t:"Dibandingkan pengajuan klaim JHT bersaldo di bawah Rp10 juta di semua kanal (catatan data 4). Klaim via JMO sempat turun 40,91% pada Oktober 2024 setelah pengetatan verifikasi wajah (halaman PDF 61)."},
+     {v:66.3,s:"LPP 2025 (Audited), halaman PDF 149",x:"JMO juga menangani 50,9% pengajuan konfirmasi JP berkala.",pr:[["Lewat JMO",66.3],["Kanal lain",33.7]],t:"LPP 2025 menyebut porsi dari seluruh pengajuan klaim JHT, tanpa batasan saldo dan tanpa jumlah klaimnya (catatan data 4)."},NA]}
+];
+const DC=["#8b74e8","#f08fa9","#f5c04a","#6fa2f0","#6cc58f","#f29a62"];
+const UNIT={org:"orang",pers:"perusahaan",kasus:"kasus"};
+const nf=(v,d=0)=>v.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const pd=v=>v%1?1:0;
+const short=(d,v)=>v==null?"Tidak ada data":d.u==="rp"?"Rp"+nf(v/1e12,2)+" T":d.u==="pct"?nf(v,pd(v))+"%":v>=1e6?nf(v/1e6,2)+" juta":nf(v);
+const full=(d,v)=>d.u==="rp"?"Rp"+nf(v):d.u==="pct"?nf(v,pd(v))+"%":nf(v);
+const fr=(d,v)=>d.u==="rp"?"Rp"+nf(v):nf(v);
+const R=document.documentElement;
+let cur=0,dy=2;
+const setC=d=>{R.style.setProperty("--a",d.a);R.style.setProperty("--t",d.t)};
+const nav=document.getElementById("nav");
+const DASH=[{id:"kepesertaan",n:"Kepesertaan dan Layanan Jaminan"}];
+const side=document.getElementById("side"),scrim=document.getElementById("scrim"),ham=document.getElementById("ham");
+const menu=o=>{side.classList.toggle("open",o);scrim.classList.toggle("open",o);side.setAttribute("aria-hidden",!o);ham.setAttribute("aria-expanded",o);if(o)side.querySelector("button[aria-pressed=true]")?.focus();else ham.focus()};
+ham.addEventListener("click",()=>menu(true));
+scrim.addEventListener("click",()=>menu(false));
+document.getElementById("xs").addEventListener("click",()=>menu(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&side.classList.contains("open"))menu(false)});
+nav.innerHTML=DASH.map(x=>`<li><button data-d="${x.id}" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Dashboard</button></li>`).join("");
+nav.addEventListener("click",e=>{const b=e.target.closest("button");if(b){showDash(b.dataset.d);menu(false);window.scrollTo({top:0,behavior:"smooth"})}});
+function showDash(id){const x=DASH.find(z=>z.id===id)||DASH[0];document.getElementById("dh").textContent=x.n;for(const b of nav.querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.d===x.id)}
+const tiles=document.getElementById("tiles");
+tiles.innerHTML=IND.map((d,i)=>{const c=d.y[2],p=d.y[1];const dv=d.u==="pct"?c.v-p.v:(c.v/p.v-1)*100;
+ return `<div class="tile" data-i="${i}" style="--a:${d.a};--t:${d.t}"><div class="ico">${svg(d.ic)}</div><p class="lb">${esc(d.n)} 2025</p><button class="num" data-i="${i}" data-j="2" aria-haspopup="dialog">${esc(short(d,c.v))}</button><span class="ch${dv<0?" dn":""}">${dv>=0?"+":""}${nf(dv,1)}${d.u==="pct"?" poin":"%"} dari 2024</span></div>`}).join("");
+tiles.addEventListener("click",e=>{const t=e.target.closest(".tile");if(t&&!e.target.closest(".num"))sel(+t.dataset.i)});
+function sel(i){cur=i;const d=IND[i];setC(d);
+ for(const t of tiles.querySelectorAll(".tile"))t.classList.toggle("on",t.dataset.i==i);
+ document.getElementById("bt").textContent=d.n;
+ document.getElementById("bd").textContent=d.d;
+ const top=d.u==="pct"?100:Math.max(...d.y.map(c=>c.v||0));
+ document.getElementById("bars").innerHTML=d.y.map((c,j)=>c.v==null
+  ?`<div class="col"><button class="bv na" data-i="${i}" data-j="${j}">Tidak ada data</button><div class="bar na"></div></div>`
+  :`<div class="col"><button class="bv" data-i="${i}" data-j="${j}" aria-haspopup="dialog">${esc(short(d,c.v))}</button><div class="bar" style="--bc:${j===2?d.a:"color-mix(in srgb,"+d.a+" "+(j?72:50)+"%,#fff)"};height:${Math.max(3,c.v/top*78)}%"></div></div>`).join("");
+ donut();}
+function donut(){const d=IND[cur],c=d.y[dy];
+ for(const k of [0,1,2])document.getElementById("y"+k).setAttribute("aria-pressed",k===dy);
+ const parts=c.r||c.pr;const el=document.getElementById("donut");
+ document.getElementById("dd").textContent=d.n+" "+YR[dy];
+ if(!parts){el.innerHTML=`<div class="empty">LPP tidak memuat rincian ${esc(d.n.toLowerCase())} per kelompok untuk dibuat donat. ${esc(c.t||"")}</div>`;return;}
+ const tot=parts.reduce((a,p)=>a+p[1],0);const C=2*Math.PI*44;let off=0;
+ const segs=parts.map((p,k)=>{const L=p[1]/tot*C;const s=`<circle class="sg" data-k="${k}" tabindex="0" role="button" aria-label="${esc(p[0])} ${nf(p[1]/tot*100,1)}%, lihat detail" cx="60" cy="60" r="44" fill="none" stroke="${DC[k%6]}" stroke-width="24" stroke-dasharray="${L} ${C-L}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=L;return s}).join("");
+ el.innerHTML=`<div class="dn-wrap"><svg viewBox="0 0 120 120" role="img" aria-label="Komposisi ${esc(d.n)} ${YR[dy]}"><circle cx="60" cy="60" r="44" fill="none" stroke="var(--line)" stroke-width="24"/>${segs}<circle cx="60" cy="60" r="31" fill="var(--card)"/></svg><ul class="leg">${parts.map((p,k)=>`<li><button data-k="${k}" aria-haspopup="dialog"><i style="background:${DC[k%6]}"></i><span>${esc(p[0])}</span><span>${nf(p[1]/tot*100,1)}%</span></button></li>`).join("")}</ul></div><p class="sm" style="margin:8px 0 0">Klik irisan atau keterangan untuk melihat detailnya.</p>`;}
+const dnEl=document.getElementById("donut");
+dnEl.addEventListener("click",e=>{const t=e.target.closest("[data-k]");if(t)openPart(+t.dataset.k)});
+dnEl.addEventListener("keydown",e=>{const t=e.target.closest("circle[data-k]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openPart(+t.dataset.k)}});
+for(const k of [0,1,2])document.getElementById("y"+k).addEventListener("click",()=>{dy=k;donut()});
+const dlg=document.getElementById("dlg");
+function open(i,j){const d=IND[i],c=d.y[j];setC(d);
+ document.getElementById("di").innerHTML=svg(d.ic);
+ document.getElementById("dt").textContent=d.n+" "+YR[j];
+ document.getElementById("dp").textContent="Posisi "+YL[j];
+ let h="";
+ if(c.v==null)h=`<div class="big">Tidak ada data</div><p class="unit">Folder sumber data berisi LPP 2014 sampai 2025. Angka posisi 30 Juni 2026 belum ada di dokumen mana pun di folder itu.</p><p>Tambahkan laporan semester I 2026 ke folder agar angka ini bisa diisi.</p>`;
+ else{h=`<div class="big">${esc(full(d,c.v))}</div><p class="unit">${d.u==="rp"?(c.jt?"Ditulis di LPP sebagai Rp"+esc(nf(c.v/1e6))+" juta":"Ditulis di LPP dalam rupiah penuh"):esc(UNIT[d.u]||"")}</p>`;
+  const p=d.y[j-1];
+  if(p&&p.v!=null){const dv=c.v-p.v;h+=`<p><span class="tag">${dv>=0?"Naik":"Turun"} ${esc(d.u==="pct"?nf(Math.abs(dv),1)+" poin persentase":fr(d,Math.abs(dv))+" "+(UNIT[d.u]||"")+" ("+nf(Math.abs(dv/p.v*100),2)+"%)")}</span> dibanding ${YR[j-1]} (${esc(full(d,p.v))})</p>`;}
+  if(c.x)h+=`<p>${esc(c.x)}</p>`;
+  if(c.r){const tot=c.r.reduce((a,x)=>a+x[1],0);h+=`<h4>Rincian</h4><table><tbody>${c.r.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(fr(d,x[1]))}</td></tr>`).join("")}<tr class="tot"><td>Jumlah</td><td>${esc(fr(d,tot))}</td></tr></tbody></table>`;}
+  h+=`<h4>Sumber</h4><p>${esc(c.s)}</p>`;
+  if(c.t)h+=`<h4>Keterangan</h4><p>${esc(c.t)}</p>`;}
+ document.getElementById("db").innerHTML=h;
+ try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}
+ document.getElementById("dx").focus();}
+function openPart(k){const d=IND[cur],c=d.y[dy],parts=c.r||c.pr,p=parts[k];setC(d);
+ const tot=parts.reduce((a,x)=>a+x[1],0),pct=d.u==="pct"||!c.r;
+ document.getElementById("di").innerHTML=svg(d.ic);
+ document.getElementById("dt").textContent=p[0];
+ document.getElementById("dp").textContent="Komposisi "+d.n.toLowerCase()+" "+YR[dy];
+ let h=`<div class="big">${esc(pct?nf(p[1],pd(p[1]))+"%":fr(d,p[1]))}</div><p class="unit">${pct?"dari seluruh pengajuan":esc(UNIT[d.u]||"")}</p>`;
+ if(!pct)h+=`<p><span class="tag">${nf(p[1]/tot*100,2)}% dari total</span> ${esc(d.n)} ${YR[dy]}: ${esc(fr(d,tot))}</p>`;
+ const pv=dy>0&&(d.y[dy-1].r||d.y[dy-1].pr||[]).find(x=>x[0]===p[0]);
+ if(pv){const dv=p[1]-pv[1];h+=`<p><span class="tag">${dv>=0?"Naik":"Turun"} ${esc(pct?nf(Math.abs(dv),1)+" poin":fr(d,Math.abs(dv))+(pv[1]?" ("+nf(Math.abs(dv/pv[1]*100),2)+"%)":""))}</span> dibanding ${YR[dy-1]} (${esc(pct?nf(pv[1],pd(pv[1]))+"%":fr(d,pv[1]))})</p>`}
+ h+=`<h4>Semua komponen ${YR[dy]}</h4><table><tbody>${parts.map((x,m)=>`<tr${m===k?' style="font-weight:900"':""}><td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${DC[m%6]};margin-right:8px"></span>${esc(x[0])}</td><td>${esc(pct?nf(x[1],pd(x[1]))+"%":fr(d,x[1]))}</td><td>${nf(x[1]/tot*100,1)}%</td></tr>`).join("")}</tbody></table>`;
+ h+=`<h4>Sumber</h4><p>${esc(c.s)}</p>`;if(c.t)h+=`<h4>Keterangan</h4><p>${esc(c.t)}</p>`;
+ document.getElementById("db").innerHTML=h;
+ try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}
+ document.getElementById("dx").focus();}
+const close=()=>{try{dlg.close()}catch(e){dlg.removeAttribute("open")}};
+document.getElementById("dx").addEventListener("click",close);
+dlg.addEventListener("click",e=>{if(e.target===dlg)close()});
+dlg.addEventListener("close",()=>setC(IND[cur]));
+document.addEventListener("click",e=>{const b=e.target.closest(".num,.bv,.cell");if(b){sel(+b.dataset.i);open(+b.dataset.i,+b.dataset.j)}});
+document.getElementById("go").addEventListener("click",()=>{sel(1);open(1,2)});
+document.querySelector("#tb tbody").innerHTML=IND.map((d,i)=>`<tr style="--a:${d.a}"><td><b>${esc(d.n)}</b></td>${d.y.map((c,j)=>c.v==null?`<td><button class="cell na" data-i="${i}" data-j="${j}">Tidak ada data</button></td>`:`<td><button class="cell" data-i="${i}" data-j="${j}" aria-haspopup="dialog">${esc(full(d,c.v))}</button><br><span class="sm">${esc(c.s.split(";")[0].replace(", halaman PDF"," hal."))}</span></td>`).join("")}</tr>`).join("");
+const KW={tk:"peserta terdaftar total kepesertaan coverage tenaga kerja aktif nonaktif registered pekerja tk",
+ ta:"peserta aktif tenaga kerja aktif pekerja aktif tk aktif penerima upah bukan penerima upah pu bpu jakon jasa konstruksi pmi pekerja migran",
+ pk:"pemberi kerja perusahaan badan usaha employer pk aktif usaha mikro kecil menengah besar",
+ pm:"pembayaran manfaat jaminan beban jaminan klaim dibayar benefit rupiah triliun jkk jkm jht jp jkp",
+ kk:"jumlah kasus klaim pengajuan transaksi claim kecelakaan kematian hari tua pensiun kehilangan pekerjaan",
+ dk:"dana kelolaan dana investasi aset investasi aum djs dana bpjs hasil investasi triliun",
+ jm:"pengguna aplikasi jmo jamsostek mobile user digital aplikasi",
+ pj:"proporsi klaim jht via jmo lewat melalui aplikasi persentase porsi digital kanal online pengajuan klaim jht jmo"};
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]+/g," ");
+const feats=(s,w,m,gw=.35)=>{for(const t of norm(s).split(/\s+/).filter(Boolean)){m.set("w:"+t,(m.get("w:"+t)||0)+w);const g="  "+t+" ";for(let i=0;i<g.length-2;i++){const k="g:"+g.slice(i,i+3);m.set(k,(m.get(k)||0)+w*gw)}}return m};
+const DOCS=IND.map(d=>{const m=new Map();feats(d.n,3,m);feats(KW[d.k],1.6,m);feats(d.d,.8,m);feats(DASH[0].n,.3,m);return m});
+const DF=new Map();for(const m of DOCS)for(const k of m.keys())DF.set(k,(DF.get(k)||0)+1);
+const idf=k=>Math.log(1+(DOCS.length+1)/((DF.get(k)||0)+1));
+const vec=m=>{const v=new Map();let n=0;for(const[k,x]of m){const y=x*idf(k);v.set(k,y);n+=y*y}n=Math.sqrt(n)||1;for(const[k,y]of v)v.set(k,y/n);return v};
+const DV=DOCS.map(vec);
+const rank=q=>{const qv=vec(feats(q,.6,new Map(),1));return DV.map((v,i)=>{let s=0;for(const[k,x]of qv){const y=v.get(k);if(y)s+=x*y}return{i,s}}).sort((a,b)=>b.s-a.s)};
+const qEl=document.getElementById("q"),res=document.getElementById("res");let hits=[],hi=0;
+function drawRes(){const q=qEl.value.trim();
+ hits=q?rank(q).filter(r=>r.s>.05).slice(0,6):IND.map((d,i)=>({i,s:0}));
+ const top=hits[0]?.s||1;hi=0;
+ res.innerHTML=`<li class="gh" role="presentation">${q?"Indikator paling relevan":"Semua indikator"} di dashboard ${esc(DASH[0].n)}</li>`+(hits.length?hits.map((r,n)=>{const d=IND[r.i];return `<li role="option" id="o${n}" data-n="${n}" aria-selected="${n===0}" style="--k:${d.a}"><div class="ico" style="--a:${d.a}">${svg(d.ic)}</div><div><b>${esc(d.n)}</b><small>Dashboard ${esc(DASH[0].n)} · 2025: ${esc(short(d,d.y[2].v))}</small></div>${q?`<div class="sc" title="Kemiripan ${nf(r.s*100,0)}%"><i style="width:${Math.max(8,r.s/top*100)}%"></i></div>`:"<span></span>"}</li>`}).join(""):`<li class="none" role="presentation">Tidak ada indikator yang cocok. Coba kata lain, misalnya peserta, klaim, dana, atau JMO.</li>`);
+ res.hidden=false;qEl.setAttribute("aria-expanded","true");qEl.setAttribute("aria-activedescendant",hits.length?"o0":"")}
+function pick(n){const r=hits[n];if(!r)return;showDash(DASH[0].id);sel(r.i);res.hidden=true;qEl.setAttribute("aria-expanded","false");qEl.value=IND[r.i].n;
+ const t=document.getElementById("bt").closest(".panel");t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});
+ const tile=tiles.querySelector(`.tile[data-i="${r.i}"]`);for(const el of [t,tile]){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}}
+qEl.addEventListener("input",drawRes);qEl.addEventListener("focus",drawRes);
+qEl.addEventListener("keydown",e=>{const o=res.querySelectorAll("li[role=option]");
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(res.hidden)drawRes();hi=(hi+(e.key==="ArrowDown"?1:-1)+o.length)%o.length;o.forEach((x,n)=>x.setAttribute("aria-selected",n===hi));qEl.setAttribute("aria-activedescendant","o"+hi);o[hi]?.scrollIntoView({block:"nearest"})}
+ else if(e.key==="Enter"){e.preventDefault();pick(hi)}else if(e.key==="Escape"){res.hidden=true;qEl.setAttribute("aria-expanded","false")}});
+res.addEventListener("mousedown",e=>{const li=e.target.closest("li[role=option]");if(li){e.preventDefault();pick(+li.dataset.n)}});
+qEl.addEventListener("blur",()=>setTimeout(()=>{res.hidden=true;qEl.setAttribute("aria-expanded","false")},120));
+sel(0);
+}
+</script>
+</body>
+</html>

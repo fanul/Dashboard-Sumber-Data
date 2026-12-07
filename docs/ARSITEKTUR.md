@@ -80,6 +80,8 @@ flowchart LR
 
 **Katalog** (`data/katalog.json`): `judul`, `subjudul`, `periode` (`tahun_awal`, `tambahan`), `indikator` (`id`, `nama`, `satuan`, `deskripsi`, `ikon`, `warna.aksen`, `warna.latar`, `kata_kunci`), `catatan` (`kosong`, `daftar`), `sumber`, dan `jumlah_halaman_terindeks`.
 
+Angka utama setiap indikator harus setara dari tahun ke tahun (definisi dan satuan sama). Bila LPP suatu tahun hanya memuat ukuran lain, `nilai` diisi `null` dengan `keterangan`, dan angka ukuran lain itu disimpan di `rincian` atau `proporsi`; pop up menampilkannya tanpa baris jumlah.
+
 Aturan pengisian tetap sama: hanya angka dari dokumen di folder sumber data, yang tidak ada ditulis `null` dengan keterangan, dan setiap tahun memakai LPP tahun itu sendiri.
 
 ## Menambah data harian

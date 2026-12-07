@@ -1,7 +1,7 @@
 {
   "indikator": "jumlah_kasus_klaim",
   "tanggal": "2024-12-31",
-  "nilai": 4219055,
+  "nilai": 4121625,
   "rincian": [
     {
       "nama": "JKK",
@@ -9,7 +9,7 @@
     },
     {
       "nama": "JKM",
-      "nilai": 178381
+      "nilai": 80951
     },
     {
       "nama": "JHT",
@@ -24,6 +24,7 @@
       "nilai": 250594
     }
   ],
-  "sumber": "LPP 2024, halaman PDF 108, Tabel III.14",
-  "keterangan": "Klaim JHT karena mengundurkan diri 1.817.086 kasus (58,40%)."
+  "info": "Beasiswa JKM 97.430 kasus tidak dihitung, karena sebelum 2023 kasus JKM hanya mencakup peserta meninggal dunia.",
+  "sumber": "LPP 2024, halaman PDF 108, Tabel III.14; JKM meninggal dunia dari Tabel III.16, halaman PDF 110",
+  "keterangan": "LPP 2024 mencetak total 4.219.055 kasus termasuk beasiswa JKM. Dasbor memakai total tanpa beasiswa supaya setara dengan tahun lain (catatan data 11). Klaim JHT karena mengundurkan diri 1.817.086 kasus (58,40%)."
 }

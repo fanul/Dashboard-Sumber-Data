@@ -3,7 +3,7 @@ title: "Dashboard Sumber Data: tahun lewat roda vertikal di kanan, export CSV bu
 author: Fanul
 date: 2026-12-07
 branch: main
-cost: { minutes: 30, tokens: 373125 }
+cost: { minutes: 34, tokens: 434889 }
 id: l-aaf3306e
 scope: repo
 status: active
@@ -32,6 +32,9 @@ touches:
 - The user worried the dashboard showed growth that is really a change of unit. LPP 2025 counts claims per program in mixed units (JKK and JKM per transaction, JHT per worker, JP and JKP per case) from a different report than LPP 2024 (cases, from the OJK report), so 2025 total claims (+34%) is not real growth. Same for JMO users 2022 and 2023 (active, new active, registered) and the JHT-via-JMO share 2025 (different denominator).
 - Such records carry a text field tidak_sebanding (the reason). Cards and popups then show no up or down change, and the bar is hatched with a line explaining it. Records whose components mix units carry catatan_rincian, shown under the donut.
 - Numbers themselves were kept as the LPP prints them; LPP 2025 also gives JKK per worker 319.382 (Tabel III.16) and JKM 95.374 workers who died, mentioned in the reason text.
+- The user ruled that every headline number must be apple-to-apple across years; details may be classified differently. When an LPP year only has a different measure, the record's nilai is null with keterangan, and the other measure goes in rincian or proporsi (shown in the popup without a total).
+- Jumlah kasus klaim: JKM counted only deaths up to 2022; LPP 2023 and 2024 added scholarships (beasiswa), so 2023 is 4.492.134 and 2024 is 4.121.625 without beasiswa. 2025 is null: LPP 2025 dropped the case count from the SLA table and gives JKK only per worker (319.382) or per transaction (989.402), neither matching earlier JKK cases (payment growth +26% fits neither -31% nor +114%).
+- Pengguna JMO headline is registered users only: 2021 (active) and 2022 (new active) are null with the figures in rincian. Proporsi klaim JHT via JMO 2025 (66,3% of all JHT claims) is null; 2023 and 2024 use claims under Rp10 juta.
 
 ## Tried and ruled out
 - Export from the claude.ai artifact: the artifact frame refuses page-started downloads. The `downloads` capability was declared, but for the public link it resolved null and fell back to a copy pop-up, which the user did not want.
@@ -53,3 +56,6 @@ In the code: data/katalog.json, data/manifest.json, js/data/model.js (buildPerio
 - Before showing a year-on-year change, check that the LPP table title and unit match the previous year's; new LPPs change units without saying why.
 
 In the code: data/jumlah_kasus_klaim/2025/..., data/pengguna_jmo/2022 and 2023, data/proporsi_klaim_jht_jmo/2025, js/ui/tiles.js, js/ui/detail.js, js/ui/chart.js, js/ui/donut.js, scripts/validate_data.py
+- Check each new LPP table's title and unit against the previous year before adding a headline number; JKM per worker (95.374) tracked payment growth, per transaction did not.
+
+In the code: data/jumlah_kasus_klaim/2023..2025, data/pengguna_jmo/2021 and 2022, data/proporsi_klaim_jht_jmo/2025, data/katalog.json (catatan 3, 4, 6, 8, 11), js/ui/detail.js (looseParts), js/ui/tiles.js, js/ui/donut.js

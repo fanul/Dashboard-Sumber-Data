@@ -14,7 +14,8 @@ function emptyText(ind, cell, period) {
     return `LPP tidak memuat rincian ${esc(ind.nama.toLowerCase())} per kelompok untuk dibuat donat. ${esc(cell.keterangan || "")}`;
   }
   if (period.kosong) return `Belum ada laporan posisi ${period.panjang} di folder sumber data.`;
-  return `Tidak ada data. ${esc(cell.keterangan || "")}`;
+  const more = partsOf(cell) ? " Klik angkanya di kartu atau tabel untuk melihat rincian." : "";
+  return `Tidak ada data. ${esc(cell.keterangan || "")}${more}`;
 }
 
 function segments(parts, total) {
@@ -43,7 +44,7 @@ export function renderDonut() {
   const parts = partsOf(cell);
   const el = $("donut");
   $("dd").textContent = `${ind.nama} ${period.label}`;
-  if (!parts) {
+  if (!parts || cell.nilai == null) {
     el.innerHTML = `<div class="empty">${emptyText(ind, cell, period)}</div>`;
     return;
   }

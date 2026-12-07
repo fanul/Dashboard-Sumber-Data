@@ -1,10 +1,10 @@
 {
   "indikator": "proporsi_klaim_jht_jmo",
   "tanggal": "2025-12-31",
-  "nilai": 66.3,
+  "nilai": null,
   "proporsi": [
     {
-      "nama": "Lewat JMO",
+      "nama": "Lewat JMO (dari seluruh klaim JHT)",
       "nilai": 66.3
     },
     {
@@ -14,6 +14,5 @@
   ],
   "info": "JMO juga menangani 50,9% pengajuan konfirmasi JP berkala.",
   "sumber": "LPP 2025 (Audited), halaman PDF 149",
-  "keterangan": "LPP 2025 menyebut porsi dari seluruh pengajuan klaim JHT, tanpa batasan saldo dan tanpa jumlah klaimnya (catatan data 4).",
-  "tidak_sebanding": "LPP 2025 menghitung porsi dari seluruh pengajuan klaim JHT, sedangkan LPP 2024 hanya klaim JHT bersaldo di bawah Rp10 juta, jadi kedua angka tidak dibandingkan (catatan data 4)."
+  "keterangan": "LPP 2025 menghitung porsi klaim JHT via JMO dari seluruh pengajuan klaim JHT, sedangkan 2023 dan 2024 hanya dari klaim bersaldo di bawah Rp10 juta. Angka 66,3% tidak sebanding, jadi tidak dipakai sebagai angka utama (catatan data 4)."
 }

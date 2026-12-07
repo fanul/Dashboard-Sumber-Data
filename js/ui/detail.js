@@ -46,6 +46,13 @@ function breakdown(ind, rows) {
   return `<h4>Rincian</h4><table><tbody>${body}<tr class="tot"><td>Jumlah</td><td>${esc(plain(ind, total))}</td></tr></tbody></table>`;
 }
 
+/** Rincian tanpa baris jumlah, untuk angka yang tidak punya total sebanding. */
+function looseParts(ind, cell, parts) {
+  const show = (v) => (cell.proporsi ? `${nf(v, decimals(v))}%` : plain(ind, v));
+  const rows = parts.map((r) => `<tr><td>${esc(r.nama)}</td><td>${esc(show(r.nilai))}</td></tr>`).join("");
+  return `<h4>Rincian (ukuran berbeda, tidak dijumlah)</h4><table><tbody>${rows}</tbody></table>`;
+}
+
 const sourceAndNote = (cell) =>
   `<h4>Sumber</h4><p>${esc(cell.sumber)}</p>` + (cell.keterangan ? `<h4>Keterangan</h4><p>${esc(cell.keterangan)}</p>` : "");
 
@@ -55,7 +62,13 @@ export function openValue(i, j) {
   const period = state.model.periode[j];
   const cell = ind.seri[j];
   let body;
-  if (cell.nilai == null) body = emptyBody(cell, period);
+  if (cell.nilai == null) {
+    body = emptyBody(cell, period);
+    const parts = cell.rincian || cell.proporsi;
+    if (parts) body += looseParts(ind, cell, parts);
+    if (cell.info) body += `<p>${esc(cell.info)}</p>`;
+    if (cell.sumber) body += `<h4>Sumber</h4><p>${esc(cell.sumber)}</p>`;
+  }
   else {
     body = `<div class="big">${esc(full(ind, cell.nilai))}</div><p class="unit">${writtenAs(ind, cell)}</p>`;
     const prevLabel = j > 0 ? state.model.periode[j - 1].label : "";

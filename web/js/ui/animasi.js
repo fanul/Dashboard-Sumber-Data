@@ -1,7 +1,7 @@
-// Tombol "Putar animasi" di pop up naskah. Animasi dimainkan langsung di browser sebagai SVG (panggung.js), memakai
-// angka yang sama dengan halaman. Setiap halaman mendaftarkan adegannya: daftarAdegan(jenis, siapkan), dengan
-// siapkan(params) mengembalikan fungsi adegan async (pg) => {...}.
-import { Panggung } from "./panggung.js";
+// Tombol "Putar animasi" di pop up naskah. Animasi dimainkan langsung di browser sebagai SVG (lini.js + pemutar.js),
+// memakai angka yang sama dengan halaman. Setiap halaman mendaftarkan adegannya: daftarAdegan(jenis, siapkan), dengan
+// siapkan(params) mengembalikan fungsi adegan (lini) => {...} yang membangun garis waktu.
+import { Pemutar } from "./pemutar.js";
 import { icon } from "./icons.js";
 import { esc } from "../core/fmt.js";
 
@@ -30,13 +30,12 @@ export function initAnimasi() {
       aktif?.berhenti();
       box.classList.remove("memuat");
       box.classList.add("main");
-      aktif = new Panggung(box, ket.textContent, adegan);
-      aktif.mulai();
+      aktif = new Pemutar(box, ket.textContent, adegan);
     } catch (err) {
       ket.textContent = `Animasi tidak bisa dimuat: ${err.message}`;
       b.disabled = false;
       box.classList.remove("memuat");
     }
   });
-  document.getElementById("dlg")?.addEventListener("close", () => { aktif?.berhenti(); aktif = null; });
+  document.getElementById("dlg")?.addEventListener("close", () => { aktif?.berhenti?.(); aktif = null; });
 }

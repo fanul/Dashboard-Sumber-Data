@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 79, tokens: 1487608 }
+cost: { minutes: 94, tokens: 1743764 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -63,6 +63,9 @@ Di Breakdown, naskah selalu memuat simulasi angka satu kantor cabang: riwayat, r
 - Izza menolak video hasil render: animasi harus langsung diputar di HTML. Jalur Manim (adegan Python, .venv-manim, /api/animasi/*, cache MP4) dihapus seluruhnya.
 - Mesin kecil web/js/ui/panggung.js: adegan = fungsi async yang memanggil langkah (muncul, gambar, tumbuh, tunggu, ganti); tiap langkah satu Web Animation, sehingga jeda/lanjut/ulangi cukup pause/play/cancel. Gaya mengikuti Manim (langkah berurutan, keterangan berganti) dengan warna clay dasbor.
 - Nasional butuh titik backtest per rumus yang tidak ada di payload, jadi ada endpoint JSON /api/uji-mundur. Breakdown tidak butuh endpoint: semua angka kantor sudah ada di baris payload.
+- Animasi naskah tidak lagi berupa langkah async berurutan. Setiap adegan dicatat sebagai garis waktu deklaratif lalu dirakit menjadi Web Animations dengan durasi total sama, supaya pemutar ala YouTube (play/pause ikon, penggeser waktu, bab, kecepatan, putar ulang dengan layar dipudarkan) bisa melompat ke detik mana pun. Durasi tiap animasi mengikuti datanya.
+- Animasi breakdown harus menunjukkan uji statistik per kantor (empat rumus diuji mundur, greedy sampai lolos) dan rekonsiliasi ke proyeksi nasional. Pengguna menolak penjelasan yang hanya proporsi ("cara paling malas").
+- Baseline kantor bawaan diganti ke dasar=tren (ramalan per kantor disetarakan ke proyeksi nasional).
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -107,6 +110,11 @@ In the code: animasi/gaya.py, animasi/uji_mundur.py, animasi/hitung_kantor.py, s
 - CSS ".pg text:not([fill])" memberi warna tinta; teks berwarna harus pakai atribut fill.
 
 In the code: web/js/ui/panggung.js, web/js/ui/adegan.js, web/js/ui/animasi.js (daftarAdegan), web/js/nasional/anim-uji.js, web/js/breakdown/anim-kantor.js, simtarget/services/uji_mundur.py.
+- Lini.muncul mengakhiri opacity di 1; untuk elemen transparan permanen pakai fill-opacity atau stroke-opacity.
+- Wadah yang disembunyikan lalu dimunculkan lagi butuh penanda agar opacity awalnya tidak jadi 0 sejak detik nol.
+- Jumlah kantor di teks animasi dihitung dari kantor dengan target > 0 (316), bukan semua kode (331).
+
+In the code: web/js/ui/lini.js, web/js/ui/pemutar.js, web/js/breakdown/anim-kantor-bagi.js, /api/uji-kantor.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

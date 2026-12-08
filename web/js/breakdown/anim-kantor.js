@@ -1,119 +1,108 @@
-// Animasi hitungan target satu kantor di naskah breakdown: riwayat dan ramalan kantor, potongan baseline dari
-// proyeksi nasional, potongan gap, lalu kolom target dibanding realisasi. Semua angka dari baris kantor di payload
-// /api/breakdown (sama dengan tabel), tidak ada yang dihitung ulang selain persen pertumbuhan.
+// Animasi naskah breakdown untuk satu kantor, per bab: riwayat, empat rumus kandidat diuji mundur satu per satu
+// (greedy per kantor, sama dengan kantor_technical), lalu bab pembagian di anim-kantor-bagi.js: rekonsiliasi ramalan
+// ke proyeksi nasional, bagian gap, pembulatan, dan target. Angka dari baris kantor di payload dan /api/uji-kantor.
 import { tube } from "../ui/clay.js";
-import { A, T, kepala, label, rapikan, sumbu, titik } from "../ui/adegan.js";
-import { nf, pct, tiny, val } from "../core/fmt.js";
+import { A, T, jalur, kepala, label, pas, rapikan, sumbu, titik } from "../ui/adegan.js";
+import { pct, nf, tiny, val } from "../core/fmt.js";
+import { babBaseline, babGap, babPembulatan, babTarget } from "./anim-kantor-bagi.js";
 
-const LEBAR = 820, X0 = 70;
-const lengkap = (v, s) => (s === "rupiah" ? `Rp${nf(v)}` : nf(v));
-const jalur = (pts) => pts.map(([x, y], k) => `${k ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+const KOTAK = { x: 80, y: 150, w: 520, h: 300 }, PANEL = 640;
+const WARNA = { naive: "kuning", drift: "biru", linear: "hijau", loglinear: "violet" };
+const CARA = {
+  naive: "tahun depan = tahun ini (patokan)",
+  drift: "angka terakhir + rata-rata kenaikan per tahun",
+  linear: "garis lurus terdekat ke semua titik",
+  loglinear: "pertumbuhan persen tetap per tahun",
+};
 
-export async function adeganKantor(pg, r, d, s) {
-  const ket = await kepala(pg, `Dari target nasional ke ${r.nama}`, `Kanwil ${r.kanwil} · target ${d.tahun} · ${d.metode_label}`);
-  await ramalan(pg, r, d, s, ket);
-  const n = d.nasional;
-  const dasar = d.dasar === "tren" ? "bagian kantor dari jumlah ramalan semua kantor" : "bagian kantor dari realisasi semua kantor";
-  await potong(pg, ket, `Langkah 2: baseline kantor = proyeksi nasional × ${dasar}.`, `Proyeksi nasional ${d.tahun} = ${val(n.baseline, s)}`,
-    n.baseline, r.porsi_dasar, r.baseline, "hijau", "Baseline kantor", s);
-  if (n.gap < 0) await ket("Gap negatif: target nasional di bawah proyeksi, jadi bagian gap mengurangi baseline.", A.pink);
-  await potong(pg, ket, "Langkah 3: bagian gap = gap nasional × bobot gap kantor.",
-    `Gap nasional = target ${val(n.target, s)} − proyeksi ${val(n.baseline, s)} = ${val(n.gap, s)}`,
-    n.gap, r.bobot_gap, r.alokasi_gap, "pink", "Bagian gap", s);
-  await kolom(pg, r, d, s, ket);
+export function adeganKantor(l, r, d, s, u) {
+  const ket = kepala(l, `Bagaimana target ${r.nama} dihitung`, `${r.kode} · Kanwil ${r.kanwil} · target ${d.tahun} · ${d.dasar_label}`);
+  const c = { r, d, s, u, ket, wadah: l.el("g") };
+  if (u.tahun.length) {
+    babRiwayat(l, c);
+    babRumus(l, c);
+    l.hilang(c.wadah, 400);
+  }
+  babBaseline(l, c);
+  babGap(l, c);
+  babPembulatan(l, c);
+  babTarget(l, c);
 }
 
-async function ramalan(pg, r, d, s, ket) {
-  const th = d.tahun_riwayat.filter((_, j) => r.riwayat[j] > 0), y = r.riwayat.filter((v) => v > 0);
-  if (!y.length) return;
-  const rr = rapikan(Math.min(...y, r.proyeksi_kantor ?? y.at(-1)) * 0.9, Math.max(...y, r.proyeksi_kantor ?? 0) * 1.06, 4);
-  await ket("Langkah 1: riwayat kantor ini dan ramalan dari rumusnya sendiri.");
-  const { px, py, g } = sumbu(pg, { x: 90, y: 160, w: 440, h: 300 }, th[0], d.tahun, rr.lo, rr.hi, rr.step, (v) => (s === "rupiah" ? val(v, s) : tiny(v)));
-  await pg.muncul(g, 400);
-  const pts = th.map((t, k) => [px(t), py(y[k])]);
-  const garis = pg.el("g", {}, tube(jalur(pts), "pg", "ungu", { w: 4 }));
-  const dots = pg.el("g");
-  pts.forEach(([x, yy]) => titik(pg, x, yy, "ungu", 6, dots));
-  await Promise.all([pg.gambar(garis, 1000), pg.muncul(dots, 1000)]);
-  const semua = [g, garis, dots];
-  const info = [`Rumus kantor: ${r.model}`];
-  if (r.proyeksi_kantor != null) {
-    const u = [px(d.tahun), py(r.proyeksi_kantor)];
-    const ram = pg.el("g", {}, tube(jalur([pts.at(-1), u]), "pg", "oranye", { w: 3, dash: "7 6" }));
-    titik(pg, ...u, "oranye", 6.5, ram);
-    await pg.muncul(ram, 700, 4);
-    semua.push(ram);
-    info.push(`Ramalan ${d.tahun}: ${lengkap(r.proyeksi_kantor, s)}`);
-  }
-  if (r.mape != null) info.push(`Meleset saat uji mundur: ${pct(r.mape, 1)}`, ...(r.lolos ? ["lulus uji"] : ["tidak lulus, tetap dipakai", "karena melesetnya paling kecil"]));
-  const kartu = pg.el("g");
-  info.forEach((t, k) => pg.teks(580, 230 + k * 30, t, { uk: k ? 15 : 17, tebal: !k, kelas: k >= 3 ? "mut" : "" }, kartu));
-  await pg.muncul(kartu, 700, 6);
-  semua.push(kartu);
-  await pg.tunggu(1800);
-  await Promise.all(semua.map((e) => pg.hilang(e, 400)));
+function babRiwayat(l, c) {
+  const { u, s, ket, wadah } = c, th = u.tahun, y = u.nilai;
+  const semua = [...y, ...u.kandidat.flatMap((k) => [...k.ramalan, ...k.bt.map((b) => b.prediksi)])];
+  const rr = rapikan(Math.min(...semua) * 0.9, Math.max(...semua) * 1.06, 4);
+  const ax = sumbu(l, KOTAK, th[0], u.tahun_target, rr.lo, rr.hi, rr.step, (v) => (s === "rupiah" ? val(v, s) : tiny(v)));
+  wadah.append(ax.g);
+  Object.assign(c, ax);
+  l.bab("Riwayat kantor");
+  ket(`Bab 1 · Riwayat ${c.r.nama}: posisi Desember ${th[0]} sampai ${th.at(-1)}, hanya ${th.length} titik.`);
+  l.muncul(ax.g, 500);
+  const pts = th.map((t, k) => [ax.px(t), ax.py(y[k])]);
+  const garis = l.el("g", {}, tube(jalur(pts), "pg", "ungu", { w: 4 }), wadah);
+  l.gambar(garis, 1400);
+  pts.forEach(([x, yy], k) => {
+    const g = l.el("g", {}, "", wadah);
+    titik(l, x, yy, "ungu", 6, g);
+    l.teks(x, yy - 12, tiny(y[k]), { uk: 10, tebal: true, anchor: "middle" }, g);
+    l.muncul(g, 350).tunggu(250);
+  });
+  const p = label(l, PANEL, 175, ["Datanya pendek", `${th.length} titik per kantor`], "ungu");
+  const q = label(l, PANEL, 240, ["Karena itu", "hanya 4 rumus sederhana yang diuji"], "violet");
+  l.muncul(p, 450, 6).tunggu(1200).muncul(q, 450, 6).tunggu(2800);
+  l.bersama((x) => x.hilang(p, 300), (x) => x.hilang(q, 300));
 }
 
-/** Batang angka nasional, irisan milik kantor yang diperbesar, rumus kali, lalu label hasil. */
-async function potong(pg, ket, kalimat, judul, total, porsi, hasil, pair, nama, s) {
-  await ket(kalimat);
-  const g = pg.el("g");
-  const jt = pg.teks(X0, 178, judul, { uk: 17, tebal: true }, g);
-  const batang = pg.el("rect", { x: X0, y: 192, width: LEBAR, height: 40, rx: 10, fill: T.ungu, stroke: A.ungu, "stroke-width": 1.5 }, "", g);
-  await Promise.all([pg.muncul(jt, 400), pg.tumbuh(batang, 700)]);
-  const lebar = Math.max(LEBAR * Math.abs(porsi), 3);
-  const iris = pg.el("rect", { x: X0, y: 192, width: lebar, height: 40, rx: 4, fill: `url(#pgV-${pair})` }, "", g);
-  await pg.tumbuh(iris, 600);
-  const zoom = pg.el("rect", { x: X0, y: 292, width: 190, height: 44, rx: 10, fill: `url(#pgV-${pair})`, filter: "url(#pgsh)" }, "", g);
-  const tali = pg.el("path", { d: `M${X0} 232L${X0} 292M${X0 + lebar} 232L${X0 + 190} 292`, stroke: A[pair], "stroke-width": 1.5 }, "", g);
-  const tz = pg.teks(X0 + 95, 320, pct(porsi, 3), { uk: 18, tebal: true, anchor: "middle", warna: "#ffffff" }, g);
-  await Promise.all([pg.gambar(tali, 600), pg.muncul(zoom, 600), pg.muncul(tz, 600)]);
-  const rumus = pg.teks(X0 + 220, 322, `${val(total, s)} × ${pct(porsi, 3)} = ${lengkap(hasil, s)}`, { uk: 22 }, g);
-  await pg.muncul(rumus, 600, 6);
-  const hasilL = label(pg, X0 + 230, 382, [`${nama}: ${lengkap(hasil, s)}`], pair);
-  await pg.muncul(hasilL, 450, 6);
-  await pg.tunggu(1600);
-  await Promise.all([pg.hilang(g, 400), pg.hilang(hasilL, 400)]);
-}
-
-async function kolom(pg, r, d, s, ket) {
-  await ket(`Langkah 4: target = baseline + bagian gap, dibandingkan dengan realisasi ${d.tahun_realisasi}.`);
-  const maks = Math.max(r.realisasi || 0, r.baseline, r.target, r.proyeksi_kantor || 0);
-  const k = 250 / maks, dasarY = 470;
-  const bar = (x, v, pair, bawah = 0, alpha = 1) => pg.el("rect", { x, y: dasarY - (bawah + v) * k, width: 120, height: Math.max(v * k, 2),
-    rx: 8, fill: `url(#pgV-${pair})`, "fill-opacity": alpha, filter: "url(#pgsh)" });
-  const xr = 250, xt = 520, alok = r.alokasi_gap;
-  const real = bar(xr, r.realisasi || 0, "ungu");
-  await pg.tumbuh(real, 700, "bawah");
-  const lr = pg.el("g");
-  pg.teks(xr + 60, dasarY + 22, `Realisasi ${d.tahun_realisasi}`, { uk: 13, kelas: "mut", anchor: "middle" }, lr);
-  pg.teks(xr + 60, dasarY + 44, lengkap(r.realisasi || 0, s), { uk: 17, tebal: true, anchor: "middle" }, lr);
-  await pg.muncul(lr, 400);
-  const b = bar(xt, alok < 0 ? r.target : r.baseline, "hijau");
-  await pg.tumbuh(b, 700, "bawah");
-  await pg.muncul(label(pg, xt + 140, dasarY - r.baseline * k / 2 + 5, [`Baseline kantor: ${lengkap(r.baseline, s)}`], "hijau"), 400);
-  const g = bar(xt, Math.abs(alok), "pink", Math.min(r.baseline, r.target), alok < 0 ? 0.35 : 1);
-  await pg.tumbuh(g, 600, "bawah");
-  await pg.muncul(label(pg, xt + 140, dasarY - Math.max(r.baseline, r.target) * k + 12, [`Bagian gap: ${alok < 0 ? "−" : ""}${lengkap(Math.abs(alok), s)}`], "pink"), 400);
-  const lt = pg.el("g");
-  pg.teks(xt + 60, dasarY - Math.max(r.target, r.baseline) * k - 30, `Target ${d.tahun}`, { uk: 13, kelas: "mut", anchor: "middle" }, lt);
-  pg.teks(xt + 60, dasarY - Math.max(r.target, r.baseline) * k - 10, lengkap(r.target, s), { uk: 20, tebal: true, anchor: "middle" }, lt);
-  await pg.muncul(lt, 400, 6);
-  if (r.proyeksi_kantor) {
-    const yk = dasarY - r.proyeksi_kantor * k, ram = pg.el("g");
-    pg.el("path", { d: `M${xr - 20} ${yk}H${xt + 130}`, stroke: A.oranye, "stroke-width": 2.5, "stroke-dasharray": "8 6" }, "", ram);
-    pg.teks(xr - 28, yk - 4, "ramalan kantor", { uk: 12, warna: A.oranye, anchor: "end" }, ram);
-    pg.teks(xr - 28, yk + 12, lengkap(r.proyeksi_kantor, s), { uk: 13, tebal: true, warna: A.oranye, anchor: "end" }, ram);
-    await pg.muncul(ram, 600);
+function babRumus(l, c) {
+  const { u, ket, wadah, px, py, r } = c, th = u.tahun, y = u.nilai, chips = [], garisRamal = {};
+  l.bab("Empat rumus diuji");
+  ket(`Bab 2 · Rumus dicoba berurutan. Lulus bila meleset rata-rata ≤ ${pct(u.mape_maks, 0)} dan lebih jitu dari naive.`);
+  l.tunggu(2500);
+  u.kandidat.forEach((k, i) => {
+    const pair = WARNA[k.model] || "biru", pelan = i === 0, kali = pelan ? 1 : 0.7, cy = 150 + i * 78;
+    const chip = l.el("g");
+    l.el("rect", { x: PANEL, y: cy, width: 290, height: 70, rx: 12, fill: T[pair], stroke: A[pair], "stroke-width": 1.5 }, "", chip);
+    l.teks(PANEL + 12, cy + 22, `${i + 1}. ${k.model}`, { uk: 13, tebal: true }, chip);
+    pas(l.teks(PANEL + 12, cy + 41, CARA[k.model] || k.deskripsi, { uk: 10, kelas: "mut" }, chip), 266);
+    ket(`Rumus ${i + 1}: ${k.model}, ${CARA[k.model] || k.deskripsi}. Diuji mundur satu tahun ke depan.`);
+    l.muncul(chip, 450, 6).tunggu(pelan ? 1500 : 600);
+    k.bt.forEach((b, j) => {
+      const ia = th.indexOf(b.asal), xl = px(b.asal + 0.5), ys = [py(y[ia]), py(b.prediksi), py(b.aktual)];
+      const tutup = l.el("rect", { x: xl, y: KOTAK.y - 4, width: KOTAK.x + KOTAK.w - xl + 4, height: KOTAK.h + 8, class: "pg-tutup" }, "", wadah);
+      const ram = l.el("g", {}, tube(jalur([[px(b.asal), ys[0]], [px(b.asal + 1), ys[1]]]), "pg", "oranye", { w: 3, dash: "6 5" }), wadah);
+      titik(l, px(b.asal + 1), ys[1], "oranye", 5, ram);
+      const e = Math.abs(b.prediksi - b.aktual) / b.aktual, err = l.el("g", {}, "", wadah);
+      l.el("path", { d: `M${px(b.asal + 1)} ${ys[1]}V${ys[2]}`, stroke: A.pink, "stroke-width": 4, "stroke-linecap": "round" }, "", err);
+      l.teks(px(b.asal + 1) + 8, (ys[1] + ys[2]) / 2 + 4, pct(e, 1), { uk: 11, tebal: true, warna: A.pink }, err);
+      if (pelan && j === 0) ket(`Pura-pura akhir ${b.asal}: ramal ${b.asal + 1} hanya dari data sebelumnya, lalu ukur melesetnya (pink).`);
+      l.muncul(tutup, 400 * kali).muncul(ram, 600 * kali).hilang(tutup, 300 * kali).gambar(err, 600 * kali).tunggu(pelan ? 1400 : 600);
+      l.bersama((x) => x.hilang(ram, 250), (x) => x.hilang(err, 250));
+    });
+    const status = k.model === "naive" ? `MAPE ${pct(k.mape, 1)} · patokan pembanding`
+      : `MAPE ${pct(k.mape, 1)} · rasio naive ${k.relatif_naive == null ? "-" : nf(k.relatif_naive, 2)} · ${k.lolos ? "lulus" : "tidak lulus"}`;
+    const st = pas(l.teks(PANEL + 12, cy + 60, status, { uk: 10, tebal: true, warna: k.lolos ? A.hijau : k.model === "naive" ? A.oranye : A.pink }, chip), 266);
+    ket(k.model === "naive" ? "Naive hanya patokan: rumus berikutnya harus lebih jitu dari ini."
+      : k.lolos ? `${k.model} lulus: meleset ${pct(k.mape, 1)} dan lebih jitu dari naive. Pencarian berhenti di sini.`
+        : `${k.model} tidak lulus (${k.mape > u.mape_maks ? `meleset ${pct(k.mape, 1)}, di atas ${pct(u.mape_maks, 0)}` : "tidak lebih jitu dari naive"}). Lanjut ke rumus berikutnya.`,
+    k.lolos ? A.hijau : null);
+    const ram = [[px(th.at(-1)), py(y.at(-1))], ...k.ramalan.map((v, j) => [px(th.at(-1) + j + 1), py(v)])];
+    garisRamal[k.model] = l.el("g", {}, tube(jalur(ram), "pg", pair, { w: 2.5, dash: "5 5", alpha: 0.8 }), wadah);
+    l.bersama((x) => x.muncul(st, 400), (x) => x.muncul(garisRamal[k.model], 700)).tunggu(pelan ? 2800 : 2200);
+    chips.push([k.model, chip, cy]);
+  });
+  const pakai = u.kandidat.find((k) => k.model === u.dipilih);
+  if (pakai) {
+    const cy = chips.find(([m]) => m === u.dipilih)[2];
+    const cincin = l.el("rect", { x: PANEL, y: cy, width: 290, height: 70, rx: 12, fill: "none", stroke: A.violet, "stroke-width": 4 });
+    const akhir = l.el("g", {}, "", wadah), ax = px(u.tahun_target), ay = py(pakai.ramalan.at(-1));
+    titik(l, ax, ay, WARNA[pakai.model] || "biru", 7, akhir);
+    l.teks(ax - 10, ay - 12, tiny(r.proyeksi_kantor), { uk: 12, tebal: true, anchor: "end" }, akhir);
+    ket(pakai.lolos ? `Dipakai ${pakai.model}. Ramalan kantor ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`
+      : `Tidak ada yang lulus, jadi dipakai ${pakai.model} (meleset paling kecil). Ramalan ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`, A.violet);
+    l.bersama((x) => x.muncul(cincin, 500), (x) => x.muncul(akhir, 500),
+      ...Object.entries(garisRamal).filter(([m]) => m !== pakai.model).map(([, g]) => (x) => x.hilang(g, 500)));
+    l.tunggu(4500).hilang(cincin, 300);
   }
-  if (r.realisasi > 0) {
-    const naik = r.target / r.realisasi - 1, ya = dasarY - 40, p = pg.el("g");
-    pg.el("path", { d: `M${xr + 135} ${ya}H${xt - 18}`, stroke: A.violet, "stroke-width": 4, "stroke-linecap": "round" }, "", p);
-    pg.el("path", { d: `M${xt - 22} ${ya - 8}L${xt - 8} ${ya}L${xt - 22} ${ya + 8}Z`, fill: A.violet }, "", p);
-    pg.teks((xr + xt + 120) / 2, ya - 30, "perlu tumbuh", { uk: 13, warna: A.violet, anchor: "middle" }, p);
-    pg.teks((xr + xt + 120) / 2, ya - 10, `${naik >= 0 ? "+" : ""}${pct(naik, 1)}`, { uk: 20, tebal: true, warna: A.violet, anchor: "middle" }, p);
-    await Promise.all([pg.muncul(p, 500), pg.gambar(p, 700)]);
-  }
-  await ket(`Target kantor = ${lengkap(r.baseline, s)} ${alok >= 0 ? "+" : "−"} ${lengkap(Math.abs(alok), s)} = ${lengkap(r.target, s)}`, A.hijau);
-  await pg.tunggu(2500);
+  l.bersama(...chips.map(([, g]) => (x) => x.hilang(g, 300)));
 }

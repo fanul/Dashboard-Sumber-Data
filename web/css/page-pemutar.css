@@ -1,0 +1,107 @@
+/* Pemutar animasi naskah (web/js/ui/pemutar.js): layar SVG, layar jeda/ulangi, garis waktu, dan tombol bab */
+.pm-layar {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.pm-layar > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  font-family: Nunito, sans-serif;
+  transition: opacity .3s, filter .3s;
+}
+
+.pm text:not([fill]) { fill: var(--ink); }
+.pm text.mut:not([fill]) { fill: var(--mut); }
+.pm .pg-grid { stroke: var(--line); stroke-width: 1; }
+.pm .pg-ax { fill: none; stroke: var(--mut); stroke-width: 1.5; stroke-opacity: .6; }
+.pm .pg-tutup { fill: var(--card); fill-opacity: .94; }
+
+.pm-ov {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.pm-ov svg {
+  width: 72px;
+  height: 72px;
+  padding: 18px;
+  border-radius: 50%;
+  fill: currentColor;
+  background: color-mix(in srgb, var(--a) 88%, #000000);
+  box-shadow: 0 8px 24px var(--sh);
+}
+
+.pm-ov span { color: var(--ink); }
+.pm.jeda .pm-ov, .pm.selesai .pm-ov { display: grid; }
+.pm.jeda .pm-ov svg { width: 56px; height: 56px; padding: 14px; opacity: .9; }
+.pm.selesai .pm-layar > svg { opacity: .28; filter: saturate(.4) blur(1.5px); }
+
+.pm-ctl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.pm-pp, .pm-kec {
+  all: unset;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 2px 6px var(--sh);
+  color: var(--ink);
+}
+
+.pm-pp { width: 34px; height: 34px; }
+.pm-pp svg { width: 18px; height: 18px; fill: currentColor; }
+.pm-kec { padding: 0 10px; height: 28px; font-weight: 800; font-size: 13px; }
+.pm-pp:focus-visible, .pm-kec:focus-visible { outline: 3px solid var(--a); }
+.pm-wkt { font: 700 13px/1 Nunito, sans-serif; color: var(--mut); min-width: 84px; font-variant-numeric: tabular-nums; }
+
+.pm-jalur { position: relative; flex: 1; }
+
+.pm-geser {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--a);
+  cursor: pointer;
+}
+
+.pm-tanda { position: absolute; inset: -6px 0 auto; height: 6px; pointer-events: none; }
+.pm-tanda i { position: absolute; top: 0; width: 2px; height: 6px; border-radius: 1px; background: var(--mut); opacity: .6; }
+
+.pm-bab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pm-bab button {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mut);
+  background: var(--card);
+}
+
+.pm-bab button.on { color: #ffffff; background: var(--a); }
+.pm-bab button:focus-visible { outline: 3px solid var(--a); }

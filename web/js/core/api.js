@@ -43,3 +43,6 @@ export const metode = () => get("/api/metode");
 
 /** Titik uji mundur satu rumus nasional dan proyeksinya, untuk animasi di naskah. */
 export const ujiMundur = (params) => get("/api/uji-mundur", params);
+
+/** Rumus kandidat yang dicoba untuk satu kantor, titik uji mundurnya, dan ramalannya, untuk animasi di naskah. */
+export const ujiKantor = (kode, indikator, tahun) => get("/api/uji-kantor", { kode, indikator, tahun });

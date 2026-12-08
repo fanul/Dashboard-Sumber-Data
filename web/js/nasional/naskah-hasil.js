@@ -122,10 +122,10 @@ export function hasilNasional(kode) {
   if (!rumus && !ANIM.has(kode)) return isi;
   const model = rumus ? kode : i.proyeksi.model;
   return blokAnimasi("nasional", { indikator: i.key, model, tahun: th },
-    `Animasi ±30 detik: rumus ${model} diuji mundur pada ${i.nama}, melesetnya diukur satu per satu, lalu proyeksi ${th}.`) + isi;
+    `Animasi per bab: data, cara kerja rumus ${model}, uji mundur, banding naive, pemeriksaan kesalahan, greedy, dan proyeksi ${th} pada ${i.nama}.`) + isi;
 }
 
 daftarAdegan("nasional", async (q) => {
   const d = await ujiMundur(q);
-  return (pg) => adeganUji(pg, d);
+  return (l) => adeganUji(l, d);
 });

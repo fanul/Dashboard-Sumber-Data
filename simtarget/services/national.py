@@ -1,7 +1,7 @@
 """Halaman Target Nasional: riwayat, proyeksi teknikal dan makro, target ICK, dan gap."""
 from simtarget import config
 from simtarget.infra import external_repo, seed_repo
-from simtarget.services import kantor_technical, macro, observasi, technical
+from simtarget.services import kantor_technical, macro, observasi, skenario, technical
 
 
 def tahun_sah(tahun: int | None) -> int:
@@ -20,10 +20,10 @@ def target(key: str, override: dict | None = None, tahun: int | None = None) -> 
     return ick["target"][key]["nilai"] if tahun_sah(tahun) == ick["tahun"] else None
 
 
-def gap(key: str, override: dict | None = None, tahun: int | None = None) -> dict:
+def gap(key: str, override: dict | None = None, tahun: int | None = None, model: str | None = None) -> dict:
     tahun = tahun_sah(tahun)
     t = target(key, override, tahun)
-    base = technical.proyeksi(key).at(tahun)
+    base = skenario.proyeksi(key, model)[0].at(tahun)
     mk = macro.jalankan()
     mp = (mk.get("hasil", {}).get(key, {}) or {}).get("proyeksi")
     makro_v = mp["nilai"][mp["tahun"].index(tahun)] if mp and tahun in mp["tahun"] else None

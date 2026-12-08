@@ -5,6 +5,7 @@ import { tube } from "../ui/clay.js";
 import { A, T, jalur, kepala, label, pas, rapikan, sumbu, titik } from "../ui/adegan.js";
 import { pct, nf, tiny, val } from "../core/fmt.js";
 import { babBaseline, babGap, babPembulatan, babTarget } from "./anim-kantor-bagi.js";
+import { babBobot, babPeluang } from "./anim-kantor-mc.js";
 
 const KOTAK = { x: 80, y: 150, w: 520, h: 300 }, PANEL = 640;
 const WARNA = { naive: "kuning", drift: "biru", linear: "hijau", loglinear: "violet" };
@@ -15,18 +16,20 @@ const CARA = {
   loglinear: "pertumbuhan persen tetap per tahun",
 };
 
-export function adeganKantor(l, r, d, s, u) {
+export function adeganKantor(l, r, d, s, u, mc) {
   const ket = kepala(l, `Bagaimana target ${r.nama} dihitung`, `${r.kode} · Kanwil ${r.kanwil} · target ${d.tahun} · ${d.dasar_label}`);
-  const c = { r, d, s, u, ket, wadah: l.el("g") };
+  const c = { r, d, s, u, mc, ket, wadah: l.el("g") };
   if (u.tahun.length) {
     babRiwayat(l, c);
     babRumus(l, c);
     l.hilang(c.wadah, 400);
   }
   babBaseline(l, c);
+  babBobot(l, c);
   babGap(l, c);
   babPembulatan(l, c);
   babTarget(l, c);
+  babPeluang(l, c);
 }
 
 function babRiwayat(l, c) {

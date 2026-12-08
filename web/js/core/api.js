@@ -38,7 +38,11 @@ async function get(path, params = {}) {
 }
 
 export const nasional = (tahun) => get("/api/nasional", { tahun });
-export const breakdown = (indikator, metode, lapisan, dasar, tahun) => get("/api/breakdown", { indikator, metode, lapisan, dasar, tahun });
+const bd = (indikator, metode, lapisan, dasar, tahun, model, rumus) =>
+  ({ indikator, metode, lapisan, dasar, tahun, ...(model ? { model } : {}), ...(rumus ? { rumus } : {}) });
+export const breakdown = (...a) => get("/api/breakdown", bd(...a));
+/** Rentang target dan peluang tercapai dari 2.000 putaran acak, dengan pilihan yang sama dengan breakdown. */
+export const monteCarlo = (...a) => get("/api/monte-carlo", bd(...a));
 export const metode = () => get("/api/metode");
 
 /** Titik uji mundur satu rumus nasional dan proyeksinya, untuk animasi di naskah. */

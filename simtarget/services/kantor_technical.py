@@ -20,7 +20,10 @@ KANDIDAT = [replace(k, min_n=n) for k in DAFTAR for kode, n in
             (("naive", 1), ("drift", 2), ("linear", 3), ("loglinear", 3)) if k.kode == kode]
 
 
-def _satu(years: np.ndarray, y: np.ndarray, cfg, tahun_target: int) -> dict:
+RUMUS = [k.kode for k in KANDIDAT]
+
+
+def _satu(years: np.ndarray, y: np.ndarray, cfg, tahun_target: int, paksa: str | None = None) -> dict:
     aktif = y > 0
     if aktif.sum() < 2 or y[-1] <= 0:
         return {"model": "nol", "mape": None, "lolos": False, "proyeksi": float(max(y[-1], 0)), "dicoba": 0}
@@ -37,28 +40,31 @@ def _satu(years: np.ndarray, y: np.ndarray, cfg, tahun_target: int) -> dict:
             continue
         ok = m.get("n", 0) > 0 and m["mape"] <= cfg.mape_maks and (m.get("relatif_naive") or 9) < 1
         hasil.append((k, m, ok))
-        if ok:
+        if ok and not paksa:
             break
     lolos = [h for h in hasil if h[2]]
     ada = [h for h in hasil if h[1].get("n", 0) > 0]
     k, m, ok = lolos[0] if lolos else (min(ada, key=lambda h: h[1]["mape"]) if ada else hasil[0])
+    if paksa:  # simulasi rumus tertentu; kantor yang datanya kurang untuk rumus itu tetap memakai pilihan greedy
+        k, m, ok = next((h for h in hasil if h[0].kode == paksa), (k, m, ok))
     f = k.fit(yr, v).forecast(tahun_target - int(yr[-1]))[-1]
     return {"model": k.kode, "mape": m.get("mape"), "lolos": bool(ok), "proyeksi": float(max(f, 0.0)), "dicoba": len(hasil)}
 
 
 @lru_cache(maxsize=64)
-def jalankan(key: str, tahun: int | None = None) -> pd.DataFrame:
+def jalankan(key: str, tahun: int | None = None, paksa: str | None = None) -> pd.DataFrame:
+    """Uji per kantor; paksa = salah satu RUMUS untuk simulasi selain pilihan greedy."""
     cfg = config.load()
     tahun = tahun or cfg.tahun_target
     p = kantor_repo.panel(key)
     years = np.array(p.columns, dtype=int)
-    rows = {kode: _satu(years, row.to_numpy(dtype=float), cfg.uji_kantor, tahun) for kode, row in p.iterrows()}
+    rows = {kode: _satu(years, row.to_numpy(dtype=float), cfg.uji_kantor, tahun, paksa) for kode, row in p.iterrows()}
     return pd.DataFrame.from_dict(rows, orient="index")
 
 
-def porsi_tren(key: str, kode: pd.Series, tahun: int | None = None) -> np.ndarray:
+def porsi_tren(key: str, kode: pd.Series, tahun: int | None = None, paksa: str | None = None) -> np.ndarray:
     """Porsi tiap kantor dalam jumlah proyeksi kantor, urut sesuai kode yang diminta."""
-    f = jalankan(key, tahun)["proyeksi"].reindex(kode).fillna(0.0).to_numpy()
+    f = jalankan(key, tahun, paksa)["proyeksi"].reindex(kode).fillna(0.0).to_numpy()
     s = f.sum()
     return f / s if s > 0 else f
 

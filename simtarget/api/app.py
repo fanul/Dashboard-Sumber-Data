@@ -7,7 +7,8 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from simtarget import config
-from simtarget.services import breakdown, kantor_technical, lokal, macro, national, technical, uji_kantor, uji_mundur
+from simtarget.services import (breakdown, kantor_technical, lokal, macro, monte_carlo, national, skenario, technical,
+                                uji_kantor, uji_mundur)
 
 app = FastAPI(title="Simulasi Target BPJS Ketenagakerjaan", docs_url="/api/docs")
 
@@ -65,11 +66,27 @@ def _cek_breakdown(indikator: str, metode: str, dasar: str) -> None:
         raise HTTPException(400, f"dasar tidak dikenal: {dasar}")
 
 
-@app.get("/api/breakdown")
-def get_breakdown(indikator: str = "tk_jkk", metode: str = "potensi_lokal",
-                  lapisan: str = "teknikal", dasar: str = "tren", target: str | None = None, tahun: int | None = None):
+def _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus) -> dict:
     _cek_breakdown(indikator, metode, dasar)
-    return JSONResponse(_clean(breakdown.hitung(indikator, metode, lapisan, _override(target), dasar, _tahun(tahun))))
+    if model and model not in skenario.KODE:
+        raise HTTPException(400, f"model nasional tidak dikenal: {model}")
+    if rumus and rumus not in kantor_technical.RUMUS:
+        raise HTTPException(400, f"rumus kantor tidak dikenal: {rumus}")
+    return breakdown.hitung(indikator, metode, lapisan, _override(target), dasar, _tahun(tahun), model or None, rumus or None)
+
+
+@app.get("/api/breakdown")
+def get_breakdown(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "tren",
+                  target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None):
+    return JSONResponse(_clean(_hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus)))
+
+
+@app.get("/api/monte-carlo")
+def get_monte_carlo(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "tren",
+                    target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None):
+    """Rentang target dan peluang tercapai per kantor dan kanwil dari 2.000 putaran acak (services/monte_carlo.py)."""
+    d = _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus)
+    return JSONResponse(_clean(monte_carlo.jalankan(d, model or None)))
 
 
 @app.get("/api/uji-mundur")

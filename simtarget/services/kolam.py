@@ -1,10 +1,12 @@
 """Bobot gap dari kolam potensi pekerja per kabupaten/kota (sheet potensi, Pak Pram Cascading 2025).
 
 Kolam kantor = jumlah potensi kabupaten/kota yang dilayaninya (dibagi rata bila satu kabupaten dilayani beberapa
-kantor). Sisa kolam = kolam - realisasi, tidak boleh negatif. Tiga calon bobot yang diuji di lokal.uji:
+kantor). Sisa kolam = kolam - realisasi, tidak boleh negatif. Empat calon bobot yang diuji di lokal.uji:
 - kolam: gap dibagi menurut sisa kolam kantor.
 - kolam_kanwil: gap dibagi dulu ke kanwil menurut sisa kolam kanwil, lalu di dalam kanwil menurut porsi realisasi.
 - kolam_campuran: rata-rata porsi realisasi dan bobot kolam.
+- kolam_jabo: seperti kolam_campuran, tetapi kantor Jabodetabek berbagi satu kolam (peserta DKI tercatat di alamat
+  pemberi kerja, pekerjanya tinggal di Bodetabek). Sisa kolam bersama dibagi ke kantor di dalamnya menurut porsi.
 Kolam TK JKK dan JHT = potensi PU + BPU; JP = potensi PU (JP hanya untuk penerima upah). Iuran tidak punya kolam.
 """
 import numpy as np
@@ -18,6 +20,7 @@ LABEL = {
     "kolam": "Sisa kolam potensi per kantor (kabupaten/kota)",
     "kolam_kanwil": "Sisa kolam per kanwil, lalu porsi realisasi di dalam kanwil",
     "kolam_campuran": "Rata-rata porsi dan sisa kolam",
+    "kolam_jabo": "Rata-rata porsi dan sisa kolam, Jabodetabek satu kolam bersama",
 }
 
 
@@ -34,6 +37,11 @@ def bobot(key: str, tahun: int, metode: str, kode: pd.Index) -> np.ndarray:
     sisa = (ukuran(key, kode) - real).clip(lower=0)
     if metode == "kolam":
         return allocation.bobot_normal(sisa.to_numpy())
+    if metode == "kolam_jabo":
+        jabo = external_repo.kolam()["jabo"].reindex(kode).fillna(0).to_numpy() > 0
+        bersama = max(ukuran(key, kode)[jabo].sum() - real[jabo].sum(), 0.0)
+        sisa = sisa.where(~jabo, bersama * real / real[jabo].sum())
+        metode = "kolam_campuran"
     if metode == "kolam_campuran":
         return allocation.bobot_normal(allocation.bobot_normal(real.to_numpy()) + allocation.bobot_normal(sisa.to_numpy()))
     kanwil = kantor_repo.per_kantor().set_index("kode")["kanwil"].reindex(kode).fillna("-")

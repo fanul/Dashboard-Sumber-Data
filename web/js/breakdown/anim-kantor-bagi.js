@@ -1,4 +1,4 @@
-// Bab 3 sampai 6 animasi kantor: ramalan statistik kantor disetarakan ke proyeksi nasional (baseline), bagian gap
+// Bab 3 dan 5 sampai 7 animasi kantor: ramalan statistik kantor disetarakan ke proyeksi nasional (baseline), bagian gap
 // nasional menurut metode yang dipilih, pembulatan sisa terbesar, lalu target dibanding realisasi dan ramalan kantor.
 import { A, label, paragraf } from "../ui/adegan.js";
 import { nf, pct, val } from "../core/fmt.js";
@@ -53,7 +53,7 @@ export function babBaseline(l, c) {
 export function babGap(l, c) {
   const { r, d, s, ket } = c, n = d.nasional;
   l.bab("Bagian gap");
-  ket(`Bab 4 · Gap = target nasional − proyeksi nasional. Gap dibagi ke kantor dengan metode ${d.metode}.`);
+  ket(`Bab 5 · Gap = target nasional − proyeksi nasional. Gap dibagi ke kantor dengan metode ${d.metode}.`);
   l.tunggu(1500);
   const els = batang(l, [[160, n.target, `Target nasional ${d.tahun}`, "pink"], [215, n.baseline, "Proyeksi nasional", "biru"]], Math.max(n.target, n.baseline), s);
   tampil(l, els, 700);
@@ -78,7 +78,7 @@ export function babPembulatan(l, c) {
   const mentah = n.baseline * r.porsi_dasar + n.gap * r.bobot_gap;
   const total = d.kantor.reduce((t, k) => t + k.target, 0);
   l.bab("Pembulatan");
-  ket("Bab 5 · Target berupa orang utuh tanpa pecahan, dan jumlah semua kantor harus tepat sama dengan target nasional.");
+  ket("Bab 6 · Target berupa orang utuh tanpa pecahan, dan jumlah semua kantor harus tepat sama dengan target nasional.");
   l.tunggu(1500);
   const a = label(l, 180, 175, ["Baseline + bagian gap sebelum dibulatkan", nf(mentah, 2)], "kuning", "start", 15);
   const p = paragraf(l, 182, 245, "Metode sisa terbesar: semua kantor dibulatkan ke bawah dulu. Sisa orang yang belum terbagi diberikan satu per satu ke kantor dengan pecahan paling besar.", 600, 12, { kelas: "mut" });
@@ -91,7 +91,7 @@ export function babPembulatan(l, c) {
 export function babTarget(l, c) {
   const { r, d, s, ket } = c, alok = r.alokasi_gap;
   l.bab("Target dan artinya");
-  ket(`Bab 6 · Target = baseline + bagian gap, dibanding realisasi ${d.tahun_realisasi} dan ramalan kantor sendiri.`);
+  ket(`Bab 7 · Target = baseline + bagian gap, dibanding realisasi ${d.tahun_realisasi} dan ramalan kantor sendiri.`);
   const maks = Math.max(r.realisasi || 0, r.baseline, r.target, r.proyeksi_kantor || 0), k = 250 / maks, dy = 470, xr = 250, xt = 520;
   const bar = (x, v, pair, bawah = 0, alpha = 1) => l.el("rect", { x, y: dy - (bawah + v) * k, width: 120, height: Math.max(v * k, 2),
     rx: 8, fill: `url(#pgV-${pair})`, "fill-opacity": alpha, filter: "url(#pgsh)" });
@@ -109,6 +109,7 @@ export function babTarget(l, c) {
   l.teks(xt + 60, top - 30, `Target ${d.tahun}`, { uk: 12, kelas: "mut", anchor: "middle" }, lt);
   l.teks(xt + 60, top - 10, lengkap(r.target, s), { uk: 19, tebal: true, anchor: "middle" }, lt);
   l.muncul(lt, 400, 6).tunggu(1500);
+  const isi = [real, lr, b, lb, g, lg, lt];
   if (r.proyeksi_kantor) {
     const yk = dy - r.proyeksi_kantor * k, ram = l.el("g");
     l.el("path", { d: `M${xr - 20} ${yk}H${xt + 130}`, stroke: A.oranye, "stroke-width": 2.5, "stroke-dasharray": "8 6" }, "", ram);
@@ -116,6 +117,7 @@ export function babTarget(l, c) {
     l.teks(xr - 28, yk + 12, lengkap(r.proyeksi_kantor, s), { uk: 12, tebal: true, warna: A.oranye, anchor: "end" }, ram);
     ket(`Garis oranye: ramalan statistik kantor sendiri. Target ${r.target >= r.proyeksi_kantor ? "di atas" : "di bawah"} ramalan sebesar ${lengkap(Math.abs(r.target - r.proyeksi_kantor), s)}.`);
     l.muncul(ram, 600).tunggu(3000);
+    isi.push(ram);
   }
   if (r.realisasi > 0) {
     const naik = r.target / r.realisasi - 1, ya = dy - 40, p = l.el("g");
@@ -124,7 +126,9 @@ export function babTarget(l, c) {
     l.teks((xr + xt + 120) / 2, ya - 30, "perlu tumbuh", { uk: 12, warna: A.violet, anchor: "middle" }, p);
     l.teks((xr + xt + 120) / 2, ya - 10, `${naik >= 0 ? "+" : ""}${pct(naik, 1)}`, { uk: 19, tebal: true, warna: A.violet, anchor: "middle" }, p);
     l.muncul(p, 600).tunggu(1500);
+    isi.push(p);
   }
   ket(`Target ${r.nama} = ${lengkap(r.baseline, s)} ${alok >= 0 ? "+" : "−"} ${lengkap(Math.abs(alok), s)} = ${lengkap(r.target, s)}`, A.hijau);
   l.tunggu(4500);
+  if (c.mc) l.bersama(...isi.map((e) => (x) => x.hilang(e, 300)));
 }

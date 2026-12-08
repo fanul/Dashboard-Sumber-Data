@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 100, tokens: 1934849 }
+cost: { minutes: 108, tokens: 2134724 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -69,6 +69,8 @@ Di Breakdown, naskah selalu memuat simulasi angka satu kantor cabang: riwayat, r
 - Kolam potensi kabupaten/kota (sheet potensi, Pak Pram Cascading 2025) dipakai sebagai calon bobot gap di backtest lokal, bukan langsung menggantikan porsi. Untuk TK JKK menang rata-rata porsi dan sisa kolam (WAPE 82,0% lawan 87,6%); JHT dan JP tetap porsi.
 - Metode bawaan breakdown jadi Potensi lokal dan lapisan_lokal dinyalakan lagi, karena pengguna menolak pembagian murni proporsional.
 - Pembagian dua tingkat (kanwil menurut sisa kolam, lalu kantor menurut porsi) diuji sebagai calon sendiri; galatnya lebih besar dari porsi untuk TK JKK. Bila bobotnya aditif, dua tingkat sama saja dengan satu tingkat.
+- Ketidakpastian target kantor dan kanwil diukur dengan Monte Carlo (2000 putaran, seed 2027): proyeksi nasional diacak dari rentang 80% modelnya, ramalan kantor diacak dari MAPE uji mundurnya. Peluang tercapai = bagian putaran yang hasil alaminya (tren tanpa usaha tambahan) menyentuh target resmi.
+- Pengguna bisa memaksa model nasional lain dan rumus kantor lain untuk simulasi; model paksaan tetap diuji mundur dan dilaporkan lolos atau tidak.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -124,6 +126,9 @@ In the code: web/js/ui/lini.js, web/js/ui/pemutar.js, web/js/breakdown/anim-kant
 - Tahun data potensi tidak tertulis di sheet, jadi backtest dari 2023 memakai satu potret yang sama.
 
 In the code: simtarget/services/kolam.py, simtarget/infra/external_repo.kolam, config/app.json lapisan_lokal.
+- Galat antarkantor dianggap saling bebas, jadi rentang kanwil cenderung terlalu sempit.
+
+In the code: simtarget/services/monte_carlo.py, simtarget/services/skenario.py, kolam_jabo di simtarget/services/kolam.py, /api/monte-carlo dan parameter model/rumus di simtarget/api/app.py.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.
@@ -133,3 +138,5 @@ In the code: scripts/unduh_makro.py, scripts/petakan_provinsi.py, scripts/bangun
 - Mencari Keputusan DJSN tahun-tahun lalu di web: tidak ada teks per program yang bisa dikutip. Tabel LPP lebih lengkap dan punya halaman yang bisa dirujuk.
 Kolom "Renstra Badan" (angka target) yang di B 1907 berada di bawah judul Usulan ICK 2026 tidak dipakai, karena termasuk PBI dan tidak sebanding dengan realisasi KPJ. Target RPJMN 2026 (angka target) juga tidak dipakai.
 - MathTex/Tex: BasicTeX di laptop ini tidak punya standalone.cls, jadi render gagal. Semua teks memakai Text (Pango, font Avenir Next), tidak butuh LaTeX.
+- Teori chaos (eksponen Lyapunov, atraktor): 13 titik tahunan nasional dan 5 titik per kantor terlalu sedikit. Jangan ditawarkan lagi tanpa data bulanan per kantor yang panjang.
+- Kolam potensi Jabodetabek sebagai satu kolam bersama: cakupan tetap 211% (11,78 juta peserta lawan 5,59 juta kolam), WAPE 82,4% lawan 82,0% kolam_campuran. Kelebihan cakupan DKI datang dari pemberi kerja seluruh Indonesia yang mendaftar di kantor pusatnya, bukan dari komuter Bodetabek.

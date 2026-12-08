@@ -10,7 +10,7 @@ import pandas as pd
 
 from simtarget import config
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import allocation, kantor_technical, kolam, lokal, national
+from simtarget.services import allocation, kantor_technical, kolam, lokal, national, skenario
 
 METODE = {
     "proporsional": "Gap dibagi sesuai porsi realisasi kantor.",
@@ -69,16 +69,16 @@ def _riwayat(key, kode):
 
 
 def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", override: dict | None = None,
-           dasar: str = "tren", tahun: int | None = None) -> dict:
+           dasar: str = "tren", tahun: int | None = None, model_n: str | None = None, rumus_k: str | None = None) -> dict:
     tahun = national.tahun_sah(tahun)
-    g = national.gap(key, override, tahun)
+    g = national.gap(key, override, tahun, model_n)
     base_n = g["makro"] if lapisan == "makro" and g["makro"] is not None else g["teknikal"]
     target_n = g["target"] if g["target"] is not None else base_n
     df = kantor_repo.per_kantor().sort_values("kode").reset_index(drop=True)
     porsi = allocation.bobot_normal(df[key].to_numpy())
     w, notes = _bobot(df, key, metode)
-    kt = kantor_technical.jalankan(key, tahun).reindex(df["kode"])
-    dasar_porsi = kantor_technical.porsi_tren(key, df["kode"], tahun) if dasar == "tren" else porsi
+    kt = kantor_technical.jalankan(key, tahun, rumus_k).reindex(df["kode"])
+    dasar_porsi = kantor_technical.porsi_tren(key, df["kode"], tahun, rumus_k) if dasar == "tren" else porsi
     total = int(round(target_n))
     base_k = allocation.bulatkan(base_n * dasar_porsi, int(round(base_n)))
     target_k = allocation.bulatkan(base_n * dasar_porsi + (target_n - base_n) * w, total)
@@ -121,5 +121,7 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
         "kanwil": kanwil.to_dict("records"),
         "catatan": notes,
         "sumber_kolam": None if kl is None else external_repo.SUMBER_KOLAM,
+        "model_nasional": skenario.proyeksi(key, model_n)[1], "rumus_kantor": rumus_k or "terpilih",
+        "pilihan_model": skenario.KODE, "pilihan_rumus": kantor_technical.RUMUS,
         "sumber_porsi": kantor_repo.ringkasan(),
     }

@@ -5,6 +5,7 @@ import { openDialog } from "../ui/detail.js";
 import { PASTEL } from "../ui/icons.js";
 import { scoped } from "./filters.js";
 import { nk } from "../ui/naskah.js";
+import { mcKantor, peluangHtml } from "./montecarlo.js";
 
 const $ = (id) => document.getElementById(id);
 const PER_PAGE = 25;
@@ -21,12 +22,13 @@ const COLS = [
   { key: "bobot_gap", label: "Bobot gap", fmt: (r) => pct(r.bobot_gap, 3) },
   { key: "alokasi_gap", label: "Alokasi gap", fmt: (r, s) => val(r.alokasi_gap, s) },
   { key: "target", label: "Target", fmt: (r, s) => `<b>${val(r.target, s)}</b>` },
+  { key: "peluang", label: "Peluang", fmt: (r) => (state.mc ? peluangHtml(r.peluang) : "…") },
 ];
 
 export function tableRows() {
   const q = state.q.trim().toLowerCase(), { key, dir } = state.sortKc;
   let rows = scoped(state.data.kantor).filter((r) => r.realisasi > 0 || r.target !== 0)
-    .map((r) => ({ ...r, tumbuh: r.riwayat.at(-2) > 0 ? r.riwayat.at(-1) / r.riwayat.at(-2) - 1 : null }));
+    .map((r) => ({ ...r, peluang: mcKantor(r.kode)?.peluang, tumbuh: r.riwayat.at(-2) > 0 ? r.riwayat.at(-1) / r.riwayat.at(-2) - 1 : null }));
   if (q) rows = rows.filter((r) => `${r.kode} ${r.nama}`.toLowerCase().includes(q));
   const sgn = dir === "asc" ? 1 : -1;
   return [...rows].sort((a, b) => (typeof a[key] === "string" ? a[key].localeCompare(b[key]) : (a[key] ?? -1e18) - (b[key] ?? -1e18)) * sgn);
@@ -61,7 +63,14 @@ function detail(kode) {
       `<h4>Perhitungan</h4><p>${esc(d.dasar_label)} Baseline kantor ini ${val(r.baseline, s)}.<br>` +
       `Alokasi gap = gap nasional ${val(n.gap, s)} x bobot gap ${pct(r.bobot_gap, 3)} = ${val(r.alokasi_gap, s)}.<br>` +
       `Target = baseline + alokasi gap, dibulatkan dengan metode sisa terbesar agar jumlah semua kantor tepat sama dengan target nasional.</p>` +
-      `<p class="sm">${esc(d.metode_label)}</p>` });
+      mcHtml(mcKantor(r.kode), r, s) + `<p class="sm">${esc(d.metode_label)}</p>` });
+}
+
+function mcHtml(m, r, s) {
+  if (!m) return "";
+  return `<h4>Simulasi Monte Carlo</h4><p>Dari ${nf(state.mc.putaran)} putaran acak, target kantor ini berkisar ${val(m.target_p10, s)} sampai ` +
+    `${val(m.target_p90, s)} (P10 sampai P90). Bila tren berjalan tanpa usaha tambahan, hasilnya di tengah ${val(m.alami_p50, s)}, ` +
+    `sehingga peluang menyentuh target resmi ${val(r.target, s)} adalah ${peluangHtml(m.peluang)}.</p>`;
 }
 
 export function initKantor() {

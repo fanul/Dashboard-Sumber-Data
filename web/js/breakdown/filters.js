@@ -1,7 +1,7 @@
-// Filter halaman Breakdown memakai pemilih roda dasbor: indikator, metode alokasi gap, lapisan, dan kanwil.
+// Filter halaman Breakdown memakai pemilih roda dasbor: indikator, metode alokasi gap, lapisan, model simulasi, dan kanwil.
 import { wheelPick } from "../ui/wheelpick.js";
 import { state, update } from "../core/state.js";
-import { nf } from "../core/fmt.js";
+import { nf, pct } from "../core/fmt.js";
 import { setTahun } from "../core/api.js";
 import { ICON_TAHUN, opsiTahun } from "../ui/tahun.js";
 
@@ -29,10 +29,16 @@ export function initFilters() {
     get: () => state.dasar, set: (v) => update({ dasar: v }), isDefault: (v) => v === "tren" });
   mk("pk-lap", { label: "Lapisan", icon: ICON.lap, options: () => [{ value: "teknikal", label: "Teknikal" }, { value: "makro", label: "Teknikal + makro" }],
     get: () => state.lap, set: (v) => update({ lap: v }), isDefault: (v) => v === "teknikal" });
+  mk("pk-model", { label: "Model nasional", icon: ICON.lap, placeholder: "Ketik nama model",
+    options: () => [{ value: "", label: "Pilihan uji greedy" }, ...state.data.pilihan_model.map((m) => ({ value: m, label: m }))],
+    get: () => state.model, set: (v) => update({ model: v, page: 0 }), isDefault: (v) => !v });
+  mk("pk-rumus", { label: "Rumus kantor", icon: ICON.ind,
+    options: () => [{ value: "", label: "Pilihan uji per kantor" }, ...state.data.pilihan_rumus.map((m) => ({ value: m, label: `Semua ${m}` }))],
+    get: () => state.rumus, set: (v) => update({ rumus: v, page: 0 }), isDefault: (v) => !v });
   mk("pk-kw", { label: "Kanwil", icon: ICON.map, placeholder: "Ketik nama kanwil", empty: "Kanwil itu tidak ada.",
     options: () => [{ value: "", label: "Semua kanwil" }, ...state.data.kanwil.map((w) => ({ value: w.kanwil, label: w.kanwil }))],
     get: () => state.kw, set: (v) => update({ kw: v, page: 0 }), isDefault: (v) => !v });
-  $("f-reset").onclick = () => update({ met: "potensi_lokal", lap: "teknikal", dasar: "tren", kw: "", q: "", page: 0 });
+  $("f-reset").onclick = () => update({ met: "potensi_lokal", lap: "teknikal", dasar: "tren", model: "", rumus: "", kw: "", q: "", page: 0 });
   const sync = (e) => update({ q: e.target.value, page: 0 });
   $("q").addEventListener("input", sync);
   $("q2").addEventListener("input", sync);
@@ -43,9 +49,16 @@ export function renderFilters() {
   for (const id of ["q", "q2"]) if ($(id).value !== state.q) $(id).value = state.q;
   const d = state.data;
   $("scope").textContent = `${MET[d.metode]}: ${d.metode_label} ${d.dasar_label} Lapisan ${d.lapisan}. ` +
-    `${state.kw ? `Tabel kantor dibatasi Kanwil ${state.kw}. ` : ""}${nf(d.kantor.length)} kode kantor.`;
+    `${state.kw ? `Tabel kantor dibatasi Kanwil ${state.kw}. ` : ""}${nf(d.kantor.length)} kode kantor.` + simulasi(d);
   $("subjudul").textContent = `Target ${NAMA[d.indikator]} ${d.tahun} dibagi habis ke seluruh kantor cabang: ` +
     `baseline kantor dari proyeksi nasional, lalu gap nasional dibagi sesuai metode. Realisasi kantor posisi Desember ${d.tahun_realisasi}.`;
+}
+
+function simulasi(d) {
+  const m = d.model_nasional, t = [];
+  if (!m.terpilih) t.push(` Simulasi model nasional ${m.model} (MAPE backtest ${pct(m.mape, 1)}, ${m.lolos ? "lolos uji" : `tidak lolos: ${m.alasan[0] || "-"}`}).`);
+  if (d.rumus_kantor !== "terpilih") t.push(` Semua kantor dipaksa memakai ${d.rumus_kantor}; kantor yang datanya kurang tetap memakai pilihan uji.`);
+  return t.join("");
 }
 
 export const scoped = (rows) => (state.kw ? rows.filter((r) => r.kanwil === state.kw) : rows);

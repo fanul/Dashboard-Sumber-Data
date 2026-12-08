@@ -75,6 +75,8 @@ def kantor_provinsi() -> pd.Series:
 
 
 POTENSI_KAB = EKSTERNAL / "raw" / "potensi_kabupaten.txt"
+# Kabupaten/kota penyangga Jakarta (Bogor, Depok, Tangerang, Tangerang Selatan, Bekasi); DKI semua kode 31xx.
+JABODETABEK = {"3201", "3271", "3276", "3216", "3275", "3603", "3671", "3674"}
 SUMBER_KOLAM = 'Sheet "potensi" di spreadsheet Pak Pram Cascading 2025 (data internal, ditempel pengguna 2026-12-08)'
 
 
@@ -91,4 +93,6 @@ def kolam() -> pd.DataFrame:
         "pu": angka(df["POT_PU"]) / n, "bpu": angka(df["POT_BPU"]) / n,
         "jakon": angka(df["POT_JAKON"]) / n, "total": angka(df["POT_TOTAL"]) / n,
     })
-    return out.groupby("kode").sum()
+    kab = df["KODE_KABUPATEN"].str.replace(",", "").str.strip()
+    out["jabo"] = (kab.str.startswith("31") | kab.isin(JABODETABEK)).astype(float)
+    return out.groupby("kode").agg({"pu": "sum", "bpu": "sum", "jakon": "sum", "total": "sum", "jabo": "max"})

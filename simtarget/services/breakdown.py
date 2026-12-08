@@ -11,7 +11,8 @@ import pandas as pd
 
 from simtarget import config
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import allocation, jakon, kantor_technical, kolam, lokal, mint, national, skenario
+from simtarget.services import (allocation, bagi_segmen, jakon, kantor_technical, kolam, lokal, mint, national, segmen,
+                                skenario)
 
 METODE = {
     "proporsional": "Gap dibagi sesuai porsi realisasi kantor.",
@@ -83,39 +84,53 @@ def _riwayat(key, kode):
 
 
 def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", override: dict | None = None,
-           dasar: str = "tren", tahun: int | None = None, model_n: str | None = None, rumus_k: str | None = None) -> dict:
+           dasar: str = "tren", tahun: int | None = None, model_n: str | None = None, rumus_k: str | None = None,
+           kunci: dict | None = None) -> dict:
     tahun = national.tahun_sah(tahun)
     g = national.gap(key, override, tahun, model_n)
     base_n = g["makro"] if lapisan == "makro" and g["makro"] is not None else g["teknikal"]
-    target_n = g["target"] if g["target"] is not None else base_n
+    kunci = kunci or {}
+    sg = segmen.target(key, base_n, tahun, kunci.get(key), (override or {}).get(key))
+    target_n = sg["target"]
     df = kantor_repo.per_kantor().sort_values("kode").reset_index(drop=True)
     porsi = allocation.bobot_normal(df[key].to_numpy())
     w, notes = _bobot(df, key, metode)
     kt = kantor_technical.jalankan(key, tahun, rumus_k).reindex(df["kode"])
     dasar_pilihan = dasar
     dasar, dasar_porsi = _porsi_dasar(key, dasar, df["kode"], tahun, rumus_k, porsi)
-    total = int(round(target_n))
-    base_k = allocation.bulatkan(base_n * dasar_porsi, int(round(base_n)))
-    target_k = allocation.bulatkan(base_n * dasar_porsi + (target_n - base_n) * w, total)
+    total = int(sum(round(b["target"]) for b in sg["segmen"]))
+    jk = jakon.bagi(pd.Index(df["kode"]), df[key].to_numpy(), lapisan, override, tahun,
+                    (kunci.get("jakon") or {}).get("Jakon", "ick")) if key == "tk_jkk" else None
+    tj = np.zeros(len(df)) if jk is None else jk["target"]
+    pos = {k: i for i, k in enumerate(df["kode"])}
+    kk = {pos[k]: float(v) - tj[pos[k]] for k, v in (kunci.get("kantor") or {}).items() if k in pos and v is not None}
+    real = segmen.panel(key, kantor_repo.tahun_akhir(key)).reindex(df["kode"]).fillna(0.0).to_numpy(float)
+    bs = bagi_segmen.bagi(real, base_n * dasar_porsi, w, np.array([b["baseline"] for b in sg["segmen"]]),
+                          np.array([b["target"] for b in sg["segmen"]]), kk)
+    base_k, target_k = bs["baseline"].sum(axis=1), bs["target"].sum(axis=1)
+    kode_s = [b["kode"] for b in sg["segmen"]]
+    for j, b in enumerate(sg["segmen"]):
+        b.update(jumlah_kantor=int(bs["target"][:, j].sum()), baseline_kantor=int(bs["baseline"][:, j].sum()))
     tahun_r, hist = _riwayat(key, df["kode"])
     df = df.assign(porsi=porsi, bobot_gap=w, baseline=base_k, target=target_k, alokasi_gap=target_k - base_k,
                    riwayat=hist, model=kt["model"].fillna("nol").to_numpy(), mape=kt["mape"].to_numpy(),
                    lolos=kt["lolos"].fillna(False).to_numpy(),
-                   proyeksi_kantor=kt["proyeksi"].to_numpy(), porsi_dasar=dasar_porsi)
+                   proyeksi_kantor=kt["proyeksi"].to_numpy(), porsi_dasar=dasar_porsi, dikunci=bs["terkunci"],
+                   segmen=[dict(zip(kode_s, map(int, t))) for t in bs["target"]])
     kl = kolam.ringkas(key, pd.Index(df["kode"]), df[key])
     df = df.assign(kolam=None if kl is None else kl["kolam"].round().to_numpy())
-    jk = jakon.bagi(pd.Index(df["kode"]), df[key].to_numpy(), lapisan, override, tahun) if key == "tk_jkk" else None
     df = df.assign(target_jakon=0 if jk is None else jk["target"], baseline_jakon=0 if jk is None else jk["baseline"])
     df = df.assign(target_total=df["target"] + df["target_jakon"])
     rows = df[["kode", "nama", "kanwil", "kelas", key, "porsi", "bobot_gap", "baseline", "alokasi_gap", "target",
                "riwayat", "model", "mape", "lolos", "proyeksi_kantor", "porsi_dasar", "kolam",
-               "target_jakon", "baseline_jakon", "target_total"]]
+               "target_jakon", "baseline_jakon", "target_total", "dikunci", "segmen"]]
     rows = rows.rename(columns={key: "realisasi"})
     kanwil = rows.groupby("kanwil")[["realisasi", "porsi", "baseline", "alokasi_gap", "target",
-                                     "target_jakon", "baseline_jakon", "target_total"]].sum()
+                                     "target_jakon", "baseline_jakon", "target_total", "dikunci"]].sum()
     kanwil["kolam"] = None if kl is None else rows.groupby("kanwil")["kolam"].sum()
     kanwil = kanwil.reset_index()
-    if g["target"] is None:
+    notes += sg["catatan"] + ([f"{bs['negatif']} kantor bertarget negatif karena kunci kantor lain terlalu besar."] if bs["negatif"] else [])
+    if g["target"] is None and all(not b["kunci"] for b in sg["segmen"]):
         notes.append("Belum ada target nasional untuk indikator ini; target kantor = baseline. Isi target di halaman Target Nasional.")
     if lapisan == "makro" and g["makro"] is None:
         notes.append("Proyeksi makro belum tersedia; baseline memakai proyeksi teknikal.")
@@ -134,7 +149,8 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
         "tahun_pilihan": [config.load().tahun_target, config.load().tahun_maks],
         "tahun_realisasi": kantor_repo.tahun_akhir(key),
         "nasional": {"target": target_n, "baseline": base_n, "gap": target_n - base_n},
-        "jakon": None if jk is None else {"target": jk["target_n"], "baseline": jk["baseline_n"], "dasar": jk["dasar"],
+        "segmen": {**sg, "kunci_kantor": {k: v for k, v in (kunci.get("kantor") or {}).items() if k in pos}},
+        "jakon": None if jk is None else {"target": jk["target_n"], "baseline": jk["baseline_n"], "dasar": jk["dasar"], "kunci": jk["kunci"],
                                           "target_total": target_n + jk["target_n"], "jumlah_total": int(df["target_total"].sum())},
         "cek": {
             "jumlah_target": int(target_k.sum()), "target_bulat": total,

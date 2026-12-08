@@ -45,6 +45,20 @@ def _override(raw: str | None) -> dict | None:
     return {k: v for k, v in data.items() if k in config.NASIONAL}
 
 
+def _kunci(raw: str | None) -> dict | None:
+    """Kunci target: {program: {segmen atau _total: angka atau null}, "jakon": {"Jakon": ...}, "kantor": {kode: angka}}."""
+    if not raw:
+        return None
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as err:
+        raise HTTPException(400, f"kunci tidak sah: {err}") from err
+    ok = lambda v: v is None or (isinstance(v, (int, float)) and v >= 0)  # noqa: E731
+    if not isinstance(data, dict) or not all(isinstance(v, dict) and all(ok(x) for x in v.values()) for v in data.values()):
+        raise HTTPException(400, "kunci harus berisi angka >= 0 atau null")
+    return data
+
+
 def _tahun(tahun: int | None) -> int:
     try:
         return national.tahun_sah(tahun)
@@ -66,26 +80,29 @@ def _cek_breakdown(indikator: str, metode: str, dasar: str) -> None:
         raise HTTPException(400, f"dasar tidak dikenal: {dasar}")
 
 
-def _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus) -> dict:
+def _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus, kunci=None) -> dict:
     _cek_breakdown(indikator, metode, dasar)
     if model and model not in skenario.KODE:
         raise HTTPException(400, f"model nasional tidak dikenal: {model}")
     if rumus and rumus not in kantor_technical.RUMUS:
         raise HTTPException(400, f"rumus kantor tidak dikenal: {rumus}")
-    return breakdown.hitung(indikator, metode, lapisan, _override(target), dasar, _tahun(tahun), model or None, rumus or None)
+    return breakdown.hitung(indikator, metode, lapisan, _override(target), dasar, _tahun(tahun), model or None, rumus or None,
+                            _kunci(kunci))
 
 
 @app.get("/api/breakdown")
 def get_breakdown(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "uji",
-                  target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None):
-    return JSONResponse(_clean(_hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus)))
+                  target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None,
+                  kunci: str | None = Query(None, description='JSON, misal {"tk_jkk": {"PBPU": null}, "kantor": {"K13": 800000}}')):
+    return JSONResponse(_clean(_hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus, kunci)))
 
 
 @app.get("/api/monte-carlo")
 def get_monte_carlo(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "uji",
-                    target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None):
+                    target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None,
+                    kunci: str | None = None):
     """Rentang target dan peluang tercapai per kantor dan kanwil dari 2.000 putaran acak (services/monte_carlo.py)."""
-    d = _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus)
+    d = _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus, kunci)
     return JSONResponse(_clean(monte_carlo.jalankan(d, model or None)))
 
 

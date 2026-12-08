@@ -26,14 +26,19 @@ def bobot(kode: pd.Index, cadangan: np.ndarray) -> tuple[np.ndarray, str]:
     return allocation.bobot_normal(cadangan), DASAR_PORSI
 
 
-def bagi(kode: pd.Index, cadangan: np.ndarray, lapisan: str, override: dict | None, tahun: int) -> dict:
-    """Target dan baseline Jakon per kantor serta angka nasionalnya."""
+def bagi(kode: pd.Index, cadangan: np.ndarray, lapisan: str, override: dict | None, tahun: int, kunci="ick") -> dict:
+    """Target dan baseline Jakon per kantor serta angka nasionalnya. kunci: "ick" (bawaan: ICK atau isian target),
+    angka (dikunci pada angka itu), atau None (dilepas: target = proyeksi Jakon)."""
     g = national.gap("jakon", override, tahun)
     base = g["makro"] if lapisan == "makro" and g["makro"] is not None else g["teknikal"]
-    target = g["target"] if g["target"] is not None else base
+    if kunci == "ick":
+        target = g["target"] if g["target"] is not None else base
+    else:
+        target = base if kunci is None else float(kunci)
     w, dasar = bobot(kode, cadangan)
     return {
-        "bobot": w, "dasar": dasar, "target_n": target, "baseline_n": base,
+        "bobot": w, "dasar": dasar, "target_n": target, "baseline_n": base, "ick": g["target"],
+        "kunci": kunci is not None and (kunci != "ick" or g["target"] is not None),
         "target": allocation.bulatkan(target * w, int(round(target))),
         "baseline": allocation.bulatkan(base * w, int(round(base))),
     }

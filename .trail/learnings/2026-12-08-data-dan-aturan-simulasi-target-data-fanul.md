@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 114, tokens: 2250092 }
+cost: { minutes: 123, tokens: 2506452 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -75,6 +75,9 @@ Di Breakdown, naskah selalu memuat simulasi angka satu kantor cabang: riwayat, r
 - Data kantor tidak punya peserta Jakon, jadi target dan proyeksi Jakon nasional dibagi menurut porsi potensi Jakon kabupaten/kota yang dilayani kantor (POT_JAKON sheet potensi). Bila sheet tidak ada, cadangannya porsi realisasi non-Jakon.
 - Izza minta algoritma hasil riset dikerjakan. Model nasional ditambah Theta (setelah Holt teredam) dan kombinasi Holt teredam + ARIMA(0,1,1) + Theta (paling akhir). Iuran berganti ke Theta, Jakon ke kombinasi; TK JKK, JHT, JP tetap.
 - Baseline kantor sekarang bawaannya "uji": memilih porsi realisasi, porsi tren, atau rekonsiliasi MinT menurut WAPE pembagian pada tahun asal 2024 dan 2025. TK JKK memilih porsi realisasi (11,9% lawan tren 14,1%, MinT 14,5%).
+Di file TK aktif per kantor, 670 baris tahun 2022 (BPU dan PMI, sekitar 4,06 juta TK) tidak punya skala_usaha. Ekspor komposisi memasukkannya ke kode 0 (bukan pemberi kerja), karena kode 0 memang hanya berisi BPU dan PMI dan segmen ini tidak punya pemberi kerja. Tanpa ini jumlah skala 2022 hanya 25,1 juta dari 29,1 juta TK aktif JKK dan grafik skala 2022 terlihat timpang.
+
+Label kode skala 1 sampai 5 (Besar, Menengah, Kecil, Mikro, Non ASN) dicocokkan dengan LPP 2025 Tabel III.8 halaman PDF 126: PU Desember 2025 per kode selisih di bawah 0,1%.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -139,6 +142,9 @@ In the code: simtarget/services/jakon.py, kolom target_jakon dan target_total di
 - Izza pernah menolak porsi realisasi sebagai "cara malas". Sekarang porsi realisasi bisa terpilih untuk TK JKK karena menang uji mundur; jelaskan itu bila Izza bertanya.
 
 In the code: simtarget/stats/candidates.py (_theta, _kombinasi), simtarget/services/mint.py, _porsi_dasar di simtarget/services/breakdown.py, panel Uji dasar baseline kantor di web/js/breakdown/lokal.js.
+Baris PU tanpa kode skala tetap tidak dihitung di skala (saat ini 0 baris). Catatan di data.json menyebut jumlahnya.
+
+In the code: scripts/ekspor_komposisi.py bangun(); output dipakai analisa/komposisi-tk/data.json di repo Dashboard-Sumber-Data.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

@@ -18,7 +18,7 @@ export function wheelPick(host, cfg) {
     `<div class="ypp" id="${id}p" hidden><div class="yps">${SEARCH}<input type="search" autocomplete="off" ` +
     `placeholder="${esc(cfg.placeholder || `Ketik ${cfg.label.toLowerCase()}`)}" aria-label="Cari ${esc(cfg.label)}"></div>` +
     `<div class="wheel"><ul class="wl" role="listbox" tabindex="0" aria-label="${esc(cfg.label)}"></ul><div class="lens"></div><div class="wnone" hidden></div></div>` +
-    `<p class="yph">Gulir atau ketik, lalu tekan Enter</p></div>`;
+    `<p class="yph">Klik pilihan, atau ketik lalu tekan Enter</p></div>`;
   const btn = host.querySelector(".ypb"), pop = host.querySelector(".ypp"), q = host.querySelector("input");
   const wl = host.querySelector(".wl"), none = host.querySelector(".wnone"), val = host.querySelector(".ypv");
   let opts = [], active = 0;
@@ -109,8 +109,7 @@ export function wheelPick(host, cfg) {
     const li = e.target.closest("li");
     if (!li) return;
     const j = Number(li.dataset.j);
-    if (j === active) choose(j);
-    else scrollTo(j, true);
+    choose(j);
   });
   q.addEventListener("input", filter);
   q.addEventListener("keydown", onKey);

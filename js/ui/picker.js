@@ -108,8 +108,7 @@ export function initPicker() {
     const li = e.target.closest("li");
     if (!li) return;
     const j = Number(li.dataset.j);
-    if (j === active) choose(j);
-    else scrollToYear(j, true);
+    choose(j);
   });
   $("ypq").addEventListener("input", filter);
   $("ypq").addEventListener("keydown", onKey);

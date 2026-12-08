@@ -78,7 +78,7 @@ class BotTest(unittest.TestCase):
         self.server.server_close()
 
     def test_full_flow_writes_xlsx_and_json(self):
-        code = main(["uji_bot", "--sql", "select * from t where thn=${tahun};",
+        code = main(["uji_bot", "--sql", "select *  -- semua kolom\nfrom t\n\twhere thn=${tahun};",
                      "--tanggal", "2026-12-08"])
         self.assertEqual(code, 0)
         self.assertEqual(FakeHue.sql, "select * from t where thn=2026")

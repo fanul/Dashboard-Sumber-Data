@@ -11,6 +11,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from .sqltext import flatten
+
 DONE = {"available", "success"}
 FAILED = {"failed", "expired", "canceled", "cancelled", "closed"}
 
@@ -53,7 +55,7 @@ class HueClient:
             raise HueError("Login Hue gagal: token tidak diberikan")
 
     def execute(self, sql, database=None):
-        data = {"statement": sql.strip().rstrip(";")}
+        data = {"statement": flatten(sql)}
         if database:
             data["database"] = database
         out = self._post("/editor/execute/impala", data)

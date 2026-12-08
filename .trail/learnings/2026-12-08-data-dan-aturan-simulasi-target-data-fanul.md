@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 42, tokens: 831292 }
+cost: { minutes: 45, tokens: 903733 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -48,6 +48,9 @@ touches:
 - Izza: grafik garis SVG tidak sesuai dasbor. Dasbor tidak punya grafik garis; grafik tahunannya batang clay (.bars/.col/.bar di css/chart.css). Timeline sekarang memakai itu: realisasi utuh, proyeksi berarsir dengan rentang 80%, target sebagai garis melintang (ICK pink, RKAT violet dari pasangan aksen).
 
 In the code: web/js/nasional/chart.js, web/css/page-timeline.css.
+Grafik timeline Target Nasional tetap grafik garis. Versi batang (gaya `.bars` dasbor) sempat dibuat lalu ditolak pengguna: "jangan diagram batang, betul diagram garis seperti semula namun warnanya sesuaikan".
+Warnanya dari dasbor: pasangan aksen PASTEL indikator untuk garis, area bergradasi dan rentang proyeksi; bayangan clay feDropShadow ungu (#6e5abe, .22); makro oranye; target ICK titik merah muda PASTEL.pink; RKAT cincin abu var(--mut).
+Angka gap (% dan nominal compact) hanya satu pill di tahun simulasi: target ICK atau isian pengguna dibanding proyeksi. Tahun lain cukup lewat tooltip; label di setiap titik dinilai terlalu ramai.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -71,6 +74,9 @@ In the code: data/seed/target_riwayat.json, simtarget/services/national.py targe
 - ICK 2021 dan 2022 memakai persen cakupan, bukan jumlah peserta; ICK 2018 dan 2019 hanya total TK aktif dan iuran. Usulan BPJS (misalnya usulan ICK 2026 (angka target), Renstra (angka target)) bukan target penetapan dan tidak dipakai.
 
 In the code: data/seed/ick_riwayat.json, national.ick_seri, web/js/nasional/targets.js.
+Pill gap di tepi kanan harus dijepit ke [L, W-R] supaya tidak terpotong.
+
+In the code: web/js/nasional/chart.js renderChart, web/js/nasional/targets.js markSvg dan gapSvg.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

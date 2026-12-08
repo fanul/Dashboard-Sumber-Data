@@ -72,3 +72,23 @@ def kantor_provinsi() -> pd.Series:
         return pd.Series(dtype=str)
     df = pd.read_csv(KANTOR_PROVINSI, dtype=str)
     return df.set_index("kode_kantor")["provinsi"]
+
+
+POTENSI_KAB = EKSTERNAL / "raw" / "potensi_kabupaten.txt"
+SUMBER_KOLAM = 'Sheet "potensi" di spreadsheet Pak Pram Cascading 2025 (data internal, ditempel pengguna 2026-12-08)'
+
+
+def kolam() -> pd.DataFrame:
+    """Kolam potensi pekerja per kantor (pu, bpu, jakon, total). Kabupaten yang dilayani beberapa kantor dibagi rata
+    sesuai kolom "Banyak Tershare Kabupaten". Kode kantor angka (Maluku, Papua) ditulis tiga digit."""
+    if not POTENSI_KAB.exists():
+        return pd.DataFrame(columns=["pu", "bpu", "jakon", "total"])
+    df = pd.read_csv(POTENSI_KAB, sep=";", comment="#", dtype=str)
+    angka = lambda s: pd.to_numeric(s.str.replace(",", "").replace("-", "0"), errors="coerce").fillna(0.0)
+    n = angka(df["N_SHARE"]).clip(lower=1)
+    out = pd.DataFrame({
+        "kode": df["KODE_KANTOR"].str.strip().map(lambda k: k.zfill(3) if k.isdigit() else k),
+        "pu": angka(df["POT_PU"]) / n, "bpu": angka(df["POT_BPU"]) / n,
+        "jakon": angka(df["POT_JAKON"]) / n, "total": angka(df["POT_TOTAL"]) / n,
+    })
+    return out.groupby("kode").sum()

@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 94, tokens: 1743764 }
+cost: { minutes: 100, tokens: 1934849 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -66,6 +66,9 @@ Di Breakdown, naskah selalu memuat simulasi angka satu kantor cabang: riwayat, r
 - Animasi naskah tidak lagi berupa langkah async berurutan. Setiap adegan dicatat sebagai garis waktu deklaratif lalu dirakit menjadi Web Animations dengan durasi total sama, supaya pemutar ala YouTube (play/pause ikon, penggeser waktu, bab, kecepatan, putar ulang dengan layar dipudarkan) bisa melompat ke detik mana pun. Durasi tiap animasi mengikuti datanya.
 - Animasi breakdown harus menunjukkan uji statistik per kantor (empat rumus diuji mundur, greedy sampai lolos) dan rekonsiliasi ke proyeksi nasional. Pengguna menolak penjelasan yang hanya proporsi ("cara paling malas").
 - Baseline kantor bawaan diganti ke dasar=tren (ramalan per kantor disetarakan ke proyeksi nasional).
+- Kolam potensi kabupaten/kota (sheet potensi, Pak Pram Cascading 2025) dipakai sebagai calon bobot gap di backtest lokal, bukan langsung menggantikan porsi. Untuk TK JKK menang rata-rata porsi dan sisa kolam (WAPE 82,0% lawan 87,6%); JHT dan JP tetap porsi.
+- Metode bawaan breakdown jadi Potensi lokal dan lapisan_lokal dinyalakan lagi, karena pengguna menolak pembagian murni proporsional.
+- Pembagian dua tingkat (kanwil menurut sisa kolam, lalu kantor menurut porsi) diuji sebagai calon sendiri; galatnya lebih besar dari porsi untuk TK JKK. Bila bobotnya aditif, dua tingkat sama saja dengan satu tingkat.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -115,6 +118,12 @@ In the code: web/js/ui/panggung.js, web/js/ui/adegan.js, web/js/ui/animasi.js (d
 - Jumlah kantor di teks animasi dihitung dari kantor dengan target > 0 (316), bukan semua kode (331).
 
 In the code: web/js/ui/lini.js, web/js/ui/pemutar.js, web/js/breakdown/anim-kantor-bagi.js, /api/uji-kantor.
+- Cakupan DKI 767% dan Banten 106%: peserta dicatat menurut alamat pemberi kerja, potensi menurut tempat tinggal pekerja. Sisa kolam murni memberi DKI nol gap.
+- Kode kantor angka (Maluku, Papua) di sheet tertulis 0, 2, 101; ditulis ulang tiga digit. Baris kode 905 (Kanwil Jateng & DIY) bernilai kosong.
+- Data potensi internal, disimpan di data/eksternal/raw (tidak ikut git); tesnya dilewati bila file tidak ada.
+- Tahun data potensi tidak tertulis di sheet, jadi backtest dari 2023 memakai satu potret yang sama.
+
+In the code: simtarget/services/kolam.py, simtarget/infra/external_repo.kolam, config/app.json lapisan_lokal.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

@@ -60,7 +60,8 @@ export function babGap(l, c) {
   const gap = label(l, 180, 310, ["Gap nasional", `${val(n.target, s)} − ${val(n.baseline, s)} = ${val(n.gap, s)}`], n.gap < 0 ? "kuning" : "pink", "start", 15);
   l.muncul(gap, 500, 6).tunggu(2500);
   const sumR = d.kantor.reduce((t, k) => t + (k.realisasi || 0), 0);
-  const cara = d.metode === "proporsional" ? `bobot = realisasi kantor ÷ realisasi semua kantor = ${lengkap(r.realisasi, s)} ÷ ${lengkap(sumR, s)}` : d.metode_label;
+  const kol = r.kolam ? ` Kolam potensi ${r.nama} ${lengkap(r.kolam, s)}, sisa ${lengkap(Math.max(r.kolam - r.realisasi, 0), s)}. ${d.catatan[0] || ""}` : "";
+  const cara = d.metode === "proporsional" ? `bobot = realisasi kantor ÷ realisasi semua kantor = ${lengkap(r.realisasi, s)} ÷ ${lengkap(sumR, s)}` : d.metode_label + kol;
   const w = paragraf(l, 182, 375, `Metode ${d.metode}: ${cara}.`, 600, 12, { kelas: "mut" });
   const b = label(l, 180, 375 + w.tinggi + 30, [`Bagian gap ${r.nama}`, `${val(n.gap, s)} × ${pct(r.bobot_gap, 3)} ≈ ${lengkap(r.alokasi_gap, s)}`], "pink", "start", 15);
   l.muncul(w.g, 500).tunggu(2500).muncul(b, 500, 6).tunggu(3500);

@@ -8,6 +8,7 @@ per satu (greedy) dan hanya dipakai bila galat backtest turun, sama seperti lapi
   kantor di provinsi itu sesuai porsi realisasinya.
 - pdrb: porsi realisasi x laju PDRB riil provinsi (nilai negatif dianggap nol).
 - campuran: rata-rata bobot proporsional dan bobot potensi.
+- kolam, kolam_kanwil, kolam_campuran: sisa kolam potensi kabupaten/kota (lihat services/kolam.py).
 Galat: WAPE kenaikan = jumlah |kenaikan dugaan - kenaikan aktual| / jumlah |kenaikan aktual|.
 """
 from functools import lru_cache
@@ -16,13 +17,14 @@ import numpy as np
 import pandas as pd
 
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import allocation
+from simtarget.services import allocation, kolam
 
 LABEL = {
     "proporsional": "Porsi realisasi (pembanding)",
     "potensi": "Potensi pekerja belum terlindungi per provinsi (BPS Sakernas)",
     "pdrb": "Porsi x laju PDRB riil provinsi (BPS)",
     "campuran": "Rata-rata porsi dan potensi",
+    **kolam.LABEL,
 }
 
 
@@ -44,6 +46,8 @@ def bobot(key: str, tahun: int, metode: str, kode: pd.Index) -> tuple[np.ndarray
     porsi = allocation.bobot_normal(real)
     if metode == "proporsional":
         return porsi, {}
+    if metode in kolam.LABEL:
+        return kolam.bobot(key, tahun, metode, kode), {"kolam": "potensi kabupaten/kota"}
     prov = external_repo.kantor_provinsi().reindex(kode)
     if metode == "pdrb":
         g, th = _nilai("pdrb_growth_pct", tahun)

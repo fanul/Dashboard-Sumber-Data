@@ -54,7 +54,8 @@ function detail(kode) {
   openDialog({ icon: "bld", accent: PASTEL.oranye, title: `${r.nama} (${r.kode})`, subtitle: `Kanwil ${r.kanwil}${r.kelas ? ` · ${r.kelas}` : ""}`,
     html: `<div class="big">${esc(full(r.target, s))}</div><p class="unit">Target ${d.tahun}</p>` +
       `<div class="kvs"><div><small>Realisasi terakhir</small><b>${val(r.realisasi, s)}</b></div><div><small>Porsi nasional</small><b>${pct(r.porsi, 3)}</b></div>` +
-      `<div><small>Baseline</small><b>${val(r.baseline, s)}</b></div><div><small>Alokasi gap</small><b>${val(r.alokasi_gap, s)}</b></div></div>` +
+      `<div><small>Baseline</small><b>${val(r.baseline, s)}</b></div><div><small>Alokasi gap</small><b>${val(r.alokasi_gap, s)}</b></div>` +
+      (r.kolam ? `<div><small>Kolam potensi</small><b>${val(r.kolam, s)}</b></div><div><small>Cakupan kolam</small><b>${pct(r.realisasi / r.kolam, 0)}</b></div>` : "") + `</div>` +
       `<h4>Riwayat posisi Desember</h4><div class="kvs">${d.tahun_riwayat.map((y, j) => `<div><small>${y}</small><b>${val(r.riwayat[j], s)}</b></div>`).join("")}</div>` +
       `<p>${nk("greedy_kantor", "Uji greedy per kantor")} memilih ${nk(r.model, r.model, `data-kc="${esc(r.kode)}"`)} (MAPE backtest ${pct(r.mape, 1)}, ${r.lolos ? "lolos" : "tidak lolos; dipakai yang terbaik"}). Klik nama model untuk naskahnya.</p>` +
       `<h4>Perhitungan</h4><p>${esc(d.dasar_label)} Baseline kantor ini ${val(r.baseline, s)}.<br>` +

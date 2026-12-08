@@ -10,15 +10,16 @@ import pandas as pd
 
 from simtarget import config
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import allocation, kantor_technical, lokal, national
+from simtarget.services import allocation, kantor_technical, kolam, lokal, national
 
 METODE = {
     "proporsional": "Gap dibagi sesuai porsi realisasi kantor.",
     "ruang": "Gap dibagi sesuai ruang naik program: JHT menurut TK JKK yang belum ikut JHT, "
              "JP menurut TK PU ber-JHT yang belum ikut JP. TK JKK dan iuran memakai porsi realisasi.",
     "campuran": "Rata-rata bobot proporsional dan bobot ruang (50:50).",
-    "potensi_lokal": "Gap dibagi dengan bobot lokal terbaik hasil backtest: potensi pekerja belum terlindungi (BPS), "
-                     "porsi x laju PDRB provinsi, campuran, atau tetap porsi bila tidak ada yang lebih tepat.",
+    "potensi_lokal": "Gap dibagi dengan bobot terbaik hasil backtest: sisa kolam potensi kabupaten/kota (per kantor atau "
+                     "per kanwil), potensi pekerja belum terlindungi provinsi (BPS), porsi x laju PDRB provinsi, campurannya, "
+                     "atau tetap porsi bila tidak ada yang lebih tepat.",
 }
 
 
@@ -86,10 +87,14 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
                    riwayat=hist, model=kt["model"].fillna("nol").to_numpy(), mape=kt["mape"].to_numpy(),
                    lolos=kt["lolos"].fillna(False).to_numpy(),
                    proyeksi_kantor=kt["proyeksi"].to_numpy(), porsi_dasar=dasar_porsi)
+    kl = kolam.ringkas(key, pd.Index(df["kode"]), df[key])
+    df = df.assign(kolam=None if kl is None else kl["kolam"].round().to_numpy())
     rows = df[["kode", "nama", "kanwil", "kelas", key, "porsi", "bobot_gap", "baseline", "alokasi_gap", "target",
-               "riwayat", "model", "mape", "lolos", "proyeksi_kantor", "porsi_dasar"]]
+               "riwayat", "model", "mape", "lolos", "proyeksi_kantor", "porsi_dasar", "kolam"]]
     rows = rows.rename(columns={key: "realisasi"})
-    kanwil = rows.groupby("kanwil")[["realisasi", "porsi", "baseline", "alokasi_gap", "target"]].sum().reset_index()
+    kanwil = rows.groupby("kanwil")[["realisasi", "porsi", "baseline", "alokasi_gap", "target"]].sum()
+    kanwil["kolam"] = None if kl is None else rows.groupby("kanwil")["kolam"].sum()
+    kanwil = kanwil.reset_index()
     if g["target"] is None:
         notes.append("Belum ada target nasional untuk indikator ini; target kantor = baseline. Isi target di halaman Target Nasional.")
     if lapisan == "makro" and g["makro"] is None:
@@ -115,5 +120,6 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
         "kantor": rows.to_dict("records"),
         "kanwil": kanwil.to_dict("records"),
         "catatan": notes,
+        "sumber_kolam": None if kl is None else external_repo.SUMBER_KOLAM,
         "sumber_porsi": kantor_repo.ringkasan(),
     }

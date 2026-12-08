@@ -66,7 +66,7 @@ def _cek_breakdown(indikator: str, metode: str, dasar: str) -> None:
 
 
 @app.get("/api/breakdown")
-def get_breakdown(indikator: str = "tk_jkk", metode: str = "proporsional",
+def get_breakdown(indikator: str = "tk_jkk", metode: str = "potensi_lokal",
                   lapisan: str = "teknikal", dasar: str = "tren", target: str | None = None, tahun: int | None = None):
     _cek_breakdown(indikator, metode, dasar)
     return JSONResponse(_clean(breakdown.hitung(indikator, metode, lapisan, _override(target), dasar, _tahun(tahun))))

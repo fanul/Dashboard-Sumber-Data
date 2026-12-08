@@ -25,6 +25,12 @@ Variabel diuji satu per satu (greedy) dan hanya dipakai bila MAPE backtest turun
 
 Variabel `potensi` atau `potensi_<indikator>` dipakai oleh metode alokasi "Potensi lokal".
 
+## raw/potensi_kabupaten.txt (kolam potensi, data internal)
+
+Salinan sheet "potensi" dari spreadsheet Pak Pram Cascading 2025 (ditempel pengguna 2026-12-08), pemisah ";". Satu baris per
+kabupaten/kota dan kantor yang melayaninya, dengan potensi PU, BPU, Jakon, total. Kabupaten yang dilayani beberapa kantor dibagi
+rata menurut kolom N_SHARE. Dipakai simtarget/services/kolam.py. Data internal, jadi tidak ikut git (seperti file xlsx kantor).
+
 ## Cara mengisi ulang
 
 | file | dibuat oleh | sumber |

@@ -10,7 +10,7 @@ import numpy as np
 
 from simtarget import config
 from simtarget.domain.types import Proyeksi
-from simtarget.services import kolam, observasi, technical
+from simtarget.services import kolam, observasi, sambung, technical
 from simtarget.stats import backtest, greedy, plafon
 from simtarget.stats.candidates import DAFTAR
 
@@ -27,6 +27,7 @@ def _paksa(key: str, model: str) -> tuple[Proyeksi, dict]:
     with plafon.pakai(kolam.nasional(key)):
         u, _ = greedy.uji_satu(urut, k, years, y, cfg.uji, None if model == "naive" else bt_n)
         p = greedy.proyeksi(s, u, cfg.tahun_maks, [f"Simulasi memakai {model} (bukan pilihan uji greedy)."])
+        sambung.sambung(s, p, cfg)
     return p, {"model": model, "lolos": u.lolos, "alasan": u.alasan, "mape": u.metrik.get("mape")}
 
 

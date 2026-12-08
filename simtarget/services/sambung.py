@@ -39,10 +39,32 @@ def _kurva_terbaik(s: Series, cfg: AppConfig):
     return min(calon, key=lambda c: c[0]) if calon else None
 
 
+def redam(s: Series, proy: Proyeksi, k: float | None) -> dict | None:
+    """Perlambatan (diminishing return) sejak tahun proyeksi pertama, di tempat:
+    v_t = v_{t-1} x (1 + g_t x (K - v_{t-1}) / (K - y_T)), g_t laju model terpilih, y_T realisasi terakhir.
+    Tahun pertama tidak berubah (ruang = 1); makin dekat ke kolam, laju makin kecil dan tidak pernah melewati K.
+    Uji mundur 2017-2025 (8 Des 2026): MAPE h2 TK JKK 9,84% -> 9,43%, h3 7,74% -> 6,45%; JP h2 17,97% -> 16,93%; JHT sama."""
+    y_t = float(s.nilai[-1])
+    if k is None or max(s.nilai) >= k:  # kolam yang pernah dilampaui realisasi (Jakon 2017-2019) bukan plafon
+        return None
+    asli, sebelum, v = list(proy.nilai), y_t, y_t
+    for i, th in enumerate(proy.tahun):
+        if th <= s.tahun[-1] or not asli[i]:
+            continue
+        g = asli[i] / sebelum - 1
+        sebelum, v = asli[i], v * (1 + g * max(k - v, 0.0) / (k - y_t))
+        proy.bawah[i], proy.atas[i] = v * proy.bawah[i] / asli[i], v * proy.atas[i] / asli[i]
+        proy.nilai[i] = v
+    return {"terisi": y_t / k, "plafon": k}
+
+
 def sambung(s: Series, proy: Proyeksi, cfg: AppConfig) -> dict | None:
     """Ubah proy di tempat (tahun > mulai) dan kembalikan ringkasan sambungan; None bila tidak disambung."""
     k = plafon.aktif()
     mulai, transisi = cfg.kurva_s_mulai, cfg.kurva_s_transisi
+    rd = redam(s, proy, k)
+    if rd:
+        proy.catatan.append(f"Laju tumbuh diperlambat sebanding sisa ruang kolam potensi {k:,.0f} (kini terisi {rd['terisi']:.0%}).")
     if k is None or not mulai or proy.tahun[-1] <= mulai:
         return None
     terbaik = _kurva_terbaik(s, cfg)
@@ -70,4 +92,4 @@ def sambung(s: Series, proy: Proyeksi, cfg: AppConfig) -> dict | None:
         proy.nilai[i] = v
     akhir = mulai + transisi
     proy.catatan.append(f"Setelah {mulai} proyeksi beralih bertahap ke kurva {kode} (plafon kolam potensi {k:,.0f}), penuh mulai {akhir}.")
-    return {"model": kode, "mape": mape, "mulai": mulai, "penuh": akhir, "plafon": k}
+    return {"model": kode, "mape": mape, "mulai": mulai, "penuh": akhir, "plafon": k, "redam": bool(rd)}

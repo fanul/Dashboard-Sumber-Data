@@ -1,0 +1,67 @@
+// Pop up naskah akademik model dan uji statistik. Isi naskah dari web/naskah/uji.json; setiap halaman menambahkan
+// bagian "Hasil pada data ini" lewat fungsi konteks. Elemen apa pun dengan data-nk="kode" membuka naskah kode itu.
+import { openDialog } from "./detail.js";
+import { PASTEL } from "./icons.js";
+import { esc } from "../core/fmt.js";
+
+const $ = (id) => document.getElementById(id);
+let cache = null;
+
+const muat = () => (cache ??= fetch("naskah/uji.json").then((r) => {
+  if (!r.ok) throw new Error(`naskah tidak bisa dimuat (${r.status})`);
+  return r.json();
+}));
+
+/** Tombol tautan naskah untuk dipakai di tabel dan teks: <button class="lnk" data-nk="kode">label</button>. */
+export const nk = (kode, label, attrs = "") =>
+  `<button type="button" class="lnk" data-nk="${esc(kode)}" ${attrs} title="Buka naskah akademik">${esc(label)}</button>`;
+
+const TERKAIT = {
+  Prosedur: ["mape", "relatif_naive", "ljung_box", "shapiro", "bias", "rentang80"],
+  default: ["greedy", "mape", "relatif_naive", "ljung_box", "shapiro", "bias"],
+};
+
+function isi(kode, d, semua, hasil) {
+  const bag = d.bagian.map((b, k) => `<h4 id="nk-${k}">${esc(b.h)}</h4>${b.html}`).join("");
+  const toc = d.bagian.map((b, k) => `<button type="button" class="nb" data-to="nk-${k}">${esc(b.h)}</button>`).join("") +
+    (hasil ? `<button type="button" class="nb" data-to="nk-hasil">Hasil pada data ini</button>` : "") +
+    (d.catatan ? `<button type="button" class="nb" data-to="nk-cat">Catatan</button>` : "");
+  const terkait = (TERKAIT[d.jenis] || TERKAIT.default).filter((k) => k !== kode && semua[k])
+    .map((k) => nk(k, semua[k].judul)).join(" · ");
+  return `<p>${esc(d.ringkas)}</p><div class="nk-toc">${toc}</div>${bag}` +
+    (hasil ? `<div class="nk-hasil" id="nk-hasil"><h4>Hasil pada data ini</h4>${hasil}</div>` : "") +
+    (d.catatan ? `<div class="nk-catatan" id="nk-cat">${d.catatan}</div>` : "") +
+    `<h4>Baca juga</h4><p>${terkait}</p>` +
+    `<h4>Rujukan</h4><ol class="nk-ref">${d.rujukan.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>`;
+}
+
+export async function bukaNaskah(kode, hasil = "") {
+  let data;
+  try { data = await muat(); } catch (err) {
+    openDialog({ title: "Naskah tidak tersedia", html: `<p>${esc(err.message)}</p>` });
+    return;
+  }
+  const d = data.naskah[kode];
+  if (!d) {
+    openDialog({ title: "Naskah tidak tersedia", html: `<p>Belum ada naskah untuk "${esc(kode)}".</p>` });
+    return;
+  }
+  openDialog({ icon: "clip", accent: PASTEL.violet, title: d.judul, subtitle: d.jenis, html: isi(kode, d, data.naskah, hasil) });
+  $("dlg").classList.add("naskah");
+  $("db").scrollTop = 0;
+}
+
+/** Pasang sekali per halaman; konteks(kode, elemen) mengembalikan HTML hasil untuk data yang sedang tampil. */
+export function initNaskah(konteks) {
+  document.addEventListener("click", (e) => {
+    const to = e.target.closest("#db [data-to]");
+    if (to) { $(to.dataset.to)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    const b = e.target.closest("[data-nk]");
+    if (!b) return;
+    e.preventDefault();
+    let hasil = "";
+    try { hasil = konteks ? konteks(b.dataset.nk, b) : ""; } catch { hasil = ""; }
+    bukaNaskah(b.dataset.nk, hasil);
+  });
+  $("dlg").addEventListener("close", () => $("dlg").classList.remove("naskah"));
+}

@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 47, tokens: 957368 }
+cost: { minutes: 57, tokens: 1160927 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -52,6 +52,9 @@ Grafik timeline Target Nasional tetap grafik garis. Versi batang (gaya `.bars` d
 Warnanya dari dasbor: pasangan aksen PASTEL indikator untuk garis, area bergradasi dan rentang proyeksi; bayangan clay feDropShadow ungu (#6e5abe, .22); makro oranye; target ICK titik merah muda PASTEL.pink; RKAT cincin abu var(--mut).
 Angka gap (% dan nominal compact) hanya satu pill di tahun simulasi: target ICK atau isian pengguna dibanding proyeksi. Tahun lain cukup lewat tooltip; label di setiap titik dinilai terlalu ramai.
 Izza minta titik ICK 2026 ditampilkan dari dokumen DJSN B 1907/032025. Penetapan DJSN 2026 untuk segmen PPU, PBPU, dan Jakon tidak ada di folder ICK BADAN (surat ICK 2027 hanya menyebut penetapan 2026 untuk JP (angka target) dan JHT/JKP PPU 22.475.000). Jadi dipakai target usulan ICK 2026 BPJS dari B 3054/052025 hal. PDF 22, revisi atas B 1907: PPU (angka target) (termasuk PMI) + PBPU (angka target) = TK JKK non-Jakon (angka target), Jakon (angka target), total (angka target). Sumbernya menyebut "usulan".
+Izza minta setiap titik di satu tahun menampilkan informasi yang sama dan paling lengkap. Grafik timeline sekarang memakai satu kolom sorot per tahun (g.hit + rect.bg, gaya dasbor), dan semua titik di kolom itu berbagi tooltip yang memuat realisasi atau proyeksi dengan rentang 80%, pertumbuhan, target ICK dan RKAT, selisih, capaian, serta sumber.
+Efek 3D "seperti di tema" dibuat dari pasangan aksen PASTEL saja: gradasi linear untuk garis, gradasi radial berkilap kiri atas untuk titik (meniru grads() dasbor), bayangan feDropShadow ungu, dan garis kilap putih tipis di atas garis.
+Naskah akademik setiap model dan uji disimpan sebagai web/naskah/uji.json (bukan di JS) karena panjang dan batas 200 baris hanya berlaku untuk .js/.py/.css/.html/.yml. Tes test_naskah memastikan setiap kandidat di DAFTAR punya naskah.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -81,6 +84,10 @@ In the code: web/js/nasional/chart.js renderChart, web/js/nasional/targets.js ma
 JHT 2026 belum diisi: kalimat "kenaikan dibandingkan target tahun 2026 lalu yang sebesar 1.249.239" untuk JHT PBPU ambigu (selisih atau target), jadi total JHT 2026 tidak bisa dihitung pasti.
 
 In the code: data/seed/ick_riwayat.json seri tk_jkk/jakon "2026"; tests/test_target_seri.py test_ick_2026_usulan_bpjs.
+Statsmodels ARIMA dengan trend="t" dan d=1 adalah regresi dengan galat ARIMA: drift δ adalah rata-rata pertumbuhan langsung, bukan c/(1−φ). Naskah ARIMA ditulis dalam bentuk itu.
+Bila model, gerbang, atau konfigurasi uji berubah, perbarui naskahnya juga.
+
+In the code: web/js/nasional/chart.js dan chart-tip.js, web/js/ui/clay.js, web/js/nasional/paket.js, web/js/ui/naskah.js, nasional/naskah-hasil.js, breakdown/naskah-hasil.js, tests/test_naskah.py.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

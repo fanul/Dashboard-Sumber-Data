@@ -13,6 +13,8 @@ import { renderGap, initGap } from "./gap.js";
 import { renderPaket, initPaket } from "./paket.js";
 import { renderMakro } from "./makro.js";
 import { renderNotes, renderSources, initMethod } from "./notes.js";
+import { initNaskah } from "../ui/naskah.js";
+import { hasilNasional } from "./naskah-hasil.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -54,6 +56,7 @@ async function start() {
   initGap(load);
   initPaket();
   initMethod();
+  initNaskah(hasilNasional);
   renderNotes();
   renderAll();
   subscribe(renderAll);

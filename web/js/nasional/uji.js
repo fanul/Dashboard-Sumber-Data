@@ -2,6 +2,7 @@
 import { state } from "../core/state.js";
 import { pct, nf, esc } from "../core/fmt.js";
 import { ind } from "./filters.js";
+import { nk } from "../ui/naskah.js";
 
 const $ = (id) => document.getElementById(id);
 const p3 = (v) => (v == null ? "-" : nf(v, 3));
@@ -13,12 +14,13 @@ function pcell(v, alpha) {
 
 export function renderUji() {
   const i = ind(), a = state.data.aturan_uji;
-  const head = ["Model", "MAPE", "MAPE h1", "MAPE h2", "Relatif naive", "Ljung-Box p", "Shapiro p", "Bias p", "Hasil"];
+  const head = ["Model", nk("mape", "MAPE"), nk("mape", "MAPE h1"), nk("mape", "MAPE h2"), nk("relatif_naive", "Relatif naive"),
+    nk("ljung_box", "Ljung-Box p"), nk("shapiro", "Shapiro p"), nk("bias", "Bias p"), nk("greedy", "Hasil")];
   const body = i.uji.map((u) => {
     const m = u.metrik, mapeOk = m.mape != null && m.mape <= a.mape_maks;
     const hasil = u.dipilih ? `<b>${u.lolos ? "Lolos, dipakai" : "Dipakai (terbaik, tidak lolos)"}</b>` : (u.lolos ? "Lolos" : "Gagal");
     return `<tr class="${u.dipilih ? "on" : ""}" title="${esc(u.alasan.join("; "))}">` +
-      `<td class="l mdl"><span class="nm">${u.urutan}. ${esc(u.deskripsi)}</span><br><span class="sm">${esc(u.alasan.join("; ") || "Lolos semua gerbang")}</span></td>` +
+      `<td class="l mdl"><span class="nm">${u.urutan}. ${nk(u.model, u.deskripsi)}</span><br><span class="sm">${esc(u.alasan.join("; ") || "Lolos semua gerbang")}</span></td>` +
       `<td><span class="pp ${mapeOk ? "down" : "up"}">${pct(m.mape, 2)}</span></td><td>${pct(m.mape_h1, 2)}</td><td>${pct(m.mape_h2, 2)}</td>` +
       `<td>${m.relatif_naive == null ? "-" : nf(m.relatif_naive, 2)}</td>` +
       pcell(u.uji.ljung_box_p, a.alpha) + pcell(u.uji.shapiro_p, a.alpha) + pcell(u.uji.bias_p, a.alpha) + `<td class="l">${hasil}</td></tr>`;
@@ -34,5 +36,5 @@ export function renderUji() {
   const kt = k ? ` Uji per kantor (seri 2022 sampai realisasi terakhir, backtest 1 tahun): ${k.lolos} dari ${k.kantor_diuji} kantor lolos ` +
     `(MAPE paling besar 10% dan lebih akurat dari naive), MAPE median ${pct(k.mape_median, 1)}. Rinciannya di halaman Breakdown.` : "";
   $("uji-sub").textContent += kt;
-  $("uji-hint").textContent = `${i.uji.length} model dicoba`;
+  $("uji-hint").innerHTML = `${i.uji.length} model dicoba · klik nama model atau uji untuk naskahnya · ${nk("greedy", "prosedur greedy")} · ${nk("rentang80", "rentang 80%")}`;
 }

@@ -3,6 +3,7 @@ import { state } from "../core/state.js";
 import { val, full, nf, esc } from "../core/fmt.js";
 import { openDialog } from "../ui/detail.js";
 import { PASTEL } from "../ui/icons.js";
+import { nk } from "../ui/naskah.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -25,7 +26,9 @@ export function renderNotes() {
     d.uji_lokal ? "Ekonometrika lokal memakai data provinsi BPS (penduduk bekerja Sakernas, laju PDRB); hasil ujinya ada di panel Uji ekonometrika lokal. " +
       "UMK dan data kabupaten/kota belum dipakai." : "Lapisan lokal sedang dimatikan (lapisan_lokal di config/app.json); data dan ujinya tetap tersimpan.",
   ];
-  $("catatan").innerHTML = notes.map((x) => `<li>${esc(x)}</li>`).join("");
+  $("catatan").innerHTML = notes.map((x) => `<li>${esc(x)}</li>`).join("") +
+    `<li>Naskah akademik: ${nk("greedy_kantor", "uji greedy per kantor")}, ${Object.keys(d.uji_kantor.model).map((k) => nk(k, `model ${k}`)).join(", ")}, ` +
+    `${nk("mape", "backtest dan MAPE")}, ${nk("relatif_naive", "relatif naive")}.</li>`;
 }
 
 export function initMethod() {
@@ -33,6 +36,7 @@ export function initMethod() {
     icon: "split", accent: PASTEL.ungu, title: "Definisi dan metode", subtitle: "Cara target nasional dibagi ke kantor",
     html: `<dl><dt>Baseline kantor</dt><dd>Proyeksi nasional (teknikal, atau makro bila dipilih dan tersedia) dikali porsi realisasi kantor.</dd>` +
       Object.entries(state.metode).map(([k, v]) => `<dt>Metode ${esc(k)}</dt><dd>${esc(v)}</dd>`).join("") +
-      `<dt>Pembulatan</dt><dd>Metode sisa terbesar: jumlah target kantor selalu tepat sama dengan target nasional.</dd></dl>`,
+      `<dt>Pembulatan</dt><dd>Metode sisa terbesar: jumlah target kantor selalu tepat sama dengan target nasional.</dd>` +
+      `<dt>Naskah akademik</dt><dd>${nk("greedy_kantor", "Uji greedy per kantor")} · ${["naive", "drift", "linear", "loglinear"].map((k) => nk(k, k)).join(" · ")}</dd></dl>`,
   }));
 }

@@ -12,6 +12,8 @@ import { renderKantor, initKantor } from "./kantor.js";
 import { initCsv } from "./csv.js";
 import { renderNotes, initMethod } from "./notes.js";
 import { renderLokal } from "./lokal.js";
+import { initNaskah } from "../ui/naskah.js";
+import { hasilBreakdown } from "./naskah-hasil.js";
 
 const $ = (id) => document.getElementById(id);
 const FETCH = ["ind", "met", "lap", "dasar", "tahun"];
@@ -50,6 +52,7 @@ async function start() {
   initKantor();
   initCsv();
   initMethod();
+  initNaskah(hasilBreakdown);
   renderAll();
   subscribe(renderAll);
 }

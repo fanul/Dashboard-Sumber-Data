@@ -1,0 +1,554 @@
+{
+ "judul": "Naskah akademik model dan uji statistik Simulasi Target",
+ "naskah": {
+  "greedy": {
+   "judul": "Prosedur seleksi model greedy",
+   "jenis": "Prosedur",
+   "ringkas": "Kandidat diuji berurutan dari yang paling sederhana; pencarian berhenti pada model pertama yang lolos semua gerbang bukti.",
+   "bagian": [
+    {
+     "h": "Gagasan dasar",
+     "html": "<p>Seleksi greedy adalah prosedur pemilihan model bertahap yang mengutamakan <b>parsimoni</b>: di antara model yang sama-sama memadai, model yang lebih sederhana lebih disukai karena lebih sedikit parameter yang ditaksir dari data yang terbatas, sehingga varians taksiran dan risiko <i>overfitting</i> lebih kecil. Kandidat disusun dari yang paling sederhana (random walk) sampai yang paling kaya (ARIMA dengan variabel intervensi). Setiap kandidat dinilai terhadap sekumpulan gerbang yang harus dilewati seluruhnya; begitu satu kandidat lolos, pencarian dihentikan dan kandidat yang lebih rumit tidak lagi diuji.</p><p>Prosedur ini berbeda dari pemilihan berdasarkan kriteria informasi (AIC, BIC) yang membandingkan semua model sekaligus. Di sini keputusan diambil dari <b>kinerja proyeksi di luar sampel</b> (backtest) dan <b>diagnostik residual</b>, bukan dari kecocokan di dalam sampel. Alasannya, tujuan aplikasi ini adalah meramal, dan kecocokan di dalam sampel tidak menjamin ketepatan ramalan (Tashman, 2000; Hyndman dan Athanasopoulos, 2021).</p>"
+    },
+    {
+     "h": "Urutan kandidat",
+     "html": "<ol><li>Naive (random walk), sebagai patokan.</li><li>Random walk dengan drift.</li><li>Tren linear (OLS).</li><li>Tren log-linear (OLS pada logaritma).</li><li>Tren linear dengan dummy pandemi 2020 dan 2021.</li><li>Tren log-linear dengan dummy pandemi.</li><li>Holt (ETS(A,A,N)) pada logaritma.</li><li>Holt teredam (ETS(A,Ad,N)) pada logaritma.</li><li>ARIMA(1,1,0) dengan drift pada logaritma.</li><li>ARIMA(0,1,1) dengan drift pada logaritma.</li><li>ARIMA(0,1,1) dengan drift dan dummy pandemi.</li></ol>"
+    },
+    {
+     "h": "Gerbang yang harus dilewati",
+     "html": "<p>Sebuah kandidat dinyatakan lolos bila memenuhi kelima syarat berikut sekaligus:</p><ol><li><b>Akurasi</b>: MAPE backtest tidak lebih dari batas (nasional 5%).</li><li><b>Nilai tambah</b>: galat absolut rata-rata lebih kecil dari model naive pada titik backtest yang sama (relatif naive &lt; 1).</li><li><b>Residual tidak berautokorelasi</b>: p-value uji Ljung-Box lebih besar dari &alpha;.</li><li><b>Residual normal</b>: p-value uji Shapiro-Wilk lebih besar dari &alpha;.</li><li><b>Tidak bias</b>: p-value uji t atas galat persen backtest lebih besar dari &alpha;.</li></ol><p>Nilai &alpha; adalah 0,05. Model naive sendiri tidak bisa lolos karena ia adalah patokan pembanding.</p>"
+    },
+    {
+     "h": "Bila tidak ada yang lolos",
+     "html": "<p>Bila seluruh kandidat gagal di salah satu gerbang, dipilih kandidat dengan MAPE backtest terendah (di luar naive) dan aplikasi memberi peringatan. Proyeksi dari model seperti ini harus dibaca lebih hati-hati: model itu paling akurat di masa lalu, tetapi masih menyisakan pola atau bias yang belum tertangkap.</p>"
+    },
+    {
+     "h": "Dasar metodologis",
+     "html": "<p>Kompetisi peramalan berskala besar (Makridakis dan Hibon, 2000) menunjukkan bahwa model yang rumit tidak otomatis lebih akurat daripada model sederhana, terutama pada seri tahunan pendek. Karena itu urutan dari sederhana ke rumit dengan aturan berhenti dini adalah cara yang wajar untuk menghindari kerumitan yang tidak didukung data.</p>"
+    }
+   ],
+   "catatan": "<p><b>Catatan penting.</b> Menguji banyak model berurutan pada data yang sama menimbulkan masalah <i>inferensi setelah seleksi</i>: p-value dari model yang akhirnya terpilih tidak lagi memiliki tafsiran frekuentis yang murni, karena model itu dipilih justru karena lolos uji (Chatfield, 1995; Leeb dan Pötscher, 2005). Gerbang di sini dimaksudkan sebagai saringan bukti yang transparan, bukan sebagai uji hipotesis konfirmatori. Seri nasional hanya berisi sekitar 12 sampai 13 titik tahunan, sehingga daya setiap uji terbatas; lolos uji berarti tidak ada bukti kuat yang menolak, bukan bukti bahwa model benar.</p>",
+   "rujukan": [
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3",
+    "Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: an analysis and review. International Journal of Forecasting, 16(4), 437–450.",
+    "Makridakis, S., & Hibon, M. (2000). The M3-Competition: results, conclusions and implications. International Journal of Forecasting, 16(4), 451–476.",
+    "Chatfield, C. (1995). Model uncertainty, data mining and statistical inference. Journal of the Royal Statistical Society Series A, 158(3), 419–466.",
+    "Leeb, H., & Pötscher, B. M. (2005). Model selection and inference: facts and fiction. Econometric Theory, 21(1), 21–59.",
+    "Burnham, K. P., & Anderson, D. R. (2002). Model Selection and Multimodel Inference (edisi ke-2). Springer."
+   ]
+  },
+  "mape": {
+   "judul": "Backtest rolling origin dan MAPE",
+   "jenis": "Uji akurasi",
+   "ringkas": "Ketepatan ramalan diukur di luar sampel: model dilatih sampai tahun asal, meramal 1 dan 2 tahun ke depan, lalu dibandingkan dengan realisasi.",
+   "bagian": [
+    {
+     "h": "Prosedur rolling origin",
+     "html": "<p>Evaluasi rolling origin (disebut juga <i>time series cross-validation</i>) meniru keadaan peramal yang sesungguhnya. Untuk setiap tahun asal <i>o</i> mulai dari tahun asal awal, model hanya diberi data sampai <i>o</i>, lalu diminta meramal <i>h</i> = 1 dan 2 tahun ke depan. Ramalan itu dibandingkan dengan realisasi yang tidak pernah dilihat model. Tahun asal lalu digeser satu tahun dan prosedur diulang sampai tidak ada lagi realisasi untuk dibandingkan (Tashman, 2000).</p><p>Hasilnya adalah sekumpulan pasangan (ramalan, realisasi) untuk setiap kombinasi tahun asal dan horizon. Model yang gagal ditaksir pada jendela pendek dicatat sebagai <i>gagal fit</i>, bukan disembunyikan.</p>"
+    },
+    {
+     "h": "Rumus",
+     "html": "<p>Galat persen bertanda untuk ramalan dari asal <i>o</i> pada horizon <i>h</i>:</p><div class=\"fm\">e<sub>o,h</sub> = (ŷ<sub>o+h|o</sub> − y<sub>o+h</sub>) / y<sub>o+h</sub></div><p>Mean absolute percentage error dan root mean squared percentage error:</p><div class=\"fm\">MAPE = (1/n) Σ |e<sub>o,h</sub>| &nbsp;&nbsp;&nbsp; RMSPE = √[(1/n) Σ e<sub>o,h</sub><sup>2</sup>]</div><p>MAPE h1 dan MAPE h2 adalah MAPE yang dihitung terpisah untuk horizon 1 dan 2 tahun. Biasanya MAPE h2 lebih besar karena ketidakpastian bertambah dengan horizon. Mean percentage error (MPE) adalah rata-rata e bertanda; MPE negatif berarti model cenderung meramal terlalu rendah.</p>"
+    },
+    {
+     "h": "Mengapa MAPE",
+     "html": "<p>MAPE bebas satuan, sehingga dapat dibandingkan antarindikator (orang dan rupiah) dan mudah dipahami sebagai \"rata-rata meleset sekian persen\". Seri dalam aplikasi ini selalu bernilai positif dan jauh dari nol, sehingga kelemahan utama MAPE, yaitu tak terdefinisi atau meledak bila realisasi mendekati nol, tidak muncul.</p>"
+    },
+    {
+     "h": "Keterbatasan",
+     "html": "<ul><li>MAPE asimetris: untuk realisasi yang sama, ramalan terlalu tinggi bisa menghasilkan galat persen tak terbatas, sedangkan ramalan terlalu rendah dibatasi 100% (Hyndman dan Koehler, 2006).</li><li>Dengan seri pendek, jumlah titik backtest kecil sehingga MAPE sendiri mempunyai ketidakpastian sampling yang besar; selisih MAPE kecil antara dua model belum tentu bermakna.</li><li>Titik backtest dari asal yang sama (h1 dan h2) saling berkorelasi, sehingga jumlah informasi efektif lebih kecil dari n.</li></ul>"
+    },
+    {
+     "h": "Penerapan di aplikasi ini",
+     "html": "<p>Tingkat nasional: tahun asal awal 2017, horizon 2 tahun, batas MAPE 5%. Tingkat kantor: tahun asal awal 2023, horizon 1 tahun, batas MAPE 10% (seri kantor hanya 4 sampai 5 titik). RMSPE per horizon juga dipakai untuk membentuk rentang 80% proyeksi.</p>"
+    }
+   ],
+   "catatan": "<p><b>Catatan.</b> Data pandemi 2020 dan 2021 ikut menjadi titik backtest. Model tanpa dummy pandemi akan dihukum oleh lonjakan galat pada tahun itu; model dengan dummy bisa terlihat lebih akurat karena dummy menyerap tahun luar biasa. Bacalah MAPE bersama dengan model dan alasannya.</p>",
+   "rujukan": [
+    "Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: an analysis and review. International Journal of Forecasting, 16(4), 437–450.",
+    "Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. International Journal of Forecasting, 22(4), 679–688.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ]
+  },
+  "relatif_naive": {
+   "judul": "Akurasi relatif terhadap naive",
+   "jenis": "Uji nilai tambah",
+   "ringkas": "Galat absolut rata-rata model dibagi galat naive pada titik backtest yang sama; di bawah 1 berarti model menambah ketepatan.",
+   "bagian": [
+    {
+     "h": "Gagasan",
+     "html": "<p>Model yang rumit baru berguna bila lebih akurat daripada ramalan paling sederhana yang mungkin, yaitu <b>naive</b>: nilai tahun depan sama dengan nilai tahun ini. Ukuran relatif ini adalah kerabat dari Theil's U dan <i>mean absolute scaled error</i> (MASE) yang diusulkan Hyndman dan Koehler (2006).</p>"
+    },
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">Relatif naive = [ (1/m) Σ |ŷ<sup>model</sup><sub>o+h|o</sub> − y<sub>o+h</sub>| ] / [ (1/m) Σ |ŷ<sup>naive</sup><sub>o+h|o</sub> − y<sub>o+h</sub>| ]</div><p>Penjumlahan hanya atas pasangan (asal, horizon) yang dimiliki kedua model, sehingga perbandingan adil. Nilai 0,60 berarti galat model 40% lebih kecil dari naive; nilai 1,10 berarti model lebih buruk 10% dari naive.</p>"
+    },
+    {
+     "h": "Tafsiran dan batasan",
+     "html": "<p>Nilai di bawah 1 adalah syarat perlu, bukan cukup: perbedaan kecil (misalnya 0,97) dengan sedikit titik backtest belum tentu signifikan secara statistik. Uji formal kesetaraan akurasi seperti Diebold-Mariano (1995) dengan koreksi sampel kecil Harvey, Leybourne, dan Newbold (1997) dapat dipakai bila titik backtest lebih banyak.</p>"
+    }
+   ],
+   "catatan": "<p><b>Catatan.</b> Galat yang dibandingkan adalah galat absolut dalam satuan asli (orang atau rupiah), bukan persen. Untuk seri yang tumbuh, tahun-tahun belakangan memberi bobot lebih besar.</p>",
+   "rujukan": [
+    "Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. International Journal of Forecasting, 22(4), 679–688.",
+    "Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. Journal of Business & Economic Statistics, 13(3), 253–263.",
+    "Harvey, D., Leybourne, S., & Newbold, P. (1997). Testing the equality of prediction mean squared errors. International Journal of Forecasting, 13(2), 281–291.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ]
+  },
+  "ljung_box": {
+   "judul": "Uji Ljung-Box (autokorelasi residual)",
+   "jenis": "Uji diagnostik",
+   "ringkas": "Menguji apakah residual model masih berautokorelasi; autokorelasi berarti ada pola yang belum ditangkap model.",
+   "bagian": [
+    {
+     "h": "Tujuan",
+     "html": "<p>Model seri waktu yang baik meninggalkan residual yang menyerupai <i>white noise</i>: tidak berkorelasi dengan nilai sebelumnya. Bila residual tahun ini berkorelasi dengan residual tahun lalu, berarti ada dinamika (misalnya momentum atau koreksi) yang belum dimodelkan, dan ramalan bisa diperbaiki.</p>"
+    },
+    {
+     "h": "Hipotesis",
+     "html": "<div class=\"fm\">H<sub>0</sub>: ρ<sub>1</sub> = ρ<sub>2</sub> = … = ρ<sub>h</sub> = 0 &nbsp;&nbsp;(residual tidak berautokorelasi sampai lag h)<br>H<sub>1</sub>: paling sedikit satu ρ<sub>k</sub> ≠ 0</div>"
+    },
+    {
+     "h": "Statistik uji",
+     "html": "<p>Dengan autokorelasi sampel residual pada lag <i>k</i>:</p><div class=\"fm\">r<sub>k</sub> = Σ<sub>t=k+1</sub><sup>n</sup> (ε̂<sub>t</sub> − ε̄)(ε̂<sub>t−k</sub> − ε̄) / Σ<sub>t=1</sub><sup>n</sup> (ε̂<sub>t</sub> − ε̄)<sup>2</sup></div><p>statistik Ljung-Box adalah</p><div class=\"fm\">Q = n(n + 2) Σ<sub>k=1</sub><sup>h</sup> r<sub>k</sub><sup>2</sup> / (n − k)</div><p>Di bawah H<sub>0</sub>, Q mengikuti distribusi χ<sup>2</sup> dengan derajat bebas h (atau h dikurangi jumlah parameter ARMA bila disesuaikan). H<sub>0</sub> ditolak bila p-value ≤ α. Faktor (n + 2)/(n − k) adalah koreksi Ljung dan Box (1978) atas statistik Box-Pierce (1970) agar distribusinya lebih dekat ke χ<sup>2</sup> pada sampel kecil.</p>"
+    },
+    {
+     "h": "Asumsi dan daya uji",
+     "html": "<p>Uji ini asimtotik. Dengan n sekitar 12 residual tahunan, distribusi χ<sup>2</sup> hanya pendekatan kasar dan daya uji untuk mendeteksi autokorelasi lemah rendah. Hasil \"tidak menolak\" harus dibaca sebagai \"tidak ada bukti autokorelasi yang kuat\".</p>"
+    },
+    {
+     "h": "Penerapan di aplikasi ini",
+     "html": "<p>Uji dihitung atas residual di dalam sampel dari model yang ditaksir pada seluruh seri, dengan h = 2 lag (dua tahun). Residual pertama model selisih (yang selalu nol karena nilai awal) dibuang lebih dulu. Uji tidak dijalankan bila residual kurang dari h + 4 titik atau simpangan bakunya nol. Implementasi: statsmodels acorr_ljungbox.</p>"
+    }
+   ],
+   "catatan": "<p><b>Catatan teknis.</b> Derajat bebas tidak dikurangi jumlah parameter model (model_df = 0), sehingga untuk model ARIMA uji ini sedikit konservatif (p-value cenderung lebih besar). Untuk model log, residual dihitung dalam satuan asli (y − ŷ), bukan dalam log.</p>",
+   "rujukan": [
+    "Ljung, G. M., & Box, G. E. P. (1978). On a measure of lack of fit in time series models. Biometrika, 65(2), 297–303.",
+    "Box, G. E. P., & Pierce, D. A. (1970). Distribution of residual autocorrelations in autoregressive-integrated moving average time series models. Journal of the American Statistical Association, 65(332), 1509–1526.",
+    "Box, G. E. P., Jenkins, G. M., Reinsel, G. C., & Ljung, G. M. (2015). Time Series Analysis: Forecasting and Control (edisi ke-5). Wiley.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ]
+  },
+  "shapiro": {
+   "judul": "Uji Shapiro-Wilk (normalitas residual)",
+   "jenis": "Uji diagnostik",
+   "ringkas": "Menguji apakah residual berdistribusi normal; asumsi ini dipakai saat membentuk rentang proyeksi.",
+   "bagian": [
+    {
+     "h": "Tujuan",
+     "html": "<p>Rentang ramalan berbasis faktor z (misalnya 1,28 untuk 80%) mengandaikan galat kira-kira normal. Residual yang sangat menceng atau berekor tebal (misalnya karena satu tahun luar biasa) membuat rentang itu terlalu sempit di satu sisi.</p>"
+    },
+    {
+     "h": "Hipotesis",
+     "html": "<div class=\"fm\">H<sub>0</sub>: residual berasal dari distribusi normal<br>H<sub>1</sub>: residual tidak berdistribusi normal</div>"
+    },
+    {
+     "h": "Statistik uji",
+     "html": "<p>Dengan residual terurut x<sub>(1)</sub> ≤ … ≤ x<sub>(n)</sub>:</p><div class=\"fm\">W = ( Σ<sub>i=1</sub><sup>n</sup> a<sub>i</sub> x<sub>(i)</sub> )<sup>2</sup> / Σ<sub>i=1</sub><sup>n</sup> (x<sub>i</sub> − x̄)<sup>2</sup></div><p>Koefisien a<sub>i</sub> diturunkan dari nilai harapan dan kovarians statistik terurut sampel normal baku. W berada antara 0 dan 1; nilai mendekati 1 berarti residual sangat mirip normal. W kecil (p-value ≤ α) menolak normalitas. P-value dihitung dengan pendekatan Royston (1995).</p>"
+    },
+    {
+     "h": "Daya uji",
+     "html": "<p>Shapiro-Wilk adalah salah satu uji normalitas dengan daya tertinggi untuk sampel kecil dibanding Kolmogorov-Smirnov, Lilliefors, dan Anderson-Darling (Razali dan Wah, 2011). Meski begitu, dengan 10 sampai 13 titik daya uji tetap terbatas: hanya penyimpangan besar yang terdeteksi.</p>"
+    },
+    {
+     "h": "Penerapan di aplikasi ini",
+     "html": "<p>Uji dihitung atas residual di dalam sampel model terpilih (residual awal nol dibuang). Tidak dijalankan bila residual kurang dari 4 titik. Implementasi: scipy.stats.shapiro.</p>"
+    }
+   ],
+   "catatan": "<p><b>Catatan.</b> Untuk model log-linear, Holt, dan ARIMA pada log, galat secara alami bersifat multiplikatif, sedangkan residual yang diuji dihitung dalam satuan asli. Seri yang tumbuh membuat residual tahun-tahun akhir lebih besar (heteroskedastis), yang bisa mendorong penolakan normalitas meski galat log-nya normal. Tahun 2020 dan 2021 sering menjadi pencilan pada model tanpa dummy.</p>",
+   "rujukan": [
+    "Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3–4), 591–611.",
+    "Royston, P. (1995). Remark AS R94: A remark on algorithm AS 181: The W-test for normality. Journal of the Royal Statistical Society Series C (Applied Statistics), 44(4), 547–551.",
+    "Razali, N. M., & Wah, Y. B. (2011). Power comparisons of Shapiro-Wilk, Kolmogorov-Smirnov, Lilliefors and Anderson-Darling tests. Journal of Statistical Modeling and Analytics, 2(1), 21–33."
+   ]
+  },
+  "bias": {
+   "judul": "Uji t bias ramalan",
+   "jenis": "Uji diagnostik",
+   "ringkas": "Menguji apakah rata-rata galat persen backtest berbeda dari nol, yaitu apakah model cenderung meramal terlalu tinggi atau terlalu rendah.",
+   "bagian": [
+    {
+     "h": "Tujuan",
+     "html": "<p>Ramalan yang baik tidak sistematis meleset ke satu arah. Model yang selalu meramal terlalu rendah akan membuat target tampak lebih berat dari kenyataan, dan sebaliknya.</p>"
+    },
+    {
+     "h": "Hipotesis",
+     "html": "<div class=\"fm\">H<sub>0</sub>: μ<sub>e</sub> = 0 &nbsp;&nbsp;(ramalan tidak bias)<br>H<sub>1</sub>: μ<sub>e</sub> ≠ 0</div><p>dengan μ<sub>e</sub> rata-rata populasi galat persen bertanda e<sub>o,h</sub> = (ŷ − y)/y dari backtest.</p>"
+    },
+    {
+     "h": "Statistik uji",
+     "html": "<div class=\"fm\">t = ē / (s<sub>e</sub> / √n), &nbsp;&nbsp; t ~ t<sub>n−1</sub> di bawah H<sub>0</sub></div><p>dengan ē rata-rata galat persen (MPE), s<sub>e</sub> simpangan baku sampelnya, dan n jumlah titik backtest. Uji dua sisi; H<sub>0</sub> ditolak bila p-value ≤ α. Tanda ē menunjukkan arah bias: negatif berarti ramalan cenderung terlalu rendah.</p>"
+    },
+    {
+     "h": "Asumsi",
+     "html": "<p>Uji t satu sampel (Student, 1908) mengandaikan galat saling bebas dan kira-kira normal. Galat backtest rolling origin melanggar kebebasan: galat h1 dan h2 dari asal yang sama berkorelasi, dan asal yang berurutan berbagi sebagian besar data latih. Akibatnya simpangan baku ē cenderung terlalu kecil dan p-value terlalu optimistis (terlalu mudah menolak).</p>"
+    },
+    {
+     "h": "Penerapan di aplikasi ini",
+     "html": "<p>Semua galat backtest (horizon 1 dan 2) digabung. Uji tidak dijalankan bila titik backtest kurang dari 3 atau seluruh galat sama. Implementasi: scipy.stats.ttest_1samp.</p>"
+    }
+   ],
+   "catatan": "<p><b>Catatan.</b> Karena p-value cenderung terlalu kecil, penolakan yang tipis (p sedikit di bawah 0,05) perlu dibaca hati-hati. Sebaliknya bila p jauh di bawah 0,05, misalnya pada model naive untuk seri yang tumbuh, bias itu nyata: naive selalu tertinggal dari seri yang naik.</p>",
+   "rujukan": [
+    "Student [W. S. Gosset] (1908). The probable error of a mean. Biometrika, 6(1), 1–25.",
+    "Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: an analysis and review. International Journal of Forecasting, 16(4), 437–450.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ]
+  },
+  "rentang80": {
+   "judul": "Rentang proyeksi 80%",
+   "jenis": "Ketidakpastian",
+   "ringkas": "Rentang empiris dari RMSPE backtest per horizon, dikali faktor normal 1,2816, dan dilebarkan setelah horizon 2.",
+   "bagian": [
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">σ<sub>h</sub> = RMSPE<sub>min(h,2)</sub> × √( max(h,2) / 2 )<br>batas = ŷ<sub>T+h</sub> × (1 ± 1,2816 σ<sub>h</sub>)</div><p>1,2816 adalah kuantil 90% distribusi normal baku, sehingga rentang mencakup 80% di tengah bila galat persen normal dengan rata-rata nol.</p>"
+    },
+    {
+     "h": "Alasan memakai rentang empiris",
+     "html": "<p>Rentang yang diturunkan dari rumus model (misalnya varians ramalan ARIMA) sering terlalu sempit karena mengabaikan ketidakpastian pemilihan model dan perubahan struktural (Chatfield, 1993). Rentang empiris dari galat ramalan di luar sampel (Williams dan Goodman, 1971) langsung mencerminkan seberapa jauh model benar-benar meleset di masa lalu.</p>"
+    },
+    {
+     "h": "Perluasan horizon",
+     "html": "<p>Backtest hanya sampai horizon 2. Untuk horizon lebih jauh, σ dilebarkan dengan √(h/2), sejalan dengan pertumbuhan varians galat ramalan random walk yang sebanding dengan horizon.</p>"
+    }
+   ],
+   "catatan": "<p><b>Catatan.</b> Rentang ini tidak memasukkan ketidakpastian data makro, perubahan kebijakan, atau keputusan target. Untuk tahun simulasi jauh (misalnya 2040 ke atas), rentang hanya ilustrasi; model tren tidak memperhitungkan kejenuhan cakupan kepesertaan.</p>",
+   "rujukan": [
+    "Chatfield, C. (1993). Calculating interval forecasts. Journal of Business & Economic Statistics, 11(2), 121–135.",
+    "Williams, W. H., & Goodman, M. L. (1971). A simple method for the construction of empirical confidence limits for economic forecasts. Journal of the American Statistical Association, 66(336), 752–754.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ]
+  },
+  "naive": {
+   "judul": "Naive (random walk)",
+   "jenis": "Model pembanding",
+   "ringkas": "Ramalan semua horizon sama dengan nilai terakhir.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">y<sub>t</sub> = y<sub>t−1</sub> + ε<sub>t</sub>, &nbsp; ε<sub>t</sub> ~ iid(0, σ<sup>2</sup>)<br>ŷ<sub>T+h|T</sub> = y<sub>T</sub></div><p>Random walk adalah model paling sederhana untuk seri tak stasioner: perubahan dari tahun ke tahun murni acak tanpa arah. Tidak ada parameter yang ditaksir.</p>"
+    },
+    {
+     "h": "Peran dalam prosedur",
+     "html": "<p>Naive menjadi patokan: model lain harus lebih akurat darinya untuk dianggap menambah nilai. Karena itu naive tidak pernah dinyatakan lolos. Untuk seri yang tumbuh konsisten, naive bias ke bawah secara sistematis, sehingga uji bias hampir selalu menolaknya.</p>"
+    }
+   ],
+   "rujukan": [
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3",
+    "Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. International Journal of Forecasting, 22(4), 679–688."
+   ]
+  },
+  "drift": {
+   "judul": "Random walk dengan drift",
+   "jenis": "Model random walk",
+   "ringkas": "Nilai terakhir ditambah rata-rata kenaikan per tahun dikali horizon.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">y<sub>t</sub> = c + y<sub>t−1</sub> + ε<sub>t</sub><br>ĉ = (1/(T−1)) Σ<sub>t=2</sub><sup>T</sup> (y<sub>t</sub> − y<sub>t−1</sub>) = (y<sub>T</sub> − y<sub>1</sub>)/(T − 1)<br>ŷ<sub>T+h|T</sub> = y<sub>T</sub> + h ĉ</div><p>Secara geometris, ramalan adalah perpanjangan garis lurus yang menghubungkan titik pertama dan terakhir seri.</p>"
+    },
+    {
+     "h": "Kelebihan dan keterbatasan",
+     "html": "<p>Sederhana dan sering sulit dikalahkan pada seri tahunan pendek. Kelemahannya, drift hanya bergantung pada titik awal dan akhir; bila titik awal tidak khas (misalnya tahun program baru dimulai) drift bisa menyesatkan. Pertumbuhan diasumsikan aditif (orang per tahun tetap), bukan persen tetap.</p>"
+    }
+   ],
+   "rujukan": [
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ]
+  },
+  "linear": {
+   "judul": "Tren linear (OLS)",
+   "jenis": "Tren deterministik",
+   "ringkas": "Garis lurus terhadap waktu ditaksir dengan kuadrat terkecil; tambahan tetap per tahun.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">y<sub>t</sub> = β<sub>0</sub> + β<sub>1</sub>τ<sub>t</sub> + u<sub>t</sub>, &nbsp; τ<sub>t</sub> = t − t<sub>0</sub><br>(β̂<sub>0</sub>, β̂<sub>1</sub>) = argmin Σ (y<sub>t</sub> − β<sub>0</sub> − β<sub>1</sub>τ<sub>t</sub>)<sup>2</sup><br>ŷ<sub>T+h</sub> = β̂<sub>0</sub> + β̂<sub>1</sub>(τ<sub>T</sub> + h)</div>"
+    },
+    {
+     "h": "Asumsi",
+     "html": "<p>Seri berfluktuasi stasioner di sekitar garis tren (trend-stationary). Penaksir OLS tak bias bila E[u<sub>t</sub>|τ] = 0. Bila sebenarnya seri adalah random walk dengan drift (difference-stationary), regresi pada waktu dapat memberi kecocokan yang tampak baik tetapi residualnya berautokorelasi kuat; uji Ljung-Box membantu mendeteksi hal ini (Wooldridge, 2020).</p>"
+    },
+    {
+     "h": "Tafsiran",
+     "html": "<p>β̂<sub>1</sub> adalah rata-rata tambahan peserta (atau rupiah) per tahun. Karena tambahan tetap, laju pertumbuhan persen menurun seiring seri membesar.</p>"
+    }
+   ],
+   "rujukan": [
+    "Wooldridge, J. M. (2020). Introductory Econometrics: A Modern Approach (edisi ke-7). Cengage.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ]
+  },
+  "loglinear": {
+   "judul": "Tren log-linear (OLS)",
+   "jenis": "Tren deterministik",
+   "ringkas": "Garis lurus pada logaritma; pertumbuhan persen tetap per tahun.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">ln y<sub>t</sub> = β<sub>0</sub> + β<sub>1</sub>τ<sub>t</sub> + u<sub>t</sub><br>ŷ<sub>T+h</sub> = exp(β̂<sub>0</sub> + β̂<sub>1</sub>(τ<sub>T</sub> + h))<br>laju pertumbuhan tahunan = e<sup>β̂<sub>1</sub></sup> − 1</div>"
+    },
+    {
+     "h": "Tafsiran",
+     "html": "<p>Model ini cocok untuk seri yang tumbuh dengan persentase relatif tetap, seperti kepesertaan yang berkembang mengikuti populasi pekerja dan perluasan cakupan. Galat bersifat multiplikatif: makin besar seri, makin besar galat absolutnya.</p>"
+    },
+    {
+     "h": "Risiko ekstrapolasi",
+     "html": "<p>Pertumbuhan eksponensial tanpa batas tidak realistis untuk horizon panjang: cakupan kepesertaan dibatasi jumlah penduduk bekerja. Untuk tahun simulasi jauh, proyeksi log-linear bisa melampaui batas fisik itu.</p>"
+    }
+   ],
+   "rujukan": [
+    "Wooldridge, J. M. (2020). Introductory Econometrics: A Modern Approach (edisi ke-7). Cengage.",
+    "Duan, N. (1983). Smearing estimate: a nonparametric retransformation method. Journal of the American Statistical Association, 78(383), 605–610.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ],
+   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+  },
+  "linear_covid": {
+   "judul": "Tren linear dengan dummy pandemi",
+   "jenis": "Tren dengan intervensi",
+   "ringkas": "Tren linear OLS ditambah dummy 2020 dan 2021 untuk menyerap guncangan pandemi.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">y<sub>t</sub> = β<sub>0</sub> + β<sub>1</sub>τ<sub>t</sub> + γ<sub>1</sub>D<sub>2020,t</sub> + γ<sub>2</sub>D<sub>2021,t</sub> + u<sub>t</sub></div><p>D<sub>2020,t</sub> dan D<sub>2021,t</sub> bernilai 1 pada tahun itu dan 0 di tahun lain. Saat meramal, keduanya diisi 0: pandemi dianggap tidak berulang.</p>"
+    },
+    {
+     "h": "Analisis intervensi",
+     "html": "<p>Dummy adalah bentuk paling sederhana analisis intervensi (Box dan Tiao, 1975): peristiwa luar biasa yang diketahui waktunya dimodelkan secara eksplisit agar tidak mendistorsi taksiran tren. Tanpa dummy, penurunan kepesertaan saat pandemi menarik kemiringan tren ke bawah dan memperbesar residual.</p>"
+    },
+    {
+     "h": "Keterbatasan",
+     "html": "<p>Dummy tahunan menganggap efek pandemi hanya menggeser tingkat pada tahun itu dan langsung hilang. Bila pandemi meninggalkan efek permanen (pergeseran tingkat), bentuk <i>step</i> lebih tepat. Dua parameter tambahan juga menghabiskan derajat bebas yang berharga pada seri pendek.</p>"
+    }
+   ],
+   "rujukan": [
+    "Box, G. E. P., & Tiao, G. C. (1975). Intervention analysis with applications to economic and environmental problems. Journal of the American Statistical Association, 70(349), 70–79.",
+    "Wooldridge, J. M. (2020). Introductory Econometrics: A Modern Approach (edisi ke-7). Cengage.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ]
+  },
+  "loglinear_covid": {
+   "judul": "Tren log-linear dengan dummy pandemi",
+   "jenis": "Tren dengan intervensi",
+   "ringkas": "Tren log-linear OLS ditambah dummy 2020 dan 2021.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">ln y<sub>t</sub> = β<sub>0</sub> + β<sub>1</sub>τ<sub>t</sub> + γ<sub>1</sub>D<sub>2020,t</sub> + γ<sub>2</sub>D<sub>2021,t</sub> + u<sub>t</sub><br>ŷ<sub>T+h</sub> = exp(β̂<sub>0</sub> + β̂<sub>1</sub>(τ<sub>T</sub> + h))</div><p>D<sub>2020,t</sub> dan D<sub>2021,t</sub> bernilai 1 pada tahun itu dan 0 di tahun lain. Saat meramal, keduanya diisi 0: pandemi dianggap tidak berulang.</p><p>Dalam log, γ ditafsirkan sebagai efek persen: 100(e<sup>γ</sup> − 1)% terhadap tren pada tahun itu.</p>"
+    },
+    {
+     "h": "Analisis intervensi",
+     "html": "<p>Lihat model tren linear dengan dummy pandemi. Bedanya, tren dan efek pandemi di sini bersifat multiplikatif.</p>"
+    }
+   ],
+   "rujukan": [
+    "Box, G. E. P., & Tiao, G. C. (1975). Intervention analysis with applications to economic and environmental problems. Journal of the American Statistical Association, 70(349), 70–79.",
+    "Duan, N. (1983). Smearing estimate: a nonparametric retransformation method. Journal of the American Statistical Association, 78(383), 605–610.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ],
+   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+  },
+  "holt": {
+   "judul": "Holt: ETS(A,A,N) pada log",
+   "jenis": "Pemulusan eksponensial",
+   "ringkas": "Level dan tren diperbarui tiap tahun dengan bobot yang menurun eksponensial; tren adaptif.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<p>Dengan z<sub>t</sub> = ln y<sub>t</sub>, metode tren linear Holt (1957):</p><div class=\"fm\">ℓ<sub>t</sub> = α z<sub>t</sub> + (1 − α)(ℓ<sub>t−1</sub> + b<sub>t−1</sub>)<br>b<sub>t</sub> = β*(ℓ<sub>t</sub> − ℓ<sub>t−1</sub>) + (1 − β*) b<sub>t−1</sub><br>ẑ<sub>T+h|T</sub> = ℓ<sub>T</sub> + h b<sub>T</sub>, &nbsp; ŷ = exp(ẑ)</div><p>0 ≤ α, β* ≤ 1 adalah parameter pemulusan. Dalam kerangka state space, metode ini setara dengan model ETS(A,A,N): galat aditif, tren aditif, tanpa musiman (Hyndman dkk., 2008).</p>"
+    },
+    {
+     "h": "Estimasi",
+     "html": "<p>α, β*, serta level dan tren awal ditaksir dengan meminimalkan jumlah kuadrat galat ramalan satu langkah di dalam sampel (statsmodels ExponentialSmoothing, inisialisasi <i>estimated</i>).</p>"
+    },
+    {
+     "h": "Tafsiran",
+     "html": "<p>α besar membuat level cepat mengikuti data terbaru; β* besar membuat tren cepat berubah. Berbeda dengan tren deterministik, tren Holt bisa berubah dari waktu ke waktu, sehingga lebih tangguh terhadap perubahan laju pertumbuhan. Pada log, tren berarti laju pertumbuhan persen yang adaptif.</p>"
+    },
+    {
+     "h": "Keterbatasan",
+     "html": "<p>Dengan seri pendek, taksiran parameter tidak stabil dan bisa menempel di batas 0 atau 1. Tren terakhir diproyeksikan tanpa batas; untuk horizon panjang, varian teredam biasanya lebih aman.</p>"
+    }
+   ],
+   "rujukan": [
+    "Holt, C. C. (2004). Forecasting seasonals and trends by exponentially weighted moving averages. International Journal of Forecasting, 20(1), 5–10. (Terbit ulang laporan ONR 1957.)",
+    "Hyndman, R. J., Koehler, A. B., Ord, J. K., & Snyder, R. D. (2008). Forecasting with Exponential Smoothing: The State Space Approach. Springer.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ],
+   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+  },
+  "holt_damped": {
+   "judul": "Holt teredam: ETS(A,Ad,N) pada log",
+   "jenis": "Pemulusan eksponensial",
+   "ringkas": "Seperti Holt, tetapi tren melandai menuju konstan seiring horizon.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">ℓ<sub>t</sub> = α z<sub>t</sub> + (1 − α)(ℓ<sub>t−1</sub> + φ b<sub>t−1</sub>)<br>b<sub>t</sub> = β*(ℓ<sub>t</sub> − ℓ<sub>t−1</sub>) + (1 − β*) φ b<sub>t−1</sub><br>ẑ<sub>T+h|T</sub> = ℓ<sub>T</sub> + (φ + φ<sup>2</sup> + … + φ<sup>h</sup>) b<sub>T</sub></div><p>0 &lt; φ &lt; 1 adalah parameter peredam (Gardner dan McKenzie, 1985). Untuk h → ∞, ramalan mendekati ℓ<sub>T</sub> + φb<sub>T</sub>/(1 − φ): pertumbuhan akhirnya berhenti.</p>"
+    },
+    {
+     "h": "Mengapa diredam",
+     "html": "<p>Studi empiris luas menunjukkan tren teredam sering lebih akurat daripada tren linear penuh untuk horizon menengah, karena tren jarang berlanjut tanpa batas. Untuk kepesertaan yang mendekati kejenuhan, peredaman memberi bentuk yang lebih masuk akal.</p>"
+    },
+    {
+     "h": "Estimasi",
+     "html": "<p>α, β*, φ, level awal, dan tren awal ditaksir bersama dengan meminimalkan jumlah kuadrat galat satu langkah. Butuh minimal 7 titik.</p>"
+    }
+   ],
+   "rujukan": [
+    "Gardner, E. S., & McKenzie, E. (1985). Forecasting trends in time series. Management Science, 31(10), 1237–1246.",
+    "Hyndman, R. J., Koehler, A. B., Ord, J. K., & Snyder, R. D. (2008). Forecasting with Exponential Smoothing: The State Space Approach. Springer.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ],
+   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+  },
+  "arima110": {
+   "judul": "ARIMA(1,1,0) dengan drift pada log",
+   "jenis": "ARIMA",
+   "ringkas": "Pertumbuhan log tahun ini bergantung pada pertumbuhan tahun lalu (momentum) di sekitar rata-rata.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<p>Dengan z<sub>t</sub> = ln y<sub>t</sub> dan operator mundur B (Bz<sub>t</sub> = z<sub>t−1</sub>):</p><div class=\"fm\">z<sub>t</sub> = δτ<sub>t</sub> + η<sub>t</sub>, &nbsp; (1 − φ<sub>1</sub>B)(1 − B) η<sub>t</sub> = ε<sub>t</sub><br>⇔ (Δz<sub>t</sub> − δ) = φ<sub>1</sub>(Δz<sub>t−1</sub> − δ) + ε<sub>t</sub></div><p>Δz<sub>t</sub> kira-kira laju pertumbuhan tahunan. Drift δ adalah rata-rata pertumbuhan jangka panjang; φ<sub>1</sub> mengatur seberapa lama penyimpangan pertumbuhan dari δ bertahan, dengan syarat stasioner |φ<sub>1</sub>| &lt; 1.</p>"
+    },
+    {
+     "h": "Tafsiran",
+     "html": "<p>φ<sub>1</sub> &gt; 0 berarti momentum: tahun dengan pertumbuhan tinggi cenderung diikuti pertumbuhan tinggi. Ramalan pertumbuhan meluruh secara geometris dari laju terakhir menuju δ.</p>"
+    },
+    {
+     "h": "Estimasi",
+     "html": "<p>Ditaksir dengan maximum likelihood eksak melalui representasi state space dan filter Kalman (statsmodels ARIMA dengan trend = \"t\": tren waktu masuk sebagai regresor, sehingga setelah dibedakan menjadi drift δ) (Durbin dan Koopman, 2012).</p>"
+    },
+    {
+     "h": "Pemilihan orde",
+     "html": "<p>Orde (p, d, q) mengikuti pendekatan Box-Jenkins: d = 1 karena seri kepesertaan tidak stasioner dalam level; p dan q dibatasi 1 karena seri pendek tidak mampu menopang struktur dinamis yang kaya.</p>"
+    }
+   ],
+   "rujukan": [
+    "Box, G. E. P., Jenkins, G. M., Reinsel, G. C., & Ljung, G. M. (2015). Time Series Analysis: Forecasting and Control (edisi ke-5). Wiley.",
+    "Durbin, J., & Koopman, S. J. (2012). Time Series Analysis by State Space Methods (edisi ke-2). Oxford University Press.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ],
+   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+  },
+  "arima011": {
+   "judul": "ARIMA(0,1,1) dengan drift pada log",
+   "jenis": "ARIMA",
+   "ringkas": "Pertumbuhan log adalah rata-rata ditambah guncangan dan sebagian guncangan tahun lalu; setara pemulusan eksponensial dengan drift.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">z<sub>t</sub> = δτ<sub>t</sub> + η<sub>t</sub>, &nbsp; (1 − B) η<sub>t</sub> = (1 + θ<sub>1</sub>B) ε<sub>t</sub><br>⇔ Δz<sub>t</sub> = δ + ε<sub>t</sub> + θ<sub>1</sub>ε<sub>t−1</sub></div><p>Syarat keterbalikan (invertibility) |θ<sub>1</sub>| &lt; 1.</p>"
+    },
+    {
+     "h": "Hubungan dengan pemulusan eksponensial",
+     "html": "<p>ARIMA(0,1,1) tanpa drift setara dengan pemulusan eksponensial sederhana dengan α = 1 + θ<sub>1</sub>. Dengan drift, ramalan adalah level yang dimuluskan ditambah pertumbuhan tetap δ per tahun. θ<sub>1</sub> negatif berarti sebagian guncangan bersifat sementara dan dikoreksi tahun berikutnya.</p>"
+    },
+    {
+     "h": "Estimasi",
+     "html": "<p>Maximum likelihood eksak via filter Kalman (statsmodels ARIMA).</p>"
+    }
+   ],
+   "rujukan": [
+    "Box, G. E. P., Jenkins, G. M., Reinsel, G. C., & Ljung, G. M. (2015). Time Series Analysis: Forecasting and Control (edisi ke-5). Wiley.",
+    "Durbin, J., & Koopman, S. J. (2012). Time Series Analysis by State Space Methods (edisi ke-2). Oxford University Press.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ],
+   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+  },
+  "arimax_covid": {
+   "judul": "ARIMA(0,1,1) dengan drift dan dummy pandemi",
+   "jenis": "ARIMA dengan intervensi",
+   "ringkas": "Regresi dengan galat ARIMA: dummy 2020 dan 2021 menyerap pandemi, sisanya mengikuti ARIMA(0,1,1) dengan drift.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">z<sub>t</sub> = δτ<sub>t</sub> + γ<sub>1</sub>D<sub>2020,t</sub> + γ<sub>2</sub>D<sub>2021,t</sub> + η<sub>t</sub><br>(1 − B) η<sub>t</sub> = (1 + θ<sub>1</sub>B) ε<sub>t</sub></div><p>Ini adalah <i>regression with ARIMA errors</i>: variabel eksogen (dummy) masuk sebagai regresor, dan galat regresinya mengikuti proses ARIMA. Karena galat dibedakan, efek dummy pada level bekerja sebagai pulsa pada pertumbuhan.</p><p>D<sub>2020,t</sub> dan D<sub>2021,t</sub> bernilai 1 pada tahun itu dan 0 di tahun lain. Saat meramal, keduanya diisi 0: pandemi dianggap tidak berulang.</p>"
+    },
+    {
+     "h": "Analisis intervensi",
+     "html": "<p>Mengikuti Box dan Tiao (1975), peristiwa yang diketahui waktunya dimodelkan eksplisit sehingga taksiran θ<sub>1</sub> dan drift tidak tercemar guncangan pandemi.</p>"
+    },
+    {
+     "h": "Estimasi",
+     "html": "<p>Seluruh parameter (δ, γ<sub>1</sub>, γ<sub>2</sub>, θ<sub>1</sub>, σ<sup>2</sup>) ditaksir bersama dengan maximum likelihood eksak via filter Kalman. Butuh minimal 7 titik.</p>"
+    }
+   ],
+   "rujukan": [
+    "Box, G. E. P., & Tiao, G. C. (1975). Intervention analysis with applications to economic and environmental problems. Journal of the American Statistical Association, 70(349), 70–79.",
+    "Box, G. E. P., Jenkins, G. M., Reinsel, G. C., & Ljung, G. M. (2015). Time Series Analysis: Forecasting and Control (edisi ke-5). Wiley.",
+    "Durbin, J., & Koopman, S. J. (2012). Time Series Analysis by State Space Methods (edisi ke-2). Oxford University Press."
+   ],
+   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+  },
+  "makro": {
+   "judul": "Model ekonometrika makro dan geopolitik",
+   "jenis": "Regresi pertumbuhan",
+   "ringkas": "Pertumbuhan log tahunan indikator dijelaskan oleh variabel makro yang dipilih greedy, lalu dibandingkan dengan model teknikal.",
+   "bagian": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">Δln y<sub>t</sub> = b<sub>0</sub> + b<sub>1</sub>x<sub>1,t</sub> + … + b<sub>k</sub>x<sub>k,t</sub> + e<sub>t</sub><br>ŷ<sub>T+h</sub> = y<sub>T</sub> exp( Σ<sub>j=1</sub><sup>h</sup> x̂′<sub>T+j</sub> b̂ )</div><p>Koefisien ditaksir dengan OLS. Model dirumuskan dalam pertumbuhan (selisih log), bukan level, untuk menghindari regresi lancung (<i>spurious regression</i>) antara dua seri yang sama-sama bertren (Granger dan Newbold, 1974).</p>"
+    },
+    {
+     "h": "Seleksi variabel greedy",
+     "html": "<p>Variabel kandidat (misalnya pertumbuhan PDB riil, inflasi, pertumbuhan penduduk bekerja, indeks risiko geopolitik) ditambahkan satu per satu. Sebuah variabel hanya dipertahankan bila MAPE backtest rolling origin turun. Model akhir dibandingkan dengan model teknikal pada titik backtest yang sama.</p>"
+    },
+    {
+     "h": "Backtest kondisional",
+     "html": "<p>Saat backtest, nilai x pada tahun yang diramal memakai realisasi. Ini uji <i>kondisional</i>: mengukur ketepatan seandainya nilai makro diketahui. Dalam proyeksi nyata, x berasal dari proyeksi lembaga (misalnya IMF WEO) yang juga bisa meleset, sehingga akurasi riil lebih rendah dari backtest.</p>"
+    }
+   ],
+   "catatan": "<p><b>Catatan.</b> Indeks risiko geopolitik (GPR) mengikuti Caldara dan Iacoviello (2022). Dengan sekitar 10 titik pertumbuhan dan beberapa variabel, derajat bebas sangat sedikit; koefisien bisa tidak stabil dan tidak boleh ditafsirkan sebagai efek kausal.</p>",
+   "rujukan": [
+    "Granger, C. W. J., & Newbold, P. (1974). Spurious regressions in econometrics. Journal of Econometrics, 2(2), 111–120.",
+    "Wooldridge, J. M. (2020). Introductory Econometrics: A Modern Approach (edisi ke-7). Cengage.",
+    "Caldara, D., & Iacoviello, M. (2022). Measuring geopolitical risk. American Economic Review, 112(4), 1194–1225.",
+    "Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: an analysis and review. International Journal of Forecasting, 16(4), 437–450."
+   ]
+  },
+  "greedy_kantor": {
+   "judul": "Uji greedy per kantor cabang",
+   "jenis": "Prosedur",
+   "ringkas": "Setiap kantor diuji dengan empat model sederhana dan backtest satu tahun; hasilnya dipakai sebagai porsi tren untuk membagi target nasional.",
+   "bagian": [
+    {
+     "h": "Mengapa disederhanakan",
+     "html": "<p>Seri per kantor hanya berisi posisi Desember 2022 sampai tahun terakhir (4 sampai 5 titik). Dengan sedikit titik, model yang punya banyak parameter tidak bisa ditaksir andal dan uji residual tidak punya daya. Karena itu kandidat dibatasi ke naive, drift, linear, dan log-linear, dan gerbang hanya akurasi.</p>"
+    },
+    {
+     "h": "Gerbang",
+     "html": "<ol><li>MAPE backtest horizon 1 tahun, mulai asal 2023, tidak lebih dari 10%.</li><li>Lebih akurat dari naive pada titik yang sama (relatif naive &lt; 1).</li></ol><p>Kantor yang tidak punya kandidat lolos memakai kandidat dengan MAPE terendah. Kantor baru atau hasil pemekaran mulai dihitung dari tahun pertama yang terisi.</p>"
+    },
+    {
+     "h": "Dari proyeksi kantor ke target kantor",
+     "html": "<p>Proyeksi semua kantor dijumlahkan, lalu setiap kantor mendapat porsi proyeksi dibagi jumlah itu. Porsi tren ini (atau porsi realisasi Desember terakhir, sesuai pilihan dasar) dipakai sebagai baseline dan bobot pembagian gap. Ini adalah pendekatan hierarkis <i>top-down</i> dengan proporsi ramalan: total nasional dikunci, kantor hanya menentukan pembagian (Athanasopoulos dkk., 2009; Hyndman dkk., 2011).</p>"
+    }
+   ],
+   "catatan": "<p><b>Catatan.</b> MAPE satu titik backtest per kantor sangat bergantung pada satu tahun. Kantor dengan perubahan wilayah kerja atau pemekaran bisa terlihat meleset jauh bukan karena modelnya buruk, melainkan karena datanya berubah definisi.</p>",
+   "rujukan": [
+    "Athanasopoulos, G., Ahmed, R. A., & Hyndman, R. J. (2009). Hierarchical forecasts for Australian domestic tourism. International Journal of Forecasting, 25(1), 146–166.",
+    "Hyndman, R. J., Ahmed, R. A., Athanasopoulos, G., & Shang, H. L. (2011). Optimal combination forecasts for hierarchical time series. Computational Statistics & Data Analysis, 55(9), 2579–2589.",
+    "Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: an analysis and review. International Journal of Forecasting, 16(4), 437–450.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ]
+  },
+  "nol": {
+   "judul": "Kantor tanpa model (nol)",
+   "jenis": "Penanganan khusus",
+   "ringkas": "Kantor dengan kurang dari dua tahun data positif tidak diuji; proyeksinya nilai terakhir (atau nol).",
+   "bagian": [
+    {
+     "h": "Aturan",
+     "html": "<p>Bila sebuah kantor memiliki kurang dari dua tahun dengan nilai positif, atau nilai terakhirnya nol, tidak ada model yang bisa diuji. Proyeksinya ditetapkan sama dengan nilai terakhir (dibatasi minimal nol) dan ditandai tidak lolos.</p>"
+    }
+   ],
+   "rujukan": [
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+   ]
+  }
+ }
+}

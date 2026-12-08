@@ -2,6 +2,7 @@
 import { state } from "../core/state.js";
 import { pct, nf, val, esc } from "../core/fmt.js";
 import { ind } from "./filters.js";
+import { nk } from "../ui/naskah.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -34,7 +35,7 @@ export function renderMakro() {
     `<div><small>Kesimpulan</small><b>${h.lebih_baik ? "Makro lebih akurat" : "Teknikal tetap lebih akurat"}</b></div></div>`;
   const pr = h.proyeksi ? `<p>Proyeksi makro ${state.data.tahun_target}: <b>${val(h.proyeksi.nilai.at(-1), i.satuan)}</b> ` +
     `(teknikal ${val(i.gap.teknikal, i.satuan)}).</p>` : `<p class="warn">${esc(h.catatan || "Proyeksi makro belum tersedia.")}</p>`;
-  $("makro").innerHTML = `<p class="sub">Variabel diuji satu per satu dan hanya dipertahankan bila MAPE backtest turun. ` +
+  $("makro").innerHTML = `<p class="sub">Variabel diuji satu per satu dan hanya dipertahankan bila MAPE backtest turun (${nk("makro", "naskah model makro")}). ` +
     `Variabel terpilih: ${h.variabel.length ? esc(h.variabel.join(", ")) : "tidak ada"}.</p>${cmp}${pr}` +
     (coef ? `<h4>Koefisien dlog(y)</h4><div class="kvs">${coef}</div>` : "") +
     `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Variabel</th><th>MAPE</th><th>Keputusan</th><th class="l">Alasan</th></tr></thead><tbody>${steps}</tbody></table></div>` +

@@ -4,6 +4,7 @@ import { val, full, pct, nf, esc, growth, goodTone } from "../core/fmt.js";
 import { openDialog } from "../ui/detail.js";
 import { PASTEL } from "../ui/icons.js";
 import { scoped } from "./filters.js";
+import { nk } from "../ui/naskah.js";
 
 const $ = (id) => document.getElementById(id);
 const PER_PAGE = 25;
@@ -14,7 +15,7 @@ const COLS = [
   { key: "kanwil", label: "Kanwil", l: 1, fmt: (r) => esc(r.kanwil) },
   { key: "realisasi", label: "Realisasi", fmt: (r, s) => val(r.realisasi, s) },
   { key: "tumbuh", label: "Tumbuh setahun", fmt: (r) => `<span class="${goodTone(r.tumbuh)}">${growth(r.tumbuh)}</span>` },
-  { key: "model", label: "Model kantor", l: 1, fmt: (r) => `<span class="pp ${r.lolos ? "down" : "flat"}" title="MAPE backtest ${pct(r.mape, 1)}">${esc(r.model)}</span>` },
+  { key: "model", label: "Model kantor", l: 1, fmt: (r) => `<span class="pp ${r.lolos ? "down" : "flat"}" title="MAPE backtest ${pct(r.mape, 1)}">${nk(r.model, r.model, `data-kc="${esc(r.kode)}"`)}</span>` },
   { key: "porsi", label: "Porsi", fmt: (r) => pct(r.porsi, 3) },
   { key: "baseline", label: "Baseline", fmt: (r, s) => val(r.baseline, s) },
   { key: "bobot_gap", label: "Bobot gap", fmt: (r) => pct(r.bobot_gap, 3) },
@@ -55,7 +56,7 @@ function detail(kode) {
       `<div class="kvs"><div><small>Realisasi terakhir</small><b>${val(r.realisasi, s)}</b></div><div><small>Porsi nasional</small><b>${pct(r.porsi, 3)}</b></div>` +
       `<div><small>Baseline</small><b>${val(r.baseline, s)}</b></div><div><small>Alokasi gap</small><b>${val(r.alokasi_gap, s)}</b></div></div>` +
       `<h4>Riwayat posisi Desember</h4><div class="kvs">${d.tahun_riwayat.map((y, j) => `<div><small>${y}</small><b>${val(r.riwayat[j], s)}</b></div>`).join("")}</div>` +
-      `<p>Uji greedy per kantor memilih <b>${esc(r.model)}</b> (MAPE backtest ${pct(r.mape, 1)}, ${r.lolos ? "lolos" : "tidak lolos; dipakai yang terbaik"}).</p>` +
+      `<p>${nk("greedy_kantor", "Uji greedy per kantor")} memilih ${nk(r.model, r.model, `data-kc="${esc(r.kode)}"`)} (MAPE backtest ${pct(r.mape, 1)}, ${r.lolos ? "lolos" : "tidak lolos; dipakai yang terbaik"}). Klik nama model untuk naskahnya.</p>` +
       `<h4>Perhitungan</h4><p>${esc(d.dasar_label)} Baseline kantor ini ${val(r.baseline, s)}.<br>` +
       `Alokasi gap = gap nasional ${val(n.gap, s)} x bobot gap ${pct(r.bobot_gap, 3)} = ${val(r.alokasi_gap, s)}.<br>` +
       `Target = baseline + alokasi gap, dibulatkan dengan metode sisa terbesar agar jumlah semua kantor tepat sama dengan target nasional.</p>` +
@@ -65,6 +66,7 @@ function detail(kode) {
 export function initKantor() {
   $("pager").addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (b) update({ page: Number(b.dataset.p) }); });
   const act = (e) => {
+    if (e.target.closest("[data-nk]")) return;
     const th = e.target.closest("th[data-k]");
     if (th) { const k = th.dataset.k, same = state.sortKc.key === k; return update({ sortKc: { key: k, dir: same && state.sortKc.dir === "desc" ? "asc" : "desc" } }); }
     const tr = e.target.closest("tbody tr[data-k]");

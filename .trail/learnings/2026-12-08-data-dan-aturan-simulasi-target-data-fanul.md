@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 36, tokens: 678517 }
+cost: { minutes: 39, tokens: 781344 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -42,6 +42,8 @@ touches:
 - Angka proyeksi tidak dipangkas: model terpilih (misalnya ARIMA drift log pada TK JKK) memberi 549 juta di 2050, jauh di atas penduduk bekerja 147,7 juta. Aplikasi menampilkan peringatan, bukan mengarang plafon.
 - Semua target TK memakai basis KPJ: P1.1 (angka target) dan P2.1 sampai P2.4 (PPU (angka target), PBPU (angka target), Jakon (angka target), PMI (angka target)), yang jumlahnya sama dengan P1.1. P1.2 berbasis NIK (angka target) tidak dipakai karena realisasi LPP dan data kantor dihitung per KPJ. Izza menegaskan basis KPJ (8 Des 2026); angka aplikasi memang sudah KPJ sejak awal, hanya labelnya yang diperjelas.
 - Grafik timeline melukis target di setiap tahun: 2014-2025 dari kolom Target/RKAT tabel kepesertaan dan iuran LPP tahun yang sama, 2027 dari ICK, tahun proyeksi lain dari isian pengguna. Garis vertikal gap diberi label % dan nominal ringkas, warna dari token --up (di bawah target) dan --down.
+- Izza menyediakan folder "ICK BADAN" (di ~/Documents/Claude/sumber data/) berisi dokumen ICK resmi. Target ICK penetapan DJSN sekarang diambil dari sana: 2023 (PPU (angka target), PBPU (angka target), Jakon (angka target)), 2024 (PPU (angka target), PBPU (angka target), Jakon (angka target)), 2025 KEP DJSN 04/2024 (PPU (angka target), PBPU (angka target), Jakon (angka target), JHT (angka target) + (angka target), JP (angka target)), JP 2026 (angka target), iuran 2018 dan 2019 dari self assessment pindaian.
+- Izza: target RKAT dari LPP tidak diganti; ICK menambah titik. Grafik punya dua seri: ICK (utama, pink, label di tiap titik) dan RKAT (ungu kecil, label hanya di tahun tanpa ICK). Ini menggantikan catatan sebelumnya bahwa dokumen DJSN tidak tersedia.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -61,6 +63,10 @@ In the code: config/app.json tahun_maks; national.tahun_sah(); web/js/core/api.j
 - Target 2016 dan 2015 TK JKK = target PU JKK + BPU; Jakon punya baris target sendiri.
 
 In the code: data/seed/target_riwayat.json, simtarget/services/national.py target_seri, web/js/nasional/targets.js, tests/test_target_seri.py. Halaman PDF LPP ada di ~/Documents/Claude/sumber data/.
+- ICK 2025 diturunkan Rapat Tingkat Menteri Nov 2024 ke (angka target); angka itu sama dengan RKAT LPP 2025, jadi tampil sebagai titik RKAT. Seri ICK memakai KEP DJSN 04/2024.
+- ICK 2021 dan 2022 memakai persen cakupan, bukan jumlah peserta; ICK 2018 dan 2019 hanya total TK aktif dan iuran. Usulan BPJS (misalnya usulan ICK 2026 (angka target), Renstra (angka target)) bukan target penetapan dan tidak dipakai.
+
+In the code: data/seed/ick_riwayat.json, national.ick_seri, web/js/nasional/targets.js.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

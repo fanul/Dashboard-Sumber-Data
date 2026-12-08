@@ -98,7 +98,7 @@ Tahun simulasi dipilih di kedua halaman (`?tahun=` di API), dari `tahun_target` 
 
 ### Target per tahun di grafik timeline
 
-Grafik Target Nasional melukis target di setiap tahun yang punya target: tahun 2014 sampai 2025 dari kolom Target/RKAT tabel kepesertaan dan iuran LPP (`data/seed/target_riwayat.json`, halaman PDF di kolom sumber), 2027 dari ICK, dan tahun proyeksi lain dari isian pengguna per tahun. Garis putus vertikal menghubungkan realisasi (atau proyeksi) ke target, dengan label selisih dalam persen dan nominal ringkas; label yang terlalu rapat disembunyikan dan angkanya tetap di tooltip. Payload nasional memuat `target_seri` per indikator (`national.target_seri`).
+Grafik Target Nasional melukis dua seri target. Seri utama adalah target ICK penetapan DJSN (`data/seed/ick_riwayat.json` untuk 2018, 2019, 2023 sampai 2026, sumbernya dokumen di folder sumber data/ICK BADAN; 2027 dari `ick_2027.json`) ditambah isian pengguna untuk tahun proyeksi. Seri acuan tambahan adalah target RKAT dari kolom Target/RKAT LPP 2014 sampai 2025 (`data/seed/target_riwayat.json`); seri ini tidak diganti oleh ICK. Garis putus vertikal menghubungkan realisasi (atau proyeksi) ke tiap target, dengan label selisih dalam persen dan nominal ringkas: label ICK di tiap titiknya, label RKAT hanya di tahun tanpa ICK; label yang terlalu rapat disembunyikan dan angkanya tetap di tooltip. Payload nasional memuat `ick_seri` dan `target_seri` per indikator.
 
 Semua target TK memakai basis KPJ: P1.1 (angka target) dan P2.1 sampai P2.4 yang jumlahnya sama dengan P1.1. Target P1.2 berbasis NIK (angka target) tidak dipakai, karena realisasi LPP dan data per kantor dihitung per KPJ.
 

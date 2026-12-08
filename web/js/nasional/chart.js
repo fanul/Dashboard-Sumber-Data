@@ -4,7 +4,7 @@ import { val, full, tiny, rp, esc } from "../core/fmt.js";
 import { bindTips } from "../ui/tip.js";
 import { PASTEL, WARNA } from "../ui/icons.js";
 import { ind } from "./filters.js";
-import { TGT, targetTitik, gapSvg, compact, persen } from "./targets.js";
+import { TGT, RKAT, targetTitik, gapSvg, compact, persen } from "./targets.js";
 
 const $ = (id) => document.getElementById(id);
 const W = 900, H = 350, L = 64, R = 24, T = 46, B = 36;
@@ -23,7 +23,7 @@ export function renderChart() {
   const col = PASTEL[WARNA[i.key]].aksen;
   const years = [...i.riwayat.tahun, ...pr.tahun];
   const tg = targetTitik(i, pr, mk);
-  const all = [...i.riwayat.nilai, ...pr.atas, ...pr.bawah, ...tg.map((g) => g.t), ...(mk ? mk.atas : [])].filter((v) => v != null);
+  const all = [...i.riwayat.nilai, ...pr.atas, ...pr.bawah, ...tg.ick.map((g) => g.t), ...tg.rkat.map((g) => g.t), ...(mk ? mk.atas : [])].filter((v) => v != null);
   const max = Math.max(...all) * 1.05, min = Math.min(0, ...all);
   const x = (y) => L + ((y - years[0]) / (years.at(-1) - years[0])) * (W - L - R);
   const y = (v) => T + (1 - (v - min) / (max - min)) * (H - T - B);
@@ -33,8 +33,8 @@ export function renderChart() {
   const band = (p) => `${line([lastY, ...p.tahun], [lastV, ...p.atas])}L${[...p.tahun].reverse().map((yr, j) =>
     `${x(yr).toFixed(1)},${y([...p.bawah].reverse()[j]).toFixed(1)}`).join("L")}L${x(lastY)},${y(lastV)}Z`;
   pts = [];
-  const dot = (yr, v, c, lab, g) => { pts.push({ yr, v, lab, g }); const k = pts.length - 1;
-    return `<g class="hit" tabindex="0" data-tip="${k}"><circle class="dot" cx="${x(yr)}" cy="${y(v)}" r="5.5" fill="${c}"/></g>`; };
+  const dot = (yr, v, c, lab, g, r = 5.5) => { pts.push({ yr, v, lab, g, c }); const k = pts.length - 1;
+    return `<g class="hit" tabindex="0" data-tip="${k}"><circle class="dot" cx="${x(yr) + (c === RKAT ? 3 : 0)}" cy="${y(v)}" r="${r}" fill="${c}"/></g>`; };
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(i.nama)}: riwayat dan proyeksi">` +
     `<g class="grid">${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/>`).join("")}</g>` +
     ticks.map((t) => `<text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${short(t, i.satuan)}</text>`).join("") +
@@ -53,14 +53,15 @@ export function renderChart() {
   $("chart").querySelectorAll("circle[fill='#fff']").forEach((c) => c.setAttribute("stroke", col));
   $("ch-title").textContent = `${i.nama}: riwayat, proyeksi, dan target`;
   $("ch-sub").textContent = `Garis utuh realisasi LPP ${i.riwayat.tahun[0]} sampai ${lastY}; garis putus proyeksi model ${pr.model} ` +
-    `dengan rentang 80% dari galat backtest. Titik merah muda adalah target tiap tahun (Target/RKAT LPP; ${state.data.tahun_ick} dari ICK basis KPJ); ` +
-    `garis putus vertikal menunjukkan selisih realisasi atau proyeksi terhadap target.` + (state.lap === "makro" && !mk ? " Proyeksi makro belum tersedia." : "");
+    `dengan rentang 80% dari galat backtest. Titik merah muda adalah target ICK penetapan DJSN (${state.data.tahun_ick} basis KPJ) atau isian Anda; ` +
+    `titik ungu kecil adalah target RKAT dari LPP sebagai acuan tambahan. Garis putus vertikal menunjukkan selisih realisasi atau proyeksi terhadap target.` + (state.lap === "makro" && !mk ? " Proyeksi makro belum tersedia." : "");
   $("lg-chart").innerHTML = `<span><i style="background:${col}"></i>Realisasi</span><span><i style="background:${col};opacity:.4"></i>Proyeksi teknikal</span>` +
     (mk ? `<span><i style="background:${MK}"></i>Proyeksi makro</span>` : "") +
-    (tg.length ? `<span><i style="background:${TGT}"></i>Target (LPP, ICK ${state.data.tahun_ick} KPJ)</span>` : "");
+    (tg.ick.length ? `<span><i style="background:${TGT}"></i>Target ICK</span>` : "") +
+    (tg.rkat.length ? `<span><i style="background:${RKAT}"></i>Target RKAT (LPP)</span>` : "");
   bindTips($("chart"), (k) => {
     const p = pts[Number(k)];
-    if (p.g) return { title: `Target ${p.yr}`, rows: [{ color: TGT, label: "Target", value: val(p.g.t, i.satuan) },
+    if (p.g) return { title: `${p.g.label} ${p.yr}`, rows: [{ color: p.c, label: p.g.label, value: val(p.g.t, i.satuan) },
       { color: col, label: p.g.jenis, value: val(p.g.v, i.satuan) },
       { color: p.g.selisih < 0 ? "var(--up)" : "var(--down)", label: "Selisih", value: `${compact(p.g.selisih, i.satuan)} (${persen(p.g.pct)})` }],
       note: `${p.g.src}. Target ${full(p.g.t, i.satuan)}` };

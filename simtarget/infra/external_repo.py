@@ -77,7 +77,7 @@ def kantor_provinsi() -> pd.Series:
 POTENSI_KAB = EKSTERNAL / "raw" / "potensi_kabupaten.txt"
 # Kabupaten/kota penyangga Jakarta (Bogor, Depok, Tangerang, Tangerang Selatan, Bekasi); DKI semua kode 31xx.
 JABODETABEK = {"3201", "3271", "3276", "3216", "3275", "3603", "3671", "3674"}
-SUMBER_KOLAM = 'Sheet "potensi" di spreadsheet Pak Pram Cascading 2025 (data internal, ditempel pengguna 2026-12-08)'
+SUMBER_KOLAM = 'Sheet "potensi" di spreadsheet Pak Pram Cascading 2025 (data internal, ditempel pengguna 2026-12-08; dianggap posisi terkini 2026 atas arahan Izza)'
 
 
 def kolam() -> pd.DataFrame:

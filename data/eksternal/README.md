@@ -27,7 +27,7 @@ Variabel `potensi` atau `potensi_<indikator>` dipakai oleh metode alokasi "Poten
 
 ## raw/potensi_kabupaten.txt (kolam potensi, data internal)
 
-Salinan sheet "potensi" dari spreadsheet Pak Pram Cascading 2025 (ditempel pengguna 2026-12-08), pemisah ";". Satu baris per
+Salinan sheet "potensi" dari spreadsheet Pak Pram Cascading 2025 (ditempel pengguna 2026-12-08; tahun data tidak tertulis, Izza menetapkan dipakai sebagai posisi terkini 2026), pemisah ";". Satu baris per
 kabupaten/kota dan kantor yang melayaninya, dengan potensi PU, BPU, Jakon, total. Kabupaten yang dilayani beberapa kantor dibagi
 rata menurut kolom N_SHARE. Dipakai simtarget/services/kolam.py. Data internal, jadi tidak ikut git (seperti file xlsx kantor).
 

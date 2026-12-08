@@ -8,7 +8,8 @@ laju penutupan ruang kurva S tetapi berangkat dari level terpilih. Lalu laju tum
 tahun (mencampur nilai langsung bisa turun bila proyeksi terpilih sudah menembus plafon):
   g_t = (1 - λ_t) x g_terpilih_t + λ_t x g_tambat_t,  nilai_t = min(K, nilai_{t-1} x (1 + g_t)),  λ_t = min(1, (t - mulai) / transisi)
 sehingga tidak ada lompatan, tidak ada penurunan, dan tidak melewati plafon. Rentang 80% mengikuti lebar relatif proyeksi terpilih di tahun itu, tanpa dipotong plafon, karena plafon
-sendiri belum pasti (tahun data potensi belum diketahui) dan Monte Carlo membaca simpangan dari rentang ini.
+sendiri belum pasti (potensi dianggap posisi terkini 2026 dan dipakai tetap sampai 2050, padahal angkatan kerja
+terus bertambah) dan Monte Carlo membaca simpangan dari rentang ini.
 Hanya untuk indikator yang punya kolam potensi; iuran dan indikator yang kurvanya gagal dicocokkan tidak disambung.
 """
 import numpy as np

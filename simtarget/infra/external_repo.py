@@ -10,6 +10,8 @@ from simtarget.config import EKSTERNAL
 MAKRO = EKSTERNAL / "makro.csv"
 LOKAL = EKSTERNAL / "lokal.csv"
 KATALOG = EKSTERNAL / "variabel.csv"
+PROVINSI = EKSTERNAL / "provinsi.csv"
+KANTOR_PROVINSI = EKSTERNAL / "kantor_provinsi.csv"
 
 
 def _read(path, kolom):
@@ -36,7 +38,7 @@ def makro_sumber() -> list[dict]:
     df = _read(MAKRO, ["tahun", "variabel", "nilai", "jenis", "sumber"])
     if df.empty:
         return []
-    g = df.groupby("variabel").agg(sumber=("sumber", "first"), awal=("tahun", "min"), akhir=("tahun", "max"))
+    g = df.groupby("variabel").agg(sumber=("sumber", lambda s: "; ".join(dict.fromkeys(s))), awal=("tahun", "min"), akhir=("tahun", "max"))
     return [{"variabel": k, **v} for k, v in g.to_dict("index").items()]
 
 
@@ -46,3 +48,27 @@ def lokal() -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame()
     return df.pivot_table(index="kode_kantor", columns="variabel", values="nilai", aggfunc="last")
+
+
+def provinsi() -> pd.DataFrame:
+    """Data provinsi panjang (tahun, provinsi, variabel, nilai, sumber) dari BPS; lihat scripts/bangun_provinsi.py."""
+    df = _read(PROVINSI, ["tahun", "provinsi", "variabel", "nilai", "sumber"])
+    if not df.empty:
+        df["tahun"] = df["tahun"].astype(int)
+    return df
+
+
+def provinsi_sumber() -> list[dict]:
+    df = provinsi()
+    if df.empty:
+        return []
+    g = df.groupby("variabel").agg(sumber=("sumber", "first"), tahun=("tahun", lambda s: sorted(set(s))))
+    return [{"variabel": k, **v} for k, v in g.to_dict("index").items()]
+
+
+def kantor_provinsi() -> pd.Series:
+    """kode_kantor -> provinsi (scripts/petakan_provinsi.py)."""
+    if not KANTOR_PROVINSI.exists():
+        return pd.Series(dtype=str)
+    df = pd.read_csv(KANTOR_PROVINSI, dtype=str)
+    return df.set_index("kode_kantor")["provinsi"]

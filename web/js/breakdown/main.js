@@ -11,6 +11,7 @@ import { renderKanwil, initKanwil } from "./kanwil.js";
 import { renderKantor, initKantor } from "./kantor.js";
 import { initCsv } from "./csv.js";
 import { renderNotes, initMethod } from "./notes.js";
+import { renderLokal } from "./lokal.js";
 
 const $ = (id) => document.getElementById(id);
 const FETCH = ["ind", "met", "lap", "dasar"];
@@ -34,6 +35,7 @@ function renderAll(_s, changed = []) {
   renderKanwil();
   renderKantor();
   renderNotes();
+  renderLokal();
 }
 
 async function start() {

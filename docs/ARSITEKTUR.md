@@ -81,7 +81,9 @@ target_k   = baseline_k + gap_nasional x bobot_k  gap = target ICK - proyeksi
 
 Dua pilihan `dasar_k`: porsi realisasi Desember terakhir, atau tren (proyeksi uji greedy per kantor dibagi jumlah proyeksi semua kantor). Uji per kantor memakai titik Desember 2022 sampai 2026, kandidat naive, drift, linear, loglinear, backtest 1 tahun dari 2023, dan lolos bila MAPE paling besar 10% serta lebih akurat dari naive. TK JKK nasional dipecah menjadi non-Jakon (yang dibagi ke kantor) dan Jakon (tetap nasional), karena file kantor tidak memuat Jakon.
 
-Metode bobot: proporsional (porsi realisasi), ruang (JHT: TK JKK belum JHT; JP: TK PU ber-JHT belum JP), campuran 50:50, dan potensi lokal (dari `lokal.csv`). Pembulatan sisa terbesar menjamin jumlah target kantor sama persis dengan target nasional.
+Metode bobot: proporsional (porsi realisasi), ruang (JHT: TK JKK belum JHT; JP: TK PU ber-JHT belum JP), campuran 50:50, dan potensi lokal.
+
+Potensi lokal (`services/lokal.py`) memakai data provinsi BPS. Kandidat bobot: porsi (pembanding), potensi pekerja belum terlindungi (penduduk bekerja dikurangi TK JKK provinsi, dibagi ke kantor sesuai porsinya di provinsi), porsi x laju PDRB, dan campuran. Backtest: kenaikan nasional aktual tahun asal 2023 sampai 2025 dibagi dengan tiap bobot, galatnya WAPE kenaikan per kantor. Bobot lokal hanya dipakai bila galatnya lebih kecil dari pembanding pada tahun asal yang sama (greedy, seperti lapisan makro). Isian manual `lokal.csv` didahulukan bila ada. Pembulatan sisa terbesar menjamin jumlah target kantor sama persis dengan target nasional.
 
 ## Keterbatasan yang diketahui
 

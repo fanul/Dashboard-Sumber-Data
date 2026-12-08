@@ -10,3 +10,8 @@ data/cache/
 .DS_Store
 graft/
 .claude/settings.local.json
+
+# Unduhan mentah data eksternal (dibuat ulang oleh scripts/unduh_makro.py); bi_rate.csv tetap ikut git.
+data/eksternal/raw/*
+!data/eksternal/raw/bi_rate.csv
+!data/eksternal/raw/bps_*.txt

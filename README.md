@@ -27,7 +27,8 @@ Skrip membuat `.venv`, memasang paket dari `requirements.txt`, lalu membuka http
 | `data/seed/ick_2027.json` | Target ICK 2027 (Keputusan DJSN 06/2026) | ya |
 | `data/seed/kantor_master.json` | Daftar kantor, kanwil, kelas (dari Dashboard-Sumber-Data) | ya |
 | `sumbar_data#2.xlsx` | Realisasi per kantor per `blth_proses` (posisi Desember 2022 sampai 2026), tanpa Jakon | tidak (data internal) |
-| `data/eksternal/makro.csv`, `lokal.csv` | Data makro/geopolitik dan lokal; lihat `data/eksternal/README.md` | ya |
+| `data/eksternal/makro.csv` | Makro dan geopolitik: PDB, inflasi, pengangguran, Brent, GPR, BI-Rate (`scripts/unduh_makro.py`) | ya |
+| `data/eksternal/provinsi.csv`, `kantor_provinsi.csv` | Data provinsi BPS (penduduk bekerja, laju PDRB) dan peta kantor ke provinsi | ya |
 
 Taruh `sumbar_data#2.xlsx` (atau `sumber_data#2.xlsx`, lihat `config/app.json`) di akar folder. Setelah mengganti data, tekan muat ulang di halaman atau kirim `POST /api/muat-ulang`.
 

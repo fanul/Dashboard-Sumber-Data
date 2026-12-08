@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from simtarget import config
-from simtarget.services import breakdown, kantor_technical, macro, national, technical
+from simtarget.services import breakdown, kantor_technical, lokal, macro, national, technical
 
 app = FastAPI(title="Simulasi Target BPJS Ketenagakerjaan", docs_url="/api/docs")
 
@@ -63,6 +63,7 @@ def reload_cache():
     technical.jalankan.cache_clear()
     kantor_technical.jalankan.cache_clear()
     macro.jalankan.cache_clear()
+    lokal.uji.cache_clear()
     return {"ok": True}
 
 

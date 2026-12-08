@@ -5,17 +5,19 @@ baseline_kantor = proyeksi nasional x porsi realisasi kantor. Pembulatan sisa te
 menjamin jumlah target kantor tepat sama dengan target nasional (gap habis terbagi).
 """
 import numpy as np
+import pandas as pd
 
 from simtarget import config
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import allocation, kantor_technical, national
+from simtarget.services import allocation, kantor_technical, lokal, national
 
 METODE = {
     "proporsional": "Gap dibagi sesuai porsi realisasi kantor.",
     "ruang": "Gap dibagi sesuai ruang naik program: JHT menurut TK JKK yang belum ikut JHT, "
              "JP menurut TK PU ber-JHT yang belum ikut JP. TK JKK dan iuran memakai porsi realisasi.",
     "campuran": "Rata-rata bobot proporsional dan bobot ruang (50:50).",
-    "potensi_lokal": "Gap dibagi sesuai variabel potensi di data/eksternal/lokal.csv (misalnya pekerja belum terlindungi).",
+    "potensi_lokal": "Gap dibagi dengan bobot lokal terbaik hasil backtest: potensi pekerja belum terlindungi (BPS), "
+                     "porsi x laju PDRB provinsi, campuran, atau tetap porsi bila tidak ada yang lebih tepat.",
 }
 
 
@@ -38,12 +40,13 @@ def _bobot(df, key, metode) -> tuple[np.ndarray, list[str]]:
     if metode == "potensi_lokal":
         lok = external_repo.lokal()
         col = next((c for c in (f"potensi_{key}", "potensi") if c in lok.columns), None)
-        if col is None:
-            return porsi, ["Belum ada variabel potensi di lokal.csv; dipakai porsi realisasi."]
-        w = lok[col].reindex(df["kode"]).to_numpy()
-        miss = int(np.isnan(w).sum())
-        note = [f"{miss} kantor tanpa nilai potensi diberi bobot 0."] if miss else []
-        return allocation.bobot_normal(w), note
+        if col is not None:  # isian manual lokal.csv didahulukan
+            w = lok[col].reindex(df["kode"]).to_numpy()
+            return allocation.bobot_normal(w), [f"Bobot dari lokal.csv kolom {col}."]
+        u = lokal.uji(key)
+        w, th = lokal.bobot(key, kantor_repo.tahun_akhir(key), u["terpilih"], pd.Index(df["kode"]))
+        data = ", ".join(f"{k} {v}" for k, v in th.items())
+        return w, [f"Bobot lokal terpilih dari backtest: {u.get('label', 'porsi realisasi')}" + (f" (data {data})." if data else ".")]
     raise ValueError(f"metode tidak dikenal: {metode}")
 
 
@@ -91,6 +94,7 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
         "dasar_label": DASAR[dasar],
         "tahun_riwayat": tahun,
         "uji_kantor": kantor_technical.ringkasan(key),
+        "uji_lokal": {**lokal.uji(key), "sumber": external_repo.provinsi_sumber()},
         "lapisan": lapisan if (lapisan != "makro" or g["makro"] is not None) else "teknikal",
         "tahun": config.load().tahun_target,
         "tahun_realisasi": kantor_repo.tahun_akhir(key),

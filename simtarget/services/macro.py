@@ -44,13 +44,15 @@ def _satu(key: str, makro, cfg) -> dict:
     bt, m = _uji(k, years, y, cfg)
     out = {"variabel": list(pilihan), "langkah": langkah, "metrik": m,
            "metrik_teknikal": tek.metrik, "model_teknikal": tek.model,
-           "lebih_baik": bool(m.get("mape") is not None and m["mape"] < tek.metrik.get("mape", np.inf))}
+           "lebih_baik": bool(pilihan and m.get("mape") is not None and m["mape"] < tek.metrik.get("mape", np.inf))}
+    if not pilihan:
+        out["catatan"] = "Tidak ada variabel makro atau geopolitik yang menurunkan MAPE backtest; dipakai proyeksi teknikal."
     if pilihan:
         f = k.fit(years, y)
         out["uji"] = diagnostics.jalankan(f.resid, bt.pe())
         out["koefisien"] = makro_model.koefisien(makro, pilihan, years, y)
         try:
-            out["proyeksi"] = _proyeksi(k, s, m, cfg.tahun_target).to_dict()
+            out["proyeksi"] = _proyeksi(k, s, m, config.load().tahun_target).to_dict()
         except ValueError as err:
             out["proyeksi"] = None
             out["catatan"] = f"Proyeksi makro belum bisa dibuat: {err}"

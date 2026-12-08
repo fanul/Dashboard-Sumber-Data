@@ -24,3 +24,24 @@ Variabel diuji satu per satu (greedy) dan hanya dipakai bila MAPE backtest turun
 | sumber | sumber data |
 
 Variabel `potensi` atau `potensi_<indikator>` dipakai oleh metode alokasi "Potensi lokal".
+
+## Cara mengisi ulang
+
+| file | dibuat oleh | sumber |
+|---|---|---|
+| makro.csv | `scripts/unduh_makro.py` | World Bank WDI, IMF WEO DataMapper, FRED (Brent), EIA STEO, Caldara-Iacoviello GPR, `raw/bi_rate.csv` (bi.go.id) |
+| provinsi.csv | `scripts/bangun_provinsi.py` | `raw/bps_*.txt`, tabel BPS yang diambil lewat browser (situs BPS dirender JavaScript) |
+| kantor_provinsi.csv | `scripts/petakan_provinsi.py` | kode dan nama kantor di `data/seed/kantor_master.json` |
+
+Unduhan mentah disimpan di `raw/` dan tidak ikut git, kecuali `bi_rate.csv` dan `bps_*.txt` yang diambil dari halaman web.
+GPR dan BI-Rate 2027 tidak punya proyeksi resmi: diisi asumsi tetap di level terakhir, dan ditulis begitu di kolom sumber.
+IMF DataMapper bisa menolak unduhan skrip (HTTP 403); bila terjadi, simpan JSON-nya lewat browser ke `raw/imf_<kode>.json`.
+
+## provinsi.csv (ekonometrika lokal)
+
+| kolom | isi |
+|---|---|
+| tahun | tahun data |
+| provinsi | nama provinsi BPS; enam provinsi Papua digabung menjadi PAPUA RAYA |
+| variabel | `bekerja` (penduduk 15+ bekerja, Agustus; 2026 memakai Februari), `pdrb_growth_pct` |
+| nilai, sumber | angka dan judul tabel BPS, alamat, tanggal |

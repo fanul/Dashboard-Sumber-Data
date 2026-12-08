@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 10, tokens: 168632 }
+cost: { minutes: 24, tokens: 395224 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -33,6 +33,10 @@ touches:
 - CSS akar web/css disalin dari origin/main Dashboard-Sumber-Data, because user meminta tema persis sama.
 - Data blth_proses 2026-12 diambil saat Desember masih berjalan (Izza: selisih sekitar satu bulan). TK aktif dipakai apa adanya sebagai posisi; iuran adalah arus sehingga 2026 (11 bulan) disetahunkan x 12/11, because tanpa itu iuran 2026 terbaca turun dari 2025.
 - Tahun dari file kantor yang belum ada di LPP dirangkai ke level LPP tahun terakhir (nilai kantor x LPP/kantor tahun itu), because iuran file kantor sekitar 1,3% di bawah LPP dan tanpa rangkaian pertumbuhan 2026 terpotong.
+- Izza mengizinkan unduh data makro publik dan meminta crawling untuk data lokal. Makro: WDI (realisasi), IMF WEO DataMapper (proyeksi 2026-2027), FRED + EIA STEO (Brent), Caldara-Iacoviello (GPR), BI-Rate dari bi.go.id. GPR dan BI-Rate 2027 tidak punya proyeksi resmi, jadi diisi asumsi tetap dan ditulis di kolom sumber.
+- Data lokal per provinsi, bukan kab/kota: BPS hanya menyajikan tabel penduduk bekerja per provinsi di Tabel Statistik, dan tidak ada peta kantor ke kab/kota. Kantor dipetakan ke provinsi dari awalan kode + daftar pengecualian; enam provinsi Papua digabung (pemekaran 2023).
+- Uji lokal = backtest pembagian kenaikan nasional aktual (asal 2023-2025) ke kantor, galat WAPE kenaikan; bobot lokal dipakai hanya bila lebih kecil dari porsi pada tahun asal yang sama. Hasil awal: TK JKK campuran porsi+potensi, iuran porsi x PDRB, JHT dan JP tetap porsi.
+- Makro tanpa variabel terpilih tidak boleh diklaim lebih baik (model konstanta saja bukan makro).
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -40,3 +44,9 @@ touches:
 - Hapus entri kantor_iuran_bulan setelah data Desember lengkap, kalau tidak iuran akan terlalu besar 1/11.
 
 In the code: config/app.json kantor_iuran_bulan {"2026": 11}; simtarget/infra/kantor_repo.py panel(); simtarget/services/observasi.py seri().
+
+## Tried and ruled out
+- Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.
+- API webapi.bps.go.id: butuh kunci akun; tabel diambil lewat browser dan disalin ke raw/bps_*.txt.
+
+In the code: scripts/unduh_makro.py, scripts/petakan_provinsi.py, scripts/bangun_provinsi.py, simtarget/services/lokal.py, data/eksternal/.

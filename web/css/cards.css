@@ -1,0 +1,152 @@
+/* Kartu angka, tombol kecil, dan filter rentang tahun */
+
+.tile {
+  border-radius: 22px;
+  padding: 16px;
+  cursor: pointer;
+  background: light-dark(var(--t),color-mix(in srgb,var(--a) 24%,#251d45));
+  box-shadow: 0 8px 18px var(--sh),inset 0 2px 0 var(--hi),inset 0 -4px 10px color-mix(in srgb,var(--a) 16%,transparent);
+  border: 2px solid transparent;
+  transition: transform .2s cubic-bezier(.16,1,.3,1);
+}
+
+.tile:hover {
+  transform: translateY(-2px);
+}
+
+.tile.on {
+  border-color: var(--a);
+}
+
+.ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--a);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex: none;
+  box-shadow: 0 6px 12px color-mix(in srgb,var(--a) 45%,transparent),inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 6px rgba(0,0,0,.12);
+}
+
+.ico svg {
+  width: 22px;
+  height: 22px;
+}
+
+.tile .lb {
+  margin: 12px 0 2px;
+  font-size: 14px;
+  color: var(--mut);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.num {
+  all: unset;
+  cursor: pointer;
+  font-size: clamp(22px,2.2vw,28px);
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-bottom: 2px dotted color-mix(in srgb,var(--a) 70%,transparent);
+}
+
+.num:hover {
+  color: var(--a);
+}
+
+.num:focus-visible {
+  outline: 3px solid var(--a);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.tile .ch {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  color: light-dark(#257a4c,#7fe0a8);
+}
+
+.tile .ch.na {
+  color: var(--mut);
+  font-weight: 700;
+}
+
+.num.na {
+  font-size: clamp(17px,1.6vw,20px);
+  color: var(--mut);
+  border-bottom-color: var(--line);
+}
+
+.tile .ch.dn {
+  color: light-dark(#b23a56,#ff9bb2);
+}
+
+.nb {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 99px;
+  background: var(--frame);
+  color: light-dark(#5b45c4,#d9cfff);
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 3px 8px var(--sh),inset 0 2px 0 var(--hi);
+}
+
+.nb:hover {
+  background: color-mix(in srgb,#8b74e8 22%,var(--frame));
+}
+
+.nb:focus-visible {
+  outline: 3px solid #8b74e8;
+  outline-offset: 2px;
+}
+
+.rg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 5px 6px 5px 12px;
+  border-radius: 99px;
+  background: var(--frame);
+  box-shadow: inset 0 2px 5px var(--sh);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mut);
+}
+
+.rg svg {
+  color: #6f59d4;
+}
+
+.rg select {
+  font: inherit;
+  font-weight: 900;
+  font-size: 13.5px;
+  color: var(--ink);
+  border: 0;
+  border-radius: 99px;
+  min-height: 32px;
+  padding: 0 28px 0 12px;
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236f59d4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  appearance: none;
+  box-shadow: 0 3px 8px var(--sh),inset 0 2px 0 var(--hi);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.rg select:focus-visible {
+  outline: 3px solid #8b74e8;
+  outline-offset: 2px;
+}

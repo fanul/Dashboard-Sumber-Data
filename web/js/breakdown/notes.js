@@ -1,0 +1,33 @@
+// Cek keseimbangan (jumlah target kantor = target nasional), catatan, dan dialog definisi metode.
+import { state } from "../core/state.js";
+import { val, full, nf, esc } from "../core/fmt.js";
+import { openDialog } from "../ui/detail.js";
+import { PASTEL } from "../ui/icons.js";
+
+const $ = (id) => document.getElementById(id);
+
+export function renderNotes() {
+  const d = state.data, c = d.cek, s = d.indikator === "iuran" ? "rupiah" : "orang", src = d.sumber_porsi;
+  $("cek").innerHTML = `<p><span class="ok-chip${c.seimbang ? "" : " bad"}">${c.seimbang ? "Seimbang" : "Tidak seimbang"}</span></p>` +
+    `<div class="kvs"><div><small>Jumlah target kantor</small><b>${esc(full(c.jumlah_target, s))}</b></div>` +
+    `<div><small>Target nasional (dibulatkan)</small><b>${esc(full(c.target_bulat, s))}</b></div>` +
+    `<div><small>Jumlah alokasi gap</small><b>${val(c.jumlah_gap, s)}</b></div></div>` +
+    `<p class="sm">Gap habis terbagi bila jumlah target kantor sama persis dengan target nasional.</p>`;
+  const notes = [
+    ...d.catatan,
+    `Porsi kantor dari sumber_data.xlsx: ${nf(src.baris)} baris, ${nf(src.kantor)} kode kantor. Kolom blth_itrf terisi di ${nf(src.periode_terisi)} baris, ` +
+      "dan totalnya jauh di atas angka nasional LPP, jadi yang dipakai hanya porsi antarkantor, bukan angka absolutnya.",
+    "Kantor yang belum ada di daftar kantor 2026 ditandai kanwil \"Belum dipetakan\".",
+    "Ekonometrika lokal (PDRB, UMK, penduduk bekerja per wilayah) dan uji statistik per kantor menunggu riwayat per kantor dari Impala dan data wilayah; isi data/eksternal/lokal.csv untuk metode Potensi lokal.",
+  ];
+  $("catatan").innerHTML = notes.map((x) => `<li>${esc(x)}</li>`).join("");
+}
+
+export function initMethod() {
+  $("btn-metode").addEventListener("click", () => openDialog({
+    icon: "split", accent: PASTEL.ungu, title: "Definisi dan metode", subtitle: "Cara target nasional dibagi ke kantor",
+    html: `<dl><dt>Baseline kantor</dt><dd>Proyeksi nasional (teknikal, atau makro bila dipilih dan tersedia) dikali porsi realisasi kantor.</dd>` +
+      Object.entries(state.metode).map(([k, v]) => `<dt>Metode ${esc(k)}</dt><dd>${esc(v)}</dd>`).join("") +
+      `<dt>Pembulatan</dt><dd>Metode sisa terbesar: jumlah target kantor selalu tepat sama dengan target nasional.</dd></dl>`,
+  }));
+}

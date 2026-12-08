@@ -1,0 +1,96 @@
+/* Bilah progres dan kartu kerangka selama data dimuat */
+
+.load {
+  grid-column: 1 / -1;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.load-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.load-h b {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.load-h span {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+
+.load-bar {
+  height: 14px;
+  border-radius: 99px;
+  background: var(--frame);
+  box-shadow: inset 0 2px 5px var(--sh);
+  overflow: hidden;
+}
+
+.load-bar i {
+  display: block;
+  height: 100%;
+  width: 4%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #b6a5f5, #6f59d4);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.45);
+  transition: width .25s cubic-bezier(.16,1,.3,1);
+}
+
+.tile.skel {
+  cursor: default;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tile.skel span {
+  display: block;
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--frame) 0%, var(--line) 50%, var(--frame) 100%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.tile.skel span:first-child {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+}
+
+.tile.skel span:nth-child(2) {
+  width: 70%;
+}
+
+.tile.skel span:nth-child(3) {
+  width: 50%;
+  height: 24px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .tile.skel span {
+    animation: none;
+  }
+  .load-bar i {
+    transition: none;
+  }
+}

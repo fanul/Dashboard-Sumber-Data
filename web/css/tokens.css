@@ -1,0 +1,67 @@
+/* Token warna, dasar halaman, dan permukaan clay */
+
+:root {
+  color-scheme: light;
+  --bg: light-dark(#f3eeff,#140f26);
+  --frame: light-dark(#ece5fd,#1d1636);
+  --main: light-dark(#faf8ff,#231b40);
+  --card: light-dark(#ffffff,#2c2350);
+  --ink: light-dark(#2b2350,#f3efff);
+  --mut: light-dark(#625a88,#bdb4e0);
+  --line: light-dark(#ebe5f7,#3b3163);
+  --side1: light-dark(#a693ee,#5d4bb5);
+  --side2: light-dark(#8a76e2,#463694);
+  --sh: light-dark(rgba(110,90,190,.14),rgba(0,0,0,.4));
+  --hi: light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08));
+  --a: #8b74e8;
+  --t: #ece6ff;
+}
+
+:root[data-theme=light] {
+  color-scheme: light;
+}
+
+:root[data-theme=dark] {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 16px/1.5 Nunito,"Segoe UI",system-ui,sans-serif;
+  overflow-x: clip;
+  padding: clamp(8px,2vw,24px);
+}
+
+::selection {
+  background: var(--a);
+  color: #fff;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.clay {
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: 0 10px 24px var(--sh),inset 0 2px 0 var(--hi),inset 0 -4px 10px color-mix(in srgb,var(--sh) 50%,transparent);
+}
+
+.sm {
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.sub {
+  margin: 0;
+  color: var(--mut);
+  font-size: 14px;
+}

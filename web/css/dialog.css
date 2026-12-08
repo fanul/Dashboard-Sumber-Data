@@ -1,0 +1,160 @@
+/* Pop up detail angka, catatan, dan export */
+
+dialog {
+  border: 0;
+  border-radius: 28px;
+  padding: 0;
+  width: min(600px,calc(100vw - 24px));
+  max-height: calc(100svh - 40px);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(60,40,140,.35),inset 0 2px 0 var(--hi);
+}
+
+dialog::backdrop {
+  background: rgba(60,40,120,.35);
+}
+
+.dh {
+  background: light-dark(var(--t),color-mix(in srgb,var(--a) 30%,#251d45));
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+
+.dh h2 {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.dh p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--mut);
+}
+
+.x {
+  all: unset;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 10px var(--sh),inset 0 2px 0 var(--hi);
+}
+
+.x:focus-visible {
+  outline: 3px solid var(--a);
+}
+
+.x svg {
+  width: 18px;
+  height: 18px;
+}
+
+.db {
+  padding: 18px 22px 24px;
+  overflow: auto;
+}
+
+.big {
+  font-size: clamp(28px,6vw,40px);
+  font-weight: 900;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  color: var(--mut);
+  margin: 2px 0 14px;
+}
+
+.tag {
+  display: inline-block;
+  background: light-dark(var(--t),color-mix(in srgb,var(--a) 30%,#251d45));
+  border-radius: 10px;
+  padding: 3px 10px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.db table {
+  min-width: 0;
+  font-size: 15px;
+}
+
+.db td {
+  padding: 8px 4px;
+}
+
+.db table.lpp th {
+  padding: 8px 4px;
+  white-space: normal;
+}
+
+.db table.lpp :is(th,td):first-child {
+  min-width: 0;
+}
+
+.db tr.tot td {
+  font-weight: 900;
+  border-top: 2px solid var(--ink);
+}
+
+.db .beda {
+  background: light-dark(var(--t),color-mix(in srgb,var(--a) 22%,#251d45));
+  border-radius: 16px;
+  padding: 2px 16px 10px;
+  margin: 14px 0;
+}
+
+.db .beda ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.db .beda li + li {
+  margin-top: 6px;
+}
+
+.db h4 {
+  font-size: 15px;
+  font-weight: 900;
+  margin: 18px 0 6px;
+}
+
+.db p {
+  margin: 6px 0;
+}
+
+.csvbox {
+  width: 100%;
+  height: 220px;
+  font: 13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
+  border: 0;
+  border-radius: 14px;
+  padding: 10px;
+  background: var(--frame);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.db .nt h4:first-child {
+  margin-top: 4px;
+}
+
+.db ol {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+
+.db ol li {
+  margin-bottom: 8px;
+}

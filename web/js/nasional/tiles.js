@@ -1,0 +1,48 @@
+// Kartu per indikator: proyeksi teknikal tahun target, target ICK, dan gap. Klik kartu untuk memilih indikator.
+import { state, update } from "../core/state.js";
+import { val, full, esc, growth, pct } from "../core/fmt.js";
+import { icon, PASTEL, WARNA, IKON } from "../ui/icons.js";
+import { openDialog } from "../ui/detail.js";
+
+const $ = (id) => document.getElementById(id);
+
+function tile(i, n) {
+  const p = PASTEL[WARNA[i.key]], g = i.gap, th = state.data.tahun_target;
+  const last = i.riwayat.nilai.at(-1);
+  const ch = g.target == null
+    ? { t: "Belum ada target nasional", bad: false }
+    : { t: `Gap ${val(g.gap_teknikal, i.satuan)} ke target ${val(g.target, i.satuan)}`, bad: g.gap_teknikal > 0 };
+  return `<div class="tile${i.key === state.ind ? " on" : ""}" style="--a:${p.aksen};--t:${p.latar};--n:${n}" data-k="${i.key}">` +
+    `<div class="ico">${icon(IKON[i.key])}</div><p class="lb">${esc(i.nama)} ${th} (teknikal)</p>` +
+    `<button class="num" aria-haspopup="dialog" title="${esc(full(g.teknikal, i.satuan))}">${esc(val(g.teknikal, i.satuan))}</button>` +
+    `<span class="ch${ch.bad ? " dn" : ""}">${esc(ch.t)}</span>` +
+    `<span class="sm2">${growth(g.teknikal / last - 1)} dari ${i.riwayat.tahun.at(-1)}</span></div>`;
+}
+
+export function renderTiles() {
+  const el = $("tiles");
+  el.removeAttribute("aria-busy");
+  el.innerHTML = state.data.indikator.map(tile).join("");
+}
+
+export function initTiles() {
+  $("tiles").addEventListener("click", (e) => {
+    const t = e.target.closest(".tile");
+    if (!t) return;
+    const i = state.data.indikator.find((x) => x.key === t.dataset.k);
+    if (!e.target.closest(".num")) return update({ ind: i.key });
+    const g = i.gap, pr = i.proyeksi;
+    const kv = pr.tahun.map((y, j) => `<div><small>${y} teknikal</small><b>${esc(val(pr.nilai[j], i.satuan))}</b></div>`).join("") +
+      `<div><small>Target ${state.data.tahun_target}</small><b>${esc(val(g.target, i.satuan))}</b></div>`;
+    const need = g.target == null ? "" : `<p>Untuk mencapai target, realisasi ${i.riwayat.tahun.at(-1)} harus tumbuh ` +
+      `${growth(g.target / i.riwayat.nilai.at(-1) - 1)} dalam ${state.data.tahun_target - i.riwayat.tahun.at(-1)} tahun; ` +
+      `proyeksi teknikal hanya ${growth(g.teknikal / i.riwayat.nilai.at(-1) - 1)}. Proyeksi mencapai ${pct(g.teknikal / g.target)} dari target.</p>`;
+    openDialog({
+      icon: IKON[i.key], accent: PASTEL[WARNA[i.key]], title: `${i.nama} ${state.data.tahun_target}`,
+      subtitle: `Model terpilih: ${pr.model}`,
+      html: `<div class="big">${esc(full(g.teknikal, i.satuan))}</div><p class="unit">Proyeksi teknikal, rentang 80% ` +
+        `${esc(val(pr.bawah.at(-1), i.satuan))} sampai ${esc(val(pr.atas.at(-1), i.satuan))}</p><div class="kvs">${kv}</div>${need}` +
+        `<p class="sm">${esc(i.ick.dasar || "")}</p>`,
+    });
+  });
+}

@@ -1,0 +1,58 @@
+// Panel gap (target dikurangi proyeksi) per indikator, isian target iuran, dan komposisi paket program.
+import { state, update } from "../core/state.js";
+import { val, full, nf, pct, esc } from "../core/fmt.js";
+import { setOverride, overrides } from "../core/api.js";
+import { PASTEL, WARNA } from "../ui/icons.js";
+
+const $ = (id) => document.getElementById(id);
+
+export function renderGap() {
+  const th = state.data.tahun_target, mk = state.data.makro.status === "siap";
+  $("gap-yr").textContent = `Tahun ${th}`;
+  const rows = state.data.indikator.map((i) => {
+    const g = i.gap, s = i.satuan, cls = g.gap_teknikal > 0 ? "up" : "down";
+    return `<tr data-k="${i.key}"><td class="l"><span class="nm" style="--grace:${PASTEL[WARNA[i.key]].aksen}">${esc(i.nama)}</span></td>` +
+      `<td title="${esc(full(g.target, s))}">${val(g.target, s)}</td><td title="${esc(full(g.teknikal, s))}">${val(g.teknikal, s)}</td>` +
+      `<td><span class="pp ${g.gap_teknikal == null ? "flat" : cls}">${val(g.gap_teknikal, s)}</span></td>` +
+      `<td>${g.target ? pct(g.teknikal / g.target) : "-"}</td>` + (mk ? `<td>${val(g.gap_makro, s)}</td>` : "") + `</tr>`;
+  }).join("");
+  const i = state.data.indikator.find((x) => x.key === state.ind);
+  const rinc = i.ick.rincian ? Object.entries(i.ick.rincian).map(([k, v]) => `<div><small>${esc(k)}</small><b>${nf(v)}</b></div>`).join("") : "";
+  const o = overrides();
+  $("gap").innerHTML = `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Indikator</th><th>Target</th>` +
+    `<th>Proyeksi teknikal</th><th>Gap</th><th>Capaian proyeksi</th>${mk ? "<th>Gap makro</th>" : ""}</tr></thead><tbody>${rows}</tbody></table></div>` +
+    (rinc ? `<h4>Rincian target ICK ${esc(i.nama)}</h4><div class="rk">${rinc}</div>` : "") +
+    `<div class="rg tin" role="group" aria-label="Isian target iuran"><span>Target iuran ${th} (Rp)</span>` +
+    `<input type="number" id="in-iuran" min="0" step="1000000000" placeholder="misal target RKAT" value="${o.iuran ?? ""}">` +
+    `<button class="nb" id="btn-iuran">Simpan</button></div>` +
+    `<p class="sm">${esc(state.data.indikator.find((x) => x.key === "iuran").ick.dasar)} Gap positif berarti target di atas proyeksi; ` +
+    `gap inilah yang dibagi habis ke kantor cabang di halaman Breakdown.</p>`;
+}
+
+export function initGap(reload) {
+  $("gap").addEventListener("click", async (e) => {
+    if (e.target.id === "btn-iuran") {
+      setOverride("iuran", $("in-iuran").value);
+      if (await reload()) update({ data: state.data, t: Date.now() });
+      return;
+    }
+    const tr = e.target.closest("tr[data-k]");
+    if (tr) update({ ind: tr.dataset.k });
+  });
+}
+
+export function renderPaket() {
+  const p = state.data.paket, th = state.data.tahun_target;
+  if (!p || !Object.keys(p).length) { $("paket").innerHTML = `<p class="sm">Proyeksi program belum lengkap.</p>`; return; }
+  const parts = [
+    { k: "lengkap_jp", lb: "JKK, JKM, JHT, dan JP", c: PASTEL.hijau.aksen },
+    { k: "jht_tanpa_jp", lb: "JKK, JKM, dan JHT (tanpa JP)", c: PASTEL.biru.aksen },
+    { k: "jkk_jkm_saja", lb: "JKK dan JKM saja", c: PASTEL.ungu.aksen },
+  ];
+  const tot = parts.reduce((t, x) => t + p[x.k], 0);
+  const bar = parts.map((x) => `<i class="seg" style="--bc:${x.c};flex:${p[x.k]};border-radius:8px">${pct(p[x.k] / tot, 0)}</i>`).join("");
+  $("paket").innerHTML = `<div class="pk-bar">${bar}</div><div class="kvs">` +
+    parts.map((x) => `<div><small>${esc(x.lb)}</small><b>${val(p[x.k], "orang")}</b></div>`).join("") + `</div>` +
+    `<p class="sm">Proyeksi teknikal ${th}. TK JKK = jumlah ketiganya; TK JHT = dua bagian pertama; TK JP = bagian pertama.` +
+    (state.data.rekonsiliasi.length ? ` Rekonsiliasi: ${esc(state.data.rekonsiliasi.join("; "))}.` : " Tidak ada proyeksi yang perlu dipangkas.") + `</p>`;
+}

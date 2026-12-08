@@ -1,0 +1,48 @@
+"""Simulasi teknikal nasional: uji greedy per indikator lalu jaga urutan bersarang JKK >= JHT >= JP."""
+from functools import lru_cache
+
+from simtarget import config
+from simtarget.domain.types import Proyeksi
+from simtarget.infra import seed_repo
+from simtarget.stats import greedy
+
+
+def _rekonsiliasi(hasil: dict) -> list[str]:
+    """Peserta JP pasti ikut JHT, peserta JHT pasti ikut JKK: proyeksi anak tidak boleh melebihi induknya."""
+    catatan = []
+    for anak, induk in config.NESTED:
+        pa, pi = hasil[anak]["proyeksi"], hasil[induk]["proyeksi"]
+        for i, th in enumerate(pa.tahun):
+            batas = pi.at(th)
+            if batas is not None and pa.nilai[i] > batas:
+                catatan.append(f"{anak} {th} dipangkas ke {induk} ({pa.nilai[i]:,.0f} menjadi {batas:,.0f})")
+                pa.nilai[i] = batas
+                pa.atas[i] = min(pa.atas[i], pi.atas[i])
+    return catatan
+
+
+@lru_cache(maxsize=1)
+def jalankan() -> dict:
+    cfg = config.load()
+    hasil = {}
+    for key in config.INDIKATOR:
+        s = seed_repo.series(key)
+        langkah, proy = greedy.pilih(s, cfg.uji, cfg.tahun_target)
+        hasil[key] = {"seri": s, "langkah": langkah, "proyeksi": proy}
+    return {"hasil": hasil, "rekonsiliasi": _rekonsiliasi(hasil)}
+
+
+def proyeksi(key: str) -> Proyeksi:
+    return jalankan()["hasil"][key]["proyeksi"]
+
+
+def komposisi_paket(tahun: int) -> dict:
+    """Pecah TK JKK menjadi paket: hanya JKK+JKM, +JHT tanpa JP, dan lengkap +JP (selisih bersarang)."""
+    p = {k: proyeksi(k).at(tahun) for k in ("tk_jkk", "tk_jht", "tk_jp")}
+    if None in p.values():
+        return {}
+    return {
+        "jkk_jkm_saja": p["tk_jkk"] - p["tk_jht"],
+        "jht_tanpa_jp": p["tk_jht"] - p["tk_jp"],
+        "lengkap_jp": p["tk_jp"],
+    }

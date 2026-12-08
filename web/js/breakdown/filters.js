@@ -1,0 +1,45 @@
+// Filter halaman Breakdown memakai pemilih roda dasbor: indikator, metode alokasi gap, lapisan, dan kanwil.
+import { wheelPick } from "../ui/wheelpick.js";
+import { state, update } from "../core/state.js";
+import { nf } from "../core/fmt.js";
+
+const $ = (id) => document.getElementById(id);
+const I = (p) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  ind: I('<path d="M3 20h18M6 16v-3M11 16V9M16 16v-6"/>'),
+  met: I('<path d="M12 3v6M12 9l-7 6M12 9l7 6M5 15v6M19 15v6"/>'),
+  lap: I('<path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>'),
+  map: I('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+};
+export const NAMA = { tk_jkk: "TK aktif (JKK)", tk_jht: "TK aktif JHT", tk_jp: "TK aktif JP", iuran: "Iuran" };
+const MET = { proporsional: "Proporsional", ruang: "Ruang naik program", campuran: "Campuran 50:50", potensi_lokal: "Potensi lokal" };
+const pickers = [];
+
+export function initFilters() {
+  const mk = (id, cfg) => pickers.push(wheelPick($(id), cfg));
+  mk("pk-ind", { label: "Indikator", icon: ICON.ind, options: () => Object.entries(NAMA).map(([value, label]) => ({ value, label })),
+    get: () => state.ind, set: (v) => update({ ind: v, page: 0 }) });
+  mk("pk-met", { label: "Metode", icon: ICON.met, options: () => Object.entries(MET).map(([value, label]) => ({ value, label, cari: state.metode[value] || "" })),
+    get: () => state.met, set: (v) => update({ met: v, page: 0 }), isDefault: (v) => v === "proporsional" });
+  mk("pk-lap", { label: "Baseline", icon: ICON.lap, options: () => [{ value: "teknikal", label: "Teknikal" }, { value: "makro", label: "Teknikal + makro" }],
+    get: () => state.lap, set: (v) => update({ lap: v }), isDefault: (v) => v === "teknikal" });
+  mk("pk-kw", { label: "Kanwil", icon: ICON.map, placeholder: "Ketik nama kanwil", empty: "Kanwil itu tidak ada.",
+    options: () => [{ value: "", label: "Semua kanwil" }, ...state.data.kanwil.map((w) => ({ value: w.kanwil, label: w.kanwil }))],
+    get: () => state.kw, set: (v) => update({ kw: v, page: 0 }), isDefault: (v) => !v });
+  $("f-reset").onclick = () => update({ met: "proporsional", lap: "teknikal", kw: "", q: "", page: 0 });
+  const sync = (e) => update({ q: e.target.value, page: 0 });
+  $("q").addEventListener("input", sync);
+  $("q2").addEventListener("input", sync);
+}
+
+export function renderFilters() {
+  pickers.forEach((p) => p.render());
+  for (const id of ["q", "q2"]) if ($(id).value !== state.q) $(id).value = state.q;
+  const d = state.data;
+  $("scope").textContent = `${MET[d.metode]}: ${d.metode_label} Baseline ${d.lapisan}. ` +
+    `${state.kw ? `Tabel kantor dibatasi Kanwil ${state.kw}. ` : ""}${nf(d.kantor.length)} kode kantor.`;
+  $("subjudul").textContent = `Target ${NAMA[d.indikator]} ${d.tahun} dibagi habis ke seluruh kantor cabang: ` +
+    "baseline kantor = proyeksi nasional x porsi realisasi kantor, lalu gap nasional dibagi sesuai metode.";
+}
+
+export const scoped = (rows) => (state.kw ? rows.filter((r) => r.kanwil === state.kw) : rows);

@@ -1,0 +1,64 @@
+{
+  "judul": "Seri nasional posisi Desember dari Laporan Pengelolaan Program (LPP) BPJS Ketenagakerjaan",
+  "catatan": [
+    "TK JKK sama dengan seluruh peserta aktif (JKK dan JKM), termasuk Jasa Konstruksi yang dihitung per proyek aktif dan PMI.",
+    "TK JHT adalah peserta aktif yang ikut JHT (sudah pasti ikut JKK dan JKM). TK JP adalah peserta aktif yang ikut JP (sudah pasti ikut JHT, JKK, dan JKM). Jadi JKK >= JHT >= JP.",
+    "Program JP baru berjalan 1 Juli 2015, sehingga seri JP dimulai 2015.",
+    "Iuran 2014 sampai 2019 adalah penerimaan iuran; mulai 2020 LPP memakai pendapatan iuran. LPP 2025 memakai PSAK 117 untuk JKK, JKM, dan JKP.",
+    "Angka di sini disalin dari halaman LPP yang disebut di kolom sumber; tidak ada angka hasil tebakan."
+  ],
+  "seri": {
+    "tk_jkk": {
+      "nama": "TK aktif (JKK)", "satuan": "orang",
+      "data": {
+        "2014": [16791397, "LPP 2014 hal. PDF 48"], "2015": [19275061, "LPP 2016 hal. PDF 89 (kolom 2015)"],
+        "2016": [22631094, "LPP 2016 hal. PDF 89"], "2017": [26242032, "LPP 2017 hal. PDF 90"],
+        "2018": [30460072, "LPP 2018 hal. PDF 96"], "2019": [34166257, "LPP 2019 hal. PDF 70"],
+        "2020": [29980082, "LPP 2020 hal. PDF 81"], "2021": [30660901, "LPP 2021 hal. PDF 90"],
+        "2022": [35864017, "LPP 2022 hal. PDF 106"], "2023": [41560938, "LPP 2023 hal. PDF 96"],
+        "2024": [45224676, "LPP 2024 hal. PDF 100"], "2025": [48649425, "LPP 2025 (Audited) hal. PDF 121"]
+      }
+    },
+    "tk_jht": {
+      "nama": "TK aktif JHT", "satuan": "orang",
+      "data": {
+        "2014": [12724248, "LPP 2014 hal. PDF 48 (PU 12.675.917 + BPU 48.331)"],
+        "2015": [13154786, "LPP 2016 hal. PDF 89 (PU 13.112.283 + BPU 42.503)"],
+        "2016": [13773079, "LPP 2016 hal. PDF 89 (PU 13.677.912 + BPU 95.167)"],
+        "2017": [14570283, "LPP 2017 hal. PDF 90"], "2018": [15476727, "LPP 2018 hal. PDF 97"],
+        "2019": [16240645, "LPP 2019 hal. PDF 70"], "2020": [15804106, "LPP 2020 hal. PDF 81"],
+        "2021": [16571744, "LPP 2021 hal. PDF 90"], "2022": [17502783, "LPP 2022 hal. PDF 106"],
+        "2023": [18276138, "LPP 2023 hal. PDF 96"], "2024": [19100050, "LPP 2024 hal. PDF 100"],
+        "2025": [19949527, "LPP 2025 (Audited) hal. PDF 121"]
+      }
+    },
+    "tk_jp": {
+      "nama": "TK aktif JP", "satuan": "orang",
+      "data": {
+        "2015": [6481983, "LPP 2016 hal. PDF 89 (kolom 2015)"], "2016": [9130671, "LPP 2016 hal. PDF 89"],
+        "2017": [10633387, "LPP 2017 hal. PDF 90"], "2018": [11846051, "LPP 2018 hal. PDF 97"],
+        "2019": [12935471, "LPP 2019 hal. PDF 70"], "2020": [12529760, "LPP 2020 hal. PDF 81"],
+        "2021": [13253230, "LPP 2021 hal. PDF 90"], "2022": [14010523, "LPP 2022 hal. PDF 106"],
+        "2023": [14419675, "LPP 2023 hal. PDF 96"], "2024": [14959033, "LPP 2024 hal. PDF 100"],
+        "2025": [15443399, "LPP 2025 (Audited) hal. PDF 121"]
+      }
+    },
+    "iuran": {
+      "nama": "Iuran (akumulatif semua program)", "satuan": "rupiah",
+      "data": {
+        "2014": [28721000000000, "LPP 2014 hal. PDF 5 (Rp28.721 miliar, penerimaan)"],
+        "2015": [36191000000000, "LPP 2015 hal. PDF 12 (Rp36.191 miliar, penerimaan)"],
+        "2016": [48623000000000, "LPP 2016 hal. PDF 6 (Rp48.623 miliar, penerimaan)"],
+        "2017": [56412000000000, "LPP 2017 hal. PDF 143 (Rp56.412 miliar, penerimaan)"],
+        "2018": [65099000000000, "LPP 2018 hal. PDF 14 (Rp65.099 miliar, penerimaan)"],
+        "2019": [73427000000000, "LPP 2019 hal. PDF 10 (Rp73.427 miliar, penerimaan)"],
+        "2020": [73264000000000, "LPP 2020 hal. PDF 10 (Rp73.264 miliar, pendapatan)"],
+        "2021": [80147000000000, "LPP 2021 hal. PDF 14 (Rp80.147 miliar, pendapatan)"],
+        "2022": [88310000000000, "LPP 2022 hal. PDF 14 (Rp88,31 triliun, pendapatan)"],
+        "2023": [97140000000000, "LPP 2023 hal. PDF 12 (Rp97,14 triliun, pendapatan)"],
+        "2024": [104920000000000, "LPP 2024 hal. PDF 13 (Rp104,92 triliun, pendapatan)"],
+        "2025": [113460000000000, "LPP 2025 (Audited) hal. PDF 14 (Rp113,46 triliun, pendapatan)"]
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/cache/
+# Data internal tidak ikut repo: taruh di akar folder secara lokal.
+*.xlsx
+*.pdf
+.env
+.DS_Store
+graft/
+.claude/settings.local.json

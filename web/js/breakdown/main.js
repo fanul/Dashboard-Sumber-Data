@@ -13,11 +13,12 @@ import { initCsv } from "./csv.js";
 import { renderNotes, initMethod } from "./notes.js";
 import { renderLokal, renderDasar } from "./lokal.js";
 import { renderMc } from "./montecarlo.js";
+import { renderKunci, initKunci } from "./kunci.js";
 import { initNaskah } from "../ui/naskah.js";
 import { hasilBreakdown } from "./naskah-hasil.js";
 
 const $ = (id) => document.getElementById(id);
-const FETCH = ["ind", "met", "lap", "dasar", "tahun", "model", "rumus"];
+const FETCH = ["ind", "met", "lap", "dasar", "tahun", "model", "rumus", "kunciVer"];
 let nomor = 0;
 const TABLE = ["q", "page", "sortKc"];
 
@@ -39,6 +40,7 @@ function renderAll(_s, changed = []) {
   renderFilters();
   if (changed.length && changed.every((k) => TABLE.includes(k))) return renderKantor();
   renderTiles();
+  renderKunci();
   renderKanwil();
   renderKantor();
   renderNotes();
@@ -57,6 +59,7 @@ async function start() {
   initFilters();
   initKanwil();
   initKantor();
+  initKunci();
   initCsv();
   initMethod();
   initNaskah(hasilBreakdown);

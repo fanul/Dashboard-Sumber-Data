@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 123, tokens: 2506452 }
+cost: { minutes: 132, tokens: 2713676 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -78,6 +78,9 @@ Di Breakdown, naskah selalu memuat simulasi angka satu kantor cabang: riwayat, r
 Di file TK aktif per kantor, 670 baris tahun 2022 (BPU dan PMI, sekitar 4,06 juta TK) tidak punya skala_usaha. Ekspor komposisi memasukkannya ke kode 0 (bukan pemberi kerja), karena kode 0 memang hanya berisi BPU dan PMI dan segmen ini tidak punya pemberi kerja. Tanpa ini jumlah skala 2022 hanya 25,1 juta dari 29,1 juta TK aktif JKK dan grafik skala 2022 terlihat timpang.
 
 Label kode skala 1 sampai 5 (Besar, Menengah, Kecil, Mikro, Non ASN) dicocokkan dengan LPP 2025 Tabel III.8 halaman PDF 126: PU Desember 2025 per kode selisih di bawah 0,1%.
+Target nasional TK aktif tidak lagi satu angka per program. Tiap sel program×segmen bisa dikunci (bawaan = rincian ICK tahun ICK) atau dilepas. Dilepas berarti segmen memakai proyeksinya sendiri (proyeksi program × porsi segmen; cara porsi "porsi terakhir" atau "tren" dipilih uji mundur satu tahun), atau berbagi sisa bila total program dikunci.
+Breakdown kantor dikerjakan per segmen: baseline kantor (bottom-up dari uji dasar) dipecah menurut campuran segmen kantor, lalu diseimbangkan RAS (Stone 1961) supaya baris = baseline kantor dan kolom = baseline nasional per segmen. Gap segmen (target top-down − baseline) dibagi dengan bobot w_k × campuran, lalu pembulatan Hamilton per segmen sehingga jumlah habis terbagi tanpa iterasi manual.
+Kantor yang dikunci tetap; selisihnya dipikul kantor lain per segmen (carry). Untuk tk_jkk kunci kantor = total KPJ termasuk Jakon, jadi kunci non-Jakon = L − target Jakon kantor.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -145,6 +148,10 @@ In the code: simtarget/stats/candidates.py (_theta, _kombinasi), simtarget/servi
 Baris PU tanpa kode skala tetap tidak dihitung di skala (saat ini 0 baris). Catatan di data.json menyebut jumlahnya.
 
 In the code: scripts/ekspor_komposisi.py bangun(); output dipakai analisa/komposisi-tk/data.json di repo Dashboard-Sumber-Data.
+Animasi lama menampilkan target non-Jakon (angka target) sehingga pengguna mengira total tidak (angka target). Bab 8 "Total KPJ per segmen" sekarang menunjukkan jumlah semua segmen + Jakon dan cek habis terbagi.
+Kunci disimpan di localStorage per tahun; parameter API `kunci` (JSON) di /api/breakdown dan /api/monte-carlo.
+
+In the code: simtarget/services/segmen.py, simtarget/services/bagi_segmen.py, simtarget/services/breakdown.py, web/js/breakdown/kunci.js, web/js/breakdown/anim-kantor-segmen.js, tests/test_kunci.py
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

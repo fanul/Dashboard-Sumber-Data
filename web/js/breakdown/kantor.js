@@ -6,13 +6,14 @@ import { PASTEL } from "../ui/icons.js";
 import { scoped } from "./filters.js";
 import { nk } from "../ui/naskah.js";
 import { mcKantor, peluangHtml } from "./montecarlo.js";
+import { GEMBOK, kunciKantorHtml } from "./kunci.js";
 
 const $ = (id) => document.getElementById(id);
 const PER_PAGE = 25;
 const unit = () => (state.data.indikator === "iuran" ? "rupiah" : "orang");
 
 const COLS = [
-  { key: "nama", label: "Kantor", l: 1, fmt: (r) => `<span class="code">${esc(r.kode)}</span><span class="nm">${esc(r.nama)}</span>` },
+  { key: "nama", label: "Kantor", l: 1, fmt: (r) => `<span class="code">${esc(r.kode)}</span><span class="nm">${r.dikunci ? `<span title="Target dikunci">${GEMBOK}</span>` : ""}${esc(r.nama)}</span>` },
   { key: "kanwil", label: "Kanwil", l: 1, fmt: (r) => esc(r.kanwil) },
   { key: "realisasi", label: "Realisasi", fmt: (r, s) => val(r.realisasi, s) },
   { key: "tumbuh", label: "Tumbuh setahun", fmt: (r) => `<span class="${goodTone(r.tumbuh)}">${growth(r.tumbuh)}</span>` },
@@ -61,7 +62,7 @@ function detail(kode) {
   openDialog({ icon: "bld", accent: PASTEL.oranye, title: `${r.nama} (${r.kode})`, subtitle: `Kanwil ${r.kanwil}${r.kelas ? ` · ${r.kelas}` : ""}`,
     html: (d.jakon ? `<div class="big">${esc(full(r.target_total, s))}</div><p class="unit">Target TK aktif total ${d.tahun}: non-Jakon ` +
       `${esc(full(r.target, s))} + Jakon ${esc(full(r.target_jakon, s))}</p>` : `<div class="big">${esc(full(r.target, s))}</div><p class="unit">Target ${d.tahun}</p>`) +
-      `<div class="kvs"><div><small>Realisasi terakhir</small><b>${val(r.realisasi, s)}</b></div><div><small>Porsi nasional</small><b>${pct(r.porsi, 3)}</b></div>` +
+      kunciKantorHtml(r) + segHtml(r, s) + `<div class="kvs"><div><small>Realisasi terakhir</small><b>${val(r.realisasi, s)}</b></div><div><small>Porsi nasional</small><b>${pct(r.porsi, 3)}</b></div>` +
       `<div><small>Baseline</small><b>${val(r.baseline, s)}</b></div><div><small>Alokasi gap</small><b>${val(r.alokasi_gap, s)}</b></div>` +
       (r.kolam ? `<div><small>Kolam potensi</small><b>${val(r.kolam, s)}</b></div><div><small>Cakupan kolam</small><b>${pct(r.realisasi / r.kolam, 0)}</b></div>` : "") + `</div>` +
       `<h4>Riwayat posisi Desember</h4><div class="kvs">${d.tahun_riwayat.map((y, j) => `<div><small>${y}</small><b>${val(r.riwayat[j], s)}</b></div>`).join("")}</div>` +
@@ -72,6 +73,13 @@ function detail(kode) {
       (d.jakon ? `<p>Jakon: target Jakon nasional ${val(d.jakon.target, s)} dibagi menurut ${esc(d.jakon.dasar)} = ${val(r.target_jakon, s)} ` +
         `(proyeksi Jakon kantor ini ${val(r.baseline_jakon, s)}). Data kantor tidak memuat peserta Jakon, jadi bagian ini belum bisa diuji mundur.</p>` : "") +
       mcHtml(mcKantor(r.kode), r, s) + `<p class="sm">${esc(d.metode_label)}</p>` });
+}
+
+function segHtml(r, s) {
+  const seg = Object.entries(r.segmen || {});
+  if (seg.length < 2 && !state.data.jakon) return "";
+  const isi = [...seg, ...(state.data.jakon ? [["Jakon", r.target_jakon]] : [])];
+  return `<h4>Target per segmen</h4><div class="kvs">${isi.map(([k, v]) => `<div><small>${esc(k)}</small><b>${val(v, s)}</b></div>`).join("")}</div>`;
 }
 
 function mcHtml(m, r, s) {

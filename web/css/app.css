@@ -118,3 +118,32 @@ a.nb {
 .tip.wide {
   max-width: 380px;
 }
+
+.nb.kt[aria-pressed=false] {
+  text-decoration: none;
+  opacity: 1;
+}
+
+.nb.kt svg, .rg.tin svg, .nm svg {
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+
+input.kin {
+  font: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink);
+  border: 0;
+  border-radius: 99px;
+  min-height: 30px;
+  padding: 0 12px;
+  width: 150px;
+  background: var(--card);
+  box-shadow: 0 3px 8px var(--sh),inset 0 2px 0 var(--hi);
+}
+
+input.kin:focus-visible {
+  outline: 3px solid #8b74e8;
+  outline-offset: 2px;
+}

@@ -6,6 +6,7 @@ import { A, T, jalur, kepala, label, pas, rapikan, sumbu, titik } from "../ui/ad
 import { pct, nf, tiny, val } from "../core/fmt.js";
 import { babBaseline, babGap, babPembulatan, babTarget } from "./anim-kantor-bagi.js";
 import { babBobot, babPeluang } from "./anim-kantor-mc.js";
+import { babSegmen } from "./anim-kantor-segmen.js";
 
 const KOTAK = { x: 80, y: 150, w: 520, h: 300 }, PANEL = 640;
 const WARNA = { naive: "kuning", drift: "biru", linear: "hijau", loglinear: "violet" };
@@ -29,6 +30,7 @@ export function adeganKantor(l, r, d, s, u, mc) {
   babGap(l, c);
   babPembulatan(l, c);
   babTarget(l, c);
+  babSegmen(l, c);
   babPeluang(l, c);
 }
 

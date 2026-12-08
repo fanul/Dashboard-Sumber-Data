@@ -26,6 +26,25 @@ export function setOverride(tahun, key, value) {
   localStorage.setItem(KEY, JSON.stringify(o));
 }
 
+const KK = "simtarget.kunci";
+
+/** Kunci target per tahun: {tk_jkk: {PPU: angka|null, _total: angka}, jakon: {Jakon: ...}, kantor: {tk_jkk: {kode: angka}}}. */
+export function kunci(tahun) {
+  try { return JSON.parse(localStorage.getItem(KK) || "{}")[tahun] || {}; } catch { return {}; }
+}
+
+export function setKunci(tahun, ubah) {
+  let o;
+  try { o = JSON.parse(localStorage.getItem(KK) || "{}"); } catch { o = {}; }
+  o[tahun] = ubah(structuredClone(o[tahun] || {}));
+  localStorage.setItem(KK, JSON.stringify(o));
+}
+
+function kunciParam(indikator, tahun) {
+  const k = kunci(tahun), out = { ...k, kantor: k.kantor?.[indikator] || {} };
+  return Object.values(out).some((v) => Object.keys(v || {}).length) ? { kunci: JSON.stringify(out) } : {};
+}
+
 function query(params) {
   const o = params.tahun ? overrides(params.tahun) : {};
   return new URLSearchParams({ ...params, ...(Object.keys(o).length ? { target: JSON.stringify(o) } : {}) });
@@ -39,7 +58,7 @@ async function get(path, params = {}) {
 
 export const nasional = (tahun) => get("/api/nasional", { tahun });
 const bd = (indikator, metode, lapisan, dasar, tahun, model, rumus) =>
-  ({ indikator, metode, lapisan, dasar, tahun, ...(model ? { model } : {}), ...(rumus ? { rumus } : {}) });
+  ({ indikator, metode, lapisan, dasar, tahun, ...(model ? { model } : {}), ...(rumus ? { rumus } : {}), ...kunciParam(indikator, tahun) });
 export const breakdown = (...a) => get("/api/breakdown", bd(...a));
 /** Rentang target dan peluang tercapai dari 2.000 putaran acak, dengan pilihan yang sama dengan breakdown. */
 export const monteCarlo = (...a) => get("/api/monte-carlo", bd(...a));

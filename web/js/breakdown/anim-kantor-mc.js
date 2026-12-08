@@ -52,7 +52,7 @@ export function babPeluang(l, c) {
   const { r, s, ket, mc } = c, m = mc?.kantor?.find((x) => x.kode === r.kode);
   if (!m) return;
   l.bab("Peluang tercapai");
-  ket(`Bab 8 · ${nf(mc.putaran)} putaran acak: proyeksi nasional dan ramalan kantor diacak sesuai galat uji mundurnya.`);
+  ket(`Bab 9 · ${nf(mc.putaran)} putaran acak: proyeksi nasional dan ramalan kantor diacak sesuai galat uji mundurnya.`);
   l.tunggu(1500);
   const lo = Math.min(m.alami_p10, m.target_p10, r.target) * 0.97, hi = Math.max(m.alami_p90, m.target_p90, r.target) * 1.03;
   const X0 = 150, LB = 660, x = (v) => X0 + (LB * (v - lo)) / (hi - lo);

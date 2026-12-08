@@ -76,9 +76,10 @@ function pilihDasar(l, c) {
 export function babGap(l, c) {
   const { r, d, s, ket } = c, n = d.nasional;
   l.bab("Bagian gap");
-  ket(`Bab 5 · Gap = target nasional − proyeksi nasional. Gap dibagi ke kantor dengan metode ${d.metode}.`);
+  const nt = d.jakon ? `Target non-Jakon ${d.tahun}` : `Target nasional ${d.tahun}`;
+  ket(`Bab 5 · Gap = ${d.jakon ? "target non-Jakon (jumlah segmen PPU, PBPU, PMI)" : "target nasional"} − proyeksi. Gap dibagi ke kantor dengan metode ${d.metode}.${d.jakon ? " Jakon menyusul di bab 8." : ""}`);
   l.tunggu(1500);
-  const els = batang(l, [[160, n.target, `Target nasional ${d.tahun}`, "pink"], [215, n.baseline, "Proyeksi nasional", "biru"]], Math.max(n.target, n.baseline), s);
+  const els = batang(l, [[160, n.target, nt, "pink"], [215, n.baseline, "Proyeksi nasional", "biru"]], Math.max(n.target, n.baseline), s);
   tampil(l, els, 700);
   const gap = label(l, 180, 310, ["Gap nasional", `${val(n.target, s)} − ${val(n.baseline, s)} = ${val(n.gap, s)}`], n.gap < 0 ? "kuning" : "pink", "start", 15);
   l.muncul(gap, 500, 6).tunggu(2500);
@@ -153,5 +154,5 @@ export function babTarget(l, c) {
   }
   ket(`Target ${r.nama} = ${lengkap(r.baseline, s)} ${alok >= 0 ? "+" : "−"} ${lengkap(Math.abs(alok), s)} = ${lengkap(r.target, s)}`, A.hijau);
   l.tunggu(4500);
-  if (c.mc) l.bersama(...isi.map((e) => (x) => x.hilang(e, 300)));
+  if (c.mc || d.jakon || d.segmen?.segmen?.length > 1) l.bersama(...isi.map((e) => (x) => x.hilang(e, 300)));
 }

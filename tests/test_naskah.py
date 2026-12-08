@@ -18,4 +18,12 @@ def test_uji_dan_prosedur_punya_naskah_lengkap():
     n = _naskah()
     for kode in ("greedy", "mape", "relatif_naive", "ljung_box", "shapiro", "bias", "rentang80", "makro", "greedy_kantor", "nol"):
         d = n[kode]
-        assert d["judul"] and d["ringkas"] and d["bagian"] and d["rujukan"], kode
+        assert d["judul"] and d["ringkas"] and d["awam"] and d["teknis"] and d["rujukan"], kode
+
+
+def test_breakdown_memuat_angka_untuk_simulasi_per_kantor():
+    from simtarget.services import breakdown
+    d = breakdown.hitung("tk_jkk")
+    r = d["kantor"][0]
+    assert {"proyeksi_kantor", "porsi_dasar", "baseline", "bobot_gap", "alokasi_gap", "target"} <= set(r)
+    assert abs(sum(k["porsi_dasar"] for k in d["kantor"]) - 1) < 1e-9

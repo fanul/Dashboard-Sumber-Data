@@ -83,9 +83,10 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
     tahun_r, hist = _riwayat(key, df["kode"])
     df = df.assign(porsi=porsi, bobot_gap=w, baseline=base_k, target=target_k, alokasi_gap=target_k - base_k,
                    riwayat=hist, model=kt["model"].fillna("nol").to_numpy(), mape=kt["mape"].to_numpy(),
-                   lolos=kt["lolos"].fillna(False).to_numpy())
+                   lolos=kt["lolos"].fillna(False).to_numpy(),
+                   proyeksi_kantor=kt["proyeksi"].to_numpy(), porsi_dasar=dasar_porsi)
     rows = df[["kode", "nama", "kanwil", "kelas", key, "porsi", "bobot_gap", "baseline", "alokasi_gap", "target",
-               "riwayat", "model", "mape", "lolos"]]
+               "riwayat", "model", "mape", "lolos", "proyeksi_kantor", "porsi_dasar"]]
     rows = rows.rename(columns={key: "realisasi"})
     kanwil = rows.groupby("kanwil")[["realisasi", "porsi", "baseline", "alokasi_gap", "target"]].sum().reset_index()
     if g["target"] is None:

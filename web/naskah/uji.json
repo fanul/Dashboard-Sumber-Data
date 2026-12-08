@@ -1,11 +1,26 @@
 {
- "judul": "Naskah akademik model dan uji statistik Simulasi Target",
+ "judul": "Naskah model dan uji statistik Simulasi Target",
  "naskah": {
   "greedy": {
    "judul": "Prosedur seleksi model greedy",
    "jenis": "Prosedur",
-   "ringkas": "Kandidat diuji berurutan dari yang paling sederhana; pencarian berhenti pada model pertama yang lolos semua gerbang bukti.",
-   "bagian": [
+   "ringkas": "Cara aplikasi memilih rumus ramalan: coba yang paling sederhana dulu, pakai yang pertama lulus semua ujian.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Ada sebelas cara meramal jumlah peserta tahun depan, dari yang paling polos (\"tahun depan sama dengan tahun ini\") sampai yang rumit. Aplikasi mencobanya satu per satu, mulai dari yang paling polos. Begitu ada satu cara yang lulus semua ujian, aplikasi berhenti dan memakai cara itu.</p><p>Kenapa mulai dari yang sederhana? Rumus yang rumit punya banyak \"tombol setel\". Dengan data hanya belasan tahun, tombol-tombol itu mudah tersetel pas untuk masa lalu tetapi meleset untuk masa depan. Rumus sederhana yang sudah cukup bagus biasanya lebih tahan.</p>"
+    },
+    {
+     "h": "Ujian yang harus dilewati",
+     "html": "<p>Bayangkan calon peramal yang harus lulus lima ujian sebelum dipercaya:</p><ol><li>Kalau diuji meramal tahun-tahun lalu, rata-rata melesetnya tidak lebih dari 5%.</li><li>Lebih jitu daripada tebakan paling malas, yaitu \"sama dengan tahun lalu\".</li><li>Kesalahannya tidak berpola. Kalau tahun ini meleset ke atas lalu tahun depan juga cenderung ke atas, ada yang belum ditangkap.</li><li>Kesalahannya menyebar wajar, tidak ada satu tahun yang meleset jauh sekali.</li><li>Tidak condong ke satu arah, misalnya selalu meramal terlalu rendah.</li></ol>"
+    },
+    {
+     "h": "Kalau tidak ada yang lulus",
+     "html": "<p>Aplikasi tetap butuh ramalan, jadi dipakai cara yang paling kecil melesetnya di masa lalu. Tabel uji akan menandainya \"Dipakai (terbaik, tidak lolos)\". Ramalan seperti ini perlu dibaca dengan lebih hati-hati.</p>"
+    }
+   ],
+   "catatan": "<p>Lulus ujian berarti tidak ada bukti kuat bahwa rumusnya salah. Itu belum membuktikan rumusnya benar. Datanya hanya sekitar 12 tahun, sehingga ujian-ujian ini hanya bisa menangkap masalah yang cukup besar. Selain itu, karena banyak rumus dicoba pada data yang sama, ada peluang satu rumus lulus karena kebetulan.</p>",
+   "teknis": [
     {
      "h": "Gagasan dasar",
      "html": "<p>Seleksi greedy adalah prosedur pemilihan model bertahap yang mengutamakan <b>parsimoni</b>: di antara model yang sama-sama memadai, model yang lebih sederhana lebih disukai karena lebih sedikit parameter yang ditaksir dari data yang terbatas, sehingga varians taksiran dan risiko <i>overfitting</i> lebih kecil. Kandidat disusun dari yang paling sederhana (random walk) sampai yang paling kaya (ARIMA dengan variabel intervensi). Setiap kandidat dinilai terhadap sekumpulan gerbang yang harus dilewati seluruhnya; begitu satu kandidat lolos, pencarian dihentikan dan kandidat yang lebih rumit tidak lagi diuji.</p><p>Prosedur ini berbeda dari pemilihan berdasarkan kriteria informasi (AIC, BIC) yang membandingkan semua model sekaligus. Di sini keputusan diambil dari <b>kinerja proyeksi di luar sampel</b> (backtest) dan <b>diagnostik residual</b>, bukan dari kecocokan di dalam sampel. Alasannya, tujuan aplikasi ini adalah meramal, dan kecocokan di dalam sampel tidak menjamin ketepatan ramalan (Tashman, 2000; Hyndman dan Athanasopoulos, 2021).</p>"
@@ -25,9 +40,12 @@
     {
      "h": "Dasar metodologis",
      "html": "<p>Kompetisi peramalan berskala besar (Makridakis dan Hibon, 2000) menunjukkan bahwa model yang rumit tidak otomatis lebih akurat daripada model sederhana, terutama pada seri tahunan pendek. Karena itu urutan dari sederhana ke rumit dengan aturan berhenti dini adalah cara yang wajar untuk menghindari kerumitan yang tidak didukung data.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Menguji banyak model berurutan pada data yang sama menimbulkan masalah <i>inferensi setelah seleksi</i>: p-value dari model yang akhirnya terpilih tidak lagi memiliki tafsiran frekuentis yang murni, karena model itu dipilih justru karena lolos uji (Chatfield, 1995; Leeb dan Pötscher, 2005). Gerbang di sini dimaksudkan sebagai saringan bukti yang transparan, bukan sebagai uji hipotesis konfirmatori. Seri nasional hanya berisi sekitar 12 sampai 13 titik tahunan, sehingga daya setiap uji terbatas; lolos uji berarti tidak ada bukti kuat yang menolak, bukan bukti bahwa model benar.</p>"
     }
    ],
-   "catatan": "<p><b>Catatan penting.</b> Menguji banyak model berurutan pada data yang sama menimbulkan masalah <i>inferensi setelah seleksi</i>: p-value dari model yang akhirnya terpilih tidak lagi memiliki tafsiran frekuentis yang murni, karena model itu dipilih justru karena lolos uji (Chatfield, 1995; Leeb dan Pötscher, 2005). Gerbang di sini dimaksudkan sebagai saringan bukti yang transparan, bukan sebagai uji hipotesis konfirmatori. Seri nasional hanya berisi sekitar 12 sampai 13 titik tahunan, sehingga daya setiap uji terbatas; lolos uji berarti tidak ada bukti kuat yang menolak, bukan bukti bahwa model benar.</p>",
    "rujukan": [
     "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3",
     "Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: an analysis and review. International Journal of Forecasting, 16(4), 437–450.",
@@ -40,8 +58,23 @@
   "mape": {
    "judul": "Backtest rolling origin dan MAPE",
    "jenis": "Uji akurasi",
-   "ringkas": "Ketepatan ramalan diukur di luar sampel: model dilatih sampai tahun asal, meramal 1 dan 2 tahun ke depan, lalu dibandingkan dengan realisasi.",
-   "bagian": [
+   "ringkas": "Seberapa jauh ramalan meleset, diuji dengan pura-pura meramal tahun-tahun yang sudah lewat.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Kita tidak bisa menunggu 2027 untuk tahu apakah sebuah rumus jitu. Jadi aplikasi berpura-pura mundur ke masa lalu. Misalnya berdiri di akhir 2019: rumus hanya boleh melihat data sampai 2019, lalu meramal 2020 dan 2021. Hasilnya dibandingkan dengan realisasi yang sebenarnya. Setelah itu mundur ke 2020, ramal 2021 dan 2022, dan seterusnya.</p>"
+    },
+    {
+     "h": "Membaca MAPE",
+     "html": "<p>MAPE adalah rata-rata melesetnya dalam persen, tanpa melihat arah (kelebihan atau kekurangan sama-sama dihitung meleset). MAPE 3% berarti, secara rata-rata, ramalan meleset 3 dari setiap 100 peserta. Untuk seri sebesar 40 juta, itu sekitar 1,2 juta orang.</p><p>MAPE h1 adalah meleset saat meramal satu tahun ke depan, MAPE h2 saat meramal dua tahun ke depan. Biasanya h2 lebih besar, karena makin jauh makin sulit.</p>"
+    },
+    {
+     "h": "Batas yang dipakai",
+     "html": "<p>Untuk angka nasional, rumus dianggap cukup jitu bila MAPE paling besar 5%. Untuk kantor cabang batasnya 10%, karena data per kantor hanya 4 sampai 5 tahun dan angkanya lebih naik turun.</p>"
+    }
+   ],
+   "catatan": "<p>Tahun pandemi 2020 dan 2021 ikut diuji. Rumus yang tidak tahu ada pandemi akan terlihat meleset besar di tahun itu. Rumus yang punya penanda pandemi bisa terlihat lebih jitu, karena penanda itu menyerap tahun yang tidak biasa. Jumlah titik ujinya juga sedikit, jadi selisih MAPE yang kecil antara dua rumus belum tentu berarti.</p>",
+   "teknis": [
     {
      "h": "Prosedur rolling origin",
      "html": "<p>Evaluasi rolling origin (disebut juga <i>time series cross-validation</i>) meniru keadaan peramal yang sesungguhnya. Untuk setiap tahun asal <i>o</i> mulai dari tahun asal awal, model hanya diberi data sampai <i>o</i>, lalu diminta meramal <i>h</i> = 1 dan 2 tahun ke depan. Ramalan itu dibandingkan dengan realisasi yang tidak pernah dilihat model. Tahun asal lalu digeser satu tahun dan prosedur diulang sampai tidak ada lagi realisasi untuk dibandingkan (Tashman, 2000).</p><p>Hasilnya adalah sekumpulan pasangan (ramalan, realisasi) untuk setiap kombinasi tahun asal dan horizon. Model yang gagal ditaksir pada jendela pendek dicatat sebagai <i>gagal fit</i>, bukan disembunyikan.</p>"
@@ -61,9 +94,12 @@
     {
      "h": "Penerapan di aplikasi ini",
      "html": "<p>Tingkat nasional: tahun asal awal 2017, horizon 2 tahun, batas MAPE 5%. Tingkat kantor: tahun asal awal 2023, horizon 1 tahun, batas MAPE 10% (seri kantor hanya 4 sampai 5 titik). RMSPE per horizon juga dipakai untuk membentuk rentang 80% proyeksi.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Data pandemi 2020 dan 2021 ikut menjadi titik backtest. Model tanpa dummy pandemi akan dihukum oleh lonjakan galat pada tahun itu; model dengan dummy bisa terlihat lebih akurat karena dummy menyerap tahun luar biasa. Bacalah MAPE bersama dengan model dan alasannya.</p>"
     }
    ],
-   "catatan": "<p><b>Catatan.</b> Data pandemi 2020 dan 2021 ikut menjadi titik backtest. Model tanpa dummy pandemi akan dihukum oleh lonjakan galat pada tahun itu; model dengan dummy bisa terlihat lebih akurat karena dummy menyerap tahun luar biasa. Bacalah MAPE bersama dengan model dan alasannya.</p>",
    "rujukan": [
     "Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: an analysis and review. International Journal of Forecasting, 16(4), 437–450.",
     "Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. International Journal of Forecasting, 22(4), 679–688.",
@@ -73,8 +109,15 @@
   "relatif_naive": {
    "judul": "Akurasi relatif terhadap naive",
    "jenis": "Uji nilai tambah",
-   "ringkas": "Galat absolut rata-rata model dibagi galat naive pada titik backtest yang sama; di bawah 1 berarti model menambah ketepatan.",
-   "bagian": [
+   "ringkas": "Apakah rumus ini lebih jitu daripada tebakan paling malas: tahun depan sama dengan tahun ini.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Siapa pun bisa menebak \"tahun depan sama dengan tahun ini\" tanpa rumus apa pun. Rumus yang lebih rumit baru ada gunanya kalau lebih jitu dari tebakan itu.</p><p>Angka relatif naive membandingkan keduanya. Nilai 0,60 berarti kesalahan rumus ini 40% lebih kecil daripada tebakan malas. Nilai 1,10 berarti malah 10% lebih buruk. Syarat lulusnya: di bawah 1.</p>"
+    }
+   ],
+   "catatan": "<p>Nilai yang hanya sedikit di bawah 1, misalnya 0,97, belum tentu sungguh lebih baik. Dengan sedikit titik uji, selisih sekecil itu bisa muncul karena kebetulan.</p>",
+   "teknis": [
     {
      "h": "Gagasan",
      "html": "<p>Model yang rumit baru berguna bila lebih akurat daripada ramalan paling sederhana yang mungkin, yaitu <b>naive</b>: nilai tahun depan sama dengan nilai tahun ini. Ukuran relatif ini adalah kerabat dari Theil's U dan <i>mean absolute scaled error</i> (MASE) yang diusulkan Hyndman dan Koehler (2006).</p>"
@@ -86,9 +129,12 @@
     {
      "h": "Tafsiran dan batasan",
      "html": "<p>Nilai di bawah 1 adalah syarat perlu, bukan cukup: perbedaan kecil (misalnya 0,97) dengan sedikit titik backtest belum tentu signifikan secara statistik. Uji formal kesetaraan akurasi seperti Diebold-Mariano (1995) dengan koreksi sampel kecil Harvey, Leybourne, dan Newbold (1997) dapat dipakai bila titik backtest lebih banyak.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Galat yang dibandingkan adalah galat absolut dalam satuan asli (orang atau rupiah), bukan persen. Untuk seri yang tumbuh, tahun-tahun belakangan memberi bobot lebih besar.</p>"
     }
    ],
-   "catatan": "<p><b>Catatan.</b> Galat yang dibandingkan adalah galat absolut dalam satuan asli (orang atau rupiah), bukan persen. Untuk seri yang tumbuh, tahun-tahun belakangan memberi bobot lebih besar.</p>",
    "rujukan": [
     "Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. International Journal of Forecasting, 22(4), 679–688.",
     "Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. Journal of Business & Economic Statistics, 13(3), 253–263.",
@@ -99,8 +145,19 @@
   "ljung_box": {
    "judul": "Uji Ljung-Box (autokorelasi residual)",
    "jenis": "Uji diagnostik",
-   "ringkas": "Menguji apakah residual model masih berautokorelasi; autokorelasi berarti ada pola yang belum ditangkap model.",
-   "bagian": [
+   "ringkas": "Memeriksa apakah kesalahan ramalan berpola dari tahun ke tahun.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Setiap rumus pasti meleset sedikit. Yang penting, melesetnya acak. Kalau rumus meleset ke atas tahun ini dan cenderung meleset ke atas lagi tahun depan, berarti ada kebiasaan dalam data yang belum ditangkap rumus. Misalnya pertumbuhan yang sedang melaju dan belum berhenti.</p><p>Uji Ljung-Box memeriksa pola seperti itu untuk jarak satu dan dua tahun.</p>"
+    },
+    {
+     "h": "Membaca p-value",
+     "html": "<p>Hasilnya berupa p-value, angka antara 0 dan 1. Aturannya sederhana: kalau p lebih dari 0,05, tidak ada tanda pola yang kuat, dan rumus lulus. Kalau p 0,05 atau kurang, kesalahannya berpola dan rumus tidak lulus.</p><p>Analoginya: p-value menjawab \"kalau kesalahannya benar-benar acak, seberapa besar peluang kita melihat pola sekuat ini?\". Peluang yang sangat kecil membuat kita curiga kesalahannya memang tidak acak.</p>"
+    }
+   ],
+   "catatan": "<p>Dengan hanya sekitar 12 tahun data, uji ini kurang peka. Pola yang lemah bisa lolos tanpa terdeteksi. Lulus artinya \"tidak terlihat pola yang jelas\", bukan \"pasti tidak ada pola\".</p>",
+   "teknis": [
     {
      "h": "Tujuan",
      "html": "<p>Model seri waktu yang baik meninggalkan residual yang menyerupai <i>white noise</i>: tidak berkorelasi dengan nilai sebelumnya. Bila residual tahun ini berkorelasi dengan residual tahun lalu, berarti ada dinamika (misalnya momentum atau koreksi) yang belum dimodelkan, dan ramalan bisa diperbaiki.</p>"
@@ -120,9 +177,12 @@
     {
      "h": "Penerapan di aplikasi ini",
      "html": "<p>Uji dihitung atas residual di dalam sampel dari model yang ditaksir pada seluruh seri, dengan h = 2 lag (dua tahun). Residual pertama model selisih (yang selalu nol karena nilai awal) dibuang lebih dulu. Uji tidak dijalankan bila residual kurang dari h + 4 titik atau simpangan bakunya nol. Implementasi: statsmodels acorr_ljungbox.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Derajat bebas tidak dikurangi jumlah parameter model (model_df = 0), sehingga untuk model ARIMA uji ini sedikit konservatif (p-value cenderung lebih besar). Untuk model log, residual dihitung dalam satuan asli (y − ŷ), bukan dalam log.</p>"
     }
    ],
-   "catatan": "<p><b>Catatan teknis.</b> Derajat bebas tidak dikurangi jumlah parameter model (model_df = 0), sehingga untuk model ARIMA uji ini sedikit konservatif (p-value cenderung lebih besar). Untuk model log, residual dihitung dalam satuan asli (y − ŷ), bukan dalam log.</p>",
    "rujukan": [
     "Ljung, G. M., & Box, G. E. P. (1978). On a measure of lack of fit in time series models. Biometrika, 65(2), 297–303.",
     "Box, G. E. P., & Pierce, D. A. (1970). Distribution of residual autocorrelations in autoregressive-integrated moving average time series models. Journal of the American Statistical Association, 65(332), 1509–1526.",
@@ -133,8 +193,19 @@
   "shapiro": {
    "judul": "Uji Shapiro-Wilk (normalitas residual)",
    "jenis": "Uji diagnostik",
-   "ringkas": "Menguji apakah residual berdistribusi normal; asumsi ini dipakai saat membentuk rentang proyeksi.",
-   "bagian": [
+   "ringkas": "Memeriksa apakah kesalahan ramalan menyebar wajar, tanpa satu tahun yang meleset jauh sekali.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Rentang ramalan (garis bawah dan atas di grafik) dihitung dengan anggapan kesalahan menyebar seperti lonceng: kebanyakan kecil, sedikit yang besar, dan seimbang kiri-kanan. Kalau ada satu tahun yang meleset jauh sekali, misalnya tahun pandemi, anggapan itu tidak berlaku dan rentangnya bisa terlalu sempit.</p><p>Uji Shapiro-Wilk memeriksa apakah sebaran kesalahan cukup mirip lonceng.</p>"
+    },
+    {
+     "h": "Membaca p-value",
+     "html": "<p>Sama seperti uji lain: p lebih dari 0,05 berarti sebarannya masih wajar dan rumus lulus. P 0,05 atau kurang berarti sebarannya tidak wajar, biasanya karena ada satu atau dua tahun pencilan.</p>"
+    }
+   ],
+   "catatan": "<p>Untuk rumus yang bekerja dengan persen pertumbuhan, kesalahan di tahun-tahun akhir wajar lebih besar dalam jumlah orang, karena serinya sudah lebih besar. Hal ini kadang membuat uji menolak, padahal dalam persen kesalahannya wajar. Tahun 2020 dan 2021 juga sering menjadi pencilan bagi rumus tanpa penanda pandemi.</p>",
+   "teknis": [
     {
      "h": "Tujuan",
      "html": "<p>Rentang ramalan berbasis faktor z (misalnya 1,28 untuk 80%) mengandaikan galat kira-kira normal. Residual yang sangat menceng atau berekor tebal (misalnya karena satu tahun luar biasa) membuat rentang itu terlalu sempit di satu sisi.</p>"
@@ -154,9 +225,12 @@
     {
      "h": "Penerapan di aplikasi ini",
      "html": "<p>Uji dihitung atas residual di dalam sampel model terpilih (residual awal nol dibuang). Tidak dijalankan bila residual kurang dari 4 titik. Implementasi: scipy.stats.shapiro.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Untuk model log-linear, Holt, dan ARIMA pada log, galat secara alami bersifat multiplikatif, sedangkan residual yang diuji dihitung dalam satuan asli. Seri yang tumbuh membuat residual tahun-tahun akhir lebih besar (heteroskedastis), yang bisa mendorong penolakan normalitas meski galat log-nya normal. Tahun 2020 dan 2021 sering menjadi pencilan pada model tanpa dummy.</p>"
     }
    ],
-   "catatan": "<p><b>Catatan.</b> Untuk model log-linear, Holt, dan ARIMA pada log, galat secara alami bersifat multiplikatif, sedangkan residual yang diuji dihitung dalam satuan asli. Seri yang tumbuh membuat residual tahun-tahun akhir lebih besar (heteroskedastis), yang bisa mendorong penolakan normalitas meski galat log-nya normal. Tahun 2020 dan 2021 sering menjadi pencilan pada model tanpa dummy.</p>",
    "rujukan": [
     "Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3–4), 591–611.",
     "Royston, P. (1995). Remark AS R94: A remark on algorithm AS 181: The W-test for normality. Journal of the Royal Statistical Society Series C (Applied Statistics), 44(4), 547–551.",
@@ -166,8 +240,19 @@
   "bias": {
    "judul": "Uji t bias ramalan",
    "jenis": "Uji diagnostik",
-   "ringkas": "Menguji apakah rata-rata galat persen backtest berbeda dari nol, yaitu apakah model cenderung meramal terlalu tinggi atau terlalu rendah.",
-   "bagian": [
+   "ringkas": "Memeriksa apakah ramalan condong ke satu arah, misalnya selalu terlalu rendah.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Ramalan yang baik kadang kelebihan, kadang kekurangan, dan rata-ratanya mendekati nol. Kalau rumus selalu meramal terlalu rendah, target akan tampak lebih berat dari kenyataan. Kalau selalu terlalu tinggi, target tampak lebih ringan.</p><p>Uji ini mengambil semua kesalahan dari uji mundur ke masa lalu, lalu memeriksa apakah rata-ratanya jauh dari nol.</p>"
+    },
+    {
+     "h": "Membaca hasilnya",
+     "html": "<p>P lebih dari 0,05 berarti tidak ada kecondongan yang jelas, rumus lulus. P 0,05 atau kurang berarti rumus condong. Arah condongnya terlihat dari MPE di bagian hasil: negatif berarti cenderung terlalu rendah.</p><p>Contoh yang hampir selalu gagal adalah tebakan \"sama dengan tahun lalu\" untuk seri yang terus naik. Tebakan itu selalu tertinggal satu langkah, jadi selalu terlalu rendah.</p>"
+    }
+   ],
+   "catatan": "<p>Kesalahan dari uji mundur saling berkaitan (ramalan satu dan dua tahun dari titik awal yang sama mirip satu sama lain). Akibatnya uji ini sedikit terlalu mudah menolak. Kalau p hanya sedikit di bawah 0,05, baca dengan hati-hati.</p>",
+   "teknis": [
     {
      "h": "Tujuan",
      "html": "<p>Ramalan yang baik tidak sistematis meleset ke satu arah. Model yang selalu meramal terlalu rendah akan membuat target tampak lebih berat dari kenyataan, dan sebaliknya.</p>"
@@ -187,9 +272,12 @@
     {
      "h": "Penerapan di aplikasi ini",
      "html": "<p>Semua galat backtest (horizon 1 dan 2) digabung. Uji tidak dijalankan bila titik backtest kurang dari 3 atau seluruh galat sama. Implementasi: scipy.stats.ttest_1samp.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Karena p-value cenderung terlalu kecil, penolakan yang tipis (p sedikit di bawah 0,05) perlu dibaca hati-hati. Sebaliknya bila p jauh di bawah 0,05, misalnya pada model naive untuk seri yang tumbuh, bias itu nyata: naive selalu tertinggal dari seri yang naik.</p>"
     }
    ],
-   "catatan": "<p><b>Catatan.</b> Karena p-value cenderung terlalu kecil, penolakan yang tipis (p sedikit di bawah 0,05) perlu dibaca hati-hati. Sebaliknya bila p jauh di bawah 0,05, misalnya pada model naive untuk seri yang tumbuh, bias itu nyata: naive selalu tertinggal dari seri yang naik.</p>",
    "rujukan": [
     "Student [W. S. Gosset] (1908). The probable error of a mean. Biometrika, 6(1), 1–25.",
     "Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: an analysis and review. International Journal of Forecasting, 16(4), 437–450.",
@@ -199,8 +287,19 @@
   "rentang80": {
    "judul": "Rentang proyeksi 80%",
    "jenis": "Ketidakpastian",
-   "ringkas": "Rentang empiris dari RMSPE backtest per horizon, dikali faktor normal 1,2816, dan dilebarkan setelah horizon 2.",
-   "bagian": [
+   "ringkas": "Pita di sekitar garis proyeksi: perkiraan wilayah tempat realisasi akan jatuh, dengan keyakinan 80%.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Proyeksi satu angka tampak pasti, padahal tidak. Pita di grafik menunjukkan seberapa jauh realisasi mungkin berbeda dari proyeksi. Kira-kira 8 dari 10 kali, realisasi diharapkan jatuh di dalam pita. Sisanya, 1 kali di atas dan 1 kali di bawah.</p>"
+    },
+    {
+     "h": "Dari mana lebarnya",
+     "html": "<p>Lebar pita diambil dari seberapa jauh rumus ini meleset saat diuji ke masa lalu. Rumus yang dulu sering meleset besar akan punya pita yang lebar. Untuk tahun yang lebih jauh dari dua tahun, pita diperlebar lagi, karena makin jauh ke depan makin tidak pasti.</p>"
+    }
+   ],
+   "catatan": "<p>Pita ini hanya memuat ketidakpastian dari pola data masa lalu. Perubahan aturan, krisis baru, atau keputusan target tidak ada di dalamnya. Untuk tahun yang sangat jauh, misalnya 2040 ke atas, pita hanya gambaran kasar: rumus tren tidak tahu bahwa jumlah pekerja di Indonesia ada batasnya.</p>",
+   "teknis": [
     {
      "h": "Rumus",
      "html": "<div class=\"fm\">σ<sub>h</sub> = RMSPE<sub>min(h,2)</sub> × √( max(h,2) / 2 )<br>batas = ŷ<sub>T+h</sub> × (1 ± 1,2816 σ<sub>h</sub>)</div><p>1,2816 adalah kuantil 90% distribusi normal baku, sehingga rentang mencakup 80% di tengah bila galat persen normal dengan rata-rata nol.</p>"
@@ -212,9 +311,12 @@
     {
      "h": "Perluasan horizon",
      "html": "<p>Backtest hanya sampai horizon 2. Untuk horizon lebih jauh, σ dilebarkan dengan √(h/2), sejalan dengan pertumbuhan varians galat ramalan random walk yang sebanding dengan horizon.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Rentang ini tidak memasukkan ketidakpastian data makro, perubahan kebijakan, atau keputusan target. Untuk tahun simulasi jauh (misalnya 2040 ke atas), rentang hanya ilustrasi; model tren tidak memperhitungkan kejenuhan cakupan kepesertaan.</p>"
     }
    ],
-   "catatan": "<p><b>Catatan.</b> Rentang ini tidak memasukkan ketidakpastian data makro, perubahan kebijakan, atau keputusan target. Untuk tahun simulasi jauh (misalnya 2040 ke atas), rentang hanya ilustrasi; model tren tidak memperhitungkan kejenuhan cakupan kepesertaan.</p>",
    "rujukan": [
     "Chatfield, C. (1993). Calculating interval forecasts. Journal of Business & Economic Statistics, 11(2), 121–135.",
     "Williams, W. H., & Goodman, M. L. (1971). A simple method for the construction of empirical confidence limits for economic forecasts. Journal of the American Statistical Association, 66(336), 752–754.",
@@ -224,8 +326,19 @@
   "naive": {
    "judul": "Naive (random walk)",
    "jenis": "Model pembanding",
-   "ringkas": "Ramalan semua horizon sama dengan nilai terakhir.",
-   "bagian": [
+   "ringkas": "Tebakan paling sederhana: tahun depan sama dengan tahun ini.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Rumus ini tidak menghitung apa pun. Angka tahun terakhir langsung dipakai sebagai ramalan untuk semua tahun ke depan.</p><p>Di aplikasi ini rumus naive dipakai sebagai patokan. Rumus lain harus lebih jitu darinya. Karena itu naive sendiri tidak pernah dinyatakan lulus.</p>"
+    },
+    {
+     "h": "Kapan cocok",
+     "html": "<p>Cocok untuk angka yang naik turun tanpa arah. Untuk kepesertaan yang terus naik, naive selalu tertinggal dan meramal terlalu rendah.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<div class=\"fm\">y<sub>t</sub> = y<sub>t−1</sub> + ε<sub>t</sub>, &nbsp; ε<sub>t</sub> ~ iid(0, σ<sup>2</sup>)<br>ŷ<sub>T+h|T</sub> = y<sub>T</sub></div><p>Random walk adalah model paling sederhana untuk seri tak stasioner: perubahan dari tahun ke tahun murni acak tanpa arah. Tidak ada parameter yang ditaksir.</p>"
@@ -243,8 +356,19 @@
   "drift": {
    "judul": "Random walk dengan drift",
    "jenis": "Model random walk",
-   "ringkas": "Nilai terakhir ditambah rata-rata kenaikan per tahun dikali horizon.",
-   "bagian": [
+   "ringkas": "Angka terakhir ditambah rata-rata kenaikan per tahun.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Hitung berapa rata-rata tambahan peserta per tahun dari awal sampai akhir data. Ramalan tahun depan adalah angka terakhir ditambah rata-rata itu. Dua tahun ke depan ditambah dua kali, dan seterusnya.</p><p>Di grafik, hasilnya sama dengan menarik garis lurus dari titik pertama ke titik terakhir lalu memperpanjangnya.</p>"
+    },
+    {
+     "h": "Hati-hati",
+     "html": "<p>Rata-ratanya hanya bergantung pada titik pertama dan terakhir. Kalau tahun pertama tidak biasa, misalnya program baru dimulai, rata-ratanya bisa menyesatkan. Tambahan per tahun dianggap tetap dalam jumlah orang, sehingga pertumbuhan dalam persen pelan-pelan mengecil.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<div class=\"fm\">y<sub>t</sub> = c + y<sub>t−1</sub> + ε<sub>t</sub><br>ĉ = (1/(T−1)) Σ<sub>t=2</sub><sup>T</sup> (y<sub>t</sub> − y<sub>t−1</sub>) = (y<sub>T</sub> − y<sub>1</sub>)/(T − 1)<br>ŷ<sub>T+h|T</sub> = y<sub>T</sub> + h ĉ</div><p>Secara geometris, ramalan adalah perpanjangan garis lurus yang menghubungkan titik pertama dan terakhir seri.</p>"
@@ -261,8 +385,19 @@
   "linear": {
    "judul": "Tren linear (OLS)",
    "jenis": "Tren deterministik",
-   "ringkas": "Garis lurus terhadap waktu ditaksir dengan kuadrat terkecil; tambahan tetap per tahun.",
-   "bagian": [
+   "ringkas": "Garis lurus yang paling pas melewati semua titik data, lalu diperpanjang.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Bayangkan semua titik realisasi di grafik, lalu tarik satu garis lurus yang paling dekat ke semuanya. Ramalan adalah perpanjangan garis itu ke tahun-tahun berikutnya.</p><p>Bedanya dengan drift: drift hanya melihat titik pertama dan terakhir, sedangkan garis ini memakai semua titik.</p>"
+    },
+    {
+     "h": "Hati-hati",
+     "html": "<p>Tambahan per tahun dianggap tetap. Kalau kepesertaan sebenarnya tumbuh makin cepat atau makin lambat, garis lurus akan tertinggal atau kelebihan.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<div class=\"fm\">y<sub>t</sub> = β<sub>0</sub> + β<sub>1</sub>τ<sub>t</sub> + u<sub>t</sub>, &nbsp; τ<sub>t</sub> = t − t<sub>0</sub><br>(β̂<sub>0</sub>, β̂<sub>1</sub>) = argmin Σ (y<sub>t</sub> − β<sub>0</sub> − β<sub>1</sub>τ<sub>t</sub>)<sup>2</sup><br>ŷ<sub>T+h</sub> = β̂<sub>0</sub> + β̂<sub>1</sub>(τ<sub>T</sub> + h)</div>"
@@ -284,8 +419,19 @@
   "loglinear": {
    "judul": "Tren log-linear (OLS)",
    "jenis": "Tren deterministik",
-   "ringkas": "Garis lurus pada logaritma; pertumbuhan persen tetap per tahun.",
-   "bagian": [
+   "ringkas": "Pertumbuhan dalam persen yang tetap setiap tahun, seperti bunga berbunga.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Rumus ini menganggap kepesertaan tumbuh dengan persen yang sama setiap tahun, misalnya 7% per tahun. Karena persennya tetap dan angkanya makin besar, tambahan orangnya makin banyak dari tahun ke tahun, mirip tabungan dengan bunga berbunga.</p>"
+    },
+    {
+     "h": "Hati-hati",
+     "html": "<p>Untuk beberapa tahun ke depan biasanya wajar. Untuk jangka panjang, pertumbuhan persen tetap bisa menghasilkan angka yang melebihi jumlah pekerja yang ada. Itulah sebabnya proyeksi sampai 2040 atau 2050 bisa terlihat tidak masuk akal.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<div class=\"fm\">ln y<sub>t</sub> = β<sub>0</sub> + β<sub>1</sub>τ<sub>t</sub> + u<sub>t</sub><br>ŷ<sub>T+h</sub> = exp(β̂<sub>0</sub> + β̂<sub>1</sub>(τ<sub>T</sub> + h))<br>laju pertumbuhan tahunan = e<sup>β̂<sub>1</sub></sup> − 1</div>"
@@ -297,20 +443,34 @@
     {
      "h": "Risiko ekstrapolasi",
      "html": "<p>Pertumbuhan eksponensial tanpa batas tidak realistis untuk horizon panjang: cakupan kepesertaan dibatasi jumlah penduduk bekerja. Untuk tahun simulasi jauh, proyeksi log-linear bisa melampaui batas fisik itu.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
     "Wooldridge, J. M. (2020). Introductory Econometrics: A Modern Approach (edisi ke-7). Cengage.",
     "Duan, N. (1983). Smearing estimate: a nonparametric retransformation method. Journal of the American Statistical Association, 78(383), 605–610.",
     "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
-   ],
-   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+   ]
   },
   "linear_covid": {
    "judul": "Tren linear dengan dummy pandemi",
    "jenis": "Tren dengan intervensi",
-   "ringkas": "Tren linear OLS ditambah dummy 2020 dan 2021 untuk menyerap guncangan pandemi.",
-   "bagian": [
+   "ringkas": "Garis lurus seperti tren linear, tetapi tahun 2020 dan 2021 diberi penanda khusus pandemi.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Saat pandemi, kepesertaan turun karena hal yang tidak biasa. Kalau dua tahun itu ikut menarik garis, garisnya jadi terlalu landai. Rumus ini memberi penanda pada 2020 dan 2021 sehingga keduanya tidak memengaruhi kemiringan garis.</p><p>Saat meramal ke depan, pandemi dianggap tidak terulang.</p>"
+    },
+    {
+     "h": "Hati-hati",
+     "html": "<p>Penanda ini menganggap efek pandemi hilang total setelah 2021. Kalau sebenarnya ada efek yang menetap, rumus ini tidak menangkapnya.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<div class=\"fm\">y<sub>t</sub> = β<sub>0</sub> + β<sub>1</sub>τ<sub>t</sub> + γ<sub>1</sub>D<sub>2020,t</sub> + γ<sub>2</sub>D<sub>2021,t</sub> + u<sub>t</sub></div><p>D<sub>2020,t</sub> dan D<sub>2021,t</sub> bernilai 1 pada tahun itu dan 0 di tahun lain. Saat meramal, keduanya diisi 0: pandemi dianggap tidak berulang.</p>"
@@ -333,8 +493,15 @@
   "loglinear_covid": {
    "judul": "Tren log-linear dengan dummy pandemi",
    "jenis": "Tren dengan intervensi",
-   "ringkas": "Tren log-linear OLS ditambah dummy 2020 dan 2021.",
-   "bagian": [
+   "ringkas": "Pertumbuhan persen tetap, dengan penanda khusus untuk 2020 dan 2021.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Gabungan dua gagasan: kepesertaan tumbuh dengan persen tetap per tahun, dan tahun pandemi diberi penanda supaya tidak menarik laju pertumbuhan ke bawah. Saat meramal, pandemi dianggap tidak terulang.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<div class=\"fm\">ln y<sub>t</sub> = β<sub>0</sub> + β<sub>1</sub>τ<sub>t</sub> + γ<sub>1</sub>D<sub>2020,t</sub> + γ<sub>2</sub>D<sub>2021,t</sub> + u<sub>t</sub><br>ŷ<sub>T+h</sub> = exp(β̂<sub>0</sub> + β̂<sub>1</sub>(τ<sub>T</sub> + h))</div><p>D<sub>2020,t</sub> dan D<sub>2021,t</sub> bernilai 1 pada tahun itu dan 0 di tahun lain. Saat meramal, keduanya diisi 0: pandemi dianggap tidak berulang.</p><p>Dalam log, γ ditafsirkan sebagai efek persen: 100(e<sup>γ</sup> − 1)% terhadap tren pada tahun itu.</p>"
@@ -342,20 +509,34 @@
     {
      "h": "Analisis intervensi",
      "html": "<p>Lihat model tren linear dengan dummy pandemi. Bedanya, tren dan efek pandemi di sini bersifat multiplikatif.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
     "Box, G. E. P., & Tiao, G. C. (1975). Intervention analysis with applications to economic and environmental problems. Journal of the American Statistical Association, 70(349), 70–79.",
     "Duan, N. (1983). Smearing estimate: a nonparametric retransformation method. Journal of the American Statistical Association, 78(383), 605–610.",
     "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
-   ],
-   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+   ]
   },
   "holt": {
    "judul": "Holt: ETS(A,A,N) pada log",
    "jenis": "Pemulusan eksponensial",
-   "ringkas": "Level dan tren diperbarui tiap tahun dengan bobot yang menurun eksponensial; tren adaptif.",
-   "bagian": [
+   "ringkas": "Rumus yang terus memperbarui posisi dan laju pertumbuhan, dengan bobot lebih besar untuk tahun-tahun terbaru.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Rumus ini menyimpan dua hal: posisi sekarang dan laju pertumbuhan sekarang. Setiap ada data tahun baru, keduanya digeser sedikit ke arah data itu. Tahun-tahun lama tetap dihitung, tetapi pengaruhnya makin kecil.</p><p>Hasilnya, laju pertumbuhan boleh berubah dari waktu ke waktu. Kalau dua tahun terakhir pertumbuhan melambat, ramalan ikut melambat. Rumus garis lurus tidak bisa begitu.</p>"
+    },
+    {
+     "h": "Hati-hati",
+     "html": "<p>Laju pertumbuhan terakhir diteruskan tanpa batas. Dengan data pendek, setelan rumus ini juga mudah berubah-ubah.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<p>Dengan z<sub>t</sub> = ln y<sub>t</sub>, metode tren linear Holt (1957):</p><div class=\"fm\">ℓ<sub>t</sub> = α z<sub>t</sub> + (1 − α)(ℓ<sub>t−1</sub> + b<sub>t−1</sub>)<br>b<sub>t</sub> = β*(ℓ<sub>t</sub> − ℓ<sub>t−1</sub>) + (1 − β*) b<sub>t−1</sub><br>ẑ<sub>T+h|T</sub> = ℓ<sub>T</sub> + h b<sub>T</sub>, &nbsp; ŷ = exp(ẑ)</div><p>0 ≤ α, β* ≤ 1 adalah parameter pemulusan. Dalam kerangka state space, metode ini setara dengan model ETS(A,A,N): galat aditif, tren aditif, tanpa musiman (Hyndman dkk., 2008).</p>"
@@ -371,20 +552,30 @@
     {
      "h": "Keterbatasan",
      "html": "<p>Dengan seri pendek, taksiran parameter tidak stabil dan bisa menempel di batas 0 atau 1. Tren terakhir diproyeksikan tanpa batas; untuk horizon panjang, varian teredam biasanya lebih aman.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
     "Holt, C. C. (2004). Forecasting seasonals and trends by exponentially weighted moving averages. International Journal of Forecasting, 20(1), 5–10. (Terbit ulang laporan ONR 1957.)",
     "Hyndman, R. J., Koehler, A. B., Ord, J. K., & Snyder, R. D. (2008). Forecasting with Exponential Smoothing: The State Space Approach. Springer.",
     "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
-   ],
-   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+   ]
   },
   "holt_damped": {
    "judul": "Holt teredam: ETS(A,Ad,N) pada log",
    "jenis": "Pemulusan eksponensial",
-   "ringkas": "Seperti Holt, tetapi tren melandai menuju konstan seiring horizon.",
-   "bagian": [
+   "ringkas": "Seperti Holt, tetapi laju pertumbuhan pelan-pelan melandai di tahun-tahun jauh.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Sama dengan Holt, ditambah satu rem. Laju pertumbuhan terakhir tidak diteruskan penuh, tetapi dikurangi sedikit demi sedikit setiap tahun ke depan. Lama-lama pertumbuhannya mendatar.</p><p>Banyak penelitian peramalan menemukan versi berem ini sering lebih jitu, karena pertumbuhan memang jarang berlanjut selamanya. Untuk kepesertaan yang mendekati jumlah pekerja yang ada, bentuk ini lebih masuk akal.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<div class=\"fm\">ℓ<sub>t</sub> = α z<sub>t</sub> + (1 − α)(ℓ<sub>t−1</sub> + φ b<sub>t−1</sub>)<br>b<sub>t</sub> = β*(ℓ<sub>t</sub> − ℓ<sub>t−1</sub>) + (1 − β*) φ b<sub>t−1</sub><br>ẑ<sub>T+h|T</sub> = ℓ<sub>T</sub> + (φ + φ<sup>2</sup> + … + φ<sup>h</sup>) b<sub>T</sub></div><p>0 &lt; φ &lt; 1 adalah parameter peredam (Gardner dan McKenzie, 1985). Untuk h → ∞, ramalan mendekati ℓ<sub>T</sub> + φb<sub>T</sub>/(1 − φ): pertumbuhan akhirnya berhenti.</p>"
@@ -396,20 +587,34 @@
     {
      "h": "Estimasi",
      "html": "<p>α, β*, φ, level awal, dan tren awal ditaksir bersama dengan meminimalkan jumlah kuadrat galat satu langkah. Butuh minimal 7 titik.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
     "Gardner, E. S., & McKenzie, E. (1985). Forecasting trends in time series. Management Science, 31(10), 1237–1246.",
     "Hyndman, R. J., Koehler, A. B., Ord, J. K., & Snyder, R. D. (2008). Forecasting with Exponential Smoothing: The State Space Approach. Springer.",
     "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
-   ],
-   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+   ]
   },
   "arima110": {
    "judul": "ARIMA(1,1,0) dengan drift pada log",
    "jenis": "ARIMA",
-   "ringkas": "Pertumbuhan log tahun ini bergantung pada pertumbuhan tahun lalu (momentum) di sekitar rata-rata.",
-   "bagian": [
+   "ringkas": "Pertumbuhan tahun ini dipengaruhi pertumbuhan tahun lalu, lalu pelan-pelan kembali ke rata-ratanya.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Rumus ini melihat pertumbuhan per tahun, bukan jumlahnya. Ada rata-rata pertumbuhan jangka panjang. Kalau tahun lalu pertumbuhannya di atas rata-rata, tahun ini cenderung masih di atas rata-rata, tetapi sedikit lebih dekat. Seperti bola yang menggelinding lalu pelan-pelan melambat ke kecepatan biasanya.</p>"
+    },
+    {
+     "h": "Kapan cocok",
+     "html": "<p>Cocok kalau ada momentum: tahun bagus cenderung diikuti tahun bagus. Dengan data pendek, momentum ini sulit ditaksir dengan tepat.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<p>Dengan z<sub>t</sub> = ln y<sub>t</sub> dan operator mundur B (Bz<sub>t</sub> = z<sub>t−1</sub>):</p><div class=\"fm\">z<sub>t</sub> = δτ<sub>t</sub> + η<sub>t</sub>, &nbsp; (1 − φ<sub>1</sub>B)(1 − B) η<sub>t</sub> = ε<sub>t</sub><br>⇔ (Δz<sub>t</sub> − δ) = φ<sub>1</sub>(Δz<sub>t−1</sub> − δ) + ε<sub>t</sub></div><p>Δz<sub>t</sub> kira-kira laju pertumbuhan tahunan. Drift δ adalah rata-rata pertumbuhan jangka panjang; φ<sub>1</sub> mengatur seberapa lama penyimpangan pertumbuhan dari δ bertahan, dengan syarat stasioner |φ<sub>1</sub>| &lt; 1.</p>"
@@ -425,20 +630,30 @@
     {
      "h": "Pemilihan orde",
      "html": "<p>Orde (p, d, q) mengikuti pendekatan Box-Jenkins: d = 1 karena seri kepesertaan tidak stasioner dalam level; p dan q dibatasi 1 karena seri pendek tidak mampu menopang struktur dinamis yang kaya.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
     "Box, G. E. P., Jenkins, G. M., Reinsel, G. C., & Ljung, G. M. (2015). Time Series Analysis: Forecasting and Control (edisi ke-5). Wiley.",
     "Durbin, J., & Koopman, S. J. (2012). Time Series Analysis by State Space Methods (edisi ke-2). Oxford University Press.",
     "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
-   ],
-   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+   ]
   },
   "arima011": {
    "judul": "ARIMA(0,1,1) dengan drift pada log",
    "jenis": "ARIMA",
-   "ringkas": "Pertumbuhan log adalah rata-rata ditambah guncangan dan sebagian guncangan tahun lalu; setara pemulusan eksponensial dengan drift.",
-   "bagian": [
+   "ringkas": "Pertumbuhan rata-rata ditambah koreksi dari kejutan tahun lalu.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Rumus ini menganggap setiap tahun tumbuh dengan laju rata-rata, ditambah kejutan. Sebagian kejutan tahun lalu masih terasa tahun ini. Kalau tahun lalu ada lonjakan sementara, rumus ini bisa menganggap sebagian lonjakan itu akan dikoreksi.</p><p>Hasilnya mirip rumus Holt yang laju pertumbuhannya tetap.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<div class=\"fm\">z<sub>t</sub> = δτ<sub>t</sub> + η<sub>t</sub>, &nbsp; (1 − B) η<sub>t</sub> = (1 + θ<sub>1</sub>B) ε<sub>t</sub><br>⇔ Δz<sub>t</sub> = δ + ε<sub>t</sub> + θ<sub>1</sub>ε<sub>t−1</sub></div><p>Syarat keterbalikan (invertibility) |θ<sub>1</sub>| &lt; 1.</p>"
@@ -450,20 +665,30 @@
     {
      "h": "Estimasi",
      "html": "<p>Maximum likelihood eksak via filter Kalman (statsmodels ARIMA).</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
     "Box, G. E. P., Jenkins, G. M., Reinsel, G. C., & Ljung, G. M. (2015). Time Series Analysis: Forecasting and Control (edisi ke-5). Wiley.",
     "Durbin, J., & Koopman, S. J. (2012). Time Series Analysis by State Space Methods (edisi ke-2). Oxford University Press.",
     "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
-   ],
-   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+   ]
   },
   "arimax_covid": {
    "judul": "ARIMA(0,1,1) dengan drift dan dummy pandemi",
    "jenis": "ARIMA dengan intervensi",
-   "ringkas": "Regresi dengan galat ARIMA: dummy 2020 dan 2021 menyerap pandemi, sisanya mengikuti ARIMA(0,1,1) dengan drift.",
-   "bagian": [
+   "ringkas": "Pertumbuhan rata-rata dengan koreksi kejutan, ditambah penanda khusus pandemi 2020 dan 2021.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Ini rumus ARIMA(0,1,1) yang sama, ditambah penanda untuk dua tahun pandemi. Penurunan saat pandemi dicatat terpisah sehingga tidak dianggap sebagai bagian dari pola normal. Saat meramal, pandemi dianggap tidak terulang.</p><p>Ini rumus paling rumit dalam daftar, dan dicoba paling akhir.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<div class=\"fm\">z<sub>t</sub> = δτ<sub>t</sub> + γ<sub>1</sub>D<sub>2020,t</sub> + γ<sub>2</sub>D<sub>2021,t</sub> + η<sub>t</sub><br>(1 − B) η<sub>t</sub> = (1 + θ<sub>1</sub>B) ε<sub>t</sub></div><p>Ini adalah <i>regression with ARIMA errors</i>: variabel eksogen (dummy) masuk sebagai regresor, dan galat regresinya mengikuti proses ARIMA. Karena galat dibedakan, efek dummy pada level bekerja sebagai pulsa pada pertumbuhan.</p><p>D<sub>2020,t</sub> dan D<sub>2021,t</sub> bernilai 1 pada tahun itu dan 0 di tahun lain. Saat meramal, keduanya diisi 0: pandemi dianggap tidak berulang.</p>"
@@ -475,20 +700,34 @@
     {
      "h": "Estimasi",
      "html": "<p>Seluruh parameter (δ, γ<sub>1</sub>, γ<sub>2</sub>, θ<sub>1</sub>, σ<sup>2</sup>) ditaksir bersama dengan maximum likelihood eksak via filter Kalman. Butuh minimal 7 titik.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
     "Box, G. E. P., & Tiao, G. C. (1975). Intervention analysis with applications to economic and environmental problems. Journal of the American Statistical Association, 70(349), 70–79.",
     "Box, G. E. P., Jenkins, G. M., Reinsel, G. C., & Ljung, G. M. (2015). Time Series Analysis: Forecasting and Control (edisi ke-5). Wiley.",
     "Durbin, J., & Koopman, S. J. (2012). Time Series Analysis by State Space Methods (edisi ke-2). Oxford University Press."
-   ],
-   "catatan": "<p><b>Catatan transformasi log.</b> Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+   ]
   },
   "makro": {
    "judul": "Model ekonometrika makro dan geopolitik",
    "jenis": "Regresi pertumbuhan",
-   "ringkas": "Pertumbuhan log tahunan indikator dijelaskan oleh variabel makro yang dipilih greedy, lalu dibandingkan dengan model teknikal.",
-   "bagian": [
+   "ringkas": "Ramalan yang memakai kondisi ekonomi, seperti pertumbuhan ekonomi dan inflasi, untuk menjelaskan pertumbuhan peserta.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Rumus teknikal hanya melihat angka kepesertaan itu sendiri. Lapisan makro mencoba menjelaskan pertumbuhan peserta dengan kondisi ekonomi: misalnya, saat ekonomi tumbuh cepat, apakah kepesertaan juga tumbuh lebih cepat?</p><p>Setiap variabel ekonomi dicoba satu per satu. Variabel hanya dipakai kalau membuat ramalan masa lalu lebih jitu. Hasil akhirnya dibandingkan dengan rumus teknikal.</p>"
+    },
+    {
+     "h": "Hati-hati",
+     "html": "<p>Saat diuji ke masa lalu, kondisi ekonomi yang dipakai adalah yang benar-benar terjadi. Untuk tahun depan, kondisi ekonominya sendiri masih ramalan (misalnya dari IMF), dan ramalan itu juga bisa meleset. Jadi ketepatan nyatanya biasanya lebih rendah daripada hasil uji.</p>"
+    }
+   ],
+   "catatan": "<p>Datanya hanya sekitar 10 tahun pertumbuhan. Dengan beberapa variabel ekonomi sekaligus, angka pengaruh tiap variabel mudah berubah dan tidak boleh dibaca sebagai sebab-akibat.</p>",
+   "teknis": [
     {
      "h": "Spesifikasi",
      "html": "<div class=\"fm\">Δln y<sub>t</sub> = b<sub>0</sub> + b<sub>1</sub>x<sub>1,t</sub> + … + b<sub>k</sub>x<sub>k,t</sub> + e<sub>t</sub><br>ŷ<sub>T+h</sub> = y<sub>T</sub> exp( Σ<sub>j=1</sub><sup>h</sup> x̂′<sub>T+j</sub> b̂ )</div><p>Koefisien ditaksir dengan OLS. Model dirumuskan dalam pertumbuhan (selisih log), bukan level, untuk menghindari regresi lancung (<i>spurious regression</i>) antara dua seri yang sama-sama bertren (Granger dan Newbold, 1974).</p>"
@@ -500,9 +739,12 @@
     {
      "h": "Backtest kondisional",
      "html": "<p>Saat backtest, nilai x pada tahun yang diramal memakai realisasi. Ini uji <i>kondisional</i>: mengukur ketepatan seandainya nilai makro diketahui. Dalam proyeksi nyata, x berasal dari proyeksi lembaga (misalnya IMF WEO) yang juga bisa meleset, sehingga akurasi riil lebih rendah dari backtest.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Indeks risiko geopolitik (GPR) mengikuti Caldara dan Iacoviello (2022). Dengan sekitar 10 titik pertumbuhan dan beberapa variabel, derajat bebas sangat sedikit; koefisien bisa tidak stabil dan tidak boleh ditafsirkan sebagai efek kausal.</p>"
     }
    ],
-   "catatan": "<p><b>Catatan.</b> Indeks risiko geopolitik (GPR) mengikuti Caldara dan Iacoviello (2022). Dengan sekitar 10 titik pertumbuhan dan beberapa variabel, derajat bebas sangat sedikit; koefisien bisa tidak stabil dan tidak boleh ditafsirkan sebagai efek kausal.</p>",
    "rujukan": [
     "Granger, C. W. J., & Newbold, P. (1974). Spurious regressions in econometrics. Journal of Econometrics, 2(2), 111–120.",
     "Wooldridge, J. M. (2020). Introductory Econometrics: A Modern Approach (edisi ke-7). Cengage.",
@@ -513,8 +755,19 @@
   "greedy_kantor": {
    "judul": "Uji greedy per kantor cabang",
    "jenis": "Prosedur",
-   "ringkas": "Setiap kantor diuji dengan empat model sederhana dan backtest satu tahun; hasilnya dipakai sebagai porsi tren untuk membagi target nasional.",
-   "bagian": [
+   "ringkas": "Setiap kantor cabang diramal dengan rumus sederhana, lalu hasilnya dipakai untuk membagi target nasional.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Data per kantor hanya 4 sampai 5 tahun (posisi Desember 2022 sampai sekarang). Itu terlalu sedikit untuk rumus yang rumit. Jadi setiap kantor dicoba dengan empat rumus sederhana: tetap, garis rata-rata kenaikan, garis lurus, dan persen tetap. Dipakai yang pertama dengan meleset paling banyak 10% saat diuji satu tahun ke belakang dan lebih jitu daripada tebakan \"tetap\".</p>"
+    },
+    {
+     "h": "Dari ramalan kantor ke target kantor",
+     "html": "<p>Jumlah ramalan semua kantor tidak harus sama dengan angka nasional. Karena itu angka nasional tetap menjadi patokan. Ramalan kantor hanya dipakai untuk menentukan bagian masing-masing kantor (bila dasar baseline \"tren\" dipilih). Lalu kekurangan terhadap target nasional (gap) dibagi ke semua kantor sesuai metode yang dipilih. Langkah lengkapnya dengan angka ada di bagian simulasi di bawah.</p>"
+    }
+   ],
+   "catatan": "<p>Uji per kantor hanya punya satu sampai dua titik uji. Kantor yang wilayahnya berubah atau baru dimekarkan bisa terlihat meleset jauh karena datanya berubah, bukan karena rumusnya buruk.</p>",
+   "teknis": [
     {
      "h": "Mengapa disederhanakan",
      "html": "<p>Seri per kantor hanya berisi posisi Desember 2022 sampai tahun terakhir (4 sampai 5 titik). Dengan sedikit titik, model yang punya banyak parameter tidak bisa ditaksir andal dan uji residual tidak punya daya. Karena itu kandidat dibatasi ke naive, drift, linear, dan log-linear, dan gerbang hanya akurasi.</p>"
@@ -526,9 +779,12 @@
     {
      "h": "Dari proyeksi kantor ke target kantor",
      "html": "<p>Proyeksi semua kantor dijumlahkan, lalu setiap kantor mendapat porsi proyeksi dibagi jumlah itu. Porsi tren ini (atau porsi realisasi Desember terakhir, sesuai pilihan dasar) dipakai sebagai baseline dan bobot pembagian gap. Ini adalah pendekatan hierarkis <i>top-down</i> dengan proporsi ramalan: total nasional dikunci, kantor hanya menentukan pembagian (Athanasopoulos dkk., 2009; Hyndman dkk., 2011).</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>MAPE satu titik backtest per kantor sangat bergantung pada satu tahun. Kantor dengan perubahan wilayah kerja atau pemekaran bisa terlihat meleset jauh bukan karena modelnya buruk, melainkan karena datanya berubah definisi.</p>"
     }
    ],
-   "catatan": "<p><b>Catatan.</b> MAPE satu titik backtest per kantor sangat bergantung pada satu tahun. Kantor dengan perubahan wilayah kerja atau pemekaran bisa terlihat meleset jauh bukan karena modelnya buruk, melainkan karena datanya berubah definisi.</p>",
    "rujukan": [
     "Athanasopoulos, G., Ahmed, R. A., & Hyndman, R. J. (2009). Hierarchical forecasts for Australian domestic tourism. International Journal of Forecasting, 25(1), 146–166.",
     "Hyndman, R. J., Ahmed, R. A., Athanasopoulos, G., & Shang, H. L. (2011). Optimal combination forecasts for hierarchical time series. Computational Statistics & Data Analysis, 55(9), 2579–2589.",
@@ -539,8 +795,15 @@
   "nol": {
    "judul": "Kantor tanpa model (nol)",
    "jenis": "Penanganan khusus",
-   "ringkas": "Kantor dengan kurang dari dua tahun data positif tidak diuji; proyeksinya nilai terakhir (atau nol).",
-   "bagian": [
+   "ringkas": "Kantor dengan data terlalu sedikit; tidak diramal dengan rumus.",
+   "awam": [
+    {
+     "h": "Aturan",
+     "html": "<p>Kalau sebuah kantor punya kurang dari dua tahun data yang terisi, atau angka terakhirnya nol, tidak ada rumus yang bisa diuji. Ramalannya disamakan dengan angka terakhir dan ditandai tidak lulus.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
     {
      "h": "Aturan",
      "html": "<p>Bila sebuah kantor memiliki kurang dari dua tahun dengan nilai positif, atau nilai terakhirnya nol, tidak ada model yang bisa diuji. Proyeksinya ditetapkan sama dengan nilai terakhir (dibatasi minimal nol) dan ditandai tidak lolos.</p>"

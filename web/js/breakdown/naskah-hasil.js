@@ -1,28 +1,68 @@
-// Bagian "Hasil pada data ini" untuk naskah di halaman Breakdown: sebaran model per kantor dan rincian kantor yang diklik.
+// Bagian "Simulasi dengan data ini" untuk naskah di halaman Breakdown: hitungan target satu kantor cabang langkah demi
+// langkah dengan angka sebenarnya (riwayat, rumus kantor, porsi, baseline, bagian gap, target), plus sebaran rumus semua kantor.
 import { state } from "../core/state.js";
-import { pct, nf, val, esc } from "../core/fmt.js";
+import { pct, nf, val, full, esc } from "../core/fmt.js";
+import { tableRows } from "./kantor.js";
 
-const MODEL = ["naive", "drift", "linear", "loglinear", "nol"];
+const satuan = () => (state.data.indikator === "iuran" ? "rupiah" : "orang");
+
+function ols(xs, ys) {
+  const n = xs.length, mx = xs.reduce((s, v) => s + v, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n;
+  const b = xs.reduce((s, v, k) => s + (v - mx) * (ys[k] - my), 0) / xs.reduce((s, v) => s + (v - mx) ** 2, 0);
+  return { a: my - b * mx, b };
+}
+
+/** Kalimat cara rumus kantor sampai ke ramalannya, dihitung ulang dari riwayat kantor yang terisi. */
+function caraRumus(r, th, s) {
+  const pairs = state.data.tahun_riwayat.map((y, j) => [y, r.riwayat[j]]).filter(([, v]) => v > 0);
+  if (pairs.length < 2) return "Data kantor ini terlalu sedikit untuk diuji, jadi ramalannya disamakan dengan angka terakhir.";
+  const yr = pairs.map((p) => p[0]), y = pairs.map((p) => p[1]), h = th - yr.at(-1);
+  if (r.model === "naive") return `Rumus <b>naive</b>: ramalan ${th} sama dengan angka ${yr.at(-1)}, yaitu ${val(y.at(-1), s)}.`;
+  if (r.model === "drift") {
+    const d = (y.at(-1) - y[0]) / (y.length - 1);
+    return `Rumus <b>drift</b>: rata-rata kenaikan ${yr[0]} sampai ${yr.at(-1)} = ${val(d, s)} per tahun, jadi ${val(y.at(-1), s)} + ${h} × ${val(d, s)}.`;
+  }
+  if (r.model === "linear") return `Rumus <b>linear</b>: garis lurus terdekat ke ${y.length} titik naik ${val(ols(yr, y).b, s)} per tahun, diperpanjang sampai ${th}.`;
+  if (r.model === "loglinear") return `Rumus <b>log-linear</b>: pertumbuhan tetap ${pct(Math.exp(ols(yr, y.map(Math.log)).b) - 1, 1)} per tahun, diteruskan sampai ${th}.`;
+  return `Rumus <b>${esc(r.model)}</b>.`;
+}
+
+function simKantor(r) {
+  const d = state.data, s = satuan(), n = d.nasional, th = d.tahun;
+  const sumReal = d.kantor.reduce((t, k) => t + (k.realisasi || 0), 0);
+  const sumProy = d.kantor.reduce((t, k) => t + (k.proyeksi_kantor || 0), 0);
+  const step = [
+    `Riwayat posisi Desember ${esc(r.nama)}: ${d.tahun_riwayat.map((y, j) => `${y} <b>${val(r.riwayat[j], s)}</b>`).join(", ")}.`,
+    `${caraRumus(r, th, s)} Hasilnya <b>${full(r.proyeksi_kantor, s)}</b> untuk ${th}. Saat diuji mundur satu tahun, rumus ini meleset ` +
+      `${r.mape == null ? "(tidak bisa diuji)" : pct(r.mape, 1)}, ${r.lolos ? "lulus" : "tidak lulus; dipakai karena paling kecil melesetnya"}.`,
+    `Bagian kantor ini dari realisasi semua kantor: ${val(r.realisasi, s)} ÷ ${val(sumReal, s)} = <b>${pct(r.porsi, 3)}</b>.`,
+  ];
+  if (d.dasar === "tren") {
+    step.push(`Dasar baseline "tren": bagian kantor dari jumlah ramalan semua kantor = ${val(r.proyeksi_kantor, s)} ÷ ${val(sumProy, s)} = <b>${pct(r.porsi_dasar, 3)}</b>.`);
+  }
+  step.push(`Baseline = proyeksi nasional ${val(n.baseline, s)} × ${pct(r.porsi_dasar, 3)} = <b>${full(r.baseline, s)}</b>. ` +
+    "Inilah angka yang diperkirakan tercapai kalau tidak ada dorongan tambahan.");
+  step.push(`Gap nasional = target ${val(n.target, s)} − proyeksi ${val(n.baseline, s)} = <b>${val(n.gap, s)}</b>. ` +
+    `Dengan metode ${esc(d.metode)}, bagian gap kantor ini ${pct(r.bobot_gap, 3)}, jadi ${val(n.gap, s)} × ${pct(r.bobot_gap, 3)} = <b>${full(r.alokasi_gap, s)}</b>.`);
+  step.push(`Target kantor = baseline + bagian gap = ${val(r.baseline, s)} + ${val(r.alokasi_gap, s)} = <b>${full(r.target, s)}</b>. ` +
+    "Angka dibulatkan dengan metode sisa terbesar supaya jumlah semua kantor tepat sama dengan target nasional.");
+  if (r.realisasi > 0) {
+    step.push(`Artinya kantor ini perlu tumbuh <b>${pct(r.target / r.realisasi - 1, 1)}</b> dari realisasi ${d.tahun_realisasi} (${val(r.realisasi, s)}). ` +
+      `Ramalan kantor sendiri ${val(r.proyeksi_kantor, s)}, jadi target ${r.target >= r.proyeksi_kantor ? "di atas" : "di bawah"} ramalannya sebesar ${val(Math.abs(r.target - r.proyeksi_kantor), s)}.`);
+  }
+  return `<p><b>${esc(r.nama)} (${esc(r.kode)})</b>, kanwil ${esc(r.kanwil)}, target ${th}.</p><ol class="nk-sim">${step.map((x) => `<li>${x}</li>`).join("")}</ol>`;
+}
 
 function sebaran() {
   const u = state.data.uji_kantor, n = Math.max(u.kantor_diuji, 1);
-  return `<p>Seluruh kantor untuk indikator yang dipilih: ${nf(u.lolos)} dari ${nf(u.kantor_diuji)} kantor lolos; ` +
-    `MAPE median ${pct(u.mape_median, 1)}.</p><div class="kvs">` +
+  return `<h4>Semua kantor</h4><p>${nf(u.lolos)} dari ${nf(u.kantor_diuji)} kantor lulus uji; separuh kantor meleset kurang dari ${pct(u.mape_median, 1)}.</p><div class="kvs">` +
     Object.entries(u.model).map(([k, v]) => `<div><small>${esc(k)}</small><b>${nf(v)} kantor</b><small>${pct(v / n, 1)}</small></div>`).join("") + `</div>`;
 }
 
-function kantor(kode) {
-  const r = state.data.kantor.find((x) => x.kode === kode);
-  if (!r) return "";
-  const s = state.data.indikator === "iuran" ? "rupiah" : "orang";
-  return `<h4>${esc(r.nama)} (${esc(r.kode)})</h4><div class="kvs">` +
-    `<div><small>Model terpilih</small><b>${esc(r.model)}</b></div><div><small>MAPE backtest 1 tahun</small><b>${pct(r.mape, 1)}</b></div>` +
-    `<div><small>Status</small><b>${r.lolos ? "Lolos" : "Tidak lolos; dipakai yang terbaik"}</b></div><div><small>Baseline</small><b>${val(r.baseline, s)}</b></div></div>` +
-    `<div class="kvs">${state.data.tahun_riwayat.map((y, j) => `<div><small>${y}</small><b>${val(r.riwayat[j], s)}</b></div>`).join("")}</div>`;
-}
-
-export function hasilBreakdown(kode, el) {
-  if (!MODEL.includes(kode) && kode !== "greedy_kantor" && kode !== "mape" && kode !== "relatif_naive") return "";
+export function hasilBreakdown(_kode, el) {
   const kc = el?.dataset.kc;
-  return (kc ? kantor(kc) : "") + (state.data.uji_kantor ? sebaran() : "");
+  const r = state.data.kantor.find((x) => x.kode === kc) || tableRows()[0];
+  if (!r) return state.data.uji_kantor ? sebaran() : "";
+  const pilih = kc ? "" : `<p class="sm">Contoh memakai kantor teratas di tabel saat ini. Klik nama rumus di baris kantor lain untuk melihat hitungan kantor itu.</p>`;
+  return pilih + simKantor(r) + (state.data.uji_kantor ? sebaran() : "");
 }

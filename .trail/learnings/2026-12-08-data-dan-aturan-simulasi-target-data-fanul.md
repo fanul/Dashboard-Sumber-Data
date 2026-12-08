@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 57, tokens: 1160927 }
+cost: { minutes: 63, tokens: 1250244 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -55,6 +55,8 @@ Izza minta titik ICK 2026 ditampilkan dari dokumen DJSN B 1907/032025. Penetapan
 Izza minta setiap titik di satu tahun menampilkan informasi yang sama dan paling lengkap. Grafik timeline sekarang memakai satu kolom sorot per tahun (g.hit + rect.bg, gaya dasbor), dan semua titik di kolom itu berbagi tooltip yang memuat realisasi atau proyeksi dengan rentang 80%, pertumbuhan, target ICK dan RKAT, selisih, capaian, serta sumber.
 Efek 3D "seperti di tema" dibuat dari pasangan aksen PASTEL saja: gradasi linear untuk garis, gradasi radial berkilap kiri atas untuk titik (meniru grads() dasbor), bayangan feDropShadow ungu, dan garis kilap putih tipis di atas garis.
 Naskah akademik setiap model dan uji disimpan sebagai web/naskah/uji.json (bukan di JS) karena panjang dan batas 200 baris hanya berlaku untuk .js/.py/.css/.html/.yml. Tes test_naskah memastikan setiap kandidat di DAFTAR punya naskah.
+Izza minta naskah uji statistik bisa dipahami orang awam dan ditulis ulang dengan skill humanizer dan no-ai-slop. Setiap naskah sekarang dimulai dengan bahasa sehari-hari (bagian awam, analogi, batas lulus dalam kalimat biasa), lalu "Yang perlu diingat", dan rumus serta rujukan dilipat di bagian teknis. Jangan memindahkan rumus kembali ke atas.
+Di Breakdown, naskah selalu memuat simulasi angka satu kantor cabang: riwayat, rumus kantor dan ramalannya, porsi, baseline, bagian gap, target, dan pertumbuhan yang dibutuhkan. Kalau dibuka tanpa kantor tertentu, contohnya kantor teratas di tabel.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -88,6 +90,9 @@ Statsmodels ARIMA dengan trend="t" dan d=1 adalah regresi dengan galat ARIMA: dr
 Bila model, gerbang, atau konfigurasi uji berubah, perbarui naskahnya juga.
 
 In the code: web/js/nasional/chart.js dan chart-tip.js, web/js/ui/clay.js, web/js/nasional/paket.js, web/js/ui/naskah.js, nasional/naskah-hasil.js, breakdown/naskah-hasil.js, tests/test_naskah.py.
+Simulasi kantor butuh proyeksi_kantor dan porsi_dasar di payload breakdown; tes test_breakdown_memuat_angka_untuk_simulasi_per_kantor menjaganya.
+
+In the code: web/naskah/uji.json (awam, catatan, teknis), web/js/ui/naskah.js, nasional/naskah-hasil.js, breakdown/naskah-hasil.js, simtarget/services/breakdown.py.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

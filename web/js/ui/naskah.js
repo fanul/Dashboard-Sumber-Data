@@ -22,17 +22,20 @@ const TERKAIT = {
 };
 
 function isi(kode, d, semua, hasil) {
-  const bag = d.bagian.map((b, k) => `<h4 id="nk-${k}">${esc(b.h)}</h4>${b.html}`).join("");
-  const toc = d.bagian.map((b, k) => `<button type="button" class="nb" data-to="nk-${k}">${esc(b.h)}</button>`).join("") +
-    (hasil ? `<button type="button" class="nb" data-to="nk-hasil">Hasil pada data ini</button>` : "") +
-    (d.catatan ? `<button type="button" class="nb" data-to="nk-cat">Catatan</button>` : "");
+  const bag = d.awam.map((b, k) => `<h4 id="nk-${k}">${esc(b.h)}</h4>${b.html}`).join("");
+  const tek = d.teknis.map((b) => `<h4>${esc(b.h)}</h4>${b.html}`).join("");
+  const toc = d.awam.map((b, k) => `<button type="button" class="nb" data-to="nk-${k}">${esc(b.h)}</button>`).join("") +
+    (hasil ? `<button type="button" class="nb" data-to="nk-hasil">Simulasi dengan data ini</button>` : "") +
+    (d.catatan ? `<button type="button" class="nb" data-to="nk-cat">Yang perlu diingat</button>` : "") +
+    `<button type="button" class="nb" data-to="nk-tek">Rumus dan rujukan</button>`;
   const terkait = (TERKAIT[d.jenis] || TERKAIT.default).filter((k) => k !== kode && semua[k])
     .map((k) => nk(k, semua[k].judul)).join(" · ");
-  return `<p>${esc(d.ringkas)}</p><div class="nk-toc">${toc}</div>${bag}` +
-    (hasil ? `<div class="nk-hasil" id="nk-hasil"><h4>Hasil pada data ini</h4>${hasil}</div>` : "") +
-    (d.catatan ? `<div class="nk-catatan" id="nk-cat">${d.catatan}</div>` : "") +
-    `<h4>Baca juga</h4><p>${terkait}</p>` +
-    `<h4>Rujukan</h4><ol class="nk-ref">${d.rujukan.map((r) => `<li>${esc(r)}</li>`).join("")}</ol>`;
+  return `<p class="nk-lead">${esc(d.ringkas)}</p><div class="nk-toc">${toc}</div>${bag}` +
+    (hasil ? `<div class="nk-hasil" id="nk-hasil"><h4>Simulasi dengan data ini</h4>${hasil}</div>` : "") +
+    (d.catatan ? `<div class="nk-catatan" id="nk-cat"><h4>Yang perlu diingat</h4>${d.catatan}</div>` : "") +
+    `<details class="nk-tek" id="nk-tek"><summary>Untuk pembaca teknis: rumus, estimasi, dan rujukan</summary>${tek}` +
+    `<h4>Rujukan</h4><ol class="nk-ref">${d.rujukan.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></details>` +
+    `<h4>Baca juga</h4><p>${terkait}</p>`;
 }
 
 export async function bukaNaskah(kode, hasil = "") {
@@ -55,7 +58,12 @@ export async function bukaNaskah(kode, hasil = "") {
 export function initNaskah(konteks) {
   document.addEventListener("click", (e) => {
     const to = e.target.closest("#db [data-to]");
-    if (to) { $(to.dataset.to)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (to) {
+      const t = $(to.dataset.to);
+      if (t?.tagName === "DETAILS") t.open = true;
+      t?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     const b = e.target.closest("[data-nk]");
     if (!b) return;
     e.preventDefault();

@@ -38,4 +38,8 @@ flowchart LR
 | `bot/hue_impala/__main__.py` | baris perintah |
 | `tests/test_hue_impala.py` | uji alur penuh terhadap server Hue tiruan |
 
-Uji tanpa jaringan kantor: `python3 -m unittest tests.test_hue_impala`.
+Uji tanpa jaringan kantor: `python3 -m unittest tests.test_hue_impala tests.test_jadwal`.
+
+## Penjadwalan
+
+Script yang dijalankan otomatis didaftarkan di `jadwal.json`. `python3 jadwal.py daftar` menampilkannya, `python3 jadwal.py pasang` memasangnya ke launchd (macOS), cron (Linux), atau Task Scheduler (Windows), dan `python3 jadwal.py lepas` menghapusnya. Panduan lengkap ada di README repo [fanul/kantor_bot_pengambil_data_impala](https://github.com/fanul/kantor_bot_pengambil_data_impala), yang memuat kode yang sama.

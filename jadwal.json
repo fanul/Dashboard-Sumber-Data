@@ -1,0 +1,19 @@
+{
+  "catatan": "Daftar script yang dijalankan otomatis. Jam mengikuti jam komputer. Ubah file ini lalu jalankan: python3 jadwal.py pasang",
+  "tugas": [
+    {
+      "nama": "tk_aktif_grace_bpu",
+      "keterangan": "TK aktif dan grace BPU per kantor dari Impala, disimpan ke exports/ sebagai Excel dan JSON",
+      "perintah": ["python", "-m", "bot.hue_impala", "tk_aktif_grace_bpu"],
+      "jadwal": {"setiap": "hari", "jam": "07:00"},
+      "aktif": true
+    },
+    {
+      "nama": "semua_query_bulanan",
+      "keterangan": "Semua file di queries/ pada tanggal 1 setiap bulan",
+      "perintah": ["python", "-m", "bot.hue_impala", "--semua"],
+      "jadwal": {"setiap": "bulan", "tanggal": [1], "jam": "08:00"},
+      "aktif": false
+    }
+  ]
+}

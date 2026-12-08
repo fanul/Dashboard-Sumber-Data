@@ -10,3 +10,4 @@
 # Kredensial lokal dan hasil tarikan Impala
 .env
 exports/
+logs/

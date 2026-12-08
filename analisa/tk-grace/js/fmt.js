@@ -6,11 +6,17 @@ export const nf = (v, d = 0) =>
 const ENT = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ENT[m]);
 
-/** Angka ringkas: 16,34 juta, 643 rb, atau angka biasa. */
+/** Angka ringkas seperti dasbor utama: 16,34 juta, atau angka lengkap di bawah satu juta. */
 export function short(v) {
   if (v == null || Number.isNaN(v)) return "-";
+  return Math.abs(v) >= 1e6 ? `${nf(v / 1e6, 2)} juta` : nf(v);
+}
+
+/** Angka ringkas untuk label grafik yang sempit: 1,2 jt, 511 rb, atau angka biasa. */
+export function tiny(v) {
+  if (v == null || Number.isNaN(v)) return "-";
   const a = Math.abs(v);
-  if (a >= 1e6) return `${nf(v / 1e6, 2)} jt`;
+  if (a >= 1e6) return `${nf(v / 1e6, a >= 1e7 ? 1 : 2)} jt`;
   if (a >= 1e4) return `${nf(v / 1e3, 0)} rb`;
   return nf(v);
 }

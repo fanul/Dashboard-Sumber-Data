@@ -1,0 +1,39 @@
+/* Animasi idle tambahan halaman analisa, mengikuti motion.css dasbor utama */
+
+.card {
+  animation: drift 6s ease-in-out infinite;
+  animation-delay: calc(var(--n,0) * -.8s);
+}
+
+.card .ico {
+  animation: bob 3.8s ease-in-out infinite;
+  animation-delay: calc(var(--n,0) * -.5s);
+}
+
+.stack {
+  animation: rise .7s cubic-bezier(.16,1,.3,1) both;
+  transform-origin: bottom;
+}
+
+.stk .col:nth-child(2) .stack { animation-delay: .08s; }
+.stk .col:nth-child(3) .stack { animation-delay: .16s; }
+
+@keyframes rise {
+  from { transform: scaleY(.2); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.chart svg .mark, .chart svg .dot {
+  animation: fade .6s cubic-bezier(.16,1,.3,1) both;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .card .ico, .stack, .chart svg .mark, .chart svg .dot {
+    animation: none;
+  }
+}

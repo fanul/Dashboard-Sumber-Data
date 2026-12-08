@@ -62,5 +62,13 @@ export function bindTips(root, getInfo, onPick) {
   };
 }
 
-export const PAY = "#6a4ce2";
-export const GRACE = "#f47230";
+export const PAY = "#8b74e8";
+export const GRACE = "#f0874a";
+
+/** Gradasi clay untuk batang SVG mendatar; id diberi awalan per grafik agar unik. */
+export const grads = (px) => `<defs>` +
+  `<linearGradient id="${px}p" x1="0" x2="1"><stop offset="0" stop-color="#c3b6f4"/><stop offset="1" stop-color="${PAY}"/></linearGradient>` +
+  `<linearGradient id="${px}g" x1="0" x2="1"><stop offset="0" stop-color="#f7c3a2"/><stop offset="1" stop-color="${GRACE}"/></linearGradient>` +
+  `<radialGradient id="${px}dp" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d9d0fa"/><stop offset="1" stop-color="${PAY}"/></radialGradient>` +
+  `<radialGradient id="${px}dg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fad2b8"/><stop offset="1" stop-color="${GRACE}"/></radialGradient>` +
+  `<filter id="${px}sh" x="-20%" y="-40%" width="140%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#6e5abe" flood-opacity=".22"/></filter></defs>`;

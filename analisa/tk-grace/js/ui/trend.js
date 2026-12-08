@@ -1,65 +1,60 @@
-// Batang bertumpuk per tahun: TK membayar (bawah) dan TK grace (atas), rasio di atas batang.
+// Batang bertumpuk bergaya clay per tahun: TK membayar (bawah) dan TK grace (atas), rasio di atas batang.
 import { series } from "../calc.js";
-import { nf, short, pct } from "../fmt.js";
+import { nf, tiny, pct, signed } from "../fmt.js";
 import { state, pair, scopeRows } from "../state.js";
-import { bindTips, PAY, GRACE } from "./tip.js";
+import { bindTips } from "./tip.js";
+import { openDialog } from "./detail.js";
+import { PASTEL } from "./icons.js";
 
 const $ = (id) => document.getElementById(id);
-const W = 560, H = 380, L = 56, R = 12, T = 34, B = 30;
-
-function niceMax(v) {
-  const p = 10 ** Math.floor(Math.log10(v || 1));
-  return Math.ceil(v / p / 2) * p * 2;
-}
-
-let cache = null;
+const PAY = "var(--pay)", GRACE = "var(--grace)";
+let s = null;
 
 export function renderTrend() {
-  const s = series(scopeRows());
+  s = series(scopeRows());
   const per = state.data.periode;
   const { a, b } = pair();
-  const max = niceMax(Math.max(...s.a));
-  const y = (v) => T + (H - T - B) * (1 - v / max);
-  const slot = (W - L - R) / per.length, bw = Math.min(86, slot * 0.5);
-  let g = "";
-  for (let t = 0; t <= 4; t++) {
-    const v = (max / 4) * t;
-    g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${short(v)}</text>`;
-  }
-  let bars = "";
-  per.forEach((p, i) => {
-    const x = L + slot * i + (slot - bw) / 2, pay = s.a[i] - s.g[i];
-    const yTop = y(s.a[i]), yMid = y(pay), base = y(0);
-    const dim = i === a || i === b ? 1 : 0.45;
+  const max = Math.max(1, ...s.a);
+  const cols = per.map((p, i) => {
+    const pay = s.a[i] - s.g[i], h = (s.a[i] / max) * 100;
     const r = s.a[i] ? s.g[i] / s.a[i] : null;
-    const payH = Math.max(0, base - yMid), grH = Math.max(0, yMid - yTop - 2);
-    bars += `<g class="hit" tabindex="0" role="img" data-tip="${i}" aria-label="${p.label}: TK aktif ${nf(s.a[i])}, grace ${nf(s.g[i])}, rasio ${pct(r)}" opacity="${dim}">` +
-      `<rect class="bg" x="${x - 10}" y="${T - 24}" width="${bw + 20}" height="${H - T - B + 24}" rx="10"/>` +
-      `<rect class="mark pay" x="${x}" y="${yMid}" width="${bw}" height="${payH}"/>` +
-      (grH > 0 ? `<path class="mark grc" d="M${x},${yMid - 2}V${yTop + 4}q0,-4 4,-4h${bw - 8}q4,0 4,4V${yMid - 2}z"/>` : "") +
-      (payH > 22 ? `<text x="${x + bw / 2}" y="${yMid + 16}" text-anchor="middle" fill="#fff" style="fill:#fff">${short(pay)}</text>` : "") +
-      (grH > 22 ? `<text x="${x + bw / 2}" y="${yTop + 16}" text-anchor="middle" class="lbl">${short(s.g[i])}</text>` : "") +
-      `<text class="val" x="${x + bw / 2}" y="${yTop - 8}" text-anchor="middle">${pct(r)}</text>` +
-      `<text x="${x + bw / 2}" y="${H - 10}" text-anchor="middle" class="lbl">${p.label}</text></g>`;
-  });
-  $("trend").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Tren TK aktif, membayar, dan grace">` +
-    `<g class="grid">${g}</g><line class="axis" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>${bars}</svg>`;
-  $("lg-trend").innerHTML = `<span><i style="background:${PAY}"></i>TK membayar</span><span><i style="background:${GRACE}"></i>TK grace</span><span class="sm">Batang pudar berada di luar perbandingan terpilih</span>`;
-  cache = s;
-  bindTips($("trend"), info);
+    const off = i !== a && i !== b ? " off" : "";
+    const gSeg = s.g[i] > 0
+      ? `<i class="seg g${pay > 0 ? "" : " solo"}" style="flex:${s.g[i]}">${s.g[i] / max > 0.07 ? tiny(s.g[i]) : ""}</i>` : "";
+    const pSeg = pay > 0
+      ? `<i class="seg p${s.g[i] > 0 ? "" : " solo"}" style="flex:${pay}">${pay / max > 0.07 ? tiny(pay) : ""}</i>` : "";
+    return `<button class="col${off}" data-tip="${i}" aria-label="${p.label}: TK aktif ${nf(s.a[i])}, grace ${nf(s.g[i])}, rasio ${pct(r)}">` +
+      `<span class="bt">${pct(r)}</span><span class="stack" style="height:calc(${h}% - 34px)">${gSeg}${pSeg}</span>` +
+      `<span class="yl">${p.label}</span></button>`;
+  }).join("");
+  $("trend").innerHTML = `<div class="stk" style="--n:${per.length}">${cols}</div>`;
+  $("lg-trend").innerHTML = `<span><i style="background:${PAY}"></i>TK membayar</span><span><i style="background:${GRACE}"></i>TK grace</span>` +
+    `<span class="sm">Batang pudar berada di luar perbandingan terpilih</span>`;
+  bindTips($("trend"), info, pick);
 }
 
 function info(id) {
-  const i = Number(id), s = cache, p = state.data.periode[i];
+  const i = Number(id), p = state.data.periode[i];
   const prev = i > 0 ? s.a[i] - s.a[i - 1] : null;
   return {
     title: `blth ${p.blth}`,
     rows: [
-      { color: "#8b74e8", label: "TK aktif", value: nf(s.a[i]) },
-      { color: PAY, label: "TK membayar", value: nf(s.a[i] - s.g[i]) },
-      { color: GRACE, label: "TK grace", value: nf(s.g[i]) },
+      { color: "#b6a5f5", label: "TK aktif", value: nf(s.a[i]) },
+      { color: "#8b74e8", label: "TK membayar", value: nf(s.a[i] - s.g[i]) },
+      { color: "#f0874a", label: "TK grace", value: nf(s.g[i]) },
       { label: "Rasio grace", value: pct(s.a[i] ? s.g[i] / s.a[i] : null) },
     ],
-    note: prev == null ? "" : `Perubahan TK aktif dari tahun sebelumnya: ${prev > 0 ? "+" : ""}${nf(prev)}`,
+    note: prev == null ? "Klik untuk detail" : `Perubahan TK aktif dari tahun sebelumnya ${signed(prev)}. Klik untuk detail.`,
   };
+}
+
+function pick(id) {
+  const i = Number(id), p = state.data.periode[i];
+  const rows = [0, 1, 2].map((j) => ({ y: state.data.periode[j].label, a: s.a[j], g: s.g[j] }));
+  const tr = rows.map((r) => `<tr${r.y === p.label ? ' class="tot"' : ""}><td>${r.y}</td><td>${nf(r.a)}</td><td>${nf(r.a - r.g)}</td><td>${nf(r.g)}</td><td>${pct(r.a ? r.g / r.a : null)}</td></tr>`).join("");
+  openDialog({
+    icon: "users", accent: PASTEL.ungu, title: `TK aktif ${p.label}`, subtitle: `blth ${p.blth}`,
+    html: `<div class="big">${nf(s.a[i])}</div><p class="unit">TK aktif, terdiri dari ${nf(s.a[i] - s.g[i])} membayar dan ${nf(s.g[i])} grace</p>` +
+      `<table><thead><tr><th>Tahun</th><th>Aktif</th><th>Membayar</th><th>Grace</th><th>Rasio</th></tr></thead><tbody>${tr}</tbody></table>`,
+  });
 }

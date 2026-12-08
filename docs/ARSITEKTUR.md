@@ -113,7 +113,7 @@ Workflow `.github/workflows/data.yml` berjalan pada setiap push dan pull request
 
 ## Halaman analisa
 
-Halaman analisa berdiri sendiri di `analisa/<nama>/` dengan `index.html`, `css/`, `js/`, dan satu `data.json`. Halaman ini memakai `css/tokens.css` dan `css/dialog.css` dari akar supaya tampilannya sama, tetapi datanya tidak ikut kontrak `data/` (tidak divalidasi `validate_data.py` dan tidak masuk manifest). Batas 200 baris per file kode tetap berlaku.
+Halaman analisa berdiri sendiri di `analisa/<nama>/` dengan `index.html`, `css/`, `js/`, dan satu `data.json`. Halaman ini memuat CSS dasbor utama (token, sidebar, kartu, grafik, tabel, dialog, layout, dan motion) serta ikon `js/ui/icons.js` dari akar supaya tampilan dan animasinya sama; `css/` milik halaman hanya berisi tambahan, tetapi datanya tidak ikut kontrak `data/` (tidak divalidasi `validate_data.py` dan tidak masuk manifest). Batas 200 baris per file kode tetap berlaku.
 
 - `analisa/tk-grace/`: TK aktif dan TK grace BPU per kantor untuk blth 2024-12, 2025-12, dan 2026-12, dari `mis.mis_detil_engine_bpu`. Sumbernya data internal MIS, bukan LPP. Query, definisi, catatan, temuan, dan rekonsiliasi dengan rekap MIS ada di `data.json`. Untuk memperbarui, ganti larik `a` (TK aktif) dan `g` (TK grace) per kantor, atau tambah periode baru di `periode` beserta satu angka tambahan di setiap larik.
 

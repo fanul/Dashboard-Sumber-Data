@@ -2,7 +2,7 @@
 import { MIN_TK, spearman } from "../calc.js";
 import { nf, pct, pp } from "../fmt.js";
 import { state, pair, scopeMetrics, kanwilName } from "../state.js";
-import { bindTips, PAY, GRACE } from "./tip.js";
+import { bindTips, grads, PAY, GRACE } from "./tip.js";
 import { openKantor } from "./detail.js";
 
 const $ = (id) => document.getElementById(id);
@@ -26,9 +26,9 @@ export function renderScatter() {
     const r = 3.5 + 9 * Math.sqrt(m.aB / big), hot = m.flags.includes("lonjak");
     return `<g class="hit" tabindex="0" data-tip="${m.k.k}" aria-label="${m.k.n}: rasio ${pct(m.rA)} ke ${pct(m.rB)}">` +
       `<circle cx="${x(m.rA)}" cy="${y(m.rB)}" r="${Math.max(12, r + 4)}" fill="transparent"/>` +
-      `<circle class="dot ${hot ? "hot" : "on"}" cx="${x(m.rA)}" cy="${y(m.rB)}" r="${r}" fill-opacity=".8"/></g>`;
+      `<circle class="dot" fill="url(#sc${hot ? "dg" : "dp"})" cx="${x(m.rA)}" cy="${y(m.rB)}" r="${r}" fill-opacity=".9"/></g>`;
   }).join("");
-  $("scatter").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Sebaran rasio grace kantor">` +
+  $("scatter").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Sebaran rasio grace kantor">${grads("sc")}` +
     `<g class="grid">${g}</g><line class="ref" x1="${x(0)}" y1="${y(0)}" x2="${x(max)}" y2="${y(max)}"/>` +
     `<text x="${x(max) - 4}" y="${y(max) + 16}" text-anchor="end">sama dengan ${per[a].label}</text>` +
     `<text x="${L + 6}" y="${T + 12}">Memburuk</text><text x="${W - R - 6}" y="${H - B - 8}" text-anchor="end">Membaik</text>` +
@@ -38,7 +38,7 @@ export function renderScatter() {
   const rho = spearman(pts.map((m) => m.rA), pts.map((m) => m.rB));
   $("sc-sub").innerHTML = `${nf(pts.length)} kantor dengan TK aktif minimal ${nf(MIN_TK)} di kedua periode. ` +
     `${nf(worse)} kantor memburuk, ${nf(pts.length - worse)} membaik atau tetap. Korelasi peringkat ${rho == null ? "-" : nf(rho, 2)}. ` +
-    `Ukuran titik mengikuti TK aktif. <span class="legend" style="display:inline-flex"><span><i class="o" style="background:${GRACE}"></i>Lonjakan 20 pp atau lebih</span> <span><i class="o" style="background:${PAY}"></i>Kantor lain</span></span>`;
+    `Ukuran titik mengikuti TK aktif. <span class="legend" style="display:inline-flex"><span><i style="background:${GRACE}"></i>Lonjakan 20 pp atau lebih</span> <span><i style="background:${PAY}"></i>Kantor lain</span></span>`;
   bindTips($("scatter"), info, (id) => openKantor(id));
 }
 

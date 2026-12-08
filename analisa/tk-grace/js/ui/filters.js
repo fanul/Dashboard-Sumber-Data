@@ -17,7 +17,7 @@ export function initFilters() {
   $("f-per").onchange = (e) => update({ pair: Number(e.target.value) });
   $("f-kw").onchange = (e) => update({ kw: Number(e.target.value) });
   $("f-kl").onchange = (e) => update({ kl: e.target.value });
-  $("f-j0x").onchange = (e) => update({ j0x: e.target.checked });
+  $("f-j0x").onclick = () => update({ j0x: !state.j0x });
   $("f-reset").onclick = () => update({ pair: 0, kw: 0, kl: "", j0x: true, q: "", flag: "" });
 }
 
@@ -26,7 +26,7 @@ export function renderFilters() {
   $("f-per").value = String(state.pair);
   $("f-kw").value = String(state.kw);
   $("f-kl").value = state.kl;
-  $("f-j0x").checked = state.j0x;
+  $("f-j0x").setAttribute("aria-pressed", String(state.j0x));
   const n = scopeRows().length;
   $("scope").textContent = `Cakupan: ${scopeLabel()} (${n} kode kantor). Semua angka dan grafik mengikuti filter ini. Tabel kanwil dan grafik asal tambahan tetap menampilkan semua kanwil dengan kanwil terpilih disorot. Bagian Temuan utama memakai seluruh data.`;
 }

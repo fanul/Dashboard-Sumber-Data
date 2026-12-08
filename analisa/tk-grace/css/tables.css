@@ -1,26 +1,19 @@
 /* Tabel kanwil dan kantor, chip tanda, dan halaman tabel */
 
-.scroll { overflow-x: auto; border-radius: 16px; }
-
 .tbl {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
 .tbl th {
-  position: sticky;
-  top: 0;
-  background: var(--frame);
-  text-align: right;
-  padding: 9px 10px;
-  font-size: 12px;
+  padding: 11px 10px;
+  font-size: 13px;
   font-weight: 900;
   color: var(--mut);
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
+  vertical-align: bottom;
 }
 
 .tbl th:first-child, .tbl td:first-child, .tbl th.l, .tbl td.l { text-align: left; }
@@ -29,16 +22,19 @@
 .tbl th:hover { color: #5b45c4; }
 
 .tbl td {
-  padding: 8px 10px;
-  text-align: right;
-  border-bottom: 1px solid var(--line);
+  padding: 10px 10px;
   white-space: nowrap;
+  vertical-align: middle;
 }
 
+.tbl th:first-child, .tbl td:first-child { min-width: 170px; }
+
 .tbl tbody tr { cursor: pointer; }
-.tbl tbody tr:hover { background: color-mix(in srgb,#8b74e8 8%,transparent); }
-.tbl tbody tr.on { background: color-mix(in srgb,#8b74e8 16%,transparent); }
+.tbl tbody tr:hover td { background: color-mix(in srgb,#8b74e8 7%,var(--card)); }
+.tbl tbody tr.on td { background: color-mix(in srgb,#8b74e8 14%,var(--card)); }
 .tbl tfoot td { font-weight: 900; border-bottom: 0; background: var(--frame); }
+.tbl .nm::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--grace); margin-right: 8px; vertical-align: 1px; }
+.tbl .nm.kw::before { background: var(--pay); }
 .tbl .nm { font-weight: 800; }
 .tbl .code { color: var(--mut); font-size: 12px; margin-right: 6px; }
 
@@ -51,8 +47,8 @@
   text-align: center;
 }
 
-.pp.up { background: #fde5e5; }
-.pp.down { background: #e2edfb; }
+.pp.up { background: #ffe3ea; }
+.pp.down { background: #dcf5e6; }
 .pp.flat { background: var(--frame); }
 
 .flag {
@@ -66,9 +62,9 @@
   color: #4a3a9a;
 }
 
-.flag.f-lonjak { background: #fff1e8; color: #9a3f0c; }
-.flag.f-bersih { background: #e2edfb; color: #134a8e; }
-.flag.f-bayar { background: #fde5e5; color: #9b1c1c; }
+.flag.f-lonjak { background: #ffe6d6; color: #8f3d0e; }
+.flag.f-bersih { background: #e1ecff; color: #234f9e; }
+.flag.f-bayar { background: #ffe3ea; color: #9b2c48; }
 .flag.f-tinggi { background: #fff7d6; color: #6b4e00; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -82,10 +78,11 @@
   font-weight: 800;
   background: var(--frame);
   color: var(--ink);
-  border: 2px solid transparent;
+  box-shadow: 0 3px 8px var(--sh),inset 0 2px 0 var(--hi);
 }
 
-.chips button[aria-pressed=true] { border-color: #8b74e8; background: #fff; }
+.chips button[aria-pressed=true] { background: linear-gradient(180deg,#9a85ec,#6f59d4); color: #fff; box-shadow: 0 6px 12px rgba(110,90,200,.3); }
+.chips button[aria-pressed=true] small { color: #fff; }
 .chips button:focus-visible { outline: 3px solid #8b74e8; }
 .chips small { color: var(--mut); margin-left: 4px; }
 

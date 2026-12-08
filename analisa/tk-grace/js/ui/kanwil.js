@@ -14,7 +14,7 @@ function spark(r) {
 
 function cols(yA, yB, per) {
   return [
-    { key: "nama", label: "Kanwil", l: 1, fmt: (w) => `<span class="nm">${esc(w.nama)}</span>` },
+    { key: "nama", label: "Kanwil", l: 1, fmt: (w) => `<span class="nm kw">${esc(w.nama)}</span>` },
     { key: "n", label: "Kantor", fmt: (w) => nf(w.n) },
     { key: "aA", label: `TK aktif ${yA}`, fmt: (w) => nf(w.aA) },
     { key: "aB", label: `TK aktif ${yB}`, fmt: (w) => nf(w.aB) },

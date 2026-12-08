@@ -1,13 +1,18 @@
 // Bagian teks: temuan, catatan data, rekonsiliasi MIS, riwayat query, dan kebutuhan data.
 import { nf, esc } from "../fmt.js";
 import { state, kanwilName } from "../state.js";
+import { icon, PASTEL } from "./icons.js";
+
+const CARD = [["pink", "pct"], ["oranye", "clock"], ["kuning", "grow"], ["hijau", "act"], ["biru", "bld"], ["violet", "wal"], ["cyan", "clip"]];
 
 const $ = (id) => document.getElementById(id);
 
 export function renderNotes() {
   const d = state.data;
-  $("temuan").innerHTML = d.temuan.map((t) =>
-    `<article class="card"><h4>${esc(t.judul)}</h4><p>${esc(t.isi)}</p><span class="yk">Keyakinan: ${esc(t.yakin)}</span></article>`).join("");
+  $("temuan").innerHTML = d.temuan.map((t, i) => {
+    const [c, ic] = CARD[i % CARD.length], p = PASTEL[c];
+    return `<article class="card" style="--a:${p.aksen};--t:${p.latar};--n:${i}"><div class="ico">${icon(ic)}</div><h4>${esc(t.judul)}</h4><p>${esc(t.isi)}</p><span class="yk">Keyakinan: ${esc(t.yakin)}</span></article>`;
+  }).join("");
   $("catatan").innerHTML = d.catatan.map((c) => `<li>${esc(c)}</li>`).join("");
   $("kebutuhan").innerHTML = d.kebutuhan.map((c) => `<li>${esc(c)}</li>`).join("");
   $("riwayat").innerHTML = d.riwayat.map((r) =>

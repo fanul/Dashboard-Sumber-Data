@@ -2,7 +2,9 @@
 import { state, subscribe } from "./state.js";
 import { esc } from "./fmt.js";
 import { initFilters, renderFilters } from "./ui/filters.js";
-import { renderKpis } from "./ui/kpis.js";
+import { renderTiles, initTiles } from "./ui/tiles.js";
+import { initSidebar } from "./ui/sidebar.js";
+import { initSearch } from "./ui/search.js";
 import { renderTrend } from "./ui/trend.js";
 import { renderBridge } from "./ui/bridge.js";
 import { renderKanwil, initKanwil } from "./ui/kanwil.js";
@@ -23,7 +25,7 @@ function renderAll(_s, changed = []) {
   const tableOnly = changed.length && changed.every((k) => ["q", "flag", "page", "sortKc"].includes(k));
   if (!tableOnly) {
     if (!changed.length || !changed.every((k) => k === "sortKw")) {
-      renderKpis();
+      renderTiles();
       renderTrend();
       renderBridge();
       renderScatter();
@@ -42,12 +44,16 @@ async function start() {
   } catch (err) {
     const hint = location.protocol === "file:" ? " Buka lewat server http, misalnya python3 -m http.server." : "";
     $("subjudul").textContent = "Data gagal dimuat.";
-    $("kpis").innerHTML = `<p class="warn">${esc(err.message)}.${esc(hint)}</p>`;
+    $("tiles").removeAttribute("aria-busy");
+    $("tiles").innerHTML = `<div class="empty" style="grid-column:1/-1">${esc(err.message)}.${esc(hint)}</div>`;
     return;
   }
   document.title = state.data.judul;
   $("judul").textContent = state.data.judul;
   $("subjudul").textContent = state.data.subjudul;
+  initSidebar();
+  initSearch();
+  initTiles();
   initFilters();
   initKanwil();
   initKantor();

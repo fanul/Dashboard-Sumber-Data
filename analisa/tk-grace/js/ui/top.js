@@ -1,11 +1,11 @@
 // 15 kantor dengan tambahan TK grace terbesar dalam cakupan filter.
-import { nf, short, pct, pp } from "../fmt.js";
+import { nf, tiny, pct, pp } from "../fmt.js";
 import { state, pair, scopeMetrics, kanwilName } from "../state.js";
-import { bindTips, GRACE } from "./tip.js";
+import { bindTips, grads, GRACE } from "./tip.js";
 import { openKantor } from "./detail.js";
 
 const $ = (id) => document.getElementById(id);
-const W = 520, L = 170, R = 110, ROW = 24, T = 6;
+const W = 520, L = 170, R = 110, ROW = 26, T = 6;
 let list = [];
 
 export function renderTop() {
@@ -26,10 +26,10 @@ export function renderTop() {
     return `<g class="hit" tabindex="0" data-tip="${m.k.k}" aria-label="${m.k.n}: tambahan grace ${nf(m.dg)}">` +
       `<rect class="bg" x="0" y="${yy}" width="${W}" height="${ROW}" rx="6"/>` +
       `<text class="lbl" x="${L - 8}" y="${yy + 16}" text-anchor="end">${m.k.n.length > 24 ? m.k.n.slice(0, 23) + "…" : m.k.n}</text>` +
-      `<rect class="mark grc" x="${L}" y="${yy + 5}" width="${w}" height="${ROW - 10}" rx="4"/>` +
-      `<text x="${L + w + 6}" y="${yy + 16}">+${short(m.dg)} · ${pct(m.rB, 0)}</text></g>`;
+      `<rect class="mark" fill="url(#tpg)" filter="url(#tpsh)" x="${L}" y="${yy + 6}" width="${w}" height="${ROW - 12}" rx="${(ROW - 12) / 2}"/>` +
+      `<text x="${L + w + 6}" y="${yy + 16}">+${tiny(m.dg)} · ${pct(m.rB, 0)}</text></g>`;
   }).join("");
-  $("top").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Kantor dengan tambahan TK grace terbesar">${bars}</svg>`;
+  $("top").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Kantor dengan tambahan TK grace terbesar">${grads("tp")}${bars}</svg>`;
   const share = totalUp > 0 ? sum / totalUp : null;
   $("top-sub").textContent = `Tambahan TK grace ${per[a].label} ke ${per[b].label}, dengan rasio grace ${per[b].label} di belakang angka. ` +
     (share == null ? "Total grace di cakupan ini tidak naik." : `Ke-${list.length} kantor ini menyumbang ${pct(share, 0)} dari kenaikan bersih TK grace di cakupan ini.`);

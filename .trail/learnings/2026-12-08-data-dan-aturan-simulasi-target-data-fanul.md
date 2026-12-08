@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 39, tokens: 781344 }
+cost: { minutes: 42, tokens: 831292 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -44,6 +44,10 @@ touches:
 - Grafik timeline melukis target di setiap tahun: 2014-2025 dari kolom Target/RKAT tabel kepesertaan dan iuran LPP tahun yang sama, 2027 dari ICK, tahun proyeksi lain dari isian pengguna. Garis vertikal gap diberi label % dan nominal ringkas, warna dari token --up (di bawah target) dan --down.
 - Izza menyediakan folder "ICK BADAN" (di ~/Documents/Claude/sumber data/) berisi dokumen ICK resmi. Target ICK penetapan DJSN sekarang diambil dari sana: 2023 (PPU (angka target), PBPU (angka target), Jakon (angka target)), 2024 (PPU (angka target), PBPU (angka target), Jakon (angka target)), 2025 KEP DJSN 04/2024 (PPU (angka target), PBPU (angka target), Jakon (angka target), JHT (angka target) + (angka target), JP (angka target)), JP 2026 (angka target), iuran 2018 dan 2019 dari self assessment pindaian.
 - Izza: target RKAT dari LPP tidak diganti; ICK menambah titik. Grafik punya dua seri: ICK (utama, pink, label di tiap titik) dan RKAT (ungu kecil, label hanya di tahun tanpa ICK). Ini menggantikan catatan sebelumnya bahwa dokumen DJSN tidak tersedia.
+- Izza: label % dan nominal di setiap titik terlalu ramai; angka gap cukup untuk tahun simulasi saja (target ICK vs proyeksi). Tahun lain hanya penanda target, angkanya lewat tooltip.
+- Izza: grafik garis SVG tidak sesuai dasbor. Dasbor tidak punya grafik garis; grafik tahunannya batang clay (.bars/.col/.bar di css/chart.css). Timeline sekarang memakai itu: realisasi utuh, proyeksi berarsir dengan rentang 80%, target sebagai garis melintang (ICK pink, RKAT violet dari pasangan aksen).
+
+In the code: web/js/nasional/chart.js, web/css/page-timeline.css.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).

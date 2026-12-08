@@ -37,7 +37,7 @@ export function initMethod() {
   $("btn-metode").addEventListener("click", () => openDialog({
     icon: "clip", accent: PASTEL.ungu, title: "Definisi dan metode", subtitle: "Cara membaca angka di halaman ini",
     html: `<dl>${DEF.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl><h4>Naskah akademik</h4><p>` +
-      [["greedy", "Prosedur greedy"], ["mape", "Backtest dan MAPE"], ["relatif_naive", "Relatif naive"], ["ljung_box", "Ljung-Box"],
+      [["greedy", "Prosedur greedy"], ["mape", "Backtest dan MAPE"], ["relatif_naive", "Relatif naive"], ["mase", "MASE"], ["theil_u", "Theil U"], ["dm", "Diebold-Mariano"], ["ljung_box", "Ljung-Box"],
         ["shapiro", "Shapiro-Wilk"], ["bias", "Uji t bias"], ["rentang80", "Rentang 80%"], ["makro", "Model makro"]].map(([k, l]) => nk(k, l)).join(" · ") + `</p>`,
   }));
 }

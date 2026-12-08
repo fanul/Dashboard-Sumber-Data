@@ -15,7 +15,7 @@ function pcell(v, alpha) {
 export function renderUji() {
   const i = ind(), a = state.data.aturan_uji;
   const head = ["Model", nk("mape", "MAPE"), nk("mape", "MAPE h1"), nk("mape", "MAPE h2"), nk("relatif_naive", "Relatif naive"),
-    nk("ljung_box", "Ljung-Box p"), nk("shapiro", "Shapiro p"), nk("bias", "Bias p"), nk("greedy", "Hasil")];
+    nk("mase", "MASE"), nk("theil_u", "Theil U"), nk("dm", "DM p"), nk("ljung_box", "Ljung-Box p"), nk("shapiro", "Shapiro p"), nk("bias", "Bias p"), nk("greedy", "Hasil")];
   const body = i.uji.map((u) => {
     const m = u.metrik, mapeOk = m.mape != null && m.mape <= a.mape_maks;
     const hasil = u.dipilih ? `<b>${u.lolos ? "Lolos, dipakai" : "Dipakai (terbaik, tidak lolos)"}</b>` : (u.lolos ? "Lolos" : "Gagal");
@@ -23,14 +23,15 @@ export function renderUji() {
       `<td class="l mdl"><span class="nm">${u.urutan}. ${nk(u.model, u.deskripsi)}</span><br><span class="sm">${esc(u.alasan.join("; ") || "Lolos semua gerbang")}</span></td>` +
       `<td><span class="pp ${mapeOk ? "down" : "up"}">${pct(m.mape, 2)}</span></td><td>${pct(m.mape_h1, 2)}</td><td>${pct(m.mape_h2, 2)}</td>` +
       `<td>${m.relatif_naive == null ? "-" : nf(m.relatif_naive, 2)}</td>` +
+      [m.mase, m.theil_u, m.dm_p].map((v, j) => `<td class="sm">${v == null ? "-" : j === 2 ? p3(v) : nf(v, 2)}</td>`).join("") +
       pcell(u.uji.ljung_box_p, a.alpha) + pcell(u.uji.shapiro_p, a.alpha) + pcell(u.uji.bias_p, a.alpha) + `<td class="l">${hasil}</td></tr>`;
   }).join("");
-  $("tb-uji").innerHTML = `<thead><tr>${head.map((h, j) => `<th class="${j === 0 || j === 8 ? "l" : ""}">${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody>`;
+  $("tb-uji").innerHTML = `<thead><tr>${head.map((h, j) => `<th class="${j === 0 || j === 11 ? "l" : ""}">${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody>`;
   const pick = i.uji.find((u) => u.dipilih);
   const stop = pick.lolos ? `Pencarian berhenti di urutan ${pick.urutan} karena model ini lolos semua gerbang.`
     : "Tidak ada model yang lolos semua gerbang, jadi dipakai model dengan MAPE backtest terendah. Anggap proyeksinya lebih tidak pasti.";
   $("uji-sub").textContent = `Model diuji satu per satu dari yang paling sederhana. Gerbang: MAPE backtest paling besar ${pct(a.mape_maks, 0)}, ` +
-    `lebih akurat dari naive, residual tidak berautokorelasi dan normal, serta proyeksi tidak bias (alpha ${a.alpha}). ` +
+    `lebih akurat dari naive, residual tidak berautokorelasi dan normal, serta proyeksi tidak bias (alpha ${a.alpha}). MASE, Theil U, dan DM p hanya informasi. ` +
     `Backtest rolling origin mulai ${a.asal_backtest_awal}, horizon ${a.horizon} tahun. ${stop}`;
   const k = i.uji_kantor;
   const kt = k ? ` Uji per kantor (seri 2022 sampai realisasi terakhir, backtest 1 tahun): ${k.lolos} dari ${k.kantor_diuji} kantor lolos ` +

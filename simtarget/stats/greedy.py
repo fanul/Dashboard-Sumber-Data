@@ -46,7 +46,7 @@ def _gerbang(m: dict, u: dict, cfg: UjiConfig, pembanding: bool) -> list[str]:
 
 def uji_satu(urutan: int, k: Kandidat, years, y, cfg: UjiConfig, base_bt) -> tuple[UjiModel, object]:
     bt = backtest.jalankan(k, years, y, cfg.asal_backtest_awal, cfg.horizon)
-    m = backtest.metrik(bt, base_bt)
+    m = backtest.metrik(bt, base_bt, float(np.mean(np.abs(np.diff(y)))) if len(y) > 1 else None)
     try:
         resid = k.fit(years, y).resid
     except Exception:

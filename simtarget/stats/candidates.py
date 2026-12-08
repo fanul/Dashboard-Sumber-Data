@@ -142,3 +142,9 @@ DAFTAR: list[Kandidat] = [
     Kandidat("kombinasi", "Kombinasi", "Rata-rata Holt teredam, ARIMA(0,1,1), dan Theta (pada log)",
              lambda yr, y: _kombinasi(yr, y), 7),
 ]
+
+# Kandidat tambahan ada di modul terpisah (batas 200 baris). Diimpor di akhir supaya Fit, Kandidat, dan fungsi
+# cocokan di atas sudah terdefinisi ketika modul itu mengimpornya kembali.
+from simtarget.stats.kandidat_tambahan import TAMBAHAN  # noqa: E402
+
+DAFTAR += TAMBAHAN

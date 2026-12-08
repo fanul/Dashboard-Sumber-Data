@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 132, tokens: 2713676 }
+cost: { minutes: 136, tokens: 2799807 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -81,6 +81,7 @@ Label kode skala 1 sampai 5 (Besar, Menengah, Kecil, Mikro, Non ASN) dicocokkan 
 Target nasional TK aktif tidak lagi satu angka per program. Tiap sel program×segmen bisa dikunci (bawaan = rincian ICK tahun ICK) atau dilepas. Dilepas berarti segmen memakai proyeksinya sendiri (proyeksi program × porsi segmen; cara porsi "porsi terakhir" atau "tren" dipilih uji mundur satu tahun), atau berbagi sisa bila total program dikunci.
 Breakdown kantor dikerjakan per segmen: baseline kantor (bottom-up dari uji dasar) dipecah menurut campuran segmen kantor, lalu diseimbangkan RAS (Stone 1961) supaya baris = baseline kantor dan kolom = baseline nasional per segmen. Gap segmen (target top-down − baseline) dibagi dengan bobot w_k × campuran, lalu pembulatan Hamilton per segmen sehingga jumlah habis terbagi tanpa iterasi manual.
 Kantor yang dikunci tetap; selisihnya dipikul kantor lain per segmen (carry). Untuk tk_jkk kunci kantor = total KPJ termasuk Jakon, jadi kunci non-Jakon = L − target Jakon kantor.
+Izza setuju menambah kombinasi berbobot galat, kurva Gompertz dan logistik dengan plafon kolam potensi, serta MASE, Theil's U2, dan Diebold-Mariano. Kandidat baru diletakkan di akhir urutan greedy supaya pilihan yang sudah lolos tidak berubah; mereka hanya menentukan hasil bila tidak ada yang lolos sebelumnya atau bila dipaksa lewat pemilih model. MASE, Theil U, dan DM hanya kolom informasi: DM lemah dengan belasan titik uji dan literatur menyebut uji signifikansi tidak menambah akurasi pemilihan model.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -152,6 +153,10 @@ Animasi lama menampilkan target non-Jakon (angka target) sehingga pengguna mengi
 Kunci disimpan di localStorage per tahun; parameter API `kunci` (JSON) di /api/breakdown dan /api/monte-carlo.
 
 In the code: simtarget/services/segmen.py, simtarget/services/bagi_segmen.py, simtarget/services/breakdown.py, web/js/breakdown/kunci.js, web/js/breakdown/anim-kantor-segmen.js, tests/test_kunci.py
+Plafon kurva S dititipkan lewat ContextVar (stats/plafon.py). Setiap layanan baru yang memanggil fit model nasional harus membungkusnya dengan plafon.pakai(kolam.nasional(key)), kalau tidak kurva S menaksir plafonnya sendiri dan hasilnya beda dengan tabel uji.
+Jakon gagal dicocokkan kurva S karena realisasi 2017 sampai 2019 (sampai 11,28 juta) melewati potensi Jakon di sheet (7,76 juta). Tahun data potensi belum dipastikan Izza.
+
+In the code: simtarget/stats/kandidat_tambahan.py, simtarget/stats/plafon.py, simtarget/stats/backtest.py (_dm, theil_u, mase), simtarget/services/kolam.py (nasional), web/naskah/uji.json
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

@@ -3,8 +3,8 @@ from functools import lru_cache
 
 from simtarget import config
 from simtarget.domain.types import Proyeksi
-from simtarget.services import observasi
-from simtarget.stats import greedy
+from simtarget.services import kolam, observasi
+from simtarget.stats import greedy, plafon
 
 
 def _rekonsiliasi(hasil: dict) -> list[str]:
@@ -27,7 +27,8 @@ def jalankan() -> dict:
     hasil = {}
     for key in config.NASIONAL:
         s = observasi.seri(key)
-        langkah, proy = greedy.pilih(s, cfg.uji, cfg.tahun_maks)
+        with plafon.pakai(kolam.nasional(key)):
+            langkah, proy = greedy.pilih(s, cfg.uji, cfg.tahun_maks)
         hasil[key] = {"seri": s, "langkah": langkah, "proyeksi": proy}
     return {"hasil": hasil, "rekonsiliasi": _rekonsiliasi(hasil)}
 

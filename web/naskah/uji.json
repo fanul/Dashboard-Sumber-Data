@@ -874,6 +874,151 @@
    "rujukan": [
     "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
    ]
+  },
+  "kombinasi_bobot": {
+   "judul": "Kombinasi berbobot galat",
+   "jenis": "Kombinasi",
+   "ringkas": "Holt teredam, ARIMA(0,1,1), dan Theta diramal terpisah, lalu digabung dengan bobot menurut ketepatan masing-masing di tiga tahun terakhir.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Kombinasi biasa memberi suara yang sama kepada tiga model. Versi ini menilai dulu: tiap model diminta meramal tiga tahun terakhir yang sudah diketahui jawabannya, satu tahun ke depan setiap kali. Model yang kesalahannya kecil mendapat suara besar, model yang sering meleset mendapat suara kecil.</p><p>Gagasannya sama dengan menanyai tiga orang ahli lalu lebih mempercayai yang rekam jejaknya baik, tanpa membuang pendapat yang lain.</p>"
+    }
+   ],
+   "catatan": "<p>Tiga titik penilaian itu sedikit, jadi bobotnya bisa berayun dari tahun ke tahun. Penelitian kompetisi M4 juga menemukan bobot rata sering sama baiknya dengan bobot yang ditaksir. Karena itu kedua versi diuji berdampingan, dan versi berbobot diletakkan di akhir urutan greedy.</p>",
+   "teknis": [
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">log ŷ<sub>T+h</sub> = Σ<sub>j</sub> w<sub>j</sub> log ŷ<sup>(j)</sup><sub>T+h</sub>, w<sub>j</sub> = (1/MSE<sub>j</sub>) / Σ<sub>i</sub> (1/MSE<sub>i</sub>)</div><p>MSE<sub>j</sub> adalah rata-rata kuadrat galat log satu langkah komponen j pada asal bergulir di tiga titik terakhir data latih (minimal enam titik latih). Bobot dihitung ulang di setiap asal backtest, jadi tidak ada informasi masa depan yang bocor.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Komponen yang gagal konvergen dilewati; minimal dua komponen harus jalan. Komponen tanpa galat dalam memakai rata-rata bobot komponen lain. Butuh minimal delapan titik.</p>"
+    }
+   ],
+   "rujukan": [
+    "Bates, J. M., & Granger, C. W. J. (1969). The combination of forecasts. Operational Research Quarterly, 20(4), 451–468.",
+    "Smith, J., & Wallis, K. F. (2009). A simple explanation of the forecast combination puzzle. Oxford Bulletin of Economics and Statistics, 71(3), 331–355.",
+    "Makridakis, S., Spiliotis, E., & Assimakopoulos, V. (2020). The M4 Competition: 100,000 time series and 61 forecasting methods. International Journal of Forecasting, 36(1), 54–74."
+   ]
+  },
+  "gompertz": {
+   "judul": "Kurva Gompertz dengan plafon",
+   "jenis": "Kurva S (jenuh)",
+   "ringkas": "Pertumbuhan yang makin lambat saat kepesertaan mendekati batas kolam pekerja yang bisa dijangkau.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Kepesertaan tidak bisa tumbuh selamanya: jumlah pekerja di Indonesia terbatas. Rumus garis lurus atau persen tetap mengabaikan batas itu, sehingga ramalan sampai 2050 bisa melampaui jumlah pekerja. Kurva Gompertz berbentuk huruf S: naik, lalu makin landai mendekati plafon.</p><p>Bedanya dengan kurva logistik, Gompertz melambat lebih awal. Titik pertumbuhan tercepatnya di sekitar 37% plafon, bukan di separuhnya.</p>"
+    }
+   ],
+   "catatan": "<p>Plafon diambil dari kolam potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya kolam; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>",
+   "teknis": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">y<sub>t</sub> = K exp(−b e<sup>−c t</sup>) ⇔ ln(−ln(y<sub>t</sub>/K)) = ln b − c t</div><p>Dengan K diketahui, bentuk kedua adalah garis lurus, jadi ln b dan c ditaksir dengan kuadrat terkecil biasa. Cara ini stabil untuk seri pendek, tidak seperti kuadrat terkecil nonlinear tiga parameter.</p>"
+    },
+    {
+     "h": "Plafon",
+     "html": "<p>Plafon diambil dari kolam potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya kolam; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>"
+    }
+   ],
+   "rujukan": [
+    "Gompertz, B. (1825). On the nature of the function expressive of the law of human mortality. Philosophical Transactions of the Royal Society, 115, 513–583.",
+    "Meade, N., & Islam, T. (2006). Modelling and forecasting the diffusion of innovation: A 25-year review. International Journal of Forecasting, 22(3), 519–545.",
+    "Dargay, J., & Gately, D. (1999). Income's effect on car and vehicle ownership, worldwide: 1960–2015. Transportation Research Part A, 33(2), 101–138."
+   ]
+  },
+  "logistik": {
+   "judul": "Kurva logistik dengan plafon",
+   "jenis": "Kurva S (jenuh)",
+   "ringkas": "Kurva S simetris: pertumbuhan tercepat di separuh plafon, lalu melandai menuju batas kolam potensi.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Sama seperti Gompertz, kurva ini mengakui bahwa kepesertaan punya batas. Bentuknya simetris: kenaikan paling cepat terjadi ketika kepesertaan mencapai separuh plafon, lalu melambat dengan pola cermin dari awalnya.</p><p>Kurva ini dipakai untuk penyebaran produk baru, kepemilikan telepon, dan cakupan program. Bila kepesertaan masih jauh di bawah separuh plafon, hasilnya hampir sama dengan pertumbuhan persen tetap.</p>"
+    }
+   ],
+   "catatan": "<p>Plafon diambil dari kolam potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya kolam; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>",
+   "teknis": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">y<sub>t</sub> = K / (1 + e<sup>a − r t</sup>) ⇔ ln(K/y<sub>t</sub> − 1) = a − r t</div><p>Dengan K diketahui, a dan r ditaksir dengan kuadrat terkecil biasa pada bentuk garis.</p>"
+    },
+    {
+     "h": "Plafon",
+     "html": "<p>Plafon diambil dari kolam potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya kolam; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>"
+    }
+   ],
+   "rujukan": [
+    "Verhulst, P.-F. (1838). Notice sur la loi que la population suit dans son accroissement. Correspondance Mathématique et Physique, 10, 113–121.",
+    "Meade, N., & Islam, T. (2006). Modelling and forecasting the diffusion of innovation: A 25-year review. International Journal of Forecasting, 22(3), 519–545."
+   ]
+  },
+  "mase": {
+   "judul": "MASE (mean absolute scaled error)",
+   "jenis": "Ukuran akurasi (informasi)",
+   "ringkas": "Kesalahan backtest dibagi rata-rata perubahan tahunan seri. Di bawah 1 berarti lebih jitu dari tebakan \"sama dengan tahun lalu\" yang biasa.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>MAPE mengukur kesalahan dalam persen. MASE mengukurnya dalam satuan \"perubahan setahun yang biasa\". Nilai 0,5 berarti kesalahan rumus rata-rata separuh dari besarnya perubahan tahunan seri ini. Nilai di atas 1 berarti rumus meleset lebih jauh daripada bila kita cukup menebak angka tahun lalu.</p>"
+    }
+   ],
+   "catatan": "<p>Hanya informasi, bukan gerbang. Gerbang nilai tambah tetap relatif naive, yang membandingkan galat di titik uji yang persis sama.</p>",
+   "teknis": [
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">MASE = [ (1/m) Σ |ŷ<sub>o+h|o</sub> − y<sub>o+h</sub>| ] / [ (1/(n−1)) Σ<sub>t=2..n</sub> |y<sub>t</sub> − y<sub>t−1</sub>| ]</div><p>Penyebut dihitung dari seluruh seri (bukan per asal), sehingga MASE di sini adalah versi seri penuh dari usulan Hyndman dan Koehler (2006). Untuk data tahunan tanpa musim, penyebutnya galat naive satu langkah.</p>"
+    }
+   ],
+   "rujukan": [
+    "Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. International Journal of Forecasting, 22(4), 679–688."
+   ]
+  },
+  "theil_u": {
+   "judul": "Theil's U2",
+   "jenis": "Ukuran akurasi (informasi)",
+   "ringkas": "Rasio akar rata-rata kuadrat galat rumus terhadap naive. Di bawah 1 berarti lebih baik, dan kesalahan besar dihukum lebih berat.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Mirip relatif naive, tetapi kesalahannya dikuadratkan dulu. Satu tahun yang meleset jauh membuat nilainya naik tajam. Bila relatif naive di bawah 1 tetapi Theil's U di atas 1, rumus itu biasanya jitu namun sesekali meleset besar.</p>"
+    }
+   ],
+   "catatan": "<p>Hanya informasi, bukan gerbang.</p>",
+   "teknis": [
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">U2 = √[ Σ (ŷ<sup>model</sup> − y)<sup>2</sup> / Σ (ŷ<sup>naive</sup> − y)<sup>2</sup> ]</div><p>Penjumlahan atas pasangan (asal, horizon) yang dimiliki kedua model.</p>"
+    }
+   ],
+   "rujukan": [
+    "Theil, H. (1966). Applied Economic Forecasting. Amsterdam: North-Holland."
+   ]
+  },
+  "dm": {
+   "judul": "Uji Diebold-Mariano",
+   "jenis": "Uji beda akurasi (informasi)",
+   "ringkas": "Apakah beda akurasi rumus dan naive cukup besar untuk tidak dianggap kebetulan. p kecil berarti bedanya nyata.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Rumus yang menang tipis dari naive di belasan titik uji bisa saja menang karena untung. Uji ini menanyakan: seberapa mungkin selisih sebesar itu muncul kalau sebenarnya keduanya sama jitu? Bila p di bawah 0,05, bedanya dianggap nyata.</p>"
+    }
+   ],
+   "catatan": "<p>Hanya informasi, bukan gerbang. Dengan belasan titik uji, daya uji ini lemah, dan penelitian (Costantini dan Kunst) menunjukkan memakai uji signifikansi untuk memilih model tidak menambah akurasi. Arah beda dibaca dari relatif naive atau Theil's U.</p>",
+   "teknis": [
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">d<sub>i</sub> = e<sup>2</sup><sub>model,i</sub> − e<sup>2</sup><sub>naive,i</sub>, DM = d̄ / √(V̂/n), V̂ = γ<sub>0</sub> + 2 Σ<sub>k=1..h−1</sub> γ<sub>k</sub><br>DM* = DM √[(n + 1 − 2h + h(h−1)/n)/n] ~ t<sub>n−1</sub></div><p>Koreksi sampel kecil Harvey, Leybourne, dan Newbold (1997), h = horizon terpanjang (2). Pasangan diurutkan menurut asal lalu horizon.</p>"
+    }
+   ],
+   "rujukan": [
+    "Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. Journal of Business & Economic Statistics, 13(3), 253–263.",
+    "Harvey, D., Leybourne, S., & Newbold, P. (1997). Testing the equality of prediction mean squared errors. International Journal of Forecasting, 13(2), 281–291.",
+    "Costantini, M., & Kunst, R. M. (2011). On the usefulness of the Diebold-Mariano test in the selection of prediction models. IHS Economics Series 276."
+   ]
   }
  }
 }

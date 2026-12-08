@@ -32,6 +32,18 @@ def ukuran(key: str, kode: pd.Index) -> pd.Series:
     return k[KOLOM[key]].sum(axis=1).reindex(kode).fillna(0.0)
 
 
+NASIONAL = {**KOLOM, "jakon": ["jakon"]}
+
+
+def nasional(key: str) -> float | None:
+    """Kolam potensi nasional untuk plafon kurva S: jumlah kolom potensi indikator itu; None bila tidak ada."""
+    k = external_repo.kolam()
+    if key not in NASIONAL or k.empty:
+        return None
+    v = float(k[NASIONAL[key]].sum().sum())
+    return v if v > 0 else None
+
+
 def bobot(key: str, tahun: int, metode: str, kode: pd.Index) -> np.ndarray:
     real = kantor_repo.panel(key).reindex(kode).fillna(0.0)[tahun]
     sisa = (ukuran(key, kode) - real).clip(lower=0)

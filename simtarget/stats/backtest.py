@@ -1,7 +1,13 @@
-"""Backtest rolling origin: latih sampai tahun asal, proyeksikan h tahun, bandingkan dengan realisasi."""
+"""Backtest rolling origin: latih sampai tahun asal, proyeksikan h tahun, bandingkan dengan realisasi.
+
+Ukuran pembanding naive: relatif naive (rasio galat absolut, gerbang), Theil's U2 (rasio RMSE), MASE (galat absolut
+dibagi rata-rata perubahan tahunan seri, Hyndman dan Koehler 2006), dan p Diebold-Mariano. Tiga yang terakhir
+hanya informasi: dengan belasan titik uji, daya uji DM lemah sehingga tidak dijadikan gerbang.
+"""
 from dataclasses import dataclass
 
 import numpy as np
+from scipy import stats
 
 from simtarget.stats.candidates import Kandidat
 
@@ -46,7 +52,22 @@ def jalankan(k: Kandidat, years: np.ndarray, y: np.ndarray, asal_awal: int, hori
     return out
 
 
-def metrik(bt: HasilBacktest, pembanding: HasilBacktest | None) -> dict:
+def _dm(d: np.ndarray, h: int) -> float | None:
+    """Diebold-Mariano (1995) dengan koreksi sampel kecil Harvey, Leybourne, Newbold (1997): p dua sisi, uji t n-1.
+    d = selisih galat kuadrat model dan naive per pasangan (asal, horizon); varians jangka panjang sampai lag h-1."""
+    n = d.size
+    if n < 4:
+        return None
+    dc = d - d.mean()
+    v = np.mean(dc ** 2) + 2 * sum(np.mean(dc[k:] * dc[:-k]) for k in range(1, h))
+    if v <= 0:
+        return None
+    hln = np.sqrt((n + 1 - 2 * h + h * (h - 1) / n) / n)
+    stat = hln * d.mean() / np.sqrt(v / n)
+    return float(2 * stats.t.sf(abs(stat), n - 1))
+
+
+def metrik(bt: HasilBacktest, pembanding: HasilBacktest | None, skala: float | None = None) -> dict:
     pe = bt.pe()
     if pe.size == 0:
         return {"n": 0}
@@ -67,4 +88,8 @@ def metrik(bt: HasilBacktest, pembanding: HasilBacktest | None) -> dict:
         if pairs:
             mine, base = map(np.array, zip(*pairs))
             m["relatif_naive"] = float(mine.mean() / base.mean()) if base.mean() > 0 else None
+            m["theil_u"] = float(np.sqrt(np.mean(mine ** 2) / np.mean(base ** 2))) if np.any(base) else None
+            m["dm_p"] = _dm(mine ** 2 - base ** 2, max(bt.horizon))
+    if skala:
+        m["mase"] = float(bt.ae().mean() / skala)
     return m

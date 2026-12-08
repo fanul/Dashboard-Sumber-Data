@@ -17,7 +17,8 @@ import pandas as pd
 
 from simtarget import config
 from simtarget.infra import kantor_repo
-from simtarget.services import kantor_technical, observasi, technical
+from simtarget.services import kantor_technical, kolam, observasi, technical
+from simtarget.stats import plafon
 from simtarget.stats.candidates import DAFTAR
 
 BATAS = (0.02, 0.6)
@@ -40,7 +41,8 @@ def _nasional(key: str, asal: int, tahun: int) -> tuple[float, float]:
     s = observasi.seri(key)
     yr, y = np.array(s.tahun), np.array(s.nilai, dtype=float)
     m = yr <= asal
-    f = float(k.fit(yr[m], y[m]).forecast(tahun - asal)[-1])
+    with plafon.pakai(kolam.nasional(key)):
+        f = float(k.fit(yr[m], y[m]).forecast(tahun - asal)[-1])
     e = pilih.metrik.get("rmspe_h1", pilih.metrik.get("rmspe", 0.05))
     return f, max(e, BATAS[0]) * f * np.sqrt(max(tahun - asal, 1))
 

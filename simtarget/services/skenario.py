@@ -10,8 +10,8 @@ import numpy as np
 
 from simtarget import config
 from simtarget.domain.types import Proyeksi
-from simtarget.services import observasi, technical
-from simtarget.stats import backtest, greedy
+from simtarget.services import kolam, observasi, technical
+from simtarget.stats import backtest, greedy, plafon
 from simtarget.stats.candidates import DAFTAR
 
 KODE = [k.kode for k in DAFTAR]
@@ -24,8 +24,9 @@ def _paksa(key: str, model: str) -> tuple[Proyeksi, dict]:
     years, y = np.array(s.tahun), np.array(s.nilai, dtype=float)
     urut, k = next((i, x) for i, x in enumerate(DAFTAR, start=1) if x.kode == model)
     bt_n = backtest.jalankan(DAFTAR[0], years, y, cfg.uji.asal_backtest_awal, cfg.uji.horizon)
-    u, _ = greedy.uji_satu(urut, k, years, y, cfg.uji, None if model == "naive" else bt_n)
-    p = greedy.proyeksi(s, u, cfg.tahun_maks, [f"Simulasi memakai {model} (bukan pilihan uji greedy)."])
+    with plafon.pakai(kolam.nasional(key)):
+        u, _ = greedy.uji_satu(urut, k, years, y, cfg.uji, None if model == "naive" else bt_n)
+        p = greedy.proyeksi(s, u, cfg.tahun_maks, [f"Simulasi memakai {model} (bukan pilihan uji greedy)."])
     return p, {"model": model, "lolos": u.lolos, "alasan": u.alasan, "mape": u.metrik.get("mape")}
 
 

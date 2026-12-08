@@ -6,8 +6,8 @@ sama dengan angka di halaman. Rentang 80% hanya ada untuk rumus yang dipakai ser
 import numpy as np
 
 from simtarget import config
-from simtarget.services import observasi, technical
-from simtarget.stats import backtest, greedy
+from simtarget.services import kolam, observasi, technical
+from simtarget.stats import backtest, greedy, plafon
 from simtarget.stats.candidates import DAFTAR
 
 
@@ -16,6 +16,11 @@ def _titik(bt) -> list[dict]:
 
 
 def data(key: str, model: str | None, tahun: int) -> dict:
+    with plafon.pakai(kolam.nasional(key)):
+        return _data(key, model, tahun)
+
+
+def _data(key: str, model: str | None, tahun: int) -> dict:
     """Seri nasional, cocokan rumus, titik uji mundur rumus dan naive, hasil uji residual, langkah greedy, proyeksi."""
     cfg = config.load()
     s = observasi.seri(key)

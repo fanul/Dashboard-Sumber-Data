@@ -95,3 +95,10 @@ Potensi lokal (`services/lokal.py`) memakai data provinsi BPS. Kandidat bobot: p
 ## Tahun simulasi
 
 Tahun simulasi dipilih di kedua halaman (`?tahun=` di API), dari `tahun_target` sampai `tahun_maks` di config/app.json (2027 sampai 2050). Proyeksi teknikal dihitung sekali sampai `tahun_maks`; rentang 80% setelah horizon 2 dilebarkan x akar(h/2). Target ICK hanya berlaku untuk tahun ICK (2027); tahun lain memakai target isian pengguna per indikator, disimpan di browser per tahun. Lapisan makro hanya sampai tahun terakhir data makro (2027). Payload nasional memuat `peringatan`: horizon 5 tahun atau lebih, dan proyeksi TK yang melebihi penduduk bekerja BPS.
+
+### Target per tahun di grafik timeline
+
+Grafik Target Nasional melukis target di setiap tahun yang punya target: tahun 2014 sampai 2025 dari kolom Target/RKAT tabel kepesertaan dan iuran LPP (`data/seed/target_riwayat.json`, halaman PDF di kolom sumber), 2027 dari ICK, dan tahun proyeksi lain dari isian pengguna per tahun. Garis putus vertikal menghubungkan realisasi (atau proyeksi) ke target, dengan label selisih dalam persen dan nominal ringkas; label yang terlalu rapat disembunyikan dan angkanya tetap di tooltip. Payload nasional memuat `target_seri` per indikator (`national.target_seri`).
+
+Semua target TK memakai basis KPJ: P1.1 (angka target) dan P2.1 sampai P2.4 yang jumlahnya sama dengan P1.1. Target P1.2 berbasis NIK (angka target) tidak dipakai, karena realisasi LPP dan data per kantor dihitung per KPJ.
+

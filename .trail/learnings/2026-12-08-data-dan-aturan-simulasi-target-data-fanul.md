@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 29, tokens: 478123 }
+cost: { minutes: 36, tokens: 678517 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -40,6 +40,8 @@ touches:
 - Izza meminta "tidak pakai local dulu": lapisan lokal dimatikan lewat saklar config, kode dan data provinsi tetap disimpan supaya bisa dinyalakan lagi tanpa crawling ulang.
 - Izza meminta simulasi bisa sampai 2050 ("bebas"). Proyeksi teknikal dihitung sekali sampai tahun_maks dan dipotong per permintaan; target ICK hanya untuk 2027, tahun lain dari isian pengguna per tahun (localStorage, kunci per tahun; format lama tanpa tahun dibaca sebagai 2027).
 - Angka proyeksi tidak dipangkas: model terpilih (misalnya ARIMA drift log pada TK JKK) memberi 549 juta di 2050, jauh di atas penduduk bekerja 147,7 juta. Aplikasi menampilkan peringatan, bukan mengarang plafon.
+- Semua target TK memakai basis KPJ: P1.1 (angka target) dan P2.1 sampai P2.4 (PPU (angka target), PBPU (angka target), Jakon (angka target), PMI (angka target)), yang jumlahnya sama dengan P1.1. P1.2 berbasis NIK (angka target) tidak dipakai karena realisasi LPP dan data kantor dihitung per KPJ. Izza menegaskan basis KPJ (8 Des 2026); angka aplikasi memang sudah KPJ sejak awal, hanya labelnya yang diperjelas.
+- Grafik timeline melukis target di setiap tahun: 2014-2025 dari kolom Target/RKAT tabel kepesertaan dan iuran LPP tahun yang sama, 2027 dari ICK, tahun proyeksi lain dari isian pengguna. Garis vertikal gap diberi label % dan nominal ringkas, warna dari token --up (di bawah target) dan --down.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -55,9 +57,14 @@ In the code: config/app.json "lapisan_lokal": false; breakdown.metode_aktif(); w
 - Browser menyimpan JS lama; server sekarang mengirim Cache-Control no-cache untuk file statis.
 
 In the code: config/app.json tahun_maks; national.tahun_sah(); web/js/core/api.js overrides(tahun); web/js/ui/tahun.js.
+- Tidak semua tahun punya target: JHT/JP kosong untuk 2017 dan 2022-2025 (LPP menulis N/A); JP 2026 (angka target) dari dokumen ICK 2027 hal. PDF 16.
+- Target 2016 dan 2015 TK JKK = target PU JKK + BPU; Jakon punya baris target sendiri.
+
+In the code: data/seed/target_riwayat.json, simtarget/services/national.py target_seri, web/js/nasional/targets.js, tests/test_target_seri.py. Halaman PDF LPP ada di ~/Documents/Claude/sumber data/.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.
 - API webapi.bps.go.id: butuh kunci akun; tabel diambil lewat browser dan disalin ke raw/bps_*.txt.
 
 In the code: scripts/unduh_makro.py, scripts/petakan_provinsi.py, scripts/bangun_provinsi.py, simtarget/services/lokal.py, data/eksternal/.
+- Mencari Keputusan DJSN tahun-tahun lalu di web: tidak ada teks per program yang bisa dikutip. Tabel LPP lebih lengkap dan punya halaman yang bisa dirujuk.

@@ -24,7 +24,7 @@ export function renderGap() {
   const o = overrides(th), warn = state.data.peringatan || [];
   $("gap").innerHTML = warn.map((w) => `<p class="warn">${esc(w)}</p>`).join("") + `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Indikator</th><th>Target</th>` +
     `<th>Proyeksi teknikal</th><th>Gap</th><th>Capaian proyeksi</th>${mk ? "<th>Gap makro</th>" : ""}</tr></thead><tbody>${rows}</tbody><tfoot>${totRow}</tfoot></table></div>` +
-    (rinc ? `<h4>Rincian target ICK ${esc(i.nama)}</h4><div class="rk">${rinc}</div>` : "") +
+    (rinc ? `<h4>Rincian target ICK ${state.data.tahun_ick} ${esc(i.nama)} (basis KPJ)</h4><div class="rk">${rinc}</div><p class="sm">${esc(i.ick.dasar)}</p>` : "") +
     `<div class="rg tin" role="group" aria-label="Isian target"><span>Target ${esc(i.nama)} ${th} (${i.satuan === "rupiah" ? "Rp" : "orang"})</span>` +
     `<input type="number" id="in-target" min="0" step="${i.satuan === "rupiah" ? 1e9 : 1000}" placeholder="kosongkan untuk ${th === state.data.tahun_ick ? "memakai ICK" : "tanpa target"}" value="${o[i.key] ?? ""}">` +
     `<button class="nb" id="btn-target">Simpan</button></div>` +

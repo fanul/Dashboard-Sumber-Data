@@ -38,5 +38,15 @@ def ick() -> dict:
 
 
 @lru_cache(maxsize=1)
+def _target_riwayat() -> dict:
+    return _read("target_riwayat.json")
+
+
+def target_riwayat(key: str) -> dict[int, tuple[float, str]]:
+    """Target tahun-tahun lalu dari kolom Target/RKAT LPP: {tahun: (nilai, sumber)}."""
+    return {int(y): (float(v[0]), v[1]) for y, v in _target_riwayat()["seri"].get(key, {}).items()}
+
+
+@lru_cache(maxsize=1)
 def kantor_master() -> dict:
     return _read("kantor_master.json")

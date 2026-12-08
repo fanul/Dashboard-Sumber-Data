@@ -36,6 +36,15 @@ def gap(key: str, override: dict | None = None, tahun: int | None = None) -> dic
     }
 
 
+def target_seri(key: str, ick: dict) -> dict:
+    """Target per tahun untuk grafik: Target/RKAT LPP tahun lalu, lalu ICK tahun ICK (basis KPJ)."""
+    t = seed_repo.target_riwayat(key)
+    if ick["target"][key]["nilai"] is not None:
+        t[ick["tahun"]] = (float(ick["target"][key]["nilai"]), f"ICK {ick['tahun']} basis KPJ: {ick['target'][key]['dasar']}")
+    th = sorted(t)
+    return {"tahun": th, "nilai": [t[y][0] for y in th], "sumber": [t[y][1] for y in th]}
+
+
 def total(override: dict | None = None, tahun: int | None = None) -> dict:
     """TK aktif total (dasar target KPJ ICK) = TK JKK non-Jakon + Jakon."""
     a, b = gap("tk_jkk", override, tahun), gap("jakon", override, tahun)
@@ -67,6 +76,7 @@ def payload(override: dict | None = None, tahun: int | None = None) -> dict:
             "uji": [x.to_dict() for x in h["langkah"]],
             "proyeksi": h["proyeksi"].to_dict(tahun),
             "ick": ick["target"][key],
+            "target_seri": target_seri(key, ick),
             "gap": gap(key, override, tahun),
             "kecocokan_kantor": observasi.kecocokan(key),
             "uji_kantor": kantor_technical.ringkasan(key, tahun) if key in config.INDIKATOR and cfg.kantor_xlsx.exists() else None,

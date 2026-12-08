@@ -1,13 +1,14 @@
-// Grafik garis SVG: riwayat LPP, proyeksi teknikal dengan rentang 80%, proyeksi makro, dan titik target ICK.
+// Grafik garis SVG: riwayat LPP, proyeksi teknikal dengan rentang 80%, proyeksi makro, target tiap tahun, dan garis gap.
 import { state } from "../core/state.js";
 import { val, full, tiny, rp, esc } from "../core/fmt.js";
 import { bindTips } from "../ui/tip.js";
 import { PASTEL, WARNA } from "../ui/icons.js";
 import { ind } from "./filters.js";
+import { TGT, targetTitik, gapSvg, compact, persen } from "./targets.js";
 
 const $ = (id) => document.getElementById(id);
-const W = 900, H = 320, L = 64, R = 24, T = 20, B = 36;
-const TGT = "#ee6f92", MK = "#f0874a";
+const W = 900, H = 350, L = 64, R = 24, T = 46, B = 36;
+const MK = "#f0874a";
 let pts = [];
 
 const short = (v, s) => (s === "rupiah" ? rp(v).replace("Rp", "") : tiny(v));
@@ -18,10 +19,11 @@ function makroProj(i) {
 }
 
 export function renderChart() {
-  const i = ind(), pr = i.proyeksi, mk = makroProj(i), th = state.data.tahun_target;
+  const i = ind(), pr = i.proyeksi, mk = makroProj(i);
   const col = PASTEL[WARNA[i.key]].aksen;
   const years = [...i.riwayat.tahun, ...pr.tahun];
-  const all = [...i.riwayat.nilai, ...pr.atas, ...pr.bawah, i.gap.target, ...(mk ? mk.atas : [])].filter((v) => v != null);
+  const tg = targetTitik(i, pr, mk);
+  const all = [...i.riwayat.nilai, ...pr.atas, ...pr.bawah, ...tg.map((g) => g.t), ...(mk ? mk.atas : [])].filter((v) => v != null);
   const max = Math.max(...all) * 1.05, min = Math.min(0, ...all);
   const x = (y) => L + ((y - years[0]) / (years.at(-1) - years[0])) * (W - L - R);
   const y = (v) => T + (1 - (v - min) / (max - min)) * (H - T - B);
@@ -31,7 +33,7 @@ export function renderChart() {
   const band = (p) => `${line([lastY, ...p.tahun], [lastV, ...p.atas])}L${[...p.tahun].reverse().map((yr, j) =>
     `${x(yr).toFixed(1)},${y([...p.bawah].reverse()[j]).toFixed(1)}`).join("L")}L${x(lastY)},${y(lastV)}Z`;
   pts = [];
-  const dot = (yr, v, c, lab) => { pts.push({ yr, v, lab }); const k = pts.length - 1;
+  const dot = (yr, v, c, lab, g) => { pts.push({ yr, v, lab, g }); const k = pts.length - 1;
     return `<g class="hit" tabindex="0" data-tip="${k}"><circle class="dot" cx="${x(yr)}" cy="${y(v)}" r="5.5" fill="${c}"/></g>`; };
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(i.nama)}: riwayat dan proyeksi">` +
     `<g class="grid">${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/>`).join("")}</g>` +
@@ -43,20 +45,25 @@ export function renderChart() {
     `<path class="mark" d="${line(i.riwayat.tahun, i.riwayat.nilai)}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>` +
     `<path class="mark" d="${line([lastY, ...pr.tahun], [lastV, ...pr.nilai])}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="7 6"/>`;
   if (mk) svg += `<path class="mark" d="${line([lastY, ...mk.tahun], [lastV, ...mk.nilai])}" fill="none" stroke="${MK}" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+  svg += gapSvg(tg, x, y, i.satuan, dot, [L, W - R]);
   svg += i.riwayat.tahun.map((yr, j) => dot(yr, i.riwayat.nilai[j], col, `Realisasi (${i.riwayat.sumber[j]})`)).join("");
   svg += pr.tahun.map((yr, j) => dot(yr, pr.nilai[j], "#fff", `Proyeksi teknikal ${pr.model}`)).join("");
   if (mk) svg += mk.tahun.map((yr, j) => dot(yr, mk.nilai[j], MK, "Proyeksi makro")).join("");
-  if (i.gap.target != null) svg += dot(th, i.gap.target, TGT, "Target ICK");
   $("chart").innerHTML = `${svg}</svg>`;
   $("chart").querySelectorAll("circle[fill='#fff']").forEach((c) => c.setAttribute("stroke", col));
   $("ch-title").textContent = `${i.nama}: riwayat, proyeksi, dan target`;
   $("ch-sub").textContent = `Garis utuh realisasi LPP ${i.riwayat.tahun[0]} sampai ${lastY}; garis putus proyeksi model ${pr.model} ` +
-    `dengan rentang 80% dari galat backtest.` + (state.lap === "makro" && !mk ? " Proyeksi makro belum tersedia." : "");
+    `dengan rentang 80% dari galat backtest. Titik merah muda adalah target tiap tahun (Target/RKAT LPP; ${state.data.tahun_ick} dari ICK basis KPJ); ` +
+    `garis putus vertikal menunjukkan selisih realisasi atau proyeksi terhadap target.` + (state.lap === "makro" && !mk ? " Proyeksi makro belum tersedia." : "");
   $("lg-chart").innerHTML = `<span><i style="background:${col}"></i>Realisasi</span><span><i style="background:${col};opacity:.4"></i>Proyeksi teknikal</span>` +
     (mk ? `<span><i style="background:${MK}"></i>Proyeksi makro</span>` : "") +
-    (i.gap.target != null ? `<span><i style="background:${TGT}"></i>Target ICK ${th}</span>` : "");
+    (tg.length ? `<span><i style="background:${TGT}"></i>Target (LPP, ICK ${state.data.tahun_ick} KPJ)</span>` : "");
   bindTips($("chart"), (k) => {
     const p = pts[Number(k)];
+    if (p.g) return { title: `Target ${p.yr}`, rows: [{ color: TGT, label: "Target", value: val(p.g.t, i.satuan) },
+      { color: col, label: p.g.jenis, value: val(p.g.v, i.satuan) },
+      { color: p.g.selisih < 0 ? "var(--up)" : "var(--down)", label: "Selisih", value: `${compact(p.g.selisih, i.satuan)} (${persen(p.g.pct)})` }],
+      note: `${p.g.src}. Target ${full(p.g.t, i.satuan)}` };
     return { title: `${p.yr}`, rows: [{ color: col, label: i.nama, value: val(p.v, i.satuan) }], note: `${p.lab}. ${full(p.v, i.satuan)}` };
   });
 }

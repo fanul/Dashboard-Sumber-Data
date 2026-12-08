@@ -1,9 +1,11 @@
-// Sidebar ungu berisi daftar dashboard. Saat ini satu dashboard: Sumber Data.
+// Sidebar ungu berisi daftar dashboard: Sumber Data dan halaman analisa.
 import { state } from "../state.js";
 import { $ } from "./dom.js";
 
 const HOME_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
   '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>';
+const GRACE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' +
+  '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 
 function setMenu(open) {
   $("side").classList.toggle("open", open);
@@ -16,7 +18,8 @@ function setMenu(open) {
 
 export function renderSidebar() {
   const { katalog, periode, terakhir } = state.model;
-  $("nav").innerHTML = `<li><button data-d="utama" aria-pressed="true">${HOME_ICON}Dashboard</button></li>`;
+  $("nav").innerHTML = `<li><button data-d="utama" aria-pressed="true">${HOME_ICON}Dashboard</button></li>` +
+    `<li><a href="analisa/tk-grace/">${GRACE_ICON}Analisa TK Grace</a></li>`;
   $("pb").textContent = `${katalog.jumlah_halaman_terindeks} halaman`;
   $("pp").textContent = `LPP ${periode[0].label} sampai ${periode[terakhir].label} sudah terindeks di bank_data.sqlite`;
 }

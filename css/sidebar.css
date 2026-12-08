@@ -59,7 +59,8 @@
   gap: 6px;
 }
 
-.nav button {
+.nav button,
+.nav a {
   all: unset;
   box-sizing: border-box;
   display: flex;
@@ -76,11 +77,13 @@
   line-height: 1.2;
 }
 
-.nav button:hover {
+.nav button:hover,
+.nav a:hover {
   background: rgba(255,255,255,.16);
 }
 
-.nav button:focus-visible {
+.nav button:focus-visible,
+.nav a:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 2px;
 }

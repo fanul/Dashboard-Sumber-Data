@@ -111,6 +111,12 @@ Workflow `.github/workflows/data.yml` berjalan pada setiap push dan pull request
 - **Artifact claude.ai**: file yang sama diterbitkan sebagai artifact multi-file. Di sana unduhan dari halaman dibatasi, jadi Export CSV menampilkan kotak salin.
 - **Lokal**: modul ES dan `fetch` tidak jalan dari `file://`. Jalankan `python3 -m http.server` di akar repo lalu buka `http://localhost:8000`.
 
+## Halaman analisa
+
+Halaman analisa berdiri sendiri di `analisa/<nama>/` dengan `index.html`, `css/`, `js/`, dan satu `data.json`. Halaman ini memakai `css/tokens.css` dan `css/dialog.css` dari akar supaya tampilannya sama, tetapi datanya tidak ikut kontrak `data/` (tidak divalidasi `validate_data.py` dan tidak masuk manifest). Batas 200 baris per file kode tetap berlaku.
+
+- `analisa/tk-grace/`: TK aktif dan TK grace BPU per kantor untuk blth 2024-12, 2025-12, dan 2026-12, dari `mis.mis_detil_engine_bpu`. Sumbernya data internal MIS, bukan LPP. Query, definisi, catatan, temuan, dan rekonsiliasi dengan rekap MIS ada di `data.json`. Untuk memperbarui, ganti larik `a` (TK aktif) dan `g` (TK grace) per kantor, atau tambah periode baru di `periode` beserta satu angka tambahan di setiap larik.
+
 ## Keputusan dan pertimbangan
 
 - **Satu file per tanggal, bukan satu file besar.** Memudahkan pembaruan harian, riwayat git per angka, dan review. Biayanya sekitar 100 permintaan kecil saat halaman dibuka; masih ringan karena paralel dan di-cache. Bila jumlah file tumbuh besar, manifest bisa menunjuk file ringkasan per tahun tanpa mengubah komponen UI.

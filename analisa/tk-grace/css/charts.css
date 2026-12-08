@@ -1,0 +1,72 @@
+/* Grafik SVG, legenda, dan tooltip */
+
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font: 700 12px Nunito,system-ui,sans-serif; fill: var(--mut); }
+.chart text.val { fill: var(--ink); font-weight: 900; }
+.chart text.lbl { fill: var(--ink); }
+.chart .grid line { stroke: var(--line); stroke-width: 1; }
+.chart .axis { stroke: #cfc7e6; stroke-width: 1; }
+.chart .ref { stroke: #a79fc4; stroke-width: 1.5; stroke-dasharray: 4 4; }
+
+.pay { fill: var(--pay); }
+.grc { fill: var(--grace); }
+.neg { fill: var(--down); }
+
+.hit { cursor: pointer; outline: none; }
+.hit rect.bg { fill: transparent; }
+.hit:hover rect.bg, .hit:focus rect.bg { fill: color-mix(in srgb,#8b74e8 10%,transparent); }
+.hit:hover .mark, .hit:focus .mark { filter: brightness(1.08); }
+
+.dot { fill: var(--neutral); stroke: #fff; stroke-width: 2; }
+.dot.on { fill: var(--pay); }
+.dot.hot { fill: var(--grace); }
+.dot.sel { stroke: var(--ink); stroke-width: 2.5; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.legend i.o { border-radius: 50%; }
+
+.tip {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  min-width: 170px;
+  max-width: 300px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  box-shadow: 0 12px 28px rgba(60,40,140,.25);
+  border: 1px solid var(--line);
+}
+
+.tip b { display: block; font-size: 14px; font-weight: 900; margin-bottom: 4px; }
+.tip .r { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.tip .r span { display: inline-flex; align-items: center; gap: 6px; color: var(--mut); }
+.tip .r strong { font-weight: 900; }
+.tip .k { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.tip .n { margin: 6px 0 0; color: var(--mut); font-size: 12px; }
+
+.spark { display: block; }
+.spark path { fill: none; stroke: var(--grace); stroke-width: 2; }
+.spark circle { fill: var(--grace); }
+
+.minibar {
+  display: inline-block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--grace);
+  vertical-align: middle;
+  margin-right: 6px;
+}

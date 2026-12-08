@@ -1,0 +1,95 @@
+/* Tabel kanwil dan kantor, chip tanda, dan halaman tabel */
+
+.scroll { overflow-x: auto; border-radius: 16px; }
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tbl th {
+  position: sticky;
+  top: 0;
+  background: var(--frame);
+  text-align: right;
+  padding: 9px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--mut);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tbl th:first-child, .tbl td:first-child, .tbl th.l, .tbl td.l { text-align: left; }
+.tbl th[aria-sort=ascending]::after { content: " \25B2"; }
+.tbl th[aria-sort=descending]::after { content: " \25BC"; }
+.tbl th:hover { color: #5b45c4; }
+
+.tbl td {
+  padding: 8px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.tbl tbody tr { cursor: pointer; }
+.tbl tbody tr:hover { background: color-mix(in srgb,#8b74e8 8%,transparent); }
+.tbl tbody tr.on { background: color-mix(in srgb,#8b74e8 16%,transparent); }
+.tbl tfoot td { font-weight: 900; border-bottom: 0; background: var(--frame); }
+.tbl .nm { font-weight: 800; }
+.tbl .code { color: var(--mut); font-size: 12px; margin-right: 6px; }
+
+.pp {
+  display: inline-block;
+  min-width: 58px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.pp.up { background: #fde5e5; }
+.pp.down { background: #e2edfb; }
+.pp.flat { background: var(--frame); }
+
+.flag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 900;
+  background: var(--frame);
+  color: #4a3a9a;
+}
+
+.flag.f-lonjak { background: #fff1e8; color: #9a3f0c; }
+.flag.f-bersih { background: #e2edfb; color: #134a8e; }
+.flag.f-bayar { background: #fde5e5; color: #9b1c1c; }
+.flag.f-tinggi { background: #fff7d6; color: #6b4e00; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.chips button {
+  all: unset;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 800;
+  background: var(--frame);
+  color: var(--ink);
+  border: 2px solid transparent;
+}
+
+.chips button[aria-pressed=true] { border-color: #8b74e8; background: #fff; }
+.chips button:focus-visible { outline: 3px solid #8b74e8; }
+.chips small { color: var(--mut); margin-left: 4px; }
+
+.pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; font-size: 13px; }
+.pager .nb[disabled] { opacity: .4; pointer-events: none; }
+
+.dtbl td, .dtbl th { cursor: default; }

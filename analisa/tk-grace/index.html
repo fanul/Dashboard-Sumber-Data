@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisa TK Grace BPU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="../../css/dialog.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/charts.css">
+<link rel="stylesheet" href="css/tables.css">
+<link rel="stylesheet" href="css/notes.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div class="app">
+  <main class="main">
+    <nav class="crumb" aria-label="Navigasi"><a href="../../">&larr; Dasbor Sumber Data</a><span class="tag">Data internal MIS, bukan LPP</span></nav>
+    <header class="head">
+      <div><h1 id="judul">Analisa TK Grace BPU</h1><p class="sub" id="subjudul">Memuat data…</p></div>
+      <button class="nb" id="btn-metode" aria-haspopup="dialog">Definisi dan metode</button>
+    </header>
+
+    <section class="filters clay" aria-label="Filter">
+      <label>Perbandingan<select id="f-per"></select></label>
+      <label>Kanwil<select id="f-kw"></select></label>
+      <label>Kelas kantor<select id="f-kl"></select></label>
+      <label class="chk"><input type="checkbox" id="f-j0x" checked> Sertakan kode J0X</label>
+      <button class="nb" id="f-reset">Atur ulang</button>
+      <p class="sm scope" id="scope" aria-live="polite"></p>
+    </section>
+
+    <section class="kpis" id="kpis" aria-label="Angka utama"></section>
+
+    <div class="grid2">
+      <section class="clay panel">
+        <div class="ph"><h3>Tren TK aktif: membayar dan grace</h3><span class="sm">Arahkan kursor ke batang</span></div>
+        <p class="sub">Tinggi batang adalah TK aktif. Angka di atas batang adalah rasio grace.</p>
+        <div class="legend" id="lg-trend"></div>
+        <div class="chart" id="trend"></div>
+      </section>
+      <section class="clay panel">
+        <div class="ph"><h3>Asal tambahan TK aktif per kanwil</h3><span class="sm">Klik kanwil untuk memfilter</span></div>
+        <p class="sub" id="bridge-sub"></p>
+        <div class="legend" id="lg-bridge"></div>
+        <div class="chart" id="bridge"></div>
+      </section>
+    </div>
+
+    <section class="clay panel">
+      <div class="ph"><h3>Ringkasan per kanwil</h3><span class="sm">Klik judul kolom untuk mengurutkan, klik baris untuk memfilter</span></div>
+      <div class="scroll"><table class="tbl" id="tb-kw"></table></div>
+    </section>
+
+    <div class="grid2">
+      <section class="clay panel">
+        <div class="ph"><h3>Rasio grace kantor: sebelum dan sesudah</h3><span class="sm">Klik titik untuk detail</span></div>
+        <p class="sub" id="sc-sub"></p>
+        <div class="chart" id="scatter"></div>
+      </section>
+      <section class="clay panel">
+        <div class="ph"><h3>Penyumbang kenaikan grace terbesar</h3><span class="sm">15 kantor teratas</span></div>
+        <p class="sub" id="top-sub"></p>
+        <div class="chart" id="top"></div>
+      </section>
+    </div>
+
+    <section class="clay panel">
+      <div class="ph"><h3>Detail per kantor</h3>
+        <div class="pht"><input type="search" id="q" placeholder="Cari kode atau nama kantor" aria-label="Cari kantor"><button class="nb" id="btn-csv">Export CSV</button></div></div>
+      <div class="chips" id="chips" role="group" aria-label="Filter tanda"></div>
+      <div class="scroll"><table class="tbl" id="tb-kc"></table></div>
+      <div class="pager" id="pager"></div>
+    </section>
+
+    <section class="clay panel">
+      <div class="ph"><h3>Temuan utama</h3><span class="sm">Berdasarkan seluruh data, bukan filter</span></div>
+      <div class="cards" id="temuan"></div>
+    </section>
+
+    <div class="grid2">
+      <section class="clay panel"><div class="ph"><h3>Catatan data</h3></div><ul class="notes" id="catatan"></ul></section>
+      <section class="clay panel"><div class="ph"><h3>Rekonsiliasi dengan rekap MIS</h3></div><div id="rekon"></div></section>
+    </div>
+
+    <div class="grid2">
+      <section class="clay panel"><div class="ph"><h3>Riwayat perbaikan query</h3></div><ol class="hist" id="riwayat"></ol></section>
+      <section class="clay panel"><div class="ph"><h3>Data tambahan yang diperlukan</h3></div><ul class="notes" id="kebutuhan"></ul></section>
+    </div>
+
+    <p class="sm foot" id="sumber"></p>
+  </main>
+</div>
+
+<div class="tip" id="tip" role="status" hidden></div>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dh"><div class="ico" aria-hidden="true">G</div><div><h2 id="dt"></h2><p id="dp"></p></div><button class="x" id="dx" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="db" id="db"></div>
+</dialog>
+</body>
+</html>

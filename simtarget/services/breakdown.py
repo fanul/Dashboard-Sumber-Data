@@ -21,6 +21,11 @@ METODE = {
 }
 
 
+def metode_aktif() -> dict:
+    """Metode yang ditawarkan; potensi lokal hanya bila lapisan_lokal di config/app.json bernilai true."""
+    return {k: v for k, v in METODE.items() if k != "potensi_lokal" or config.load().lapisan_lokal}
+
+
 def _ruang(df, key):
     if key == "tk_jht":
         return (df["tk_jkk"] - df["tk_jht"]).to_numpy()
@@ -94,7 +99,7 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
         "dasar_label": DASAR[dasar],
         "tahun_riwayat": tahun,
         "uji_kantor": kantor_technical.ringkasan(key),
-        "uji_lokal": {**lokal.uji(key), "sumber": external_repo.provinsi_sumber()},
+        "uji_lokal": {**lokal.uji(key), "sumber": external_repo.provinsi_sumber()} if config.load().lapisan_lokal else None,
         "lapisan": lapisan if (lapisan != "makro" or g["makro"] is not None) else "teknikal",
         "tahun": config.load().tahun_target,
         "tahun_realisasi": kantor_repo.tahun_akhir(key),

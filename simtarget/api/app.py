@@ -45,7 +45,7 @@ def get_breakdown(indikator: str = "tk_jkk", metode: str = "proporsional",
                   lapisan: str = "teknikal", dasar: str = "porsi", target: str | None = None):
     if indikator not in config.INDIKATOR:
         raise HTTPException(400, f"indikator tidak dikenal: {indikator}")
-    if metode not in breakdown.METODE:
+    if metode not in breakdown.metode_aktif():
         raise HTTPException(400, f"metode tidak dikenal: {metode}")
     if dasar not in breakdown.DASAR:
         raise HTTPException(400, f"dasar tidak dikenal: {dasar}")
@@ -54,7 +54,7 @@ def get_breakdown(indikator: str = "tk_jkk", metode: str = "proporsional",
 
 @app.get("/api/metode")
 def get_metode():
-    return {**breakdown.METODE, **{f"dasar_{k}": v for k, v in breakdown.DASAR.items()}}
+    return {**breakdown.metode_aktif(), **{f"dasar_{k}": v for k, v in breakdown.DASAR.items()}}
 
 
 @app.post("/api/muat-ulang")

@@ -6,6 +6,8 @@ const $ = (id) => document.getElementById(id);
 
 export function renderLokal() {
   const u = state.data.uji_lokal;
+  $("lokal").closest("section").style.display = u ? "" : "none";
+  if (!u) return;
   if (!u || u.status !== "siap") {
     $("lokal").innerHTML = `<p class="sub">Data provinsi belum tersedia. Jalankan scripts/petakan_provinsi.py dan scripts/bangun_provinsi.py.</p>`;
     return;

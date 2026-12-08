@@ -36,6 +36,7 @@ class UjiKantorConfig:
 class AppConfig:
     kantor_xlsx: Path
     iuran_bulan: dict[int, int]
+    lapisan_lokal: bool
     uji_kantor: UjiKantorConfig
     sumber_data_dir: Path
     tahun_target: int
@@ -50,6 +51,7 @@ def load() -> AppConfig:
     return AppConfig(
         kantor_xlsx=xlsx.resolve(),
         iuran_bulan={int(k): int(v) for k, v in raw.get("kantor_iuran_bulan", {}).items()},
+        lapisan_lokal=bool(raw.get("lapisan_lokal", True)),
         uji_kantor=UjiKantorConfig(**raw["uji_kantor"]),
         sumber_data_dir=(ROOT / raw["sumber_data_dir"]).resolve(),
         tahun_target=int(raw["tahun_target"]),

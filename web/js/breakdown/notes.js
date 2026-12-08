@@ -22,8 +22,8 @@ export function renderNotes() {
     `Uji per kantor: ${d.uji_kantor.lolos} dari ${d.uji_kantor.kantor_diuji} kantor lolos (MAPE backtest 1 tahun paling besar 10% dan lebih akurat dari naive); ` +
       `model terpilih ${Object.entries(d.uji_kantor.model).map(([k, v]) => `${k} ${v}`).join(", ")}.`,
     "Kantor yang belum ada di daftar kantor 2026 ditandai kanwil \"Belum dipetakan\".",
-    "Ekonometrika lokal memakai data provinsi BPS (penduduk bekerja Sakernas, laju PDRB); hasil ujinya ada di panel Uji ekonometrika lokal. " +
-      "UMK dan data kabupaten/kota belum dipakai.",
+    d.uji_lokal ? "Ekonometrika lokal memakai data provinsi BPS (penduduk bekerja Sakernas, laju PDRB); hasil ujinya ada di panel Uji ekonometrika lokal. " +
+      "UMK dan data kabupaten/kota belum dipakai." : "Lapisan lokal sedang dimatikan (lapisan_lokal di config/app.json); data dan ujinya tetap tersimpan.",
   ];
   $("catatan").innerHTML = notes.map((x) => `<li>${esc(x)}</li>`).join("");
 }

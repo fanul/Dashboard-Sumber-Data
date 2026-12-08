@@ -8,7 +8,7 @@ pytestmark = pytest.mark.skipif(not config.load().kantor_xlsx.exists(), reason="
 
 
 @pytest.mark.parametrize("key", config.INDIKATOR)
-@pytest.mark.parametrize("metode", ["proporsional", "ruang", "campuran", "potensi_lokal"])
+@pytest.mark.parametrize("metode", ["proporsional", "ruang", "campuran", "potensi_lokal"])  # potensi_lokal tetap diuji walau tidak ditawarkan
 def test_gap_habis_terbagi(key, metode):
     b = breakdown.hitung(key, metode)
     assert b["cek"]["seimbang"]

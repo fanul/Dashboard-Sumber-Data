@@ -19,7 +19,7 @@ export function initFilters() {
   const mk = (id, cfg) => pickers.push(wheelPick($(id), cfg));
   mk("pk-ind", { label: "Indikator", icon: ICON.ind, options: () => Object.entries(NAMA).map(([value, label]) => ({ value, label })),
     get: () => state.ind, set: (v) => update({ ind: v, page: 0 }) });
-  mk("pk-met", { label: "Metode", icon: ICON.met, options: () => Object.entries(MET).map(([value, label]) => ({ value, label, cari: state.metode[value] || "" })),
+  mk("pk-met", { label: "Metode", icon: ICON.met, options: () => Object.entries(MET).filter(([k]) => k in state.metode).map(([value, label]) => ({ value, label, cari: state.metode[value] || "" })),
     get: () => state.met, set: (v) => update({ met: v, page: 0 }), isDefault: (v) => v === "proporsional" });
   mk("pk-dasar", { label: "Baseline kantor", icon: ICON.ind, options: () => [{ value: "porsi", label: "Porsi realisasi terakhir" }, { value: "tren", label: "Tren uji per kantor" }],
     get: () => state.dasar, set: (v) => update({ dasar: v }), isDefault: (v) => v === "porsi" });

@@ -5,6 +5,7 @@
   ],
   "sumber_data_dir": "../../sumber data",
   "tahun_target": 2027,
+  "lapisan_lokal": false,
   "uji": {
     "mape_maks": 0.05,
     "alpha": 0.05,

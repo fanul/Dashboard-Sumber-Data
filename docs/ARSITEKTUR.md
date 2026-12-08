@@ -83,7 +83,7 @@ Dua pilihan `dasar_k`: porsi realisasi Desember terakhir, atau tren (proyeksi uj
 
 Metode bobot: proporsional (porsi realisasi), ruang (JHT: TK JKK belum JHT; JP: TK PU ber-JHT belum JP), campuran 50:50, dan potensi lokal.
 
-Potensi lokal (`services/lokal.py`) memakai data provinsi BPS. Kandidat bobot: porsi (pembanding), potensi pekerja belum terlindungi (penduduk bekerja dikurangi TK JKK provinsi, dibagi ke kantor sesuai porsinya di provinsi), porsi x laju PDRB, dan campuran. Backtest: kenaikan nasional aktual tahun asal 2023 sampai 2025 dibagi dengan tiap bobot, galatnya WAPE kenaikan per kantor. Bobot lokal hanya dipakai bila galatnya lebih kecil dari pembanding pada tahun asal yang sama (greedy, seperti lapisan makro). Isian manual `lokal.csv` didahulukan bila ada. Pembulatan sisa terbesar menjamin jumlah target kantor sama persis dengan target nasional.
+Potensi lokal (`services/lokal.py`) memakai data provinsi BPS. Kandidat bobot: porsi (pembanding), potensi pekerja belum terlindungi (penduduk bekerja dikurangi TK JKK provinsi, dibagi ke kantor sesuai porsinya di provinsi), porsi x laju PDRB, dan campuran. Backtest: kenaikan nasional aktual tahun asal 2023 sampai 2025 dibagi dengan tiap bobot, galatnya WAPE kenaikan per kantor. Bobot lokal hanya dipakai bila galatnya lebih kecil dari pembanding pada tahun asal yang sama (greedy, seperti lapisan makro). Isian manual `lokal.csv` didahulukan bila ada. Lapisan ini dimatikan sementara atas permintaan Izza (`"lapisan_lokal": false` di config/app.json); ubah ke true untuk menyalakan lagi. Pembulatan sisa terbesar menjamin jumlah target kantor sama persis dengan target nasional.
 
 ## Keterbatasan yang diketahui
 

@@ -53,8 +53,10 @@ def panel(key: str) -> pd.DataFrame:
     """Index kode kantor, kolom tahun, isi nilai indikator (0 bila kantor belum/tidak ada)."""
     df = raw()
     p = df.pivot_table(index="kode_kantor", columns="tahun", values=KOLOM[key], aggfunc="sum").fillna(0.0)
-    if key == "iuran":
-        p = p[[c for c in p.columns if c <= config.load().tahun_iuran_lengkap]]
+    if key == "iuran":  # iuran adalah arus: tahun yang belum genap 12 bulan disetahunkan (x 12 / bulan)
+        for th, bln in config.load().iuran_bulan.items():
+            if th in p.columns:
+                p[th] = p[th] * 12 / bln
     return p.sort_index()
 
 
@@ -89,6 +91,6 @@ def ringkasan() -> dict:
         "baris": int(len(df)),
         "kantor": int(df["kode_kantor"].nunique()),
         "tahun": sorted(int(t) for t in df["tahun"].unique()),
-        "tahun_iuran_lengkap": config.load().tahun_iuran_lengkap,
+        "iuran_bulan": {str(k): v for k, v in config.load().iuran_bulan.items()},
         "total": {k: nasional(k) for k in KOLOM},
     }

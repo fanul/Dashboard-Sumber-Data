@@ -35,7 +35,7 @@ class UjiKantorConfig:
 @dataclass(frozen=True)
 class AppConfig:
     kantor_xlsx: Path
-    tahun_iuran_lengkap: int
+    iuran_bulan: dict[int, int]
     uji_kantor: UjiKantorConfig
     sumber_data_dir: Path
     tahun_target: int
@@ -49,7 +49,7 @@ def load() -> AppConfig:
     xlsx = next((ROOT / f for f in files if (ROOT / f).exists()), ROOT / files[0])
     return AppConfig(
         kantor_xlsx=xlsx.resolve(),
-        tahun_iuran_lengkap=int(raw["kantor_tahun_iuran_lengkap"]),
+        iuran_bulan={int(k): int(v) for k, v in raw.get("kantor_iuran_bulan", {}).items()},
         uji_kantor=UjiKantorConfig(**raw["uji_kantor"]),
         sumber_data_dir=(ROOT / raw["sumber_data_dir"]).resolve(),
         tahun_target=int(raw["tahun_target"]),

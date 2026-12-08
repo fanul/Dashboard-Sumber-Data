@@ -11,7 +11,9 @@
     "asal_backtest_awal": 2017,
     "horizon": 2
   },
-  "kantor_tahun_iuran_lengkap": 2025,
+  "kantor_iuran_bulan": {
+    "2026": 11
+  },
   "uji_kantor": {
     "mape_maks": 0.1,
     "asal_backtest_awal": 2023

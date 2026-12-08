@@ -17,7 +17,8 @@ export function renderNotes() {
     ...d.catatan,
     `Data per kantor dari ${src.file}: ${nf(src.baris)} baris, ${nf(src.kantor)} kode kantor, posisi Desember ${src.tahun.join(", ")}. ` +
       "Data ini tidak memuat Jasa Konstruksi, jadi TK JKK kantor adalah PU + BPU + PMI; target Jakon tetap di tingkat nasional.",
-    `Iuran memakai tahun lengkap terakhir (${src.tahun_iuran_lengkap}); iuran posisi Desember 2026 belum dipakai sampai dipastikan sudah satu tahun penuh.`,
+    ...Object.entries(src.iuran_bulan).map(([th, b]) => `Iuran ${th} baru berisi ${b} bulan (Desember masih berjalan), jadi disetahunkan x 12/${b}. ` +
+      `TK aktif ${th} adalah posisi saat data diambil, selisih sekitar satu bulan dari posisi Desember.`),
     `Uji per kantor: ${d.uji_kantor.lolos} dari ${d.uji_kantor.kantor_diuji} kantor lolos (MAPE backtest 1 tahun paling besar 10% dan lebih akurat dari naive); ` +
       `model terpilih ${Object.entries(d.uji_kantor.model).map(([k, v]) => `${k} ${v}`).join(", ")}.`,
     "Kantor yang belum ada di daftar kantor 2026 ditandai kanwil \"Belum dipetakan\".",

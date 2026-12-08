@@ -86,6 +86,6 @@ Metode bobot: proporsional (porsi realisasi), ruang (JHT: TK JKK belum JHT; JP: 
 ## Keterbatasan yang diketahui
 
 - Riwayat per kantor hanya 5 titik Desember (2022 sampai 2026), jadi uji per kantor memakai kandidat sederhana dan backtest 1 tahun.
-- Iuran per kantor memakai tahun lengkap terakhir (`kantor_tahun_iuran_lengkap`), karena iuran posisi Desember 2026 belum pasti setahun penuh.
+- Data blth_proses 2026-12 diambil saat Desember masih berjalan: TK aktif 2026 adalah posisi sekitar satu bulan sebelum Desember, dan iuran 2026 baru 11 bulan sehingga disetahunkan x 12/11 (`kantor_iuran_bulan` di config/app.json). Ubah atau hapus entri itu setelah data Desember lengkap.
 - Seri nasional tahunan hanya 12 titik dari LPP, ditambah total file kantor untuk tahun sesudah LPP; ekonometrika lokal menunggu data wilayah.
 - Definisi iuran berubah: penerimaan iuran (2014 sampai 2019), pendapatan iuran (2020 ke atas), PSAK 117 untuk JKK/JKM/JKP di 2025.

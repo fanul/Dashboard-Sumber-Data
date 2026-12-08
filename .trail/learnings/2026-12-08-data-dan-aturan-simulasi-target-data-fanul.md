@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 8, tokens: 142260 }
+cost: { minutes: 10, tokens: 168632 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -14,6 +14,12 @@ touches:
   - simtarget/services/kantor_technical.py
   - config/app.json
   - data/seed/nasional_lpp.json
+  - docs/ARSITEKTUR.md
+  - simtarget/config.py
+  - simtarget/services/observasi.py
+  - web/js/breakdown/notes.js
+  - README.md
+  - data/seed/ick_2027.json
 ---
 
 ## Decided
@@ -25,7 +31,12 @@ touches:
 - Baseline kantor punya dua dasar: porsi realisasi terakhir atau tren (proyeksi per kantor diskalakan ke proyeksi nasional). Pembulatan sisa terbesar menjaga jumlah kantor = target nasional.
 - Proyeksi bersarang JKK >= JHT >= JP, because peserta JP pasti ikut JHT, JKK, JKM.
 - CSS akar web/css disalin dari origin/main Dashboard-Sumber-Data, because user meminta tema persis sama.
+- Data blth_proses 2026-12 diambil saat Desember masih berjalan (Izza: selisih sekitar satu bulan). TK aktif dipakai apa adanya sebagai posisi; iuran adalah arus sehingga 2026 (11 bulan) disetahunkan x 12/11, because tanpa itu iuran 2026 terbaca turun dari 2025.
+- Tahun dari file kantor yang belum ada di LPP dirangkai ke level LPP tahun terakhir (nilai kantor x LPP/kantor tahun itu), because iuran file kantor sekitar 1,3% di bawah LPP dan tanpa rangkaian pertumbuhan 2026 terpotong.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
 - Kantor yang tidak ada di kantor_master.json masuk kanwil "Belum dipetakan".
+- Hapus entri kantor_iuran_bulan setelah data Desember lengkap, kalau tidak iuran akan terlalu besar 1/11.
+
+In the code: config/app.json kantor_iuran_bulan {"2026": 11}; simtarget/infra/kantor_repo.py panel(); simtarget/services/observasi.py seri().

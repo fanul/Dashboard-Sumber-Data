@@ -27,16 +27,16 @@ def test_segmen_dilepas_memakai_proyeksi():
     d = breakdown.hitung("tk_jkk", "proporsional", "teknikal", None, "porsi", 2027, kunci={"tk_jkk": {"PBPU": None}})
     s = _seg(d)
     assert not s["PBPU"]["kunci"] and s["PBPU"]["sumber"] == "proyeksi"
-    assert abs(s["PBPU"]["target"] - s["PBPU"]["baseline"]) < 1e-6
+    assert abs(s["PBPU"]["target"] - s["PBPU"]["baseline"]) < 1  # dibulatkan ke orang
     assert d["cek"]["seimbang"]
 
 
 def test_total_dikunci_membagi_sisa_ke_segmen_dilepas():
-    k = {"tk_jkk": {"_total": 60_000_000, "PBPU": None, "PMI": None}}
+    k = {"tk_jkk": {"_total": 60_000_000, "PPU": (angka target)}}
     d = breakdown.hitung("tk_jkk", "proporsional", "teknikal", None, "porsi", 2027, kunci=k)
     s = _seg(d)
     assert abs(d["nasional"]["target"] - 60_000_000) < 1
-    assert s["PPU"]["target"] == (angka target) and s["PBPU"]["sumber"] == "sisa total dikunci"
+    assert s["PPU"]["target"] == (angka target) and s["PBPU"]["sumber"] == "bagian total TK JKK non-Jakon"
     assert d["cek"]["jumlah_target"] == 60_000_000
 
 

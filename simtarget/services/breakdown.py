@@ -87,10 +87,14 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
            dasar: str = "tren", tahun: int | None = None, model_n: str | None = None, rumus_k: str | None = None,
            kunci: dict | None = None) -> dict:
     tahun = national.tahun_sah(tahun)
-    g = national.gap(key, override, tahun, model_n)
-    base_n = g["makro"] if lapisan == "makro" and g["makro"] is not None else g["teknikal"]
     kunci = kunci or {}
-    sg = segmen.target(key, base_n, tahun, kunci.get(key), (override or {}).get(key))
+    g = national.gap(key, override, tahun, model_n, kunci)
+    base_n = g["makro"] if lapisan == "makro" and g["makro"] is not None else g["teknikal"]
+    gj = national.gap("jakon", override, tahun) if key == "tk_jkk" else None
+    dasar_n = {key: base_n, **({"jakon": gj["makro"] if lapisan == "makro" and gj["makro"] is not None else gj["teknikal"]} if gj else {})}
+    rc = national.rencana(override, tahun, kunci, dasar_n)
+    sg = rc["program"][key]
+    sg["catatan"] = sg["catatan"] + rc["catatan"]
     target_n = sg["target"]
     df = kantor_repo.per_kantor().sort_values("kode").reset_index(drop=True)
     porsi = allocation.bobot_normal(df[key].to_numpy())
@@ -100,7 +104,7 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
     dasar, dasar_porsi = _porsi_dasar(key, dasar, df["kode"], tahun, rumus_k, porsi)
     total = int(sum(round(b["target"]) for b in sg["segmen"]))
     jk = jakon.bagi(pd.Index(df["kode"]), df[key].to_numpy(), lapisan, override, tahun,
-                    (kunci.get("jakon") or {}).get("Jakon", "ick")) if key == "tk_jkk" else None
+                    rc["program"]["jakon"]["target"], rc["program"]["jakon"]["segmen"][0]) if key == "tk_jkk" else None
     tj = np.zeros(len(df)) if jk is None else jk["target"]
     pos = {k: i for i, k in enumerate(df["kode"])}
     kk = {pos[k]: float(v) - tj[pos[k]] for k, v in (kunci.get("kantor") or {}).items() if k in pos and v is not None}
@@ -150,7 +154,9 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
         "tahun_realisasi": kantor_repo.tahun_akhir(key),
         "nasional": {"target": target_n, "baseline": base_n, "gap": target_n - base_n},
         "segmen": {**sg, "kunci_kantor": {k: v for k, v in (kunci.get("kantor") or {}).items() if k in pos}},
+        "tk_total": rc["tk_total"],
         "jakon": None if jk is None else {"target": jk["target_n"], "baseline": jk["baseline_n"], "dasar": jk["dasar"], "kunci": jk["kunci"],
+                                          "sumber": jk["sumber"], "ick": jk["ick"],
                                           "target_total": target_n + jk["target_n"], "jumlah_total": int(df["target_total"].sum())},
         "cek": {
             "jumlah_target": int(target_k.sum()), "target_bulat": total,

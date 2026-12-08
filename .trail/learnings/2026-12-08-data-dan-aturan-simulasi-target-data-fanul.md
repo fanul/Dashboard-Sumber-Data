@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 136, tokens: 2799807 }
+cost: { minutes: 148, tokens: 2963522 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -82,6 +82,7 @@ Target nasional TK aktif tidak lagi satu angka per program. Tiap sel program×se
 Breakdown kantor dikerjakan per segmen: baseline kantor (bottom-up dari uji dasar) dipecah menurut campuran segmen kantor, lalu diseimbangkan RAS (Stone 1961) supaya baris = baseline kantor dan kolom = baseline nasional per segmen. Gap segmen (target top-down − baseline) dibagi dengan bobot w_k × campuran, lalu pembulatan Hamilton per segmen sehingga jumlah habis terbagi tanpa iterasi manual.
 Kantor yang dikunci tetap; selisihnya dipikul kantor lain per segmen (carry). Untuk tk_jkk kunci kantor = total KPJ termasuk Jakon, jadi kunci non-Jakon = L − target Jakon kantor.
 Izza setuju menambah kombinasi berbobot galat, kurva Gompertz dan logistik dengan plafon kolam potensi, serta MASE, Theil's U2, dan Diebold-Mariano. Kandidat baru diletakkan di akhir urutan greedy supaya pilihan yang sudah lolos tidak berubah; mereka hanya menentukan hasil bila tidak ada yang lolos sebelumnya atau bila dipaksa lewat pemilih model. MASE, Theil U, dan DM hanya kolom informasi: DM lemah dengan belasan titik uji dan literatur menyebut uji signifikansi tidak menambah akurasi pemilihan model.
+Izza mengoreksi: soft-lock bukan di halaman breakdown per segmen, tetapi di tingkat nasional. Bila TK aktif total dikunci, program dan segmen yang tidak diisi menyesuaikan otomatis; breakdown, Monte Carlo, dan animasi mengikuti. Sel yang tidak disebut ikut ICK kecuali induknya diisi pengguna. Komposisi acuan = ICK di tahun ICK, proyeksi di tahun lain (pakai proyeksi di 2027 membuat JHT turun di bawah ICK saat TK total dinaikkan). Halaman breakdown hanya ringkasan + kunci kantor.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -157,6 +158,9 @@ Plafon kurva S dititipkan lewat ContextVar (stats/plafon.py). Setiap layanan bar
 Jakon gagal dicocokkan kurva S karena realisasi 2017 sampai 2019 (sampai 11,28 juta) melewati potensi Jakon di sheet (7,76 juta). Tahun data potensi belum dipastikan Izza.
 
 In the code: simtarget/stats/kandidat_tambahan.py, simtarget/stats/plafon.py, simtarget/stats/backtest.py (_dm, theil_u, mase), simtarget/services/kolam.py (nasional), web/naskah/uji.json
+Pembulatan harus di tingkat nasional (Hamilton) supaya TK total 70.000.000 tetap utuh setelah dibagi ke non-Jakon dan Jakon. Kunci lama tk_jkk._total (non-Jakon) masih dibaca. Target nasional tahun non-ICK tetap None bila tidak ada yang dikunci.
+
+In the code: simtarget/services/kunci_nasional.py, simtarget/services/national.py (rencana, target, gap, total), web/js/nasional/kunci.js, web/js/ui/kunci-ui.js, tests/test_kunci_nasional.py
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

@@ -10,6 +10,7 @@ import { renderTiles, initTiles } from "./tiles.js";
 import { renderChart } from "./chart.js";
 import { renderUji } from "./uji.js";
 import { renderGap, initGap } from "./gap.js";
+import { renderKunciNasional, initKunciNasional } from "./kunci.js";
 import { renderPaket, initPaket } from "./paket.js";
 import { renderMakro } from "./makro.js";
 import { renderNotes, renderSources, initMethod } from "./notes.js";
@@ -25,6 +26,7 @@ function renderAll(_s, changed = []) {
   renderTiles();
   renderChart();
   renderGap();
+  renderKunciNasional();
   renderPaket();
   renderUji();
   renderMakro();
@@ -42,7 +44,7 @@ export async function load() {
   }
   $("subjudul").textContent = `Simulasi ${state.data.tahun_target}: lapisan teknikal dari uji statistik greedy atas seri LPP, ` +
     "lalu lapisan makro dan geopolitik bila data eksternal tersedia. " +
-    (state.data.tahun_target === state.data.tahun_ick ? "Target dari ICK." : "Target tahun ini dari isian pengguna (ICK hanya untuk " + state.data.tahun_ick + ").");
+    (state.data.tahun_target === state.data.tahun_ick ? "Target dari ICK." : "Target tahun ini dari kunci target nasional (ICK hanya untuk " + state.data.tahun_ick + ").");
   return true;
 }
 
@@ -53,7 +55,8 @@ async function start() {
   initDialog();
   initFilters();
   initTiles();
-  initGap(load);
+  initGap();
+  initKunciNasional(async () => { if (await load()) update({ data: state.data, t: Date.now() }); });
   initPaket();
   initMethod();
   initNaskah(hasilNasional);

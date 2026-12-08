@@ -28,7 +28,8 @@ export function setOverride(tahun, key, value) {
 
 const KK = "simtarget.kunci";
 
-/** Kunci target per tahun: {tk_jkk: {PPU: angka|null, _total: angka}, jakon: {Jakon: ...}, kantor: {tk_jkk: {kode: angka}}}. */
+/** Kunci target per tahun: {tk_total: {_total}, tk_jkk: {PPU: angka|null}, jakon: {Jakon}, tk_jht: {_total, PPU, ...},
+ * kantor: {tk_jkk: {kode: angka}}}. Kunci nasional dipasang di halaman Target Nasional, kunci kantor di Breakdown. */
 export function kunci(tahun) {
   try { return JSON.parse(localStorage.getItem(KK) || "{}")[tahun] || {}; } catch { return {}; }
 }
@@ -40,8 +41,26 @@ export function setKunci(tahun, ubah) {
   localStorage.setItem(KK, JSON.stringify(o));
 }
 
+/** Isian target lama per indikator (simtarget.target) dipindah sekali ke kunci total program, lalu dihapus. */
+(function pindahIsianLama() {
+  const lama = semua();
+  if (!Object.keys(lama).length) return;
+  for (const [th, isi] of Object.entries(lama)) {
+    setKunci(th, (k) => {
+      for (const [key, v] of Object.entries(isi)) {
+        const sel = key === "jakon" ? "Jakon" : "_total";
+        k[key] = { ...(k[key] || {}) };
+        if (!(sel in k[key])) k[key][sel] = v;
+      }
+      return k;
+    });
+  }
+  localStorage.removeItem(KEY);
+})();
+
 function kunciParam(indikator, tahun) {
-  const k = kunci(tahun), out = { ...k, kantor: k.kantor?.[indikator] || {} };
+  const k = kunci(tahun), out = indikator ? { ...k, kantor: k.kantor?.[indikator] || {} } : { ...k };
+  if (!indikator) delete out.kantor;
   return Object.values(out).some((v) => Object.keys(v || {}).length) ? { kunci: JSON.stringify(out) } : {};
 }
 
@@ -56,7 +75,7 @@ async function get(path, params = {}) {
   return res.json();
 }
 
-export const nasional = (tahun) => get("/api/nasional", { tahun });
+export const nasional = (tahun) => get("/api/nasional", { tahun, ...kunciParam(null, tahun) });
 const bd = (indikator, metode, lapisan, dasar, tahun, model, rumus) =>
   ({ indikator, metode, lapisan, dasar, tahun, ...(model ? { model } : {}), ...(rumus ? { rumus } : {}), ...kunciParam(indikator, tahun) });
 export const breakdown = (...a) => get("/api/breakdown", bd(...a));

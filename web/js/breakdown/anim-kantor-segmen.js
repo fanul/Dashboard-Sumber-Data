@@ -2,6 +2,7 @@
 // (TK JKK: total KPJ (angka target) di ICK 2027), lalu bagian kantor ini per segmen dan jumlah seluruh kantor.
 import { A, label, paragraf } from "../ui/adegan.js";
 import { nf, val } from "../core/fmt.js";
+import { ikut, sumberLabel } from "../ui/kunci-ui.js";
 
 const lengkap = (v, s) => (s === "rupiah" ? `Rp${nf(v)}` : nf(v));
 const WARNA = { PPU: "ungu", PBPU: "biru", PMI: "kuning", Jakon: "cyan", Total: "pink" };
@@ -11,16 +12,18 @@ export function babSegmen(l, c) {
   if (!sg.length || (sg.length < 2 && !d.jakon)) return;
   l.bab(d.jakon ? "Total KPJ per segmen" : "Target per segmen");
   const isi = sg.map((b) => ({ kode: b.kode, nas: b.target, kc: r.segmen?.[b.kode] ?? 0, kunci: b.kunci, sumber: b.sumber }));
-  if (d.jakon) isi.push({ kode: "Jakon", nas: d.jakon.target, kc: r.target_jakon, kunci: d.jakon.kunci, sumber: d.jakon.kunci ? "ICK" : "proyeksi" });
+  if (d.jakon) isi.push({ kode: "Jakon", nas: d.jakon.target, kc: r.target_jakon, kunci: d.jakon.kunci, sumber: d.jakon.sumber || (d.jakon.kunci ? "ICK" : "proyeksi") });
   const total = isi.reduce((t, x) => t + x.nas, 0), totKc = isi.reduce((t, x) => t + x.kc, 0);
-  ket(`Bab 8 · Target nasional dipecah per segmen. Segmen dikunci memakai angkanya (bawaan ICK); segmen dilepas dihitung dari proyeksinya.`);
+  const tk = d.tk_total, tkKunci = tk?.kunci && d.indikator !== "iuran";
+  ket(tkKunci ? `Bab 8 · TK aktif total dikunci di ${nf(Math.round(tk.target))}; bagian yang tidak diisi menyesuaikan komposisinya, lalu dipecah per segmen.`
+    : `Bab 8 · Target nasional dipecah per segmen. Bagian dikunci memakai angkanya (bawaan ICK); bagian dilepas dihitung dari proyeksinya.`);
   l.tunggu(1500);
   const X0 = 250, LB = 430, maks = Math.max(...isi.map((x) => x.nas)), tinggi = 36, y0 = 150, semua = [];
   isi.forEach((x, i) => {
     const y = y0 + i * (tinggi + 12), w = Math.max((LB * x.nas) / maks, 3), g = l.el("g");
-    l.teks(X0 - 12, y + 24, `${x.kode}${x.kunci ? " (dikunci)" : " (dilepas)"}`, { uk: 13, tebal: true, anchor: "end" }, g);
+    l.teks(X0 - 12, y + 24, `${x.kode}${x.kunci ? " (dikunci)" : ikut(x.sumber) ? " (menyesuaikan)" : " (dilepas)"}`, { uk: 13, tebal: true, anchor: "end" }, g);
     const b = l.el("rect", { x: X0, y, width: w, height: tinggi, rx: 10, fill: `url(#pgL-${WARNA[x.kode] || "hijau"})`, filter: "url(#pgsh)" });
-    const t = l.teks(X0 + w + 10, y + 24, `${val(x.nas, s)} · ${x.sumber}`, { uk: 12, tebal: true });
+    const t = l.teks(X0 + w + 10, y + 24, `${val(x.nas, s)} · ${sumberLabel(x.sumber)}`, { uk: 12, tebal: true });
     l.muncul(g, 300).tumbuh(b, 600).muncul(t, 300).tunggu(500);
     semua.push(g, b, t);
   });

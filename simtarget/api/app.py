@@ -67,8 +67,10 @@ def _tahun(tahun: int | None) -> int:
 
 
 @app.get("/api/nasional")
-def get_nasional(target: str | None = Query(None, description='JSON, misal {"iuran": 125e12}'), tahun: int | None = None):
-    return JSONResponse(_clean(national.payload(_override(target), _tahun(tahun))))
+def get_nasional(target: str | None = Query(None, description='JSON, misal {"iuran": 125e12}'), tahun: int | None = None,
+                 kunci: str | None = Query(None, description='JSON, misal {"tk_total": {"_total": 70000000}}')):
+    k = {a: b for a, b in (_kunci(kunci) or {}).items() if a != "kantor"}
+    return JSONResponse(_clean(national.payload(_override(target), _tahun(tahun), k)))
 
 
 def _cek_breakdown(indikator: str, metode: str, dasar: str) -> None:

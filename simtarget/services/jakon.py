@@ -26,9 +26,11 @@ def bobot(kode: pd.Index, cadangan: np.ndarray) -> tuple[np.ndarray, str]:
     return allocation.bobot_normal(cadangan), DASAR_PORSI
 
 
-def bagi(kode: pd.Index, cadangan: np.ndarray, lapisan: str, override: dict | None, tahun: int, kunci="ick") -> dict:
+def bagi(kode: pd.Index, cadangan: np.ndarray, lapisan: str, override: dict | None, tahun: int, kunci="ick",
+         sel: dict | None = None) -> dict:
     """Target dan baseline Jakon per kantor serta angka nasionalnya. kunci: "ick" (bawaan: ICK atau isian target),
-    angka (dikunci pada angka itu), atau None (dilepas: target = proyeksi Jakon)."""
+    angka (target hasil kunci nasional, services/kunci_nasional.py), atau None (dilepas: target = proyeksi Jakon).
+    sel: baris Jakon dari kunci nasional (status dikunci dan sumbernya) bila ada."""
     g = national.gap("jakon", override, tahun)
     base = g["makro"] if lapisan == "makro" and g["makro"] is not None else g["teknikal"]
     if kunci == "ick":
@@ -38,7 +40,8 @@ def bagi(kode: pd.Index, cadangan: np.ndarray, lapisan: str, override: dict | No
     w, dasar = bobot(kode, cadangan)
     return {
         "bobot": w, "dasar": dasar, "target_n": target, "baseline_n": base, "ick": g["target"],
-        "kunci": kunci is not None and (kunci != "ick" or g["target"] is not None),
+        "kunci": sel["kunci"] if sel else kunci is not None and (kunci != "ick" or g["target"] is not None),
+        "sumber": sel["sumber"] if sel else None,
         "target": allocation.bulatkan(target * w, int(round(target))),
         "baseline": allocation.bulatkan(base * w, int(round(base))),
     }

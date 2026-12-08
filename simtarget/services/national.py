@@ -1,7 +1,7 @@
 """Halaman Target Nasional: riwayat, proyeksi teknikal dan makro, target ICK, dan gap."""
 from simtarget import config
 from simtarget.infra import external_repo, seed_repo
-from simtarget.services import kantor_technical, macro, observasi, skenario, technical
+from simtarget.services import kantor_technical, kunci_nasional, macro, observasi, skenario, technical
 
 
 def tahun_sah(tahun: int | None) -> int:
@@ -12,18 +12,26 @@ def tahun_sah(tahun: int | None) -> int:
     return tahun
 
 
-def target(key: str, override: dict | None = None, tahun: int | None = None) -> float | None:
-    """Target nasional: isian pengguna untuk tahun itu, atau ICK bila tahunnya tahun ICK (2027)."""
-    if override and override.get(key) is not None:
-        return float(override[key])
-    ick = seed_repo.ick()
-    return ick["target"][key]["nilai"] if tahun_sah(tahun) == ick["tahun"] else None
+def rencana(override: dict | None, tahun: int, kunci: dict | None = None, dasar: dict | None = None) -> dict:
+    """Kunci target nasional bertingkat (services/kunci_nasional.py) dengan proyeksi teknikal terpilih; dasar menimpa
+    proyeksi indikator tertentu (misalnya model yang dipaksa atau lapisan makro di halaman breakdown)."""
+    proy = {k: technical.proyeksi(k).at(tahun) for k in config.NASIONAL}
+    proy.update(dasar or {})
+    return kunci_nasional.selesaikan(kunci_nasional.dari_override(kunci, override), tahun, proy)
 
 
-def gap(key: str, override: dict | None = None, tahun: int | None = None, model: str | None = None) -> dict:
+def target(key: str, override: dict | None = None, tahun: int | None = None, kunci: dict | None = None,
+           dasar: dict | None = None) -> float | None:
+    """Target nasional hasil kunci: ICK di tahun ICK, isian atau kunci pengguna; None bila tidak ada yang dikunci."""
+    p = rencana(override, tahun_sah(tahun), kunci, dasar)["program"][key]
+    return p["target"] if p["ada_kunci"] else None
+
+
+def gap(key: str, override: dict | None = None, tahun: int | None = None, model: str | None = None,
+        kunci: dict | None = None) -> dict:
     tahun = tahun_sah(tahun)
-    t = target(key, override, tahun)
     base = skenario.proyeksi(key, model)[0].at(tahun)
+    t = target(key, override, tahun, kunci, {key: base})
     mk = macro.jalankan()
     mp = (mk.get("hasil", {}).get(key, {}) or {}).get("proyeksi")
     makro_v = mp["nilai"][mp["tahun"].index(tahun)] if mp and tahun in mp["tahun"] else None
@@ -54,21 +62,25 @@ def ick_seri(key: str, ick: dict) -> dict:
     return _seri(t)
 
 
-def total(override: dict | None = None, tahun: int | None = None) -> dict:
-    """TK aktif total (dasar target KPJ ICK) = TK JKK non-Jakon + Jakon."""
-    a, b = gap("tk_jkk", override, tahun), gap("jakon", override, tahun)
+def total(override: dict | None = None, tahun: int | None = None, kunci: dict | None = None) -> dict:
+    """TK aktif total (dasar target KPJ ICK) = TK JKK non-Jakon + Jakon, dari kunci target nasional."""
+    a, b = gap("tk_jkk", override, tahun, None, kunci), gap("jakon", override, tahun, None, kunci)
     ick = seed_repo.ick()
-    t = ick["target_total"]["tk_aktif"]
-    if a["target"] is not None and b["target"] is not None and (override or tahun_sah(tahun) != ick["tahun"]):
-        nilai, dasar = a["target"] + b["target"], "jumlah target TK JKK non-Jakon dan Jakon"
+    tk = rencana(override, tahun_sah(tahun), kunci)["tk_total"]
+    if tk["kunci"]:
+        nilai, dasar = tk["target"], "TK total dikunci; komposisi program dan segmen menyesuaikan"
+    elif a["target"] is not None and b["target"] is not None:
+        sama = tahun_sah(tahun) == ick["tahun"] and abs(a["target"] + b["target"] - ick["target_total"]["tk_aktif"]["nilai"]) < 1
+        nilai = a["target"] + b["target"]
+        dasar = ick["target_total"]["tk_aktif"]["dasar"] if sama else "jumlah target TK JKK non-Jakon dan Jakon"
     else:
-        nilai, dasar = (t["nilai"], t["dasar"]) if tahun_sah(tahun) == ick["tahun"] else (None, "belum ada target")
+        nilai, dasar = None, "belum ada target"
     tek = a["teknikal"] + b["teknikal"]
     return {"nama": "TK aktif total (KPJ)", "target": nilai, "dasar": dasar, "teknikal": tek,
             "gap_teknikal": None if nilai is None else nilai - tek}
 
 
-def payload(override: dict | None = None, tahun: int | None = None) -> dict:
+def payload(override: dict | None = None, tahun: int | None = None, kunci: dict | None = None) -> dict:
     cfg = config.load()
     tahun = tahun_sah(tahun)
     tek = technical.jalankan()
@@ -88,20 +100,23 @@ def payload(override: dict | None = None, tahun: int | None = None) -> dict:
             "ick": ick["target"][key],
             "target_seri": target_seri(key),
             "ick_seri": ick_seri(key, ick),
-            "gap": gap(key, override, tahun),
+            "gap": gap(key, override, tahun, None, kunci),
             "kecocokan_kantor": observasi.kecocokan(key),
             "uji_kantor": kantor_technical.ringkasan(key, tahun) if key in config.INDIKATOR and cfg.kantor_xlsx.exists() else None,
         })
+    tot = total(override, tahun, kunci)
+    rc = rencana(override, tahun, kunci)
     return {
         "tahun_target": tahun,
+        "kunci": {**rc, "isian": kunci or {}},
         "tahun_ick": ick["tahun"],
         "tahun_pilihan": [cfg.tahun_target, cfg.tahun_maks],
         "aturan_uji": cfg.uji.__dict__,
         "indikator": indikator,
-        "total": total(override, tahun),
+        "total": tot,
         "rekonsiliasi": tek["rekonsiliasi"],
         "paket": technical.komposisi_paket(tahun),
-        "peringatan": _peringatan(indikator, total(override, tahun), tahun),
+        "peringatan": _peringatan(indikator, tot, tahun),
         "makro": _makro_sampai(tahun),
         "catatan": seed_repo.catatan_nasional(),
         "sumber_ick": ick["sumber"],

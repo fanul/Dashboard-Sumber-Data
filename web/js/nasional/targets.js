@@ -1,6 +1,5 @@
 // Titik target per tahun untuk grafik timeline. Seri utama: target ICK (penetapan DJSN, 2027 basis KPJ) dan isian
 // pengguna per tahun. Seri acuan tambahan: target RKAT dari LPP.
-import { overrides } from "../core/api.js";
 import { tiny, rp, nf, esc } from "../core/fmt.js";
 import { PASTEL } from "../ui/icons.js";
 
@@ -33,10 +32,8 @@ const peta = (s) => new Map(s.tahun.map((yr, k) => [yr, { t: s.nilai[k], src: s.
 /** Dua seri titik target yang sudah dipasangkan dengan realisasi atau proyeksi: { ick, rkat }. */
 export function targetTitik(i, pr, mk) {
   const real = pembanding(i, pr, mk), ick = peta(i.ick_seri);
-  for (const yr of pr.tahun) {
-    const o = overrides(yr)[i.key];
-    if (o != null) ick.set(yr, { t: o, src: `Isian pengguna untuk ${yr}` });
-  }
+  const t = i.gap.target, th = pr.tahun.at(-1);
+  if (t != null && (!ick.has(th) || Math.abs(ick.get(th).t - t) > 0.5)) ick.set(th, { t, src: `Kunci target nasional ${th}` });
   return { ick: pasang(ick, real, "Target ICK"), rkat: pasang(peta(i.target_seri), real, "Target RKAT") };
 }
 

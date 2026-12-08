@@ -19,7 +19,7 @@ def test_target_rkat_tetap_dari_lpp():
 
 def test_ick_seri_penetapan_djsn_dan_kpj():
     s = national.ick_seri("tk_jkk", seed_repo.ick())
-    assert s["tahun"] == [2023, 2024, 2025, 2027]
+    assert s["tahun"] == [2023, 2024, 2025, 2026, 2027]
     assert s["nilai"][1] == (angka target) + (angka target)  # ICK 2024 PPU + PBPU
     assert "KPJ" in s["sumber"][-1]
     jakon = national.ick_seri("jakon", seed_repo.ick())
@@ -31,3 +31,11 @@ def test_target_iuran_tanpa_ick_2027():
     assert s["tahun"] == [2018, 2019]
     r = national.target_seri("iuran")
     assert r["nilai"][r["tahun"].index(2024)] == (angka target)e6
+
+
+def test_ick_2026_usulan_bpjs():
+    s = national.ick_seri("tk_jkk", seed_repo.ick())
+    k = s["tahun"].index(2026)
+    assert s["nilai"][k] == (angka target) + (angka target) and "usulan" in s["sumber"][k]
+    jakon = national.ick_seri("jakon", seed_repo.ick())
+    assert jakon["nilai"][jakon["tahun"].index(2026)] == (angka target)

@@ -81,7 +81,7 @@ SUMBER_KOLAM = 'Sheet "potensi" di spreadsheet Pak Pram Cascading 2025 (data int
 
 
 def kolam() -> pd.DataFrame:
-    """Kolam potensi pekerja per kantor (pu, bpu, jakon, total). Kabupaten yang dilayani beberapa kantor dibagi rata
+    """Potensi pekerja per kantor (pu, bpu, jakon, total). Kabupaten yang dilayani beberapa kantor dibagi rata
     sesuai kolom "Banyak Tershare Kabupaten". Kode kantor angka (Maluku, Papua) ditulis tiga digit."""
     if not POTENSI_KAB.exists():
         return pd.DataFrame(columns=["pu", "bpu", "jakon", "total"])

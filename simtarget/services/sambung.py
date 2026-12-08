@@ -1,7 +1,7 @@
 """Sambungan jangka panjang: proyeksi terpilih greedy dipakai sampai tahun `mulai`, lalu berpindah bertahap ke kurva S.
 
-Izza 8 Des 2026: tren TK JKK yang diteruskan sampai 2050 meledak (549 juta, di atas kolam potensi 82,6 juta), jadi
-untuk tahun simulasi jauh kurva S dengan plafon kolam potensi menjadi bawaan. Kurva yang dipakai adalah Gompertz atau
+Izza 8 Des 2026: tren TK JKK yang diteruskan sampai 2050 meledak (549 juta, di atas potensi 82,6 juta), jadi
+untuk tahun simulasi jauh kurva S dengan plafon potensi menjadi bawaan. Kurva yang dipakai adalah Gompertz atau
 logistik dengan MAPE uji mundur lebih kecil. Kurva ditambatkan ke proyeksi terpilih di tahun `mulai` dalam bentuk
 sisa ruang ke plafon K: tambat_t = K - (K - terpilih_mulai) x (K - kurva_t) / (K - kurva_mulai), jadi kurva memakai
 laju penutupan ruang kurva S tetapi berangkat dari level terpilih. Lalu laju tumbuh beralih linear selama `transisi`
@@ -10,7 +10,7 @@ tahun (mencampur nilai langsung bisa turun bila proyeksi terpilih sudah menembus
 sehingga tidak ada lompatan, tidak ada penurunan, dan tidak melewati plafon. Rentang 80% mengikuti lebar relatif proyeksi terpilih di tahun itu, tanpa dipotong plafon, karena plafon
 sendiri belum pasti (potensi dianggap posisi terkini 2026 dan dipakai tetap sampai 2050, padahal angkatan kerja
 terus bertambah) dan Monte Carlo membaca simpangan dari rentang ini.
-Hanya untuk indikator yang punya kolam potensi; iuran dan indikator yang kurvanya gagal dicocokkan tidak disambung.
+Hanya untuk indikator yang punya potensi; iuran dan indikator yang kurvanya gagal dicocokkan tidak disambung.
 """
 import numpy as np
 
@@ -64,12 +64,12 @@ def sambung(s: Series, proy: Proyeksi, cfg: AppConfig) -> dict | None:
     mulai, transisi = cfg.kurva_s_mulai, cfg.kurva_s_transisi
     rd = redam(s, proy, k)
     if rd:
-        proy.catatan.append(f"Laju tumbuh diperlambat sebanding sisa ruang kolam potensi {k:,.0f} (kini terisi {rd['terisi']:.0%}).")
+        proy.catatan.append(f"Laju tumbuh diperlambat sebanding sisa ruang potensi {k:,.0f} (kini terisi {rd['terisi']:.0%}).")
     if k is None or not mulai or proy.tahun[-1] <= mulai:
         return None
     terbaik = _kurva_terbaik(s, cfg)
     if terbaik is None:
-        proy.catatan.append(f"Kurva S tidak bisa dicocokkan (realisasi melewati kolam potensi), jadi setelah {mulai} tetap memakai {proy.model}.")
+        proy.catatan.append(f"Kurva S tidak bisa dicocokkan (realisasi melewati potensi), jadi setelah {mulai} tetap memakai {proy.model}.")
         return None
     mape, kode, fit = terbaik
     f = fit.forecast(proy.tahun[-1] - s.tahun[-1])
@@ -91,5 +91,5 @@ def sambung(s: Series, proy: Proyeksi, cfg: AppConfig) -> dict | None:
             proy.bawah[i], proy.atas[i] = v * proy.bawah[i] / v0, v * proy.atas[i] / v0
         proy.nilai[i] = v
     akhir = mulai + transisi
-    proy.catatan.append(f"Setelah {mulai} proyeksi beralih bertahap ke kurva {kode} (plafon kolam potensi {k:,.0f}), penuh mulai {akhir}.")
+    proy.catatan.append(f"Setelah {mulai} proyeksi beralih bertahap ke kurva {kode} (plafon potensi {k:,.0f}), penuh mulai {akhir}.")
     return {"model": kode, "mape": mape, "mulai": mulai, "penuh": akhir, "plafon": k, "redam": bool(rd)}

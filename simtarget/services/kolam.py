@@ -1,12 +1,12 @@
-"""Bobot gap dari kolam potensi pekerja per kabupaten/kota (sheet potensi, Pak Pram Cascading 2025).
+"""Bobot gap dari potensi pekerja per kabupaten/kota (sheet potensi, Pak Pram Cascading 2025).
 
 Kolam kantor = jumlah potensi kabupaten/kota yang dilayaninya (dibagi rata bila satu kabupaten dilayani beberapa
-kantor). Sisa kolam = kolam - realisasi, tidak boleh negatif. Empat calon bobot yang diuji di lokal.uji:
-- kolam: gap dibagi menurut sisa kolam kantor.
-- kolam_kanwil: gap dibagi dulu ke kanwil menurut sisa kolam kanwil, lalu di dalam kanwil menurut porsi realisasi.
+kantor). Sisa potensi = kolam - realisasi, tidak boleh negatif. Empat calon bobot yang diuji di lokal.uji:
+- kolam: gap dibagi menurut sisa potensi kantor.
+- kolam_kanwil: gap dibagi dulu ke kanwil menurut sisa potensi kanwil, lalu di dalam kanwil menurut porsi realisasi.
 - kolam_campuran: rata-rata porsi realisasi dan bobot kolam.
 - kolam_jabo: seperti kolam_campuran, tetapi kantor Jabodetabek berbagi satu kolam (peserta DKI tercatat di alamat
-  pemberi kerja, pekerjanya tinggal di Bodetabek). Sisa kolam bersama dibagi ke kantor di dalamnya menurut porsi.
+  pemberi kerja, pekerjanya tinggal di Bodetabek). Sisa potensi bersama dibagi ke kantor di dalamnya menurut porsi.
 Kolam TK JKK dan JHT = potensi PU + BPU; JP = potensi PU (JP hanya untuk penerima upah). Iuran tidak punya kolam.
 """
 import numpy as np
@@ -17,18 +17,18 @@ from simtarget.services import allocation
 
 KOLOM = {"tk_jkk": ["pu", "bpu"], "tk_jht": ["pu", "bpu"], "tk_jp": ["pu"]}
 LABEL = {
-    "kolam": "Sisa kolam potensi per kantor (kabupaten/kota)",
-    "kolam_kanwil": "Sisa kolam per kanwil, lalu porsi realisasi di dalam kanwil",
-    "kolam_campuran": "Rata-rata porsi dan sisa kolam",
-    "kolam_jabo": "Rata-rata porsi dan sisa kolam, Jabodetabek satu kolam bersama",
+    "kolam": "Sisa potensi per kantor (kabupaten/kota)",
+    "kolam_kanwil": "Sisa potensi per kanwil, lalu porsi realisasi di dalam kanwil",
+    "kolam_campuran": "Rata-rata porsi dan sisa potensi",
+    "kolam_jabo": "Rata-rata porsi dan sisa potensi, Jabodetabek satu potensi bersama",
 }
 
 
 def ukuran(key: str, kode: pd.Index) -> pd.Series:
-    """Kolam potensi per kantor untuk indikator ini; ValueError bila indikator tidak punya kolam."""
+    """Potensi per kantor untuk indikator ini; ValueError bila indikator tidak punya kolam."""
     k = external_repo.kolam()
     if key not in KOLOM or k.empty:
-        raise ValueError(f"kolam potensi tidak ada untuk {key}")
+        raise ValueError(f"potensi tidak ada untuk {key}")
     return k[KOLOM[key]].sum(axis=1).reindex(kode).fillna(0.0)
 
 
@@ -36,7 +36,7 @@ NASIONAL = {**KOLOM, "jakon": ["jakon"]}
 
 
 def nasional(key: str) -> float | None:
-    """Kolam potensi nasional untuk plafon kurva S: jumlah kolom potensi indikator itu; None bila tidak ada."""
+    """Potensi nasional untuk plafon kurva S: jumlah kolom potensi indikator itu; None bila tidak ada."""
     k = external_repo.kolam()
     if key not in NASIONAL or k.empty:
         return None

@@ -1,4 +1,4 @@
-// Panel uji ekonometrika lokal (bobot gap dari data provinsi BPS dan kolam) dan panel uji dasar baseline kantor
+// Panel uji ekonometrika lokal (bobot gap dari data provinsi BPS dan potensi kabupaten/kota) dan panel uji dasar baseline kantor
 // (porsi, tren, MinT), keduanya dari backtest.
 import { state } from "../core/state.js";
 import { pct, esc } from "../core/fmt.js";

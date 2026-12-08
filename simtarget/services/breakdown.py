@@ -19,7 +19,7 @@ METODE = {
     "ruang": "Gap dibagi sesuai ruang naik program: JHT menurut TK JKK yang belum ikut JHT, "
              "JP menurut TK PU ber-JHT yang belum ikut JP. TK JKK dan iuran memakai porsi realisasi.",
     "campuran": "Rata-rata bobot proporsional dan bobot ruang (50:50).",
-    "potensi_lokal": "Gap dibagi dengan bobot terbaik hasil backtest: sisa kolam potensi kabupaten/kota (per kantor atau "
+    "potensi_lokal": "Gap dibagi dengan bobot terbaik hasil backtest: sisa potensi kabupaten/kota (per kantor atau "
                      "per kanwil), potensi pekerja belum terlindungi provinsi (BPS), porsi x laju PDRB provinsi, campurannya, "
                      "atau tetap porsi bila tidak ada yang lebih tepat.",
 }

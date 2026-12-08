@@ -17,4 +17,4 @@ fi
 URL="http://localhost:${PORT}/"
 echo "Aplikasi berjalan di ${URL} (tekan Ctrl+C untuk berhenti)"
 ( sleep 2; command -v open >/dev/null && open "$URL" || command -v xdg-open >/dev/null && xdg-open "$URL" ) >/dev/null 2>&1 &
-exec .venv/bin/python -m uvicorn simtarget.api.app:app --host 127.0.0.1 --port "$PORT"
+exec .venv/bin/python -m uvicorn simtarget.api.app:app --host 127.0.0.1 --port "$PORT" --reload --reload-dir simtarget --reload-dir config

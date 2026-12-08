@@ -8,7 +8,7 @@ per satu (greedy) dan hanya dipakai bila deviasi-error backtest turun, sama sepe
   kantor di provinsi itu sesuai porsi realisasinya.
 - pdrb: porsi realisasi x laju PDRB riil provinsi (nilai negatif dianggap nol).
 - campuran: rata-rata bobot proporsional dan bobot potensi.
-- kolam, kolam_kanwil, kolam_campuran: sisa kolam potensi kabupaten/kota (lihat services/kolam.py).
+- kolam, kolam_kanwil, kolam_campuran: sisa potensi kabupaten/kota (lihat services/kolam.py).
 Deviasi-error: WAPE kenaikan = jumlah |kenaikan dugaan - kenaikan aktual| / jumlah |kenaikan aktual|.
 """
 from functools import lru_cache
@@ -47,7 +47,7 @@ def bobot(key: str, tahun: int, metode: str, kode: pd.Index) -> tuple[np.ndarray
     if metode == "proporsional":
         return porsi, {}
     if metode in kolam.LABEL:
-        return kolam.bobot(key, tahun, metode, kode), {"kolam": "potensi kabupaten/kota"}
+        return kolam.bobot(key, tahun, metode, kode), {"potensi": "kabupaten/kota (sheet potensi)"}
     prov = external_repo.kantor_provinsi().reindex(kode)
     if metode == "pdrb":
         g, th = _nilai("pdrb_growth_pct", tahun)

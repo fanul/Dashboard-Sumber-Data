@@ -21,6 +21,9 @@ const CARA = {
   pool_nasional: "laju kantor dirata-rata dengan laju semua kantor",
 };
 
+const NAMA = { pool_kanwil: "pinjam laju kanwil", pool_nasional: "pinjam laju nasional" };
+const nm = (m) => NAMA[m] || m;
+
 export function adeganKantor(l, r, d, s, u, mc) {
   const ket = kepala(l, `Bagaimana target ${r.nama} dihitung`, `${r.kode} · Kanwil ${r.kanwil} · target ${d.tahun} · ${d.dasar_label}`);
   const c = { r, d, s, u, mc, ket, wadah: l.el("g") };
@@ -73,9 +76,9 @@ function babRumus(l, c) {
     const pair = WARNA[k.model] || "biru", pelan = i === 0, kali = pelan ? 1 : 0.7, cy = 150 + i * step;
     const chip = l.el("g");
     l.el("rect", { x: PANEL, y: cy, width: 290, height: tinggi, rx: 12, fill: T[pair], stroke: A[pair], "stroke-width": 1.5 }, "", chip);
-    l.teks(PANEL + 12, cy + (ringkas ? 17 : 22), `${i + 1}. ${k.model}`, { uk: 13, tebal: true }, chip);
+    l.teks(PANEL + 12, cy + (ringkas ? 17 : 22), `${i + 1}. ${nm(k.model)}`, { uk: 13, tebal: true }, chip);
     if (!ringkas) pas(l.teks(PANEL + 12, cy + 41, CARA[k.model] || k.deskripsi, { uk: 10, kelas: "mut" }, chip), 266);
-    ket(`Rumus ${i + 1}: ${k.model}, ${CARA[k.model] || k.deskripsi}. Diuji mundur satu tahun ke depan.`);
+    ket(`Rumus ${i + 1}: ${nm(k.model)}, ${CARA[k.model] || k.deskripsi}. Diuji mundur satu tahun ke depan.`);
     l.bunyi("tik").muncul(chip, 450, 6).tunggu(pelan ? 1500 : 600);
     k.bt.forEach((b, j) => {
       const ia = th.indexOf(b.asal), xl = px(b.asal + 0.5), ys = [py(y[ia]), py(b.prediksi), py(b.aktual)];
@@ -93,8 +96,8 @@ function babRumus(l, c) {
       : `MAPE ${pct(k.mape, 1)} · rasio naive ${k.relatif_naive == null ? "-" : nf(k.relatif_naive, 2)} · ${k.lolos ? "lulus" : "tidak lulus"}`;
     const st = pas(l.teks(PANEL + 12, cy + tinggi - 9, status, { uk: 10, tebal: true, warna: k.lolos ? A.hijau : k.model === "naive" ? A.oranye : A.pink }, chip), 266);
     ket(k.model === "naive" ? "Naive hanya patokan: rumus berikutnya harus lebih jitu dari ini."
-      : k.lolos ? `${k.model} lulus: meleset ${pct(k.mape, 1)} dan lebih jitu dari naive. Pencarian berhenti di sini.`
-        : `${k.model} tidak lulus (${k.mape > u.mape_maks ? `meleset ${pct(k.mape, 1)}, di atas ${pct(u.mape_maks, 0)}`
+      : k.lolos ? `${nm(k.model)} lulus: meleset ${pct(k.mape, 1)} dan lebih jitu dari naive. Pencarian berhenti di sini.`
+        : `${nm(k.model)} tidak lulus (${k.mape > u.mape_maks ? `meleset ${pct(k.mape, 1)}, di atas ${pct(u.mape_maks, 0)}`
           : (k.relatif_naive ?? 9) >= 1 ? "tidak lebih jitu dari naive" : `gagal uji gabungan semua kantor: ${(k.gabungan || []).join("; ")}`}). Lanjut ke rumus berikutnya.`,
     k.lolos ? A.hijau : null);
     const ram = [[px(th.at(-1)), py(y.at(-1))], ...k.ramalan.map((v, j) => [px(th.at(-1) + j + 1), py(v)])];
@@ -110,8 +113,8 @@ function babRumus(l, c) {
     const akhir = l.el("g", {}, "", wadah), ax = px(u.tahun_target), ay = py(pakai.ramalan.at(-1));
     titik(l, ax, ay, WARNA[pakai.model] || "biru", 7, akhir);
     l.teks(ax - 10, ay - 12, tiny(r.proyeksi_kantor), { uk: 12, tebal: true, anchor: "end" }, akhir);
-    ket(pakai.lolos ? `Dipakai ${pakai.model}. Ramalan kantor ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`
-      : `Tidak ada yang lulus, jadi dipakai ${pakai.model} (meleset paling kecil). Ramalan ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`, A.violet);
+    ket(pakai.lolos ? `Dipakai ${nm(pakai.model)}. Ramalan kantor ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`
+      : `Tidak ada yang lulus, jadi dipakai ${nm(pakai.model)} (meleset paling kecil). Ramalan ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`, A.violet);
     l.bunyi("hasil").bersama((x) => x.muncul(cincin, 500), (x) => x.muncul(akhir, 500),
       ...Object.entries(garisRamal).filter(([m]) => m !== pakai.model).map(([, g]) => (x) => x.hilang(g, 500)));
     l.tunggu(4500).hilang(cincin, 300);

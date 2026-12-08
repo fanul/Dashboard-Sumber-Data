@@ -53,7 +53,7 @@ function renderTable(rows, s) {
     `<td>${val(r.alokasi_gap, s)}</td><td title="${esc(full(r.target, s))}"><b>${val(r.target, s)}</b></td>${jkTd(r)}` +
     `<td>${r.baseline ? pct(r.target / r.baseline - 1) : "-"}</td></tr>`;
   $("tb-kw").innerHTML = `<thead><tr><th class="l">Kanwil</th><th>Realisasi ${state.data.tahun_realisasi}</th>` +
-    (ada ? `<th title="Potensi PU + BPU kabupaten/kota yang dilayani">Kolam potensi</th><th>Cakupan</th>` : "") + `<th>Porsi</th><th>Baseline</th>` +
+    (ada ? `<th title="Potensi PU + BPU kabupaten/kota yang dilayani">Potensi</th><th>Cakupan</th>` : "") + `<th>Porsi</th><th>Baseline</th>` +
     `<th>Alokasi gap</th><th>${jk ? "Target non-Jakon" : "Target"}</th>${jk ? "<th>Target Jakon</th><th>Target total</th>" : ""}<th>Kenaikan atas baseline</th></tr></thead>` +
     `<tbody>${rows.map((r) => tr(r, state.kw === r.kanwil ? "on" : "")).join("")}</tbody><tfoot>${tr(tot).replace("<tr", "<tr")}</tfoot>`;
 }

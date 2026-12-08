@@ -86,7 +86,7 @@ export function hasilBreakdown(_kode, el) {
   const r = state.data.kantor.find((x) => x.kode === kc) || tableRows()[0];
   if (!r) return state.data.uji_kantor ? sebaran() : "";
   const pilih = kc ? "" : `<p class="sm">Contoh memakai kantor teratas di tabel saat ini. Klik nama rumus di baris kantor lain untuk melihat hitungan kantor itu.</p>`;
-  const anim = blokAnimasi("kantor", { kode: r.kode }, `Animasi per bab: rumus kantor diuji pada ${r.nama}, rekonsiliasi ke proyeksi nasional, uji bobot gap dan kolam potensi, bagian gap, pembulatan, target, sampai peluang tercapainya dari Monte Carlo.`);
+  const anim = blokAnimasi("kantor", { kode: r.kode }, `Animasi per bab: rumus kantor diuji pada ${r.nama}, rekonsiliasi ke proyeksi nasional, uji bobot gap dan potensi, bagian gap, pembulatan, target, sampai peluang tercapainya dari Monte Carlo.`);
   return pilih + anim + simKantor(r) + (state.data.uji_kantor ? sebaran() : "");
 }
 

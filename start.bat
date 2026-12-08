@@ -19,5 +19,5 @@ if not exist "sumber_data.xlsx" echo Peringatan: sumber_data.xlsx tidak ditemuka
 
 echo Aplikasi berjalan di http://localhost:%PORT%/ (tutup jendela ini untuk berhenti)
 start "" "http://localhost:%PORT%/"
-".venv\Scripts\python.exe" -m uvicorn simtarget.api.app:app --host 127.0.0.1 --port %PORT%
+".venv\Scripts\python.exe" -m uvicorn simtarget.api.app:app --host 127.0.0.1 --port %PORT% --reload --reload-dir simtarget --reload-dir config
 endlocal

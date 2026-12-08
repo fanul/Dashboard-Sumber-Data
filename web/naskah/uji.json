@@ -907,14 +907,14 @@
   "gompertz": {
    "judul": "Kurva Gompertz dengan plafon",
    "jenis": "Kurva S (jenuh)",
-   "ringkas": "Pertumbuhan yang makin lambat saat kepesertaan mendekati batas kolam pekerja yang bisa dijangkau.",
+   "ringkas": "Pertumbuhan yang makin lambat saat kepesertaan mendekati batas potensi pekerja yang bisa dijangkau.",
    "awam": [
     {
      "h": "Intinya",
      "html": "<p>Kepesertaan tidak bisa tumbuh selamanya: jumlah pekerja di Indonesia terbatas. Rumus garis lurus atau persen tetap mengabaikan batas itu, sehingga ramalan sampai 2050 bisa melampaui jumlah pekerja. Kurva Gompertz berbentuk huruf S: naik, lalu makin landai mendekati plafon.</p><p>Bedanya dengan kurva logistik, Gompertz melambat lebih awal. Titik pertumbuhan tercepatnya di sekitar 37% plafon, bukan di separuhnya.</p>"
     }
    ],
-   "catatan": "<p>Plafon diambil dari kolam potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya kolam; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>",
+   "catatan": "<p>Plafon diambil dari potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya angka potensi; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>",
    "teknis": [
     {
      "h": "Spesifikasi",
@@ -922,7 +922,7 @@
     },
     {
      "h": "Plafon",
-     "html": "<p>Plafon diambil dari kolam potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya kolam; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>"
+     "html": "<p>Plafon diambil dari potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya angka potensi; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>"
     }
    ],
    "rujukan": [
@@ -934,14 +934,14 @@
   "logistik": {
    "judul": "Kurva logistik dengan plafon",
    "jenis": "Kurva S (jenuh)",
-   "ringkas": "Kurva S simetris: pertumbuhan tercepat di separuh plafon, lalu melandai menuju batas kolam potensi.",
+   "ringkas": "Kurva S simetris: pertumbuhan tercepat di separuh plafon, lalu melandai menuju batas potensi.",
    "awam": [
     {
      "h": "Intinya",
      "html": "<p>Sama seperti Gompertz, kurva ini mengakui bahwa kepesertaan punya batas. Bentuknya simetris: kenaikan paling cepat terjadi ketika kepesertaan mencapai separuh plafon, lalu melambat dengan pola cermin dari awalnya.</p><p>Kurva ini dipakai untuk penyebaran produk baru, kepemilikan telepon, dan cakupan program. Bila kepesertaan masih jauh di bawah separuh plafon, hasilnya hampir sama dengan pertumbuhan persen tetap.</p>"
     }
    ],
-   "catatan": "<p>Plafon diambil dari kolam potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya kolam; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>",
+   "catatan": "<p>Plafon diambil dari potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya angka potensi; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>",
    "teknis": [
     {
      "h": "Spesifikasi",
@@ -949,7 +949,7 @@
     },
     {
      "h": "Plafon",
-     "html": "<p>Plafon diambil dari kolam potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya kolam; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>"
+     "html": "<p>Plafon diambil dari potensi nasional di sheet potensi: PU + BPU untuk TK JKK dan JHT, PU untuk JP, potensi Jakon untuk Jakon. Tahun data potensi belum dipastikan, jadi plafon ini dianggap tetap. Iuran tidak punya angka potensi; plafonnya ditaksir dari data dengan mencoba 40 kemungkinan antara 1,05 dan 5 kali nilai tertinggi. Bila realisasi sudah mencapai 98% plafon atau lebih, kurva tidak dicocokkan dan model dinyatakan gagal. Ini terjadi pada Jakon, yang realisasinya pernah melewati potensi Jakon di sheet.</p>"
     }
    ],
    "rujukan": [

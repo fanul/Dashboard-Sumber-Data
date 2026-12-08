@@ -24,7 +24,7 @@ export function renderNotes() {
       `model terpilih ${Object.entries(d.uji_kantor.model).map(([k, v]) => `${k} ${v}`).join(", ")}.`,
     "Kantor yang belum ada di daftar kantor 2026 ditandai kanwil \"Belum dipetakan\".",
     d.uji_lokal ? "Ekonometrika lokal memakai data provinsi BPS (penduduk bekerja Sakernas, laju PDRB); hasil ujinya ada di panel Uji ekonometrika lokal. " +
-      "Kolam potensi per kabupaten/kota (PU + BPU, sheet potensi Pak Pram Cascading 2025) ikut diuji sebagai bobot gap dan ditampilkan sebagai cakupan per kanwil. UMK belum dipakai." : "Lapisan lokal sedang dimatikan (lapisan_lokal di config/app.json); data dan ujinya tetap tersimpan.",
+      "Potensi per kabupaten/kota (PU + BPU, sheet potensi Pak Pram Cascading 2025) ikut diuji sebagai bobot gap dan ditampilkan sebagai cakupan per kanwil. UMK belum dipakai." : "Lapisan lokal sedang dimatikan (lapisan_lokal di config/app.json); data dan ujinya tetap tersimpan.",
   ];
   $("catatan").innerHTML = notes.map((x) => `<li>${esc(x)}</li>`).join("") +
     `<li>Naskah akademik: ${nk("greedy_kantor", "uji greedy per kantor")}, ${Object.keys(d.uji_kantor.model).map((k) => nk(k, `model ${k}`)).join(", ")}, ` +

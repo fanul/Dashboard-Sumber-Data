@@ -25,8 +25,8 @@ const CARA = {
   theta: "Posisi terkini dihaluskan (tahun terbaru diberi bobot lebih), lalu diteruskan dengan separuh kemiringan tren jangka panjang.",
   kombinasi: "Tiga model (Holt teredam, ARIMA(0,1,1), Theta) diramal terpisah, lalu hasilnya dirata-rata.",
   kombinasi_bobot: "Tiga model yang sama diramal terpisah, lalu dirata-rata dengan bobot: model yang paling jitu di tiga tahun terakhir mendapat suara terbesar.",
-  gompertz: "Kurva S yang naik cepat lalu melandai mendekati plafon kolam potensi; titik beloknya lebih awal dari tengah.",
-  logistik: "Kurva S simetris: pertumbuhan paling cepat tepat di separuh plafon kolam potensi, lalu melandai.",
+  gompertz: "Kurva S yang naik cepat lalu melandai mendekati plafon potensi; titik beloknya lebih awal dari tengah.",
+  logistik: "Kurva S simetris: pertumbuhan paling cepat tepat di separuh plafon potensi, lalu melandai.",
 };
 
 export function adeganUji(l, d) {

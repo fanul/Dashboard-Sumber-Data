@@ -63,7 +63,7 @@ def _cocok_k(years, y, k: float, bentuk: str):
 
 
 def _kurva_s(years, y, bentuk: str):
-    """Kurva S dengan plafon K. K dari kolam potensi nasional bila ada (plafon.aktif); bila tidak, K dipilih dari kisi
+    """Kurva S dengan plafon K. K dari potensi nasional bila ada (plafon.aktif); bila tidak, K dipilih dari kisi
     1,05 sampai 5 kali nilai tertinggi yang meminimalkan deviasi-error persen kuadrat (profil likelihood sederhana)."""
     k = plafon.aktif()
     if k is not None:
@@ -80,8 +80,8 @@ def _kurva_s(years, y, bentuk: str):
 TAMBAHAN = [
     Kandidat("kombinasi_bobot", "Kombinasi", "Kombinasi Holt teredam, ARIMA(0,1,1), dan Theta dengan bobot 1/deviasi-error",
              _kombinasi_bobot, 8),
-    Kandidat("gompertz", "Kurva S (jenuh)", "Kurva Gompertz dengan plafon kolam potensi: tumbuh lalu melandai",
+    Kandidat("gompertz", "Kurva S (jenuh)", "Kurva Gompertz dengan plafon potensi: tumbuh lalu melandai",
              lambda yr, y: _kurva_s(yr, y, "gompertz"), 5),
-    Kandidat("logistik", "Kurva S (jenuh)", "Kurva logistik dengan plafon kolam potensi: simetris di titik belok",
+    Kandidat("logistik", "Kurva S (jenuh)", "Kurva logistik dengan plafon potensi: simetris di titik belok",
              lambda yr, y: _kurva_s(yr, y, "logistik"), 5),
 ]

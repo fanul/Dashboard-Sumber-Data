@@ -78,7 +78,7 @@ export function babGap(l, c) {
   const { r, d, s, ket } = c, n = d.nasional;
   l.bab("Bagian gap");
   const nt = d.jakon ? `Target non-Jakon ${d.tahun}` : `Target nasional ${d.tahun}`;
-  ket(`Bab 5 · Gap = ${d.jakon ? "target non-Jakon (jumlah segmen PPU, PBPU, PMI)" : "target nasional"} − proyeksi. Gap dibagi ke kantor dengan metode ${d.metode}.${d.jakon ? " Jakon menyusul di bab 8." : ""}`);
+  ket(`Bab 5 · Gap = ${d.jakon ? "target non-Jakon (jumlah segmen PPU, PBPU, PMI)" : "target nasional"} − proyeksi. Gap dibagi ke kantor dengan metode ${d.metode.replace("_", " ")}.${d.jakon ? " Jakon menyusul di bab 8." : ""}`);
   l.tunggu(1500);
   const els = batang(l, [[160, n.target, nt, "pink"], [215, n.baseline, "Proyeksi nasional", "biru"]], Math.max(n.target, n.baseline), s);
   tampil(l, els, 700);
@@ -92,9 +92,9 @@ export function babGap(l, c) {
   l.muncul(gap, 500, 6).tunggu(2500);
   const sumR = d.kantor.reduce((t, k) => t + (k.realisasi || 0), 0);
   const bl = d.uji_lokal?.label ? `bobot terpilih di bab 4 (${d.uji_lokal.label.toLowerCase()})` : d.metode_label;
-  const kol = r.kolam ? `; kolam potensi ${r.nama} ${lengkap(r.kolam, s)}, sisa ${lengkap(Math.max(r.kolam - r.realisasi, 0), s)}` : "";
+  const kol = r.kolam ? `; potensi ${r.nama} ${lengkap(r.kolam, s)}, sisa ${lengkap(Math.max(r.kolam - r.realisasi, 0), s)}` : "";
   const cara = d.metode === "proporsional" ? `bobot = realisasi kantor ÷ realisasi semua kantor = ${lengkap(r.realisasi, s)} ÷ ${lengkap(sumR, s)}` : bl + kol;
-  const w = paragraf(l, 182, 392, `Metode ${d.metode}: ${cara}.`, 600, 12, { kelas: "mut" });
+  const w = paragraf(l, 182, 392, `Metode ${d.metode.replace("_", " ")}: ${cara}.`, 600, 12, { kelas: "mut" });
   const b = label(l, 180, 392 + w.tinggi + 26, [`Bagian gap ${r.nama}`, `${val(n.gap, s)} × ${pct(r.bobot_gap, 3)} ≈ ${lengkap(r.alokasi_gap, s)}`], "pink", "start", 15);
   l.muncul(w.g, 500).tunggu(2500).bunyi("hasil").muncul(b, 500, 6).tunggu(3500);
   if (n.gap < 0) {

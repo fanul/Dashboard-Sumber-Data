@@ -109,6 +109,7 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
     pos = {k: i for i, k in enumerate(df["kode"])}
     kk = {pos[k]: float(v) - tj[pos[k]] for k, v in (kunci.get("kantor") or {}).items() if k in pos and v is not None}
     real = segmen.panel(key, kantor_repo.tahun_akhir(key)).reindex(df["kode"]).fillna(0.0).to_numpy(float)
+    real_lalu = segmen.panel(key, kantor_repo.tahun_akhir(key) - 1).reindex(df["kode"]).fillna(0.0).to_numpy(float)
     bs = bagi_segmen.bagi(real, base_n * dasar_porsi, w, np.array([b["baseline"] for b in sg["segmen"]]),
                           np.array([b["target"] for b in sg["segmen"]]), kk)
     base_k, target_k = bs["baseline"].sum(axis=1), bs["target"].sum(axis=1)
@@ -120,14 +121,19 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
                    riwayat=hist, model=kt["model"].fillna("nol").to_numpy(), mape=kt["mape"].to_numpy(),
                    lolos=kt["lolos"].fillna(False).to_numpy(),
                    proyeksi_kantor=kt["proyeksi"].to_numpy(), porsi_dasar=dasar_porsi, dikunci=bs["terkunci"],
-                   segmen=[dict(zip(kode_s, map(int, t))) for t in bs["target"]])
+                   segmen=[dict(zip(kode_s, map(int, t))) for t in bs["target"]],
+                   segmen_mentah=[dict(zip(kode_s, map(float, t))) for t in bs["mentah"]],
+                   segmen_baseline=[dict(zip(kode_s, map(int, t))) for t in bs["baseline"]],
+                   segmen_real=[dict(zip(kode_s, map(float, t))) for t in real],
+                   segmen_lalu=[dict(zip(kode_s, map(float, t))) for t in real_lalu])
     kl = kolam.ringkas(key, pd.Index(df["kode"]), df[key])
     df = df.assign(kolam=None if kl is None else kl["kolam"].round().to_numpy())
     df = df.assign(target_jakon=0 if jk is None else jk["target"], baseline_jakon=0 if jk is None else jk["baseline"])
     df = df.assign(target_total=df["target"] + df["target_jakon"])
     rows = df[["kode", "nama", "kanwil", "kelas", key, "porsi", "bobot_gap", "baseline", "alokasi_gap", "target",
                "riwayat", "model", "mape", "lolos", "proyeksi_kantor", "porsi_dasar", "kolam",
-               "target_jakon", "baseline_jakon", "target_total", "dikunci", "segmen"]]
+               "target_jakon", "baseline_jakon", "target_total", "dikunci", "segmen", "segmen_mentah", "segmen_baseline",
+               "segmen_real", "segmen_lalu"]]
     rows = rows.rename(columns={key: "realisasi"})
     kanwil = rows.groupby("kanwil")[["realisasi", "porsi", "baseline", "alokasi_gap", "target",
                                      "target_jakon", "baseline_jakon", "target_total", "dikunci"]].sum()

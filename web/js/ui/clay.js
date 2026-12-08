@@ -12,12 +12,14 @@ export function mix(a, b, t) {
 
 /**
  * Definisi SVG untuk semua pasangan aksen dengan awalan px:
- * url(#pxL-nama) garis mendatar, url(#pxV-nama) batang tegak, url(#pxR-nama) titik 3D, url(#pxsh) bayangan.
+ * url(#pxL-nama) garis mendatar, url(#pxV-nama) batang tegak, url(#pxR-nama) titik 3D, url(#pxK-nama) kartu clay,
+ * url(#pxsh) bayangan.
  */
 export function clayDefs(px) {
   const g = Object.entries(PASTEL).map(([n, { aksen, latar }]) =>
     `<linearGradient id="${px}L-${n}" x1="0" x2="1"><stop offset="0" stop-color="${mix(aksen, latar, 0.45)}"/><stop offset="1" stop-color="${aksen}"/></linearGradient>` +
     `<linearGradient id="${px}V-${n}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${mix(aksen, "#ffffff", 0.35)}"/><stop offset="1" stop-color="${aksen}"/></linearGradient>` +
+    `<linearGradient id="${px}K-${n}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${mix(latar, "#ffffff", 0.6)}"/><stop offset="1" stop-color="${mix(latar, aksen, 0.12)}"/></linearGradient>` +
     `<radialGradient id="${px}R-${n}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${mix(aksen, "#ffffff", 0.62)}"/>` +
     `<stop offset=".55" stop-color="${mix(aksen, "#ffffff", 0.12)}"/><stop offset="1" stop-color="${mix(aksen, "#000000", 0.08)}"/></radialGradient>`).join("");
   return `<defs>${g}<filter id="${px}sh" x="-30%" y="-60%" width="160%" height="240%">` +

@@ -10,6 +10,8 @@ const IKON = {
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.4"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4"/></svg>',
   suara: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   bisu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  layar: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
+  kecil: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>',
   ulang: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 1-7.1 5.1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3.2 4.2l1.9 5.9 5.7-2.2z"/></svg>',
 };
 const KEC = [1, 1.5, 2, 0.75];
@@ -18,7 +20,7 @@ const mmss = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) %
 export class Pemutar {
   constructor(host, judul, adegan) {
     host.innerHTML = `<div class="pm"><div class="pm-layar"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(judul)}"></svg>` +
-      `<button type="button" class="pm-ov" aria-label="Putar"></button></div>` +
+      `<button type="button" class="pm-ov" aria-label="Putar"></button><button type="button" class="pm-penuh" aria-label="Layar penuh">${IKON.layar}</button></div>` +
       `<div class="pm-ctl"><button type="button" class="pm-pp" aria-label="Jeda">${IKON.pause}</button>` +
       `<span class="pm-wkt">0:00</span><div class="pm-jalur"><input type="range" class="pm-geser" min="0" step="10" value="0" aria-label="Posisi animasi"><div class="pm-tanda"></div></div>` +
       `<button type="button" class="pm-suara"></button><button type="button" class="pm-kec" aria-label="Kecepatan">1×</button></div><div class="pm-bab"></div></div>`;
@@ -45,6 +47,16 @@ export class Pemutar {
     this.kec.addEventListener("click", () => this.setKec((this.k + 1) % KEC.length));
     this.suara.addEventListener("click", () => { setSuara(!suaraAktif()); this.ikonSuara(); });
     this.ikonSuara();
+    const penuh = q(".pm-penuh");
+    penuh.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (document.fullscreenElement) document.exitFullscreen(); else this.root.requestFullscreen?.();
+    });
+    document.addEventListener("fullscreenchange", () => {
+      const on = document.fullscreenElement === this.root;
+      penuh.innerHTML = on ? IKON.kecil : IKON.layar;
+      penuh.setAttribute("aria-label", on ? "Keluar layar penuh" : "Layar penuh");
+    });
     this.babEl.addEventListener("click", (e) => {
       const b = e.target.closest("[data-t]");
       if (b) { this.ke(Number(b.dataset.t)); this.main(); }

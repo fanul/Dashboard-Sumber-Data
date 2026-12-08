@@ -65,13 +65,21 @@ def bobot(key: str, tahun: int, metode: str, kode: pd.Index) -> tuple[np.ndarray
     return allocation.bobot_normal(porsi + pot), {"bekerja": th}
 
 
-def _wape(key: str, asal: int, metode: str) -> float | None:
+def calon(key: str, asal: int, metode: str) -> tuple[np.ndarray, np.ndarray] | None:
+    """Bobot calon dari data tahun asal dan kenaikan nyata tiap kantor ke tahun berikutnya (urut panel); None bila data kurang."""
     p = kantor_repo.panel(key)
-    naik = (p[asal + 1] - p[asal]).to_numpy()
     try:
         w, _ = bobot(key, asal, metode, p.index)
     except ValueError:
         return None
+    return w, (p[asal + 1] - p[asal]).to_numpy()
+
+
+def _wape(key: str, asal: int, metode: str) -> float | None:
+    c = calon(key, asal, metode)
+    if c is None:
+        return None
+    w, naik = c
     return float(np.abs(naik.sum() * w - naik).sum() / np.abs(naik).sum())
 
 

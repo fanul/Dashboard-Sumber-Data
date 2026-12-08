@@ -59,13 +59,24 @@ export const jalur = (pts) => pts.map(([x, y], k) => `${k ? "L" : "M"}${x.toFixe
 export const titik = (l, x, y, pair, r = 5.5, induk) =>
   l.el("circle", { cx: x, cy: y, r, fill: `url(#pgR-${pair})`, filter: "url(#pgsh)" }, "", induk);
 
-/** Kotak label dengan latar pasangan aksen; baris pertama tebal. */
+/** Kartu clay 3D: gradasi lembut pasangan aksen, bayangan, dan kilap putih di tepi atas. Atur x, y, width, height lewat ukur(). */
+export function kartu(l, pair, induk, rx = 12) {
+  const g = l.el("g", {}, "", induk);
+  const r = l.el("rect", { rx, fill: `url(#pgK-${pair})`, stroke: A[pair], "stroke-opacity": 0.55, "stroke-width": 1.5, filter: "url(#pgsh)" }, "", g);
+  const k = l.el("rect", { rx: rx - 2, fill: "none", stroke: "#ffffff", "stroke-opacity": 0.75, "stroke-width": 1.5 }, "", g);
+  const ukur = (x, y, w, h) => {
+    Object.entries({ x, y, width: w, height: h }).forEach(([a, v]) => r.setAttribute(a, v));
+    Object.entries({ x: x + 2, y: y + 2, width: Math.max(w - 4, 0), height: Math.max(h - 4, 0) }).forEach(([a, v]) => k.setAttribute(a, v));
+  };
+  return { g, ukur };
+}
+
+/** Kotak label kartu clay; baris pertama tebal. */
 export function label(l, x, y, baris, pair, anchor = "start", uk = 14) {
-  const g = l.el("g");
-  const r = l.el("rect", { rx: 10, fill: T[pair], stroke: A[pair], "stroke-width": 1.5 }, "", g);
+  const g = l.el("g"), kt = kartu(l, pair, g, 10);
   baris.forEach((s, k) => l.teks(x, y + k * uk * 1.45, s, { uk: k ? uk - 2 : uk, tebal: !k, anchor }, g));
   const b = g.getBBox();
-  Object.entries({ x: b.x - 10, y: b.y - 6, width: b.width + 20, height: b.height + 12 }).forEach(([k, v]) => r.setAttribute(k, v));
+  kt.ukur(b.x - 12, b.y - 8, b.width + 24, b.height + 16);
   return g;
 }
 
@@ -75,7 +86,7 @@ export function label(l, x, y, baris, pair, anchor = "start", uk = 14) {
  */
 export function kartuUji(l, x, y, w, judul, tanya, p, alpha) {
   const g = l.el("g"), lulus = p != null && p > alpha, pair = p == null ? "kuning" : lulus ? "hijau" : "pink";
-  l.el("rect", { x, y, width: w, height: 150, rx: 14, fill: T[pair], stroke: A[pair], "stroke-width": 1.5 }, "", g);
+  kartu(l, pair, g, 14).ukur(x, y, w, 150);
   l.teks(x + 14, y + 26, judul, { uk: 14, tebal: true }, g);
   pas(l.teks(x + 14, y + 48, tanya, { uk: 11, kelas: "mut" }, g), w - 28);
   const gx = x + 14, gw = w - 28, gy = y + 86, sx = (v) => gx + gw * Math.sqrt(Math.max(0, Math.min(1, v)));

@@ -1,6 +1,8 @@
-// Bab 3 dan 5 sampai 7 animasi kantor: ramalan statistik kantor disetarakan ke proyeksi nasional (baseline), bagian gap
-// nasional menurut metode yang dipilih, pembulatan sisa terbesar, lalu target dibanding realisasi dan ramalan kantor.
+// Bab 3, 5, dan 7 animasi kantor: ramalan statistik kantor disetarakan ke proyeksi nasional (baseline), bagian gap
+// nasional menurut metode yang dipilih, lalu target dibanding realisasi dan ramalan kantor. Bab 6 ada di anim-kantor-bulat.js.
 import { A, label, paragraf } from "../ui/adegan.js";
+import { pilihDasar } from "./anim-kantor-dasar.js";
+export { babPembulatan } from "./anim-kantor-bulat.js";
 import { nf, pct, val } from "../core/fmt.js";
 
 const lengkap = (v, s) => (s === "rupiah" ? `Rp${nf(v)}` : nf(v));
@@ -62,18 +64,6 @@ export function babBaseline(l, c) {
   }
 }
 
-/** Bila dasar dipilih uji mundur: tiga cara dan deviasi-error pembagiannya, yang terkecil dipakai. */
-function pilihDasar(l, c) {
-  const { d, ket } = c, u = d.uji_dasar;
-  if (d.dasar_pilihan !== "uji" || !u?.asal?.length) return;
-  ket(`Bab 3 · Tiga cara membagi baseline diuji mundur pada ${u.asal.join(" dan ")}; yang deviasi-error-nya terkecil dipakai.`);
-  const nama = { porsi: "Porsi realisasi", tren: "Porsi tren per kantor", mint: "Rekonsiliasi MinT" };
-  const els = Object.keys(nama).map((m, i) => label(l, 180, 180 + i * 70, [nama[m], `deviasi-error pembagian ${pct(u.wape[m], 1)}${m === u.terbaik ? " · dipakai" : ""}`],
-    m === u.terbaik ? "hijau" : "kuning", "start", 15));
-  els.forEach((e, i) => l.bunyi("pop", i).muncul(e, 400, 6).tunggu(900));
-  l.bunyi("lulus").tunggu(3000).bersama(...els.map((e) => (x) => x.hilang(e, 300)));
-}
-
 export function babGap(l, c) {
   const { r, d, s, ket } = c, n = d.nasional;
   l.bab("Bagian gap");
@@ -88,36 +78,25 @@ export function babGap(l, c) {
   l.el("path", { d: `M${xa} ${n.target > n.baseline ? 255 : 200}V262M${xb} ${n.target > n.baseline ? 200 : 255}V262`, stroke: A.oranye, "stroke-width": 1.5, "stroke-dasharray": "4 4" }, "", kurung);
   l.teks((xa + xb) / 2, 296, `gap ${val(n.gap, s)}`, { uk: 13, tebal: true, warna: A.oranye, anchor: "middle" }, kurung);
   l.bunyi("garis").gambar(kurung, 800).tunggu(1200);
-  const gap = label(l, 180, 330, ["Gap nasional", `${val(n.target, s)} − ${val(n.baseline, s)} = ${val(n.gap, s)}`], n.gap < 0 ? "kuning" : "pink", "start", 15);
+  const gap = label(l, 180, 322, ["Gap nasional", `${val(n.target, s)} − ${val(n.baseline, s)} = ${val(n.gap, s)}`], n.gap < 0 ? "kuning" : "pink", "start", 15);
   l.muncul(gap, 500, 6).tunggu(2500);
   const sumR = d.kantor.reduce((t, k) => t + (k.realisasi || 0), 0);
   const bl = d.uji_lokal?.label ? `bobot terpilih di bab 4 (${d.uji_lokal.label.toLowerCase()})` : d.metode_label;
   const kol = r.kolam ? `; potensi ${r.nama} ${lengkap(r.kolam, s)}, sisa ${lengkap(Math.max(r.kolam - r.realisasi, 0), s)}` : "";
   const cara = d.metode === "proporsional" ? `bobot = realisasi kantor ÷ realisasi semua kantor = ${lengkap(r.realisasi, s)} ÷ ${lengkap(sumR, s)}` : bl + kol;
-  const w = paragraf(l, 182, 392, `Metode ${d.metode.replace("_", " ")}: ${cara}.`, 600, 12, { kelas: "mut" });
-  const b = label(l, 180, 392 + w.tinggi + 26, [`Bagian gap ${r.nama}`, `${val(n.gap, s)} × ${pct(r.bobot_gap, 3)} ≈ ${lengkap(r.alokasi_gap, s)}`], "pink", "start", 15);
-  l.muncul(w.g, 500).tunggu(2500).bunyi("hasil").muncul(b, 500, 6).tunggu(3500);
+  const w = paragraf(l, 182, 378, `Metode ${d.metode.replace("_", " ")}: ${cara}.`, 720, 12, { kelas: "mut" });
+  const sg = d.segmen?.segmen?.length > 1, ef = n.gap ? r.alokasi_gap / n.gap : 0;
+  const w2 = sg ? paragraf(l, 182, 378 + w.tinggi + 4, `Bobot ${r.nama} ${pct(r.bobot_gap, 3)}. Gap dibagi terpisah per segmen (${d.segmen.segmen.map((x) => x.kode).join(", ")}): bobot ini dikali campuran segmen kantor, jadi bagian akhirnya ${pct(ef, 3)} dari gap.`, 720, 12, { kelas: "mut" }) : null;
+  const yb = 378 + w.tinggi + (w2 ? w2.tinggi + 4 : 0) + 22;
+  const b = label(l, 180, yb, [`Bagian gap ${r.nama}`, `${val(n.gap, s)} × ${pct(ef, 3)} ≈ ${lengkap(r.alokasi_gap, s)}`], "pink", "start", 15);
+  l.muncul(w.g, 500).tunggu(2500);
+  if (w2) l.muncul(w2.g, 500).tunggu(3500);
+  l.bunyi("hasil").muncul(b, 500, 6).tunggu(3500);
   if (n.gap < 0) {
     ket("Gap negatif: target nasional di bawah proyeksi, jadi bagian gap mengurangi baseline.", A.pink);
     l.tunggu(3000);
   }
-  hapus(l, [...els, [kurung, gap, w.g, b]]);
-}
-
-export function babPembulatan(l, c) {
-  const { r, d, s, ket } = c, n = d.nasional;
-  if (s === "rupiah") return;
-  const mentah = n.baseline * r.porsi_dasar + n.gap * r.bobot_gap;
-  const total = d.kantor.reduce((t, k) => t + k.target, 0);
-  l.bab("Pembulatan");
-  ket("Bab 6 · Target berupa orang utuh tanpa pecahan, dan jumlah semua kantor harus tepat sama dengan target nasional.");
-  l.tunggu(1500);
-  const a = label(l, 180, 175, ["Baseline + bagian gap sebelum dibulatkan", nf(mentah, 2)], "kuning", "start", 15);
-  const p = paragraf(l, 182, 245, "Metode sisa terbesar: semua kantor dibulatkan ke bawah dulu. Sisa orang yang belum terbagi diberikan satu per satu ke kantor dengan pecahan paling besar.", 600, 12, { kelas: "mut" });
-  const b = label(l, 180, 245 + p.tinggi + 30, ["Target setelah dibulatkan", lengkap(r.target, s)], "hijau", "start", 15);
-  const k = label(l, 180, 245 + p.tinggi + 100, [`Jumlah target ${jumlah(d)} kantor`, `${lengkap(total, s)} = target nasional ${lengkap(Math.round(n.target), s)}`], "violet", "start", 15);
-  l.muncul(a, 500, 6).tunggu(2000).muncul(p.g, 500).tunggu(3500).muncul(b, 500, 6).tunggu(2000).muncul(k, 500, 6).tunggu(3500);
-  l.bersama(...[a, p.g, b, k].map((e) => (x) => x.hilang(e, 300)));
+  hapus(l, [...els, [kurung, gap, w.g, b, ...(w2 ? [w2.g] : [])]]);
 }
 
 export function babTarget(l, c) {

@@ -1,7 +1,7 @@
 // Bab tambahan animasi kantor: uji mundur calon bobot gap (termasuk potensi kabupaten/kota). Angka dari
 // d.uji_lokal. Bab peluang ada di anim-kantor-peluang.js.
-import { A, label, pas } from "../ui/adegan.js";
-import { nf, pct } from "../core/fmt.js";
+import { A, label, paragraf, pas } from "../ui/adegan.js";
+import { nf, pct, val } from "../core/fmt.js";
 
 const lengkap = (v, s) => (s === "rupiah" ? `Rp${nf(v)}` : nf(v));
 /** Nama pendek calon bobot untuk dibaca orang awam (kode metode tetap dipakai di data). */
@@ -17,8 +17,9 @@ export function babBobot(l, c) {
   const { r, d, s, ket } = c, u = d.uji_lokal;
   if (!u?.langkah?.length) return;
   l.bab("Bobot gap diuji");
-  ket(`Bab 4 · Calon cara membagi gap diuji mundur pada ${u.asal.join(", ")}: bagi kenaikan nyata tiap tahun, ukur deviasi-error-nya (WAPE).`);
+  ket(`Bab 4 · Gap dibagi menurut bobot. ${u.langkah.length} calon bobot dibuktikan dengan backtest pada ${u.asal.join(", ")}.`);
   l.tunggu(1500);
+  contoh(l, c);
   const n = u.langkah.length, tinggi = Math.min(34, 300 / n), y0 = 140, X0 = 330, LB = 360;
   const maks = Math.max(...u.langkah.map((x) => x.wape || 0));
   const baris = u.langkah.map((x, i) => {
@@ -52,4 +53,37 @@ export function babBobot(l, c) {
     }
   }
   l.bersama(...isi.map((e) => (x) => x.hilang(e, 300)));
+}
+
+/** Contoh hitungan deviasi-error bobot gap dengan kantor yang diklik, tahun uji terakhir (services/ilustrasi.py bobot). */
+function contoh(l, c) {
+  const { r, s, ket, d } = c, x = c.u?.bobot, u = d.uji_lokal;
+  if (!x) return;
+  const pilih = [...new Set(["proporsional", u.terpilih])].filter((m) => x.cara[m]), X0 = 330, LB = 400;
+  const maks = Math.max(Math.abs(x.naik), ...pilih.map((m) => Math.abs(x.cara[m].bagian))) * 1.05, px = (v) => X0 + (LB * Math.max(v, 0)) / maks;
+  ket(`Cara menguji: kenaikan nasional ${x.uji} yang benar terjadi (${val(x.naik_total, s)}) dibagi ke kantor memakai tiap bobot, lalu dicocokkan dengan kenaikan nyata tiap kantor.`);
+  const garis = l.el("g"), isi = [garis];
+  l.el("path", { d: `M${px(x.naik)} 140V${170 + pilih.length * 80}`, stroke: A.hijau, "stroke-width": 3, "stroke-dasharray": "7 5" }, "", garis);
+  l.teks(px(x.naik), 134, `kenaikan nyata ${r.nama} ${x.uji}: ${nf(x.naik)}`, { uk: 12, tebal: true, warna: A.hijau, anchor: "middle" }, garis);
+  l.bunyi("garis").gambar(garis, 700).tunggu(1500);
+  pilih.forEach((m, i) => {
+    const v = x.cara[m], y = 165 + i * 80, g = l.el("g");
+    pas(l.teks(X0 - 14, y + 18, nama(m), { uk: 13, tebal: true, anchor: "end" }, g), X0 - 30);
+    l.teks(X0 - 14, y + 36, `bobot ${pct(v.bobot, 3)}`, { uk: 10, kelas: "mut", anchor: "end" }, g);
+    const b = l.el("rect", { x: X0, y, width: Math.max(px(v.bagian) - X0, 3), height: 26, rx: 9, fill: `url(#pgL-${m === u.terpilih ? "hijau" : "ungu"})`, filter: "url(#pgsh)" });
+    const e = l.el("g");
+    l.el("path", { d: `M${px(v.bagian)} ${y + 34}H${px(x.naik)}`, stroke: A.pink, "stroke-width": 4, "stroke-linecap": "round" }, "", e);
+    l.teks(Math.max(px(v.bagian), px(x.naik)) + 10, y + 18, `bagian ${nf(v.bagian)}`, { uk: 11, tebal: true }, e);
+    l.teks(Math.max(px(v.bagian), px(x.naik)) + 10, y + 36, `selisih ${nf(v.selisih)}`, { uk: 11, tebal: true, warna: A.pink }, e);
+    ket(`${nama(m)}: ${pct(v.bobot, 3)} × ${val(x.naik_total, s)} = ${nf(v.bagian)}, meleset ${nf(v.selisih)} dari kenaikan nyata.`);
+    l.bunyi("pop", i * 3).muncul(g, 300).tumbuh(b, 700).gambar(e, 500).tunggu(3800);
+    isi.push(g, b, e);
+  });
+  const w = x.cara[pilih[0]], yb = 185 + pilih.length * 80;
+  const p = paragraf(l, 62, yb, `Selisih semua kantor dijumlah lalu dibagi jumlah kenaikan nyata (WAPE). Contoh ${nama(pilih[0]).toLowerCase()} di ${x.uji}: ` +
+    `${val(w.jumlah_selisih, s)} ÷ ${val(x.naik_mutlak, s)} = ${pct(w.wape, 1)}. Angkanya besar karena kenaikan per kantor jauh lebih acak daripada jumlahnya; yang dicari adalah calon dengan angka paling kecil.`, 820, 12);
+  ket("Dari selisih satu kantor ke deviasi-error semua kantor.");
+  l.muncul(p.g, 500).tunggu(6500);
+  l.bersama(...[...isi, p.g].map((e) => (q) => q.hilang(e, 300)));
+  ket(`Rata-rata deviasi-error semua tahun uji untuk ${u.langkah.length} calon. Calon diterima bila lebih kecil dari calon terbaik sebelumnya.`);
 }

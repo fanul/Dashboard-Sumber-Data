@@ -80,17 +80,24 @@ def porsi(key: str, kode: pd.Series, tahun: int | None = None) -> np.ndarray:
 
 
 @lru_cache(maxsize=16)
+def calon(key: str, asal: int) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """Realisasi tahun asal+1 dan bobot mentah tiga cara membagi baseline dari data sampai tahun asal (urut panel)."""
+    cfg = config.load()
+    p = kantor_repo.panel(key)
+    sub = p[[c for c in p.columns if int(c) <= asal]]
+    tren, _ = _dasar(sub, np.array(sub.columns, dtype=int), asal + 1, cfg)
+    cand = {"porsi": sub[asal].to_numpy(dtype=float), "tren": tren, "mint": _hitung(key, asal, asal + 1).to_numpy()}
+    return p[asal + 1].to_numpy(dtype=float), cand
+
+
+@lru_cache(maxsize=16)
 def uji(key: str) -> dict:
     """WAPE pembagian per kantor untuk porsi realisasi, porsi tren, dan MinT pada tahun asal 2024 dan 2025."""
-    cfg = config.load()
     p = kantor_repo.panel(key)
     hasil = {"porsi": [], "tren": [], "mint": []}
     asal_list = [a for a in (2024, 2025) if a in p.columns and a + 1 in p.columns]
     for asal in asal_list:
-        act = p[asal + 1].to_numpy(dtype=float)
-        sub = p[[c for c in p.columns if int(c) <= asal]]
-        tren, _ = _dasar(sub, np.array(sub.columns, dtype=int), asal + 1, cfg)
-        cand = {"porsi": sub[asal].to_numpy(dtype=float), "tren": tren, "mint": _hitung(key, asal, asal + 1).to_numpy()}
+        act, cand = calon(key, asal)
         for m, w in cand.items():
             pred = w / w.sum() * act.sum()
             hasil[m].append(float(np.abs(pred - act).sum() / act.sum()))

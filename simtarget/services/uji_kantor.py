@@ -8,7 +8,7 @@ import numpy as np
 
 from simtarget import config
 from simtarget.infra import kantor_repo
-from simtarget.services import kantor_technical
+from simtarget.services import ilustrasi, kantor_technical
 
 
 def rincian(key: str, kode: str, tahun: int) -> dict:
@@ -38,4 +38,5 @@ def rincian(key: str, kode: str, tahun: int) -> dict:
     return {
         "kode": kode, "tahun": [int(t) for t in yr], "nilai": [float(x) for x in v], "tahun_target": tahun,
         "kandidat": kandidat, "dipilih": pilih["model"], "mape_maks": cfg.mape_maks, "asal_awal": cfg.asal_backtest_awal,
+        "dasar": ilustrasi.dasar(key, kode), "bobot": ilustrasi.bobot(key, kode) if config.load().lapisan_lokal else None,
     }

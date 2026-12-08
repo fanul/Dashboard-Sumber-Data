@@ -47,9 +47,11 @@ def bagi(real: np.ndarray, base_k: np.ndarray, w: np.ndarray, base_s: np.ndarray
     kunci = {i: v for i, v in (kunci or {}).items() if 0 <= i < len(base_k)}
     terkunci = np.zeros(len(base_k), bool)
     hasil = np.zeros_like(mentah, dtype=np.int64)
+    akhir = np.zeros_like(mentah, dtype=float)  # nilai pecahan tepat sebelum pembulatan sisa terbesar
     for i, v in kunci.items():
         r = np.clip(mentah[i], 0, None)
         p = r / r.sum() if r.sum() > 0 else campur[i]
+        akhir[i] = v * p
         hasil[i] = allocation.bulatkan(v * p, int(round(v)))
         terkunci[i] = True
     bebas = ~terkunci
@@ -58,7 +60,8 @@ def bagi(real: np.ndarray, base_k: np.ndarray, w: np.ndarray, base_s: np.ndarray
         if not bebas.any():
             continue
         bw = W[bebas, j] / W[bebas, j].sum() if W[bebas, j].sum() > 0 else np.full(bebas.sum(), 1 / bebas.sum())
-        hasil[bebas, j] = allocation.bulatkan(base[bebas, j] + (sisa - base[bebas, j].sum()) * bw, int(sisa))
+        akhir[bebas, j] = base[bebas, j] + (sisa - base[bebas, j].sum()) * bw
+        hasil[bebas, j] = allocation.bulatkan(akhir[bebas, j], int(sisa))
     base_bulat = np.column_stack([allocation.bulatkan(base[:, j], int(round(base[:, j].sum()))) for j in range(base.shape[1])])
-    return {"target": hasil, "baseline": base_bulat, "bobot": W, "campur": campur, "terkunci": terkunci,
+    return {"target": hasil, "mentah": akhir, "baseline": base_bulat, "bobot": W, "campur": campur, "terkunci": terkunci,
             "negatif": int((hasil.sum(axis=1) < 0).sum())}

@@ -2,11 +2,14 @@
 // (greedy per kantor, sama dengan kantor_technical), lalu bab pembagian di anim-kantor-bagi.js: rekonsiliasi ramalan
 // ke proyeksi nasional, bagian gap, pembulatan, dan target. Angka dari baris kantor di payload dan /api/uji-kantor.
 import { tube } from "../ui/clay.js";
-import { A, T, jalur, kepala, label, pas, rapikan, sumbu, titik } from "../ui/adegan.js";
+import { A, jalur, kartu, kepala, label, pas, rapikan, sumbu, titik } from "../ui/adegan.js";
 import { pct, nf, tiny, val } from "../core/fmt.js";
 import { babBaseline, babGap, babPembulatan, babTarget } from "./anim-kantor-bagi.js";
 import { babBobot } from "./anim-kantor-mc.js";
-import { babAsalPeluang, babPeluangTercapai } from "./anim-kantor-peluang.js";
+import { babAsalPeluang } from "./anim-kantor-peluang.js";
+import { babPeluangTercapai } from "./anim-kantor-tercapai.js";
+import { babBanding } from "./anim-kantor-banding.js";
+import { babAnalisa } from "./anim-kantor-analisa.js";
 import { babSegmen } from "./anim-kantor-segmen.js";
 
 const KOTAK = { x: 80, y: 150, w: 520, h: 300 }, PANEL = 640;
@@ -17,11 +20,11 @@ const CARA = {
   linear: "garis lurus terdekat ke semua titik",
   loglinear: "pertumbuhan persen tetap per tahun",
   theta: "posisi terkini + separuh tren jangka panjang",
-  pool_kanwil: "laju kantor dirata-rata dengan laju kanwilnya",
-  pool_nasional: "laju kantor dirata-rata dengan laju semua kantor",
+  pool_kanwil: "laju kantor dirata-rata dengan trendline kanwilnya",
+  pool_nasional: "laju kantor dirata-rata dengan trendline nasional",
 };
 
-const NAMA = { pool_kanwil: "pinjam laju kanwil", pool_nasional: "pinjam laju nasional" };
+const NAMA = { pool_kanwil: "ikut trendline kanwil", pool_nasional: "ikut trendline nasional", loglinear: "log-linear" };
 const nm = (m) => NAMA[m] || m;
 
 export function adeganKantor(l, r, d, s, u, mc) {
@@ -39,6 +42,7 @@ export function adeganKantor(l, r, d, s, u, mc) {
   babTarget(l, c);
   babSegmen(l, c);
   babPeluangTercapai(l, c, babAsalPeluang(l, c));
+  babAnalisa(l, c, babBanding(l, c));
 }
 
 function babRiwayat(l, c) {
@@ -60,25 +64,28 @@ function babRiwayat(l, c) {
     l.teks(x, yy - 12, tiny(y[k]), { uk: 10, tebal: true, anchor: "middle" }, g);
     l.bunyi("pop", k).muncul(g, 350).tunggu(250);
   });
-  const p = label(l, PANEL, 175, ["Datanya pendek", `${th.length} titik per kantor`], "ungu");
-  const q = label(l, PANEL, 240, ["Karena itu", "rumus sederhana + pinjam laju kanwil/nasional"], "violet");
-  l.muncul(p, 450, 6).tunggu(1200).muncul(q, 450, 6).tunggu(2800);
-  l.bersama((x) => x.hilang(p, 300), (x) => x.hilang(q, 300));
+  const rm = c.d.pilihan_rumus || [], sendiri = rm.filter((m) => !m.startsWith("pool")), ikut = rm.length - sendiri.length;
+  const p = label(l, PANEL, 175, ["Data kantor", `${th.length} titik Desember (${th[0]} sampai ${th.at(-1)})`], "ungu");
+  const q = label(l, PANEL, 245, [`${rm.length} model diuji`, `${sendiri.length} model: ${sendiri.map(nm).join(", ")}`], "biru");
+  const w = label(l, PANEL, 315, [`+ ${ikut} model ikut trendline`, "kanwil dan nasional"], "violet");
+  ket(`Model yang butuh data panjang (Holt, ARIMA, kurva S) tidak dipakai karena tiap kantor hanya punya ${th.length} titik.`);
+  l.bunyi("pop", 1).muncul(p, 450, 6).tunggu(1500).bunyi("pop", 3).muncul(q, 450, 6).tunggu(1800).bunyi("pop", 5).muncul(w, 450, 6).tunggu(3200);
+  l.bersama((x) => x.hilang(p, 300), (x) => x.hilang(q, 300), (x) => x.hilang(w, 300));
 }
 
 function babRumus(l, c) {
   const { u, ket, wadah, px, py, r } = c, th = u.tahun, y = u.nilai, chips = [], garisRamal = {};
-  l.bab("Rumus kantor diuji");
-  ket(`Bab 2 · Rumus dicoba berurutan. Lulus bila meleset rata-rata ≤ ${pct(u.mape_maks, 0)}, lebih jitu dari naive, dan lolos uji gabungan semua kantor (tidak bias, deviasi-error tidak berautokorelasi).`);
+  l.bab("Model kantor dibuktikan");
+  ket(`Bab 2 · Model dibuktikan dengan backtest berurutan. Lulus bila deviasi-error ≤ ${pct(u.mape_maks, 0)}, lebih jitu dari naive, dan lolos uji gabungan semua kantor.`);
   const n = u.kandidat.length, step = Math.min(78, 380 / Math.max(n, 1)), tinggi = step - 8, ringkas = step < 70;
   l.tunggu(2500);
   u.kandidat.forEach((k, i) => {
     const pair = WARNA[k.model] || "biru", pelan = i === 0, kali = pelan ? 1 : 0.7, cy = 150 + i * step;
     const chip = l.el("g");
-    l.el("rect", { x: PANEL, y: cy, width: 290, height: tinggi, rx: 12, fill: T[pair], stroke: A[pair], "stroke-width": 1.5 }, "", chip);
+    kartu(l, pair, chip).ukur(PANEL, cy, 290, tinggi);
     l.teks(PANEL + 12, cy + (ringkas ? 17 : 22), `${i + 1}. ${nm(k.model)}`, { uk: 13, tebal: true }, chip);
     if (!ringkas) pas(l.teks(PANEL + 12, cy + 41, CARA[k.model] || k.deskripsi, { uk: 10, kelas: "mut" }, chip), 266);
-    ket(`Rumus ${i + 1}: ${nm(k.model)}, ${CARA[k.model] || k.deskripsi}. Diuji mundur satu tahun ke depan.`);
+    ket(`Model ${i + 1}: ${nm(k.model)}, ${CARA[k.model] || k.deskripsi}. Dibuktikan dengan backtest satu tahun ke depan.`);
     l.bunyi("tik").muncul(chip, 450, 6).tunggu(pelan ? 1500 : 600);
     k.bt.forEach((b, j) => {
       const ia = th.indexOf(b.asal), xl = px(b.asal + 0.5), ys = [py(y[ia]), py(b.prediksi), py(b.aktual)];
@@ -88,17 +95,17 @@ function babRumus(l, c) {
       const e = Math.abs(b.prediksi - b.aktual) / b.aktual, err = l.el("g", {}, "", wadah);
       l.el("path", { d: `M${px(b.asal + 1)} ${ys[1]}V${ys[2]}`, stroke: A.pink, "stroke-width": 4, "stroke-linecap": "round" }, "", err);
       l.teks(px(b.asal + 1) + 8, (ys[1] + ys[2]) / 2 + 4, pct(e, 1), { uk: 11, tebal: true, warna: A.pink }, err);
-      if (pelan && j === 0) ket(`Pura-pura akhir ${b.asal}: ramal ${b.asal + 1} hanya dari data sebelumnya, lalu ukur melesetnya (pink).`);
+      if (pelan && j === 0) ket(`Backtest: model hanya diberi data sampai ${b.asal}, ramalannya untuk ${b.asal + 1} dicocokkan dengan realisasi ${b.asal + 1}. Garis pink = deviasi-error.`);
       l.muncul(tutup, 400 * kali).muncul(ram, 600 * kali).hilang(tutup, 300 * kali).gambar(err, 600 * kali).tunggu(pelan ? 1400 : 600);
       l.bersama((x) => x.hilang(ram, 250), (x) => x.hilang(err, 250));
     });
     const status = k.model === "naive" ? `MAPE ${pct(k.mape, 1)} · patokan pembanding`
       : `MAPE ${pct(k.mape, 1)} · rasio naive ${k.relatif_naive == null ? "-" : nf(k.relatif_naive, 2)} · ${k.lolos ? "lulus" : "tidak lulus"}`;
     const st = pas(l.teks(PANEL + 12, cy + tinggi - 9, status, { uk: 10, tebal: true, warna: k.lolos ? A.hijau : k.model === "naive" ? A.oranye : A.pink }, chip), 266);
-    ket(k.model === "naive" ? "Naive hanya patokan: rumus berikutnya harus lebih jitu dari ini."
+    ket(k.model === "naive" ? "Naive hanya patokan: model berikutnya harus lebih jitu dari ini."
       : k.lolos ? `${nm(k.model)} lulus: meleset ${pct(k.mape, 1)} dan lebih jitu dari naive. Pencarian berhenti di sini.`
         : `${nm(k.model)} tidak lulus (${k.mape > u.mape_maks ? `meleset ${pct(k.mape, 1)}, di atas ${pct(u.mape_maks, 0)}`
-          : (k.relatif_naive ?? 9) >= 1 ? "tidak lebih jitu dari naive" : `gagal uji gabungan semua kantor: ${(k.gabungan || []).join("; ")}`}). Lanjut ke rumus berikutnya.`,
+          : (k.relatif_naive ?? 9) >= 1 ? "tidak lebih jitu dari naive" : `gagal uji gabungan semua kantor: ${(k.gabungan || []).join("; ")}`}). Lanjut ke model berikutnya.`,
     k.lolos ? A.hijau : null);
     const ram = [[px(th.at(-1)), py(y.at(-1))], ...k.ramalan.map((v, j) => [px(th.at(-1) + j + 1), py(v)])];
     garisRamal[k.model] = l.el("g", {}, tube(jalur(ram), "pg", pair, { w: 2.5, dash: "5 5", alpha: 0.8 }), wadah);

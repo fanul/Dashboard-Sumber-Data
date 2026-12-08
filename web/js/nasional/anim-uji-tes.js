@@ -1,7 +1,7 @@
 // Bab 5 sampai 7 animasi nasional: tiga pemeriksaan kesalahan (p-value terhadap alpha), jalannya pencarian greedy,
 // dan proyeksi dengan rentang 80% yang dihitung dari RMSPE uji mundur, sama dengan rumus di simtarget/stats/greedy.py.
 import { tube } from "../ui/clay.js";
-import { A, T, jalur, kartuUji, label, paragraf, pas, titik } from "../ui/adegan.js";
+import { A, jalur, kartu, kartuUji, label, paragraf, pas, titik } from "../ui/adegan.js";
 import { growth, nf, pct, val } from "../core/fmt.js";
 import { PANEL } from "./anim-uji.js";
 
@@ -42,8 +42,8 @@ export function babGreedy(l, c) {
   L.forEach((x, k) => {
     const col = k % 4, row = Math.floor(k / 4), gx = 40 + col * 225, gy = 140 + row * 100;
     const pair = x.model === "naive" ? "kuning" : x.lolos ? "hijau" : "pink", g = l.el("g");
-    l.el("rect", { x: gx, y: gy, width: 205, height: 76, rx: 14, fill: T[pair], stroke: x.dipilih ? A.violet : A[pair],
-      "stroke-width": x.dipilih ? 4 : 1.5 }, "", g);
+    kartu(l, pair, g, 14).ukur(gx, gy, 205, 76);
+    if (x.dipilih) l.el("rect", { x: gx - 2, y: gy - 2, width: 209, height: 80, rx: 15, fill: "none", stroke: A.violet, "stroke-width": 3.5 }, "", g);
     l.teks(gx + 14, gy + 26, `${k + 1}. ${x.model}${x.model === d.model ? " ←" : ""}`, { uk: 14, tebal: true }, g);
     const sub = x.model === "naive" ? "patokan pembanding" : x.lolos ? "lulus semua uji" : x.alasan[0] || "tidak lulus";
     pas(l.teks(gx + 14, gy + 48, sub, { uk: 10, warna: A[pair] }, g), 180);

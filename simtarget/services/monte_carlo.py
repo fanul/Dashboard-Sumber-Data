@@ -12,7 +12,7 @@ supaya hasil bisa diulang.
 import numpy as np
 import pandas as pd
 
-from simtarget.services import skenario
+from simtarget.services import peluang_banding, skenario
 
 PUTARAN, SEED = 2000, 2027
 PERSEN = (10, 50, 90)
@@ -54,6 +54,8 @@ def jalankan(d: dict, model_n: str | None = None, n: int = PUTARAN) -> dict:
         "nasional": {"peluang": float((N >= nas["target"]).mean()), "target": nas["target"],
                      "p10": float(np.percentile(N, 10)), "p50": float(np.percentile(N, 50)), "p90": float(np.percentile(N, 90)),
                      "histogram": hist.tolist(), "tepi": tepi.tolist()},
-        "kantor": [{"kode": c, "sd": float(sd), **r} for c, sd, r in zip(k["kode"], sd_k, _ringkas(resmi, target, alami, True))],
+        "kantor": [{"kode": c, "sd": float(sd), **r, **b} for c, sd, r, b in
+                   zip(k["kode"], sd_k, _ringkas(resmi, target, alami, True),
+                       peluang_banding.hitung(d, k, pk, sd_n, sd_k, p.model, np.percentile(alami, 50, axis=0), n, rng))],
         "kanwil": [{"kanwil": c, **r} for c, r in zip(kw.columns, _ringkas(resmi @ M, target @ M, alami @ M))],
     }

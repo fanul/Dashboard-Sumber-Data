@@ -15,6 +15,7 @@ function el(tag, cls, text) {
 export function showTip(x, y, info) {
   const tip = $("tip");
   tip.replaceChildren(el("b", "", info.title));
+  tip.classList.toggle("wide", !!info.wide);
   for (const r of info.rows || []) {
     const row = el("div", "r");
     const lab = el("span");
@@ -27,7 +28,7 @@ export function showTip(x, y, info) {
     row.append(lab, el("strong", "", r.value));
     tip.append(row);
   }
-  if (info.note) tip.append(el("p", "n", info.note));
+  for (const n of [].concat(info.note || [])) tip.append(el("p", "n", n));
   tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight;
   const left = Math.min(window.innerWidth - w - 8, x + 14);

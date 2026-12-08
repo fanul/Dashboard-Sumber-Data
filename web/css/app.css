@@ -114,3 +114,7 @@ a.nb {
   min-width: 320px;
   max-width: 440px;
 }
+
+.tip.wide {
+  max-width: 380px;
+}

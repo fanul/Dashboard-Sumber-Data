@@ -9,7 +9,8 @@ import { initFilters, renderFilters } from "./filters.js";
 import { renderTiles, initTiles } from "./tiles.js";
 import { renderChart } from "./chart.js";
 import { renderUji } from "./uji.js";
-import { renderGap, renderPaket, initGap } from "./gap.js";
+import { renderGap, initGap } from "./gap.js";
+import { renderPaket, initPaket } from "./paket.js";
 import { renderMakro } from "./makro.js";
 import { renderNotes, renderSources, initMethod } from "./notes.js";
 
@@ -51,6 +52,7 @@ async function start() {
   initFilters();
   initTiles();
   initGap(load);
+  initPaket();
   initMethod();
   renderNotes();
   renderAll();

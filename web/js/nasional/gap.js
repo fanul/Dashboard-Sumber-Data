@@ -1,4 +1,4 @@
-// Panel gap (target dikurangi proyeksi) per indikator, isian target per tahun, peringatan horizon, dan komposisi paket program.
+// Panel gap (target dikurangi proyeksi) per indikator, isian target per tahun, dan peringatan horizon.
 import { state, update } from "../core/state.js";
 import { val, full, nf, pct, esc } from "../core/fmt.js";
 import { setOverride, overrides } from "../core/api.js";
@@ -43,20 +43,4 @@ export function initGap(reload) {
     const tr = e.target.closest("tr[data-k]");
     if (tr) update({ ind: tr.dataset.k });
   });
-}
-
-export function renderPaket() {
-  const p = state.data.paket, th = state.data.tahun_target;
-  if (!p || !Object.keys(p).length) { $("paket").innerHTML = `<p class="sm">Proyeksi program belum lengkap.</p>`; return; }
-  const parts = [
-    { k: "lengkap_jp", lb: "JKK, JKM, JHT, dan JP", c: PASTEL.hijau.aksen },
-    { k: "jht_tanpa_jp", lb: "JKK, JKM, dan JHT (tanpa JP)", c: PASTEL.biru.aksen },
-    { k: "jkk_jkm_saja", lb: "JKK dan JKM saja", c: PASTEL.ungu.aksen },
-  ];
-  const tot = parts.reduce((t, x) => t + p[x.k], 0);
-  const bar = parts.map((x) => `<i class="seg" style="--bc:${x.c};flex:${p[x.k]};border-radius:8px">${pct(p[x.k] / tot, 0)}</i>`).join("");
-  $("paket").innerHTML = `<div class="pk-bar">${bar}</div><div class="kvs">` +
-    parts.map((x) => `<div><small>${esc(x.lb)}</small><b>${val(p[x.k], "orang")}</b></div>`).join("") + `</div>` +
-    `<p class="sm">Proyeksi teknikal ${th}, tanpa Jakon. TK JKK non-Jakon = jumlah ketiganya; TK JHT = dua bagian pertama; TK JP = bagian pertama.` +
-    (state.data.rekonsiliasi.length ? ` Rekonsiliasi: ${esc(state.data.rekonsiliasi.join("; "))}.` : " Tidak ada proyeksi yang perlu dipangkas.") + `</p>`;
 }

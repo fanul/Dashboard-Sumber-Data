@@ -40,12 +40,6 @@ export function targetTitik(i, pr, mk) {
   return { ick: pasang(ick, real, "Target ICK"), rkat: pasang(peta(i.target_seri), real, "Target RKAT") };
 }
 
-/** Penanda target di setiap tahun tanpa angka: ICK titik merah muda, RKAT cincin kecil. */
-export function markSvg({ ick, rkat }, dot) {
-  return rkat.map((g) => dot(g.yr, g.t, "rkat", `${g.label} ${g.yr}: ${g.src}`, g)).join("") +
-    ick.map((g) => dot(g.yr, g.t, "ick", `${g.label} ${g.yr}: ${g.src}`, g)).join("");
-}
-
 /**
  * Satu anotasi gap untuk tahun simulasi saja: garis titik-titik dari proyeksi ke target ICK
  * dan label pil "Gap −6,5% · −3,55 jt" bergaya kartu dasbor.
@@ -57,6 +51,6 @@ export function gapSvg(g, x, y, satuan, [xmin, xmax]) {
   const bx = Math.min(xmax - w, Math.max(xmin, px - w / 2)), by = top - 40;
   const warna = g.selisih < 0 ? "var(--up)" : "var(--down)";
   return `<line x1="${px}" x2="${px}" y1="${y1}" y2="${y2}" stroke="${TGT.aksen}" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>` +
-    `<g class="gp"><rect x="${bx}" y="${by}" width="${w}" height="26" rx="13" style="fill:var(--card)" filter="url(#tl-sh)"/>` +
+    `<g class="gp"><rect x="${bx}" y="${by}" width="${w}" height="26" rx="13" style="fill:var(--card)" filter="url(#tlsh)"/>` +
     `<text x="${bx + w / 2}" y="${by + 17}" text-anchor="middle" style="fill:${warna};font-weight:900">${esc(teks)}</text></g>`;
 }

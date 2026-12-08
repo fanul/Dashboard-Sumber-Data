@@ -1,0 +1,150 @@
+/* Komposisi interaktif dan naskah akademik uji statistik. Warna hanya dari token dan pasangan aksen. */
+
+.pk-ctl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 4px 0 8px;
+}
+
+.pk-strip svg {
+  min-width: 0;
+}
+
+.pk-strip .hit text {
+  font-size: 11px;
+}
+
+.pk-bar .seg {
+  white-space: nowrap;
+  font-size: 11.5px;
+}
+
+.panel .kvs.pk-parts, .panel .kvs.pk-ratio {
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+}
+
+.pk-nest .nk-halo {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.pk-bar .seg.hit {
+  cursor: pointer;
+  transition: opacity .2s, transform .2s;
+}
+
+.pk-bar .seg.hit:hover, .pk-bar .seg.hit:focus-visible {
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.pk-grid {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.pk-nest svg {
+  min-width: 0;
+  max-width: 220px;
+}
+
+.pk-nest circle {
+  stroke: #fff;
+  stroke-width: 2;
+  transition: opacity .2s;
+}
+
+.pk-nest .hit:hover circle, .pk-nest .hit:focus circle {
+  stroke: var(--ink);
+}
+
+.panel .kvs.pk-ratio div {
+  display: grid;
+  gap: 2px;
+}
+
+.panel .kvs.pk-ratio .pp {
+  justify-self: start;
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .pk-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+/* Nama model atau uji yang bisa diklik untuk membuka naskah akademiknya */
+.lnk {
+  all: unset;
+  cursor: pointer;
+  font-weight: 900;
+  color: var(--ink);
+  border-bottom: 2px dotted var(--a, #8b74e8);
+}
+
+.lnk:hover {
+  color: var(--a, #8b74e8);
+}
+
+.lnk:focus-visible {
+  outline: 3px solid var(--a, #8b74e8);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+th .lnk {
+  border-bottom-width: 1.5px;
+}
+
+/* Isi naskah di dalam pop up */
+dialog.naskah {
+  width: min(820px, calc(100vw - 24px));
+}
+
+.db .fm {
+  background: var(--frame);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 8px 0;
+  overflow-x: auto;
+  font: 600 15px/1.6 "Cambria Math", "STIX Two Math", Georgia, serif;
+  box-shadow: inset 0 2px 5px var(--sh);
+}
+
+.db .nk-catatan {
+  background: light-dark(var(--t), color-mix(in srgb, var(--a) 22%, #251d45));
+  border-radius: 16px;
+  padding: 4px 16px 10px;
+  margin: 14px 0;
+}
+
+.db .nk-hasil {
+  border: 2px dashed var(--line);
+  border-radius: 16px;
+  padding: 4px 16px 10px;
+  margin: 14px 0;
+}
+
+.db .nk-ref li {
+  font-size: 14px;
+  color: var(--mut);
+}
+
+.db .nk-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+
+.db .nk-toc .nb {
+  font-size: 12.5px;
+}

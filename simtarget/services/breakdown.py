@@ -1,7 +1,8 @@
 """Breakdown target nasional ke seluruh kantor cabang.
 
 target_kantor = baseline_kantor + gap_nasional x bobot_gap_kantor, dengan
-baseline_kantor = proyeksi nasional x porsi realisasi kantor. Pembulatan sisa terbesar
+baseline_kantor = proyeksi nasional x porsi dasar kantor. Bawaannya porsi tren: ramalan uji greedy per kantor dibagi
+jumlah ramalan semua kantor (rekonsiliasi bottom-up ke top-down); pilihan lain porsi realisasi terakhir. Pembulatan sisa terbesar
 menjamin jumlah target kantor tepat sama dengan target nasional (gap habis terbagi).
 """
 import numpy as np
@@ -67,7 +68,7 @@ def _riwayat(key, kode):
 
 
 def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", override: dict | None = None,
-           dasar: str = "porsi", tahun: int | None = None) -> dict:
+           dasar: str = "tren", tahun: int | None = None) -> dict:
     tahun = national.tahun_sah(tahun)
     g = national.gap(key, override, tahun)
     base_n = g["makro"] if lapisan == "makro" and g["makro"] is not None else g["teknikal"]

@@ -7,19 +7,29 @@ import numpy as np
 
 from simtarget import config
 from simtarget.services import observasi, technical
-from simtarget.stats import backtest
+from simtarget.stats import backtest, greedy
 from simtarget.stats.candidates import DAFTAR
 
 
+def _titik(bt) -> list[dict]:
+    return [{"asal": a, "h": h, "aktual": ak, "prediksi": p} for a, h, ak, p in zip(bt.asal, bt.horizon, bt.aktual, bt.prediksi)]
+
+
 def data(key: str, model: str | None, tahun: int) -> dict:
-    """Seri nasional, titik uji mundur rumus yang diminta (atau yang dipakai), dan proyeksinya."""
+    """Seri nasional, cocokan rumus, titik uji mundur rumus dan naive, hasil uji residual, langkah greedy, proyeksi."""
     cfg = config.load()
     s = observasi.seri(key)
     years, y = np.array(s.tahun), np.array(s.nilai, dtype=float)
-    proy = technical.proyeksi(key)
+    hasil = technical.jalankan()["hasil"][key]
+    proy = hasil["proyeksi"]
     model = model if model in {k.kode for k in DAFTAR} else proy.model
-    k = next(x for x in DAFTAR if x.kode == model)
-    bt = backtest.jalankan(k, years, y, cfg.uji.asal_backtest_awal, cfg.uji.horizon)
+    urut, k = next((i, x) for i, x in enumerate(DAFTAR, start=1) if x.kode == model)
+    bt_n = backtest.jalankan(DAFTAR[0], years, y, cfg.uji.asal_backtest_awal, cfg.uji.horizon)
+    u, bt = greedy.uji_satu(urut, k, years, y, cfg.uji, None if model == "naive" else bt_n)
+    try:
+        cocok = [float(v) for v in k.fit(years, y).fitted]
+    except Exception:  # rumus tidak konvergen pada seri penuh: animasi melewati bab cocokan
+        cocok = []
     if model == proy.model:
         pr = proy.to_dict(sampai=tahun)
         pr = {c: pr[c] for c in ("tahun", "nilai", "bawah", "atas")}
@@ -27,10 +37,11 @@ def data(key: str, model: str | None, tahun: int) -> dict:
         h = tahun - int(years[-1])
         f = k.fit(years, y).forecast(h) if h > 0 else np.array([])
         pr = {"tahun": list(range(int(years[-1]) + 1, tahun + 1)), "nilai": [float(v) for v in f], "bawah": None, "atas": None}
-    pe = np.abs((np.array(bt.prediksi) - np.array(bt.aktual)) / np.array(bt.aktual)) if bt.aktual else np.array([])
     return {
-        "nama": s.nama, "satuan": s.satuan, "model": model, "dipilih": model == proy.model,
-        "tahun": [int(t) for t in years], "nilai": [float(v) for v in y],
-        "bt": [{"asal": a, "h": hh, "aktual": ak, "prediksi": p} for a, hh, ak, p in zip(bt.asal, bt.horizon, bt.aktual, bt.prediksi)],
-        "mape": float(pe.mean()) if pe.size else None, "mape_maks": cfg.uji.mape_maks, "proyeksi": pr,
+        "nama": s.nama, "satuan": s.satuan, "model": model, "deskripsi": k.deskripsi, "keluarga": k.keluarga,
+        "dipilih": model == proy.model, "tahun": [int(t) for t in years], "nilai": [float(v) for v in y], "cocok": cocok,
+        "bt": _titik(bt), "bt_naive": _titik(bt_n), "metrik": u.metrik, "uji": u.uji, "lolos": u.lolos, "alasan": u.alasan,
+        "mape": u.metrik.get("mape"), "mape_maks": cfg.uji.mape_maks, "alpha": cfg.uji.alpha, "z80": greedy.Z80,
+        "langkah": [{"model": x.model, "lolos": x.lolos, "dipilih": x.dipilih, "alasan": x.alasan[:1]} for x in hasil["langkah"]],
+        "proyeksi": pr,
     }

@@ -41,7 +41,7 @@ function renderAll(_s, changed = []) {
 }
 
 async function start() {
-  Object.assign(state, { tahun: tahunAktif(), ind: "tk_jkk", met: "proporsional", lap: "teknikal", dasar: "porsi", kw: "", q: "", page: 0,
+  Object.assign(state, { tahun: tahunAktif(), ind: "tk_jkk", met: "proporsional", lap: "teknikal", dasar: "tren", kw: "", q: "", page: 0,
     sortKc: { key: "alokasi_gap", dir: "desc" }, metode: await metode().catch(() => ({})) });
   await fetchData();
   if (!state.data) return;

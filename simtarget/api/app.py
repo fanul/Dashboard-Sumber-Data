@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from simtarget import config
-from simtarget.services import breakdown, kantor_technical, lokal, macro, national, technical, uji_mundur
+from simtarget.services import breakdown, kantor_technical, lokal, macro, national, technical, uji_kantor, uji_mundur
 
 app = FastAPI(title="Simulasi Target BPJS Ketenagakerjaan", docs_url="/api/docs")
 
@@ -67,7 +67,7 @@ def _cek_breakdown(indikator: str, metode: str, dasar: str) -> None:
 
 @app.get("/api/breakdown")
 def get_breakdown(indikator: str = "tk_jkk", metode: str = "proporsional",
-                  lapisan: str = "teknikal", dasar: str = "porsi", target: str | None = None, tahun: int | None = None):
+                  lapisan: str = "teknikal", dasar: str = "tren", target: str | None = None, tahun: int | None = None):
     _cek_breakdown(indikator, metode, dasar)
     return JSONResponse(_clean(breakdown.hitung(indikator, metode, lapisan, _override(target), dasar, _tahun(tahun))))
 
@@ -78,6 +78,17 @@ def get_uji_mundur(indikator: str = "tk_jkk", model: str | None = None, tahun: i
     if indikator not in config.NASIONAL:
         raise HTTPException(400, f"indikator tidak dikenal: {indikator}")
     return JSONResponse(_clean(uji_mundur.data(indikator, model, _tahun(tahun))))
+
+
+@app.get("/api/uji-kantor")
+def get_uji_kantor(kode: str, indikator: str = "tk_jkk", tahun: int | None = None):
+    """Rumus kandidat yang dicoba untuk satu kantor beserta titik uji mundur dan ramalannya, untuk animasi."""
+    if indikator not in config.INDIKATOR:
+        raise HTTPException(400, f"indikator tidak dikenal: {indikator}")
+    try:
+        return JSONResponse(_clean(uji_kantor.rincian(indikator, kode, _tahun(tahun))))
+    except KeyError as err:
+        raise HTTPException(404, f"kantor tidak ditemukan: {kode}") from err
 
 
 @app.get("/api/metode")

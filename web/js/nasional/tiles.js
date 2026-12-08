@@ -21,11 +21,30 @@ function tile(i, n) {
 
 function totalTile() {
   const t = state.data.total, p = PASTEL[WARNA.total];
-  return `<div class="tile" style="--a:${p.aksen};--t:${p.latar};--n:5"><div class="ico">${icon(IKON.total)}</div>` +
-    `<p class="lb">${esc(t.nama)} ${state.data.tahun_target} (teknikal)</p><span class="num" title="${esc(full(t.teknikal, "orang"))}">${esc(val(t.teknikal, "orang"))}</span>` +
+  return `<div class="tile" style="--a:${p.aksen};--t:${p.latar};--n:5" data-k="total"><div class="ico">${icon(IKON.total)}</div>` +
+    `<p class="lb">${esc(t.nama)} ${state.data.tahun_target} (teknikal)</p><button class="num" aria-haspopup="dialog" title="${esc(full(t.teknikal, "orang"))}">${esc(val(t.teknikal, "orang"))}</button>` +
     (t.target == null ? `<span class="ch">Belum ada target nasional</span>` :
       `<span class="ch${t.gap_teknikal > 0 ? " dn" : ""}">Gap ${esc(val(t.gap_teknikal, "orang"))} ke target ${esc(val(t.target, "orang"))}</span>`) +
     `<span class="sm2">JKK non-Jakon + Jakon</span></div>`;
+}
+
+/** Rincian TK aktif total: komponen non-Jakon dan Jakon, segmen target ICK, dan tautan ke pembagian kantor. */
+function totalDialog() {
+  const t = state.data.total, th = state.data.tahun_target, o = "orang";
+  const komp = ["tk_jkk", "jakon"].map((k) => state.data.indikator.find((x) => x.key === k)).filter(Boolean);
+  const baris = (nama, tek, tgt) => `<tr><td class="l">${esc(nama)}</td><td>${esc(val(tek, o))}</td><td>${tgt == null ? "-" : esc(val(tgt, o))}</td>` +
+    `<td>${tgt == null ? "-" : esc(val(tgt - tek, o))}</td><td>${tgt == null ? "-" : pct(tek / tgt)}</td></tr>`;
+  const seg = komp.flatMap((i) => Object.entries(i.ick?.rincian || {}));
+  openDialog({
+    icon: IKON.total, accent: PASTEL[WARNA.total], title: `${t.nama} ${th}`, subtitle: "TK aktif JKK non-Jakon + TK aktif Jasa Konstruksi",
+    html: `<div class="big">${esc(full(t.target ?? t.teknikal, o))}</div><p class="unit">${t.target == null ? "Proyeksi teknikal" : `Target ${th}`}</p>` +
+      `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Komponen</th><th>Proyeksi teknikal</th><th>Target</th><th>Gap</th><th>Proyeksi / target</th></tr></thead>` +
+      `<tbody>${komp.map((i) => baris(`${i.nama} (model ${i.proyeksi.model})`, i.gap.teknikal, i.gap.target)).join("")}</tbody>` +
+      `<tfoot>${baris("Total", t.teknikal, t.target)}</tfoot></table></div>` +
+      (seg.length ? `<h4>Target per segmen</h4><div class="kvs">${seg.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(val(v, o))}</b><small>${pct(v / t.target)}</small></div>`).join("")}</div>` : "") +
+      `<p>${esc(t.dasar)}</p><p>Total ini dibagi ke kantor cabang di <a href="breakdown.html">halaman Breakdown</a>: bagian non-Jakon lewat proyeksi dan uji per kantor, ` +
+      `bagian Jakon menurut porsi potensi Jakon kabupaten/kota. Klik kartu komponen untuk rincian proyeksi masing-masing.</p>`,
+  });
 }
 
 export function renderTiles() {
@@ -38,6 +57,7 @@ export function initTiles() {
   $("tiles").addEventListener("click", (e) => {
     const t = e.target.closest(".tile");
     if (!t || !t.dataset.k) return;
+    if (t.dataset.k === "total") return totalDialog();
     const i = state.data.indikator.find((x) => x.key === t.dataset.k);
     if (!e.target.closest(".num")) return update({ ind: i.key });
     const g = i.gap, pr = i.proyeksi;

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komposisi TK Aktif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="../../css/sidebar.css">
+<link rel="stylesheet" href="../../css/picker.css">
+<link rel="stylesheet" href="../../css/wheel.css">
+<link rel="stylesheet" href="../../css/wheelpick.css">
+<link rel="stylesheet" href="../../css/search.css">
+<link rel="stylesheet" href="../../css/cards.css">
+<link rel="stylesheet" href="../../css/loading.css">
+<link rel="stylesheet" href="../../css/chart.css">
+<link rel="stylesheet" href="../../css/table.css">
+<link rel="stylesheet" href="../../css/dialog.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/charts.css">
+<link rel="stylesheet" href="css/tables.css">
+<link rel="stylesheet" href="css/notes.css">
+<link rel="stylesheet" href="css/komposisi.css">
+<link rel="stylesheet" href="../../css/chat.css">
+<link rel="stylesheet" href="../../css/motion.css">
+<link rel="stylesheet" href="css/motion.css">
+<script type="module" src="js/main.js"></script>
+<script type="module" src="../../js/chat/main.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side" aria-label="Menu" aria-hidden="true">
+    <button class="xs" id="xs" aria-label="Tutup menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="who">
+      <div class="logo"><svg width="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6a5f5"/><stop offset="1" stop-color="#7d68dc"/></linearGradient></defs><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="url(#lg)"/><path d="M24 4l16 6v12c0 10-7 18-16 22z" fill="#000" opacity=".08"/><path d="M17 24l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><b>Bank Data</b><br><span>BPJS Ketenagakerjaan</span></div>
+    </div>
+    <ul class="nav" id="nav">
+      <li><a href="../../"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Dashboard</a></li>
+      <li><a href="../tk-grace/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Analisa TK Grace</a></li>
+      <li><button aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Komposisi TK Aktif</button></li>
+    </ul>
+    <div class="promo"><b>Data internal per kantor</b><p>Halaman ini memakai file TK aktif per kantor, bukan LPP.</p></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <div class="top">
+      <button class="ham" id="ham" aria-label="Buka menu" aria-controls="side" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <div class="search" role="search">
+        <svg class="mg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="sq" type="search" autocomplete="off" placeholder="Cari kantor, misalnya Tasikmalaya atau K07" role="combobox" aria-expanded="false" aria-controls="sres" aria-autocomplete="list">
+        <ul class="res" id="sres" role="listbox" hidden></ul>
+      </div>
+      <div id="pk-per"></div>
+      <div id="pk-ban"></div>
+    </div>
+    <div class="head">
+      <h1 id="judul">Komposisi TK Aktif</h1>
+      <p class="sm" style="margin:0" id="subjudul">Memuat data…</p>
+    </div>
+
+    <div class="fbar">
+      <div id="pk-kw"></div>
+      <div id="pk-kl"></div>
+      <div id="pk-prog"></div>
+      <button class="nb" id="f-reset">Atur ulang</button>
+      <button class="nb" id="btn-metode" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Definisi dan metode</button>
+      <p class="sm scope" id="scope" aria-live="polite"></p>
+    </div>
+
+    <section class="tiles" id="tiles" aria-label="Angka utama" aria-busy="true">
+      <div class="tile skel" style="--n:0" aria-hidden="true"><span></span><span></span><span></span></div><div class="tile skel" style="--n:1" aria-hidden="true"><span></span><span></span><span></span></div><div class="tile skel" style="--n:2" aria-hidden="true"><span></span><span></span><span></span></div><div class="tile skel" style="--n:3" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+
+    <div class="row">
+      <section class="clay panel">
+        <div class="ph"><h3 id="seg-h">Komposisi</h3><span class="sm">Klik batang untuk detail</span></div>
+        <p class="sub" id="seg-sub"></p>
+        <div class="legend" id="lg-seg"></div>
+        <div class="chart" id="seg"></div>
+      </section>
+      <section class="clay panel">
+        <div class="ph"><h3 id="paket-h">Komposisi</h3><span class="sm">Klik batang untuk detail</span></div>
+        <p class="sub" id="paket-sub"></p>
+        <div class="legend" id="lg-paket"></div>
+        <div class="chart" id="paket"></div>
+      </section>
+    </div>
+
+      <section class="clay panel">
+        <div class="ph"><h3 id="skala-h">Komposisi</h3><span class="sm">Klik batang untuk detail</span></div>
+        <p class="sub" id="skala-sub"></p>
+        <div class="legend" id="lg-skala"></div>
+        <div class="chart" id="skala"></div>
+      </section>
+
+    <section class="clay panel">
+      <div class="ph"><div class="pht"><h3>Komposisi per kanwil</h3><button class="nb" id="btn-csv-kw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export CSV</button></div>
+        <div class="rg" role="group" aria-label="Satuan tabel kanwil"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Satuan</span><div id="pk-sat-kw"></div></div></div>
+      <p class="sm" style="margin:-4px 0 0" id="kw-hint"></p>
+      <div class="scroll"><table class="tbl" id="tb-kw"></table></div>
+    </section>
+
+    <section class="clay panel">
+      <div class="ph"><div class="pht"><h3>Komposisi per kantor cabang</h3><button class="nb" id="btn-csv"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export CSV</button></div>
+        <div class="rg" role="group" aria-label="Filter tabel kantor"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Satuan</span><div id="pk-sat-kc"></div><input type="search" id="q" placeholder="Saring kode atau nama" aria-label="Saring tabel kantor"></div></div>
+      <p class="sm" style="margin:-4px 0 0" id="kc-hint"></p>
+      <div class="scroll"><table class="tbl" id="tb-kc"></table></div>
+      <div class="pager" id="pager"></div>
+    </section>
+
+    <section class="clay panel"><div class="ph"><h3>Catatan data</h3></div><ul class="notes" id="catatan"></ul></section>
+
+    <p class="sm" style="margin:0 6px" id="sumber"></p>
+  </main>
+</div>
+
+<div class="tip" id="tip" role="status" hidden></div>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dh"><div class="ico" id="di"></div><div><h2 id="dt"></h2><p id="dp"></p></div><button class="x" id="dx" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="db" id="db"></div>
+</dialog>
+</body>
+</html>

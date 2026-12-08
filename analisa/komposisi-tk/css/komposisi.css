@@ -1,0 +1,23 @@
+/* Tambahan khusus halaman komposisi: ujung batang bertumpuk banyak bagian dan titik warna di tabel dialog */
+
+.seg.t { border-radius: 14px 14px 4px 4px; }
+.seg.m { border-radius: 4px; }
+.seg.b { border-radius: 4px 4px 8px 8px; }
+
+.dotk {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+#db td .sm { font-size: 12px; }
+#db h4 { margin: 18px 0 8px; }
+
+/* Lima tahun dalam panel setengah lebar: kolom dan jarak lebih rapat dari tk-grace (tiga tahun). */
+.stk {
+  grid-template-columns: repeat(var(--n,5),minmax(34px,1fr));
+  gap: clamp(6px,1.4vw,20px);
+}

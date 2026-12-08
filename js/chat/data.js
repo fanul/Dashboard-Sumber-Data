@@ -54,5 +54,6 @@ export function slimRecord(r) {
 export function pageContext() {
   const p = location.pathname;
   if (p.includes("/analisa/tk-grace")) return "Pengguna sedang membuka halaman Analisa TK Grace BPU (data internal MIS).";
+  if (p.includes("/analisa/komposisi-tk")) return "Pengguna sedang membuka halaman Komposisi TK Aktif per segmen, program, skala usaha, kanwil, dan kantor (data internal per kantor).";
   return "Pengguna sedang membuka halaman utama dasbor Sumber Data (angka LPP 2014 sampai 2025).";
 }

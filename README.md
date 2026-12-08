@@ -26,4 +26,8 @@ python3 scripts/add_record.py <indikator> <YYYY-MM-DD> <nilai> --sumber "<dokume
 python3 scripts/validate_data.py
 ```
 
+## Bot penarik data Impala
+
+Query Impala di Hue bisa ditarik otomatis menjadi Excel dan JSON tanpa membuka browser: `python3 -m bot.hue_impala <indikator>`. Kredensial disimpan di `.env` lokal. Panduan: [docs/BOT_IMPALA.md](docs/BOT_IMPALA.md).
+
 File PDF LPP dan `bank_data.sqlite` tidak ikut di repo. Untuk membangun ulang indeks teks per halaman (RAG), taruh PDF di folder akar lalu jalankan `python3 scripts/build_index.py`.

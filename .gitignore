@@ -6,3 +6,7 @@
 *.zip
 *.sqlite
 .DS_Store
+
+# Kredensial lokal dan hasil tarikan Impala
+.env
+exports/

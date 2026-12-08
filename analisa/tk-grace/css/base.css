@@ -8,39 +8,6 @@
   --neutral: #d4cbee;
 }
 
-.per {
-  margin-left: auto;
-  flex: none;
-}
-
-.per .ypb {
-  padding-right: 8px;
-}
-
-.per select {
-  font: inherit;
-  font-weight: 900;
-  font-size: 15px;
-  color: #fff;
-  border: 0;
-  background: rgba(255,255,255,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
-  appearance: none;
-  border-radius: 99px;
-  min-height: 34px;
-  padding: 0 30px 0 12px;
-  cursor: pointer;
-}
-
-.per select option {
-  color: var(--ink);
-  background: var(--card);
-}
-
-.per select:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
-}
-
 .fbar {
   display: flex;
   flex-wrap: wrap;
@@ -72,7 +39,7 @@
   margin: 0 4px;
 }
 
-.rg input[type=search] {
+.rg > input[type=search] {
   font: inherit;
   font-weight: 800;
   font-size: 13.5px;
@@ -86,7 +53,7 @@
   min-width: 200px;
 }
 
-.rg input[type=search]:focus-visible {
+.rg > input[type=search]:focus-visible {
   outline: 3px solid #8b74e8;
   outline-offset: 2px;
 }
@@ -138,6 +105,5 @@ dialog {
 }
 
 @media (max-width: 640px) {
-  .per { margin-left: 0; flex-basis: 100%; }
-  .rg input[type=search] { min-width: 0; width: 100%; }
+  .rg > input[type=search] { min-width: 0; width: 100%; }
 }

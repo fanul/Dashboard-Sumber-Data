@@ -18,19 +18,21 @@ import { hideTip } from "./ui/tip.js";
 
 const $ = (id) => document.getElementById(id);
 
+const ONLY_KANTOR = ["q", "flag", "page", "sortKc"];
+const ONLY_KANWIL = ["sortKw", "kwFrom", "kwTo", "kwShow"];
+
 function renderAll(_s, changed = []) {
   hideTip();
   renderFilters();
   syncSearch();
-  const tableOnly = changed.length && changed.every((k) => ["q", "flag", "page", "sortKc"].includes(k));
-  if (!tableOnly) {
-    if (!changed.length || !changed.every((k) => k === "sortKw")) {
-      renderTiles();
-      renderTrend();
-      renderBridge();
-      renderScatter();
-      renderTop();
-    }
+  const only = (keys) => changed.length && changed.every((k) => keys.includes(k));
+  if (only(ONLY_KANWIL)) return renderKanwil();
+  if (!only(ONLY_KANTOR)) {
+    renderTiles();
+    renderTrend();
+    renderBridge();
+    renderScatter();
+    renderTop();
     renderKanwil();
   }
   renderKantor();

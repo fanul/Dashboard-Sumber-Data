@@ -9,6 +9,9 @@ export const state = {
   j0x: true,      // sertakan kode J0X
   q: "",          // pencarian tabel kantor
   flag: "",       // tanda yang difilter di tabel kantor
+  kwFrom: 0,      // kolom rasio tabel kanwil: dari periode
+  kwTo: 2,        // sampai periode
+  kwShow: "",     // filter baris tabel kanwil (lihat KW_SHOW di ui/kanwil.js)
   sortKw: { key: "dpp", dir: "desc" },
   sortKc: { key: "dg", dir: "desc" },
   page: 0,

@@ -1,4 +1,4 @@
-// Tabel per kantor: cari, filter tanda, urutkan, halaman 25 baris, klik baris untuk detail.
+// Tabel per kantor: saring, filter tanda (pemilih roda di filters.js), urutkan, halaman 25 baris, klik baris untuk detail.
 import { FLAGS, sortBy } from "../calc.js";
 import { nf, pct, pp, growth, tone, goodTone, esc } from "../fmt.js";
 import { state, update, pair, scopeMetrics, kanwilName } from "../state.js";
@@ -39,16 +39,7 @@ export function tableRows() {
   return { rows: sortBy(rows, col.key, state.sortKc.dir), c };
 }
 
-function renderChips() {
-  const all = scopeMetrics();
-  const count = (f) => all.filter((m) => m.flags.includes(f)).length;
-  const btn = (f, label, n) => `<button data-f="${f}" aria-pressed="${state.flag === f}">${esc(label)}<small>${nf(n)}</small></button>`;
-  $("chips").innerHTML = btn("", "Semua kantor", all.length) +
-    Object.entries(FLAGS).map(([f, v]) => btn(f, v.label, count(f))).join("");
-}
-
 export function renderKantor() {
-  renderChips();
   const { rows, c } = tableRows();
   const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
   const page = Math.min(state.page, pages - 1);
@@ -59,6 +50,10 @@ export function renderKantor() {
   const body = rows.slice(page * PER_PAGE, (page + 1) * PER_PAGE)
     .map((m) => `<tr data-k="${esc(m.k.k)}" tabindex="0">${c.map((x) => `<td class="${x.l ? "l" : ""}">${x.fmt(m)}</td>`).join("")}</tr>`).join("");
   $("tb-kc").innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body || `<tr><td class="l" colspan="${c.length}">Tidak ada kantor yang cocok.</td></tr>`}</tbody>`;
+  const all = scopeMetrics().filter((m) => m.aA > 0 || m.aB > 0).length;
+  const fl = state.flag ? `bertanda "${FLAGS[state.flag].label}"` : "";
+  $("kc-hint").textContent = `Menampilkan ${nf(rows.length)} dari ${nf(all)} kantor ${fl}${state.q ? ` yang cocok dengan "${state.q}"` : ""}. ` +
+    "Klik judul kolom untuk mengurutkan, klik baris untuk detail kantor.";
   $("pager").innerHTML = `<span class="sm">${nf(rows.length)} kantor, halaman ${page + 1} dari ${pages}</span>` +
     `<button class="nb" data-p="${page - 1}" ${page === 0 ? "disabled" : ""}>Sebelumnya</button>` +
     `<button class="nb" data-p="${page + 1}" ${page >= pages - 1 ? "disabled" : ""}>Berikutnya</button>`;
@@ -66,10 +61,6 @@ export function renderKantor() {
 
 export function initKantor() {
   $("q").addEventListener("input", (e) => update({ q: e.target.value }));
-  $("chips").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (b) update({ flag: b.dataset.f });
-  });
   $("pager").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-p]");
     if (b) update({ page: Number(b.dataset.p) });

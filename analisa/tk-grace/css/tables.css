@@ -67,25 +67,6 @@
 .flag.f-bayar { background: #ffe3ea; color: #9b2c48; }
 .flag.f-tinggi { background: #fff7d6; color: #6b4e00; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-
-.chips button {
-  all: unset;
-  cursor: pointer;
-  padding: 6px 12px;
-  border-radius: 99px;
-  font-size: 13px;
-  font-weight: 800;
-  background: var(--frame);
-  color: var(--ink);
-  box-shadow: 0 3px 8px var(--sh),inset 0 2px 0 var(--hi);
-}
-
-.chips button[aria-pressed=true] { background: linear-gradient(180deg,#9a85ec,#6f59d4); color: #fff; box-shadow: 0 6px 12px rgba(110,90,200,.3); }
-.chips button[aria-pressed=true] small { color: #fff; }
-.chips button:focus-visible { outline: 3px solid #8b74e8; }
-.chips small { color: var(--mut); margin-left: 4px; }
-
 .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; font-size: 13px; }
 .pager .nb[disabled] { opacity: .4; pointer-events: none; }
 

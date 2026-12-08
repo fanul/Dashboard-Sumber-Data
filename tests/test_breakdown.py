@@ -27,3 +27,15 @@ def test_proyeksi_bersarang():
     for th in (2027,):
         jkk, jht, jp = (technical.proyeksi(k).at(th) for k in ("tk_jkk", "tk_jht", "tk_jp"))
         assert jkk >= jht >= jp
+
+
+@pytest.mark.parametrize("tahun", [2030, 2050])
+def test_tahun_bebas_target_isian(tahun):
+    assert national.gap("tk_jkk", None, tahun)["target"] is None  # ICK hanya 2027
+    b = breakdown.hitung("tk_jkk", "proporsional", override={"tk_jkk": 9e7}, tahun=tahun)
+    assert b["tahun"] == tahun and b["cek"]["seimbang"] and b["cek"]["jumlah_target"] == 90_000_000
+
+
+def test_tahun_di_luar_rentang_ditolak():
+    with pytest.raises(ValueError):
+        national.tahun_sah(config.load().tahun_maks + 1)

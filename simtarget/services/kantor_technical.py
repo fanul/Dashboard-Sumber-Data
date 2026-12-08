@@ -46,24 +46,25 @@ def _satu(years: np.ndarray, y: np.ndarray, cfg, tahun_target: int) -> dict:
     return {"model": k.kode, "mape": m.get("mape"), "lolos": bool(ok), "proyeksi": float(max(f, 0.0)), "dicoba": len(hasil)}
 
 
-@lru_cache(maxsize=8)
-def jalankan(key: str) -> pd.DataFrame:
+@lru_cache(maxsize=64)
+def jalankan(key: str, tahun: int | None = None) -> pd.DataFrame:
     cfg = config.load()
+    tahun = tahun or cfg.tahun_target
     p = kantor_repo.panel(key)
     years = np.array(p.columns, dtype=int)
-    rows = {kode: _satu(years, row.to_numpy(dtype=float), cfg.uji_kantor, cfg.tahun_target) for kode, row in p.iterrows()}
+    rows = {kode: _satu(years, row.to_numpy(dtype=float), cfg.uji_kantor, tahun) for kode, row in p.iterrows()}
     return pd.DataFrame.from_dict(rows, orient="index")
 
 
-def porsi_tren(key: str, kode: pd.Series) -> np.ndarray:
+def porsi_tren(key: str, kode: pd.Series, tahun: int | None = None) -> np.ndarray:
     """Porsi tiap kantor dalam jumlah proyeksi kantor, urut sesuai kode yang diminta."""
-    f = jalankan(key)["proyeksi"].reindex(kode).fillna(0.0).to_numpy()
+    f = jalankan(key, tahun)["proyeksi"].reindex(kode).fillna(0.0).to_numpy()
     s = f.sum()
     return f / s if s > 0 else f
 
 
-def ringkasan(key: str) -> dict:
-    df = jalankan(key)
+def ringkasan(key: str, tahun: int | None = None) -> dict:
+    df = jalankan(key, tahun)
     aktif = df[df["model"] != "nol"]
     return {
         "kantor_diuji": int(len(aktif)),

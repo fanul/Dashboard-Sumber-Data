@@ -91,3 +91,7 @@ Potensi lokal (`services/lokal.py`) memakai data provinsi BPS. Kandidat bobot: p
 - Data blth_proses 2026-12 diambil saat Desember masih berjalan: TK aktif 2026 adalah posisi sekitar satu bulan sebelum Desember, dan iuran 2026 baru 11 bulan sehingga disetahunkan x 12/11 (`kantor_iuran_bulan` di config/app.json). Ubah atau hapus entri itu setelah data Desember lengkap.
 - Seri nasional tahunan hanya 12 titik dari LPP, ditambah total file kantor untuk tahun sesudah LPP; ekonometrika lokal menunggu data wilayah.
 - Definisi iuran berubah: penerimaan iuran (2014 sampai 2019), pendapatan iuran (2020 ke atas), PSAK 117 untuk JKK/JKM/JKP di 2025.
+
+## Tahun simulasi
+
+Tahun simulasi dipilih di kedua halaman (`?tahun=` di API), dari `tahun_target` sampai `tahun_maks` di config/app.json (2027 sampai 2050). Proyeksi teknikal dihitung sekali sampai `tahun_maks`; rentang 80% setelah horizon 2 dilebarkan x akar(h/2). Target ICK hanya berlaku untuk tahun ICK (2027); tahun lain memakai target isian pengguna per indikator, disimpan di browser per tahun. Lapisan makro hanya sampai tahun terakhir data makro (2027). Payload nasional memuat `peringatan`: horizon 5 tahun atau lebih, dan proyeksi TK yang melebihi penduduk bekerja BPS.

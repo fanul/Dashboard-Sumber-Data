@@ -85,8 +85,8 @@ def proyeksi(s: Series, chosen: UjiModel, tahun_akhir: int, catatan: list[str]) 
     tahun = list(range(s.tahun[-1] + 1, tahun_akhir + 1))
     lo, hi = [], []
     for i, v in enumerate(f, start=1):
-        e = chosen.metrik.get(f"rmspe_h{min(i, 2)}", chosen.metrik.get("rmspe", 0.0))
+        e = chosen.metrik.get(f"rmspe_h{min(i, 2)}", chosen.metrik.get("rmspe", 0.0)) * np.sqrt(max(i, 2) / 2)
         lo.append(float(v * (1 - Z80 * e)))
         hi.append(float(v * (1 + Z80 * e)))
-    catatan.append("Rentang 80% dari RMSPE backtest per horizon.")
+    catatan.append("Rentang 80% dari RMSPE backtest per horizon; setelah 2 tahun dilebarkan x akar(h/2).")
     return Proyeksi(tahun, [float(v) for v in f], lo, hi, chosen.model, "teknikal", catatan)

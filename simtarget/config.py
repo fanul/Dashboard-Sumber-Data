@@ -40,6 +40,7 @@ class AppConfig:
     uji_kantor: UjiKantorConfig
     sumber_data_dir: Path
     tahun_target: int
+    tahun_maks: int
     uji: UjiConfig
 
 
@@ -55,5 +56,6 @@ def load() -> AppConfig:
         uji_kantor=UjiKantorConfig(**raw["uji_kantor"]),
         sumber_data_dir=(ROOT / raw["sumber_data_dir"]).resolve(),
         tahun_target=int(raw["tahun_target"]),
+        tahun_maks=int(raw.get("tahun_maks", raw["tahun_target"])),
         uji=UjiConfig(**raw["uji"]),
     )

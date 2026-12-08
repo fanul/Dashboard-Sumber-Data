@@ -1,6 +1,6 @@
 // Titik masuk halaman Target Nasional: muat hasil uji dan proyeksi dari API, pasang komponen, render ulang saat pilihan berubah.
 import { state, subscribe, update } from "../core/state.js";
-import { nasional } from "../core/api.js";
+import { nasional, tahunAktif } from "../core/api.js";
 import { esc } from "../core/fmt.js";
 import { initSidebar } from "../ui/sidebar.js";
 import { initDialog } from "../ui/detail.js";
@@ -15,7 +15,8 @@ import { renderNotes, renderSources, initMethod } from "./notes.js";
 
 const $ = (id) => document.getElementById(id);
 
-function renderAll() {
+function renderAll(_s, changed = []) {
+  if (changed.includes("tahun")) return load();
   hideTip();
   renderFilters();
   renderTiles();
@@ -29,7 +30,7 @@ function renderAll() {
 
 export async function load() {
   try {
-    update({ data: await nasional() });
+    update({ data: await nasional(state.tahun) });
   } catch (err) {
     $("subjudul").textContent = "Data gagal dimuat.";
     $("tiles").removeAttribute("aria-busy");
@@ -37,12 +38,13 @@ export async function load() {
     return false;
   }
   $("subjudul").textContent = `Simulasi ${state.data.tahun_target}: lapisan teknikal dari uji statistik greedy atas seri LPP, ` +
-    "lalu lapisan makro dan geopolitik bila data eksternal tersedia. Target dari ICK.";
+    "lalu lapisan makro dan geopolitik bila data eksternal tersedia. " +
+    (state.data.tahun_target === state.data.tahun_ick ? "Target dari ICK." : "Target tahun ini dari isian pengguna (ICK hanya untuk " + state.data.tahun_ick + ").");
   return true;
 }
 
 async function start() {
-  Object.assign(state, { ind: "tk_jkk", lap: "teknikal" });
+  Object.assign(state, { tahun: tahunAktif(), ind: "tk_jkk", lap: "teknikal" });
   if (!(await load())) return;
   initSidebar();
   initDialog();

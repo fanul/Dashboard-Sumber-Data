@@ -52,7 +52,10 @@ def _satu(key: str, makro, cfg) -> dict:
         out["uji"] = diagnostics.jalankan(f.resid, bt.pe())
         out["koefisien"] = makro_model.koefisien(makro, pilihan, years, y)
         try:
-            out["proyeksi"] = _proyeksi(k, s, m, config.load().tahun_target).to_dict()
+            ada = makro[list(pilihan)].dropna()
+            out["tahun_data_akhir"] = int(ada.index.max())
+            akhir = min(config.load().tahun_maks, out["tahun_data_akhir"])
+            out["proyeksi"] = _proyeksi(k, s, m, akhir).to_dict()
         except ValueError as err:
             out["proyeksi"] = None
             out["catatan"] = f"Proyeksi makro belum bisa dibuat: {err}"
@@ -62,7 +65,7 @@ def _satu(key: str, makro, cfg) -> dict:
 def _proyeksi(k, s, m, tahun_akhir) -> Proyeksi:
     h = tahun_akhir - s.tahun[-1]
     f = k.fit(np.array(s.tahun), np.array(s.nilai, dtype=float)).forecast(h)
-    e = [m.get(f"rmspe_h{min(i, 2)}", m.get("rmspe", 0)) for i in range(1, h + 1)]
+    e = [m.get(f"rmspe_h{min(i, 2)}", m.get("rmspe", 0)) * np.sqrt(max(i, 2) / 2) for i in range(1, h + 1)]
     return Proyeksi(list(range(s.tahun[-1] + 1, tahun_akhir + 1)), [float(v) for v in f],
                     [float(v * (1 - Z80 * x)) for v, x in zip(f, e)],
                     [float(v * (1 + Z80 * x)) for v, x in zip(f, e)], k.kode, "makro")

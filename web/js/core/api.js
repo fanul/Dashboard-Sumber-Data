@@ -1,25 +1,39 @@
-// Satu-satunya modul yang memanggil fetch: API lokal simulasi target dan isian target pengguna.
+// Satu-satunya modul yang memanggil fetch: API lokal simulasi target, tahun simulasi, dan isian target pengguna.
 const KEY = "simtarget.target";
+const TH = "simtarget.tahun";
 
-/** Target isian pengguna (misalnya iuran dari RKAT), disimpan di browser. */
-export function overrides() {
-  try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; }
+/** Tahun simulasi terakhir yang dipilih, dibagi antarhalaman. */
+export const tahunAktif = () => Number(localStorage.getItem(TH)) || 2027;
+export const setTahun = (t) => localStorage.setItem(TH, String(t));
+
+function semua() {
+  let o;
+  try { o = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { o = {}; }
+  const lama = Object.entries(o).filter(([, v]) => typeof v === "number");  // format lama: target 2027 tanpa tahun
+  if (lama.length) o = { ...Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v !== "number")), 2027: { ...(o[2027] || {}), ...Object.fromEntries(lama) } };
+  return o;
 }
 
-export function setOverride(key, value) {
-  const o = overrides();
-  if (value == null || value === "") delete o[key]; else o[key] = Number(value);
+/** Target isian pengguna untuk satu tahun (misalnya iuran dari RKAT), disimpan di browser. */
+export function overrides(tahun) {
+  return semua()[tahun] || {};
+}
+
+export function setOverride(tahun, key, value) {
+  const o = semua(), t = { ...(o[tahun] || {}) };
+  if (value == null || value === "") delete t[key]; else t[key] = Number(value);
+  o[tahun] = t;
   localStorage.setItem(KEY, JSON.stringify(o));
 }
 
 async function get(path, params = {}) {
-  const o = overrides();
+  const o = params.tahun ? overrides(params.tahun) : {};
   const q = new URLSearchParams({ ...params, ...(Object.keys(o).length ? { target: JSON.stringify(o) } : {}) });
   const res = await fetch(`${path}?${q}`, { cache: "no-cache" });
   if (!res.ok) throw new Error(`${path} gagal dimuat (${res.status})`);
   return res.json();
 }
 
-export const nasional = () => get("/api/nasional");
-export const breakdown = (indikator, metode, lapisan, dasar) => get("/api/breakdown", { indikator, metode, lapisan, dasar });
+export const nasional = (tahun) => get("/api/nasional", { tahun });
+export const breakdown = (indikator, metode, lapisan, dasar, tahun) => get("/api/breakdown", { indikator, metode, lapisan, dasar, tahun });
 export const metode = () => get("/api/metode");

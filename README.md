@@ -19,6 +19,8 @@ Skrip membuat `.venv`, memasang paket dari `requirements.txt`, lalu membuka http
 1. **Target Nasional** (`/`): riwayat LPP 2014 sampai 2025, proyeksi teknikal 2026 sampai 2027, tabel uji statistik greedy, gap terhadap ICK 2027, komposisi program (JKK >= JHT >= JP), dan lapisan makro/geopolitik.
 2. **Breakdown Target** (`/breakdown.html`): target nasional dibagi ke 331 kode kantor; jumlah target kantor selalu sama persis dengan target nasional.
 
+Tahun simulasi bisa dipilih dari 2027 sampai 2050 (atur `tahun_maks` di `config/app.json`). Target ICK hanya untuk 2027; untuk tahun lain isi target per indikator di halaman Target Nasional.
+
 ## Data
 
 | File | Isi | Ikut git |

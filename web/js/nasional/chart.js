@@ -36,7 +36,8 @@ export function renderChart() {
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(i.nama)}: riwayat dan proyeksi">` +
     `<g class="grid">${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/>`).join("")}</g>` +
     ticks.map((t) => `<text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${short(t, i.satuan)}</text>`).join("") +
-    years.map((yr) => `<text x="${x(yr)}" y="${H - 12}" text-anchor="middle">${yr}</text>`).join("") +
+    years.filter((yr, k) => k % Math.ceil(years.length / 14) === 0 || yr === years.at(-1))
+      .map((yr) => `<text x="${x(yr)}" y="${H - 12}" text-anchor="middle">${yr}</text>`).join("") +
     `<line class="ref" x1="${x(lastY + 0.5)}" x2="${x(lastY + 0.5)}" y1="${T}" y2="${H - B}"/>` +
     `<path d="${band(pr)}" fill="${col}" opacity=".14"/>` +
     `<path class="mark" d="${line(i.riwayat.tahun, i.riwayat.nilai)}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>` +

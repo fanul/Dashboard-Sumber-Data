@@ -1,23 +1,32 @@
 """Halaman Target Nasional: riwayat, proyeksi teknikal dan makro, target ICK, dan gap."""
 from simtarget import config
-from simtarget.infra import seed_repo
+from simtarget.infra import external_repo, seed_repo
 from simtarget.services import kantor_technical, macro, observasi, technical
 
 
-def target(key: str, override: dict | None = None) -> float | None:
-    """Target nasional tahun target: dari ICK, atau isian pengguna (misalnya target iuran RKAT)."""
+def tahun_sah(tahun: int | None) -> int:
+    cfg = config.load()
+    tahun = cfg.tahun_target if tahun is None else int(tahun)
+    if not cfg.tahun_target <= tahun <= cfg.tahun_maks:
+        raise ValueError(f"tahun simulasi harus {cfg.tahun_target} sampai {cfg.tahun_maks}")
+    return tahun
+
+
+def target(key: str, override: dict | None = None, tahun: int | None = None) -> float | None:
+    """Target nasional: isian pengguna untuk tahun itu, atau ICK bila tahunnya tahun ICK (2027)."""
     if override and override.get(key) is not None:
         return float(override[key])
-    return seed_repo.ick()["target"][key]["nilai"]
+    ick = seed_repo.ick()
+    return ick["target"][key]["nilai"] if tahun_sah(tahun) == ick["tahun"] else None
 
 
-def gap(key: str, override: dict | None = None) -> dict:
-    t = target(key, override)
-    tahun = config.load().tahun_target
+def gap(key: str, override: dict | None = None, tahun: int | None = None) -> dict:
+    tahun = tahun_sah(tahun)
+    t = target(key, override, tahun)
     base = technical.proyeksi(key).at(tahun)
     mk = macro.jalankan()
     mp = (mk.get("hasil", {}).get(key, {}) or {}).get("proyeksi")
-    makro_v = mp["nilai"][mp["tahun"].index(tahun)] if mp else None
+    makro_v = mp["nilai"][mp["tahun"].index(tahun)] if mp and tahun in mp["tahun"] else None
     return {
         "target": t,
         "teknikal": base,
@@ -27,16 +36,23 @@ def gap(key: str, override: dict | None = None) -> dict:
     }
 
 
-def total(override: dict | None = None) -> dict:
+def total(override: dict | None = None, tahun: int | None = None) -> dict:
     """TK aktif total (dasar target KPJ ICK) = TK JKK non-Jakon + Jakon."""
-    a, b = gap("tk_jkk", override), gap("jakon", override)
-    t = seed_repo.ick()["target_total"]["tk_aktif"]
-    return {"nama": "TK aktif total (KPJ)", "target": t["nilai"], "dasar": t["dasar"],
-            "teknikal": a["teknikal"] + b["teknikal"], "gap_teknikal": t["nilai"] - a["teknikal"] - b["teknikal"]}
+    a, b = gap("tk_jkk", override, tahun), gap("jakon", override, tahun)
+    ick = seed_repo.ick()
+    t = ick["target_total"]["tk_aktif"]
+    if a["target"] is not None and b["target"] is not None and (override or tahun_sah(tahun) != ick["tahun"]):
+        nilai, dasar = a["target"] + b["target"], "jumlah target TK JKK non-Jakon dan Jakon"
+    else:
+        nilai, dasar = (t["nilai"], t["dasar"]) if tahun_sah(tahun) == ick["tahun"] else (None, "belum ada target")
+    tek = a["teknikal"] + b["teknikal"]
+    return {"nama": "TK aktif total (KPJ)", "target": nilai, "dasar": dasar, "teknikal": tek,
+            "gap_teknikal": None if nilai is None else nilai - tek}
 
 
-def payload(override: dict | None = None) -> dict:
+def payload(override: dict | None = None, tahun: int | None = None) -> dict:
     cfg = config.load()
+    tahun = tahun_sah(tahun)
     tek = technical.jalankan()
     ick = seed_repo.ick()
     indikator = []
@@ -49,20 +65,65 @@ def payload(override: dict | None = None) -> dict:
             "satuan": s.satuan,
             "riwayat": {"tahun": s.tahun, "nilai": s.nilai, "sumber": s.sumber},
             "uji": [x.to_dict() for x in h["langkah"]],
-            "proyeksi": h["proyeksi"].to_dict(),
+            "proyeksi": h["proyeksi"].to_dict(tahun),
             "ick": ick["target"][key],
-            "gap": gap(key, override),
+            "gap": gap(key, override, tahun),
             "kecocokan_kantor": observasi.kecocokan(key),
-            "uji_kantor": kantor_technical.ringkasan(key) if key in config.INDIKATOR and cfg.kantor_xlsx.exists() else None,
+            "uji_kantor": kantor_technical.ringkasan(key, tahun) if key in config.INDIKATOR and cfg.kantor_xlsx.exists() else None,
         })
     return {
-        "tahun_target": cfg.tahun_target,
+        "tahun_target": tahun,
+        "tahun_ick": ick["tahun"],
+        "tahun_pilihan": [cfg.tahun_target, cfg.tahun_maks],
         "aturan_uji": cfg.uji.__dict__,
         "indikator": indikator,
-        "total": total(override),
+        "total": total(override, tahun),
         "rekonsiliasi": tek["rekonsiliasi"],
-        "paket": technical.komposisi_paket(cfg.tahun_target),
-        "makro": macro.jalankan(),
+        "paket": technical.komposisi_paket(tahun),
+        "peringatan": _peringatan(indikator, total(override, tahun), tahun),
+        "makro": _makro_sampai(tahun),
         "catatan": seed_repo.catatan_nasional(),
         "sumber_ick": ick["sumber"],
     }
+
+
+def _makro_sampai(tahun: int) -> dict:
+    """Hasil lapisan makro dengan proyeksi dipotong sampai tahun simulasi."""
+    mk = macro.jalankan()
+    if mk.get("status") != "siap":
+        return mk
+    hasil = {}
+    for k, h in mk["hasil"].items():
+        h = dict(h)
+        if h.get("proyeksi"):
+            p = h["proyeksi"]
+            n = sum(1 for t in p["tahun"] if t <= tahun)
+            h["proyeksi"] = {**p, **{c: p[c][:n] for c in ("tahun", "nilai", "bawah", "atas")}} if n else None
+            if not n or p["tahun"][n - 1] != tahun:
+                h["catatan"] = f"Data makro baru tersedia sampai {h.get('tahun_data_akhir')}; proyeksi makro {tahun} belum bisa dibuat."
+                h["proyeksi"] = None
+        hasil[k] = h
+    return {**mk, "hasil": hasil}
+
+
+def _peringatan(indikator: list[dict], tot: dict, tahun: int) -> list[str]:
+    """Proyeksi TK aktif tidak mungkin melebihi jumlah penduduk bekerja (BPS Sakernas, data terakhir)."""
+    prov = external_repo.provinsi()
+    out = []
+    if tahun - config.load().tahun_target >= 5:
+        out.append(f"Proyeksi {tahun} adalah ekstrapolasi tren {tahun - 2026} tahun dari data terakhir; "
+                   "model statistik jangka pendek makin tidak pasti untuk horizon panjang. Baca sebagai skenario, bukan ramalan.")
+    if prov.empty:
+        return out
+    b = prov[prov["variabel"] == "bekerja"]
+    th = int(b["tahun"].max())
+    kerja = float(b[b["tahun"] == th]["nilai"].sum())
+    for nama, v in [(tot["nama"], tot["teknikal"])] + [(i["nama"], i["gap"]["teknikal"]) for i in indikator if i["satuan"] == "orang"]:
+        if v and v > kerja:
+            out.append(f"{nama} {tahun} ({_juta(v)} juta) melebihi seluruh penduduk bekerja {th} ({_juta(kerja)} juta, BPS Sakernas). "
+                       "Tren pertumbuhan masa lalu tidak bisa diteruskan selama itu.")
+    return out
+
+
+def _juta(v: float) -> str:
+    return f"{v / 1e6:,.1f}".replace(",", "X").replace(".", ",").replace("X", ".")

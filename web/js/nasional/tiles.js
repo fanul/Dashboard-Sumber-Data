@@ -23,7 +23,8 @@ function totalTile() {
   const t = state.data.total, p = PASTEL[WARNA.total];
   return `<div class="tile" style="--a:${p.aksen};--t:${p.latar};--n:5"><div class="ico">${icon(IKON.total)}</div>` +
     `<p class="lb">${esc(t.nama)} ${state.data.tahun_target} (teknikal)</p><span class="num" title="${esc(full(t.teknikal, "orang"))}">${esc(val(t.teknikal, "orang"))}</span>` +
-    `<span class="ch${t.gap_teknikal > 0 ? " dn" : ""}">Gap ${esc(val(t.gap_teknikal, "orang"))} ke target ${esc(val(t.target, "orang"))}</span>` +
+    (t.target == null ? `<span class="ch">Belum ada target nasional</span>` :
+      `<span class="ch${t.gap_teknikal > 0 ? " dn" : ""}">Gap ${esc(val(t.gap_teknikal, "orang"))} ke target ${esc(val(t.target, "orang"))}</span>`) +
     `<span class="sm2">JKK non-Jakon + Jakon</span></div>`;
 }
 

@@ -2,6 +2,8 @@
 import { wheelPick } from "../ui/wheelpick.js";
 import { state, update } from "../core/state.js";
 import { nf } from "../core/fmt.js";
+import { setTahun } from "../core/api.js";
+import { ICON_TAHUN, opsiTahun } from "../ui/tahun.js";
 
 const $ = (id) => document.getElementById(id);
 const I = (p) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -17,6 +19,8 @@ const pickers = [];
 
 export function initFilters() {
   const mk = (id, cfg) => pickers.push(wheelPick($(id), cfg));
+  mk("pk-th", { label: "Tahun target", icon: ICON_TAHUN, placeholder: "Ketik tahun", options: () => opsiTahun(state.data.tahun_pilihan),
+    get: () => state.tahun, set: (v) => { setTahun(v); update({ tahun: v, page: 0 }); }, isDefault: (v) => v === state.data.tahun_pilihan[0] });
   mk("pk-ind", { label: "Indikator", icon: ICON.ind, options: () => Object.entries(NAMA).map(([value, label]) => ({ value, label })),
     get: () => state.ind, set: (v) => update({ ind: v, page: 0 }) });
   mk("pk-met", { label: "Metode", icon: ICON.met, options: () => Object.entries(MET).filter(([k]) => k in state.metode).map(([value, label]) => ({ value, label, cari: state.metode[value] || "" })),

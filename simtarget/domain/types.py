@@ -43,8 +43,13 @@ class Proyeksi:
     def at(self, year: int) -> Optional[float]:
         return self.nilai[self.tahun.index(year)] if year in self.tahun else None
 
-    def to_dict(self) -> dict:
-        return asdict(self)
+    def to_dict(self, sampai: Optional[int] = None) -> dict:
+        d = asdict(self)
+        if sampai is not None:
+            n = sum(1 for t in self.tahun if t <= sampai)
+            for k in ("tahun", "nilai", "bawah", "atas"):
+                d[k] = d[k][:n]
+        return d
 
 
 @dataclass

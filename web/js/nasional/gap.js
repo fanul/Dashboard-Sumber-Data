@@ -1,4 +1,4 @@
-// Panel gap (target dikurangi proyeksi) per indikator, isian target iuran, dan komposisi paket program.
+// Panel gap (target dikurangi proyeksi) per indikator, isian target per tahun, peringatan horizon, dan komposisi paket program.
 import { state, update } from "../core/state.js";
 import { val, full, nf, pct, esc } from "../core/fmt.js";
 import { setOverride, overrides } from "../core/api.js";
@@ -18,24 +18,25 @@ export function renderGap() {
   }).join("");
   const t = state.data.total;
   const totRow = `<tr><td class="l"><b>${esc(t.nama)}</b></td><td>${val(t.target, "orang")}</td><td>${val(t.teknikal, "orang")}</td>` +
-    `<td><span class="pp ${t.gap_teknikal > 0 ? "up" : "down"}">${val(t.gap_teknikal, "orang")}</span></td><td>${pct(t.teknikal / t.target)}</td>${mk ? "<td></td>" : ""}</tr>`;
+    `<td><span class="pp ${t.gap_teknikal == null ? "flat" : t.gap_teknikal > 0 ? "up" : "down"}">${val(t.gap_teknikal, "orang")}</span></td><td>${t.target ? pct(t.teknikal / t.target) : "-"}</td>${mk ? "<td></td>" : ""}</tr>`;
   const i = state.data.indikator.find((x) => x.key === state.ind);
   const rinc = i.ick.rincian ? Object.entries(i.ick.rincian).map(([k, v]) => `<div><small>${esc(k)}</small><b>${nf(v)}</b></div>`).join("") : "";
-  const o = overrides();
-  $("gap").innerHTML = `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Indikator</th><th>Target</th>` +
+  const o = overrides(th), warn = state.data.peringatan || [];
+  $("gap").innerHTML = warn.map((w) => `<p class="warn">${esc(w)}</p>`).join("") + `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Indikator</th><th>Target</th>` +
     `<th>Proyeksi teknikal</th><th>Gap</th><th>Capaian proyeksi</th>${mk ? "<th>Gap makro</th>" : ""}</tr></thead><tbody>${rows}</tbody><tfoot>${totRow}</tfoot></table></div>` +
     (rinc ? `<h4>Rincian target ICK ${esc(i.nama)}</h4><div class="rk">${rinc}</div>` : "") +
-    `<div class="rg tin" role="group" aria-label="Isian target iuran"><span>Target iuran ${th} (Rp)</span>` +
-    `<input type="number" id="in-iuran" min="0" step="1000000000" placeholder="misal target RKAT" value="${o.iuran ?? ""}">` +
-    `<button class="nb" id="btn-iuran">Simpan</button></div>` +
-    `<p class="sm">${esc(state.data.indikator.find((x) => x.key === "iuran").ick.dasar)} Gap positif berarti target di atas proyeksi; ` +
+    `<div class="rg tin" role="group" aria-label="Isian target"><span>Target ${esc(i.nama)} ${th} (${i.satuan === "rupiah" ? "Rp" : "orang"})</span>` +
+    `<input type="number" id="in-target" min="0" step="${i.satuan === "rupiah" ? 1e9 : 1000}" placeholder="kosongkan untuk ${th === state.data.tahun_ick ? "memakai ICK" : "tanpa target"}" value="${o[i.key] ?? ""}">` +
+    `<button class="nb" id="btn-target">Simpan</button></div>` +
+    `<p class="sm">${th === state.data.tahun_ick ? esc(state.data.indikator.find((x) => x.key === "iuran").ick.dasar) + " " :
+      `ICK hanya menetapkan target ${state.data.tahun_ick}; untuk ${th} isi target tiap indikator di sini (tersimpan di browser per tahun). `}Gap positif berarti target di atas proyeksi; ` +
     `gap inilah yang dibagi habis ke kantor cabang di halaman Breakdown.</p>`;
 }
 
 export function initGap(reload) {
   $("gap").addEventListener("click", async (e) => {
-    if (e.target.id === "btn-iuran") {
-      setOverride("iuran", $("in-iuran").value);
+    if (e.target.id === "btn-target") {
+      setOverride(state.data.tahun_target, state.ind, $("in-target").value);
       if (await reload()) update({ data: state.data, t: Date.now() });
       return;
     }

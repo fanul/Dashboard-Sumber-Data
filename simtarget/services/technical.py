@@ -27,7 +27,7 @@ def jalankan() -> dict:
     hasil = {}
     for key in config.NASIONAL:
         s = observasi.seri(key)
-        langkah, proy = greedy.pilih(s, cfg.uji, cfg.tahun_target)
+        langkah, proy = greedy.pilih(s, cfg.uji, cfg.tahun_maks)
         hasil[key] = {"seri": s, "langkah": langkah, "proyeksi": proy}
     return {"hasil": hasil, "rekonsiliasi": _rekonsiliasi(hasil)}
 

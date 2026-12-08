@@ -67,19 +67,20 @@ def _riwayat(key, kode):
 
 
 def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", override: dict | None = None,
-           dasar: str = "porsi") -> dict:
-    g = national.gap(key, override)
+           dasar: str = "porsi", tahun: int | None = None) -> dict:
+    tahun = national.tahun_sah(tahun)
+    g = national.gap(key, override, tahun)
     base_n = g["makro"] if lapisan == "makro" and g["makro"] is not None else g["teknikal"]
     target_n = g["target"] if g["target"] is not None else base_n
     df = kantor_repo.per_kantor().sort_values("kode").reset_index(drop=True)
     porsi = allocation.bobot_normal(df[key].to_numpy())
     w, notes = _bobot(df, key, metode)
-    kt = kantor_technical.jalankan(key).reindex(df["kode"])
-    dasar_porsi = kantor_technical.porsi_tren(key, df["kode"]) if dasar == "tren" else porsi
+    kt = kantor_technical.jalankan(key, tahun).reindex(df["kode"])
+    dasar_porsi = kantor_technical.porsi_tren(key, df["kode"], tahun) if dasar == "tren" else porsi
     total = int(round(target_n))
     base_k = allocation.bulatkan(base_n * dasar_porsi, int(round(base_n)))
     target_k = allocation.bulatkan(base_n * dasar_porsi + (target_n - base_n) * w, total)
-    tahun, hist = _riwayat(key, df["kode"])
+    tahun_r, hist = _riwayat(key, df["kode"])
     df = df.assign(porsi=porsi, bobot_gap=w, baseline=base_k, target=target_k, alokasi_gap=target_k - base_k,
                    riwayat=hist, model=kt["model"].fillna("nol").to_numpy(), mape=kt["mape"].to_numpy(),
                    lolos=kt["lolos"].fillna(False).to_numpy())
@@ -97,11 +98,12 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
         "metode_label": METODE[metode],
         "dasar": dasar,
         "dasar_label": DASAR[dasar],
-        "tahun_riwayat": tahun,
-        "uji_kantor": kantor_technical.ringkasan(key),
+        "tahun_riwayat": tahun_r,
+        "uji_kantor": kantor_technical.ringkasan(key, tahun),
         "uji_lokal": {**lokal.uji(key), "sumber": external_repo.provinsi_sumber()} if config.load().lapisan_lokal else None,
         "lapisan": lapisan if (lapisan != "makro" or g["makro"] is not None) else "teknikal",
-        "tahun": config.load().tahun_target,
+        "tahun": tahun,
+        "tahun_pilihan": [config.load().tahun_target, config.load().tahun_maks],
         "tahun_realisasi": kantor_repo.tahun_akhir(key),
         "nasional": {"target": target_n, "baseline": base_n, "gap": target_n - base_n},
         "cek": {

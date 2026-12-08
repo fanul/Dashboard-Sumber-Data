@@ -12,6 +12,15 @@ from simtarget.services import breakdown, kantor_technical, lokal, macro, nation
 app = FastAPI(title="Simulasi Target BPJS Ketenagakerjaan", docs_url="/api/docs")
 
 
+@app.middleware("http")
+async def _revalidasi(request, call_next):
+    """Halaman statis selalu dicek ulang ke server, agar perubahan JS/CSS langsung terlihat."""
+    resp = await call_next(request)
+    if not request.url.path.startswith("/api"):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 def _clean(o):
     """Ganti NaN dan tak hingga dengan null agar JSON sah."""
     if isinstance(o, float):
@@ -32,24 +41,31 @@ def _override(raw: str | None) -> dict | None:
         data = json.loads(raw)
     except json.JSONDecodeError as err:
         raise HTTPException(400, f"target tidak sah: {err}") from err
-    return {k: v for k, v in data.items() if k in config.INDIKATOR}
+    return {k: v for k, v in data.items() if k in config.NASIONAL}
+
+
+def _tahun(tahun: int | None) -> int:
+    try:
+        return national.tahun_sah(tahun)
+    except ValueError as err:
+        raise HTTPException(400, str(err)) from err
 
 
 @app.get("/api/nasional")
-def get_nasional(target: str | None = Query(None, description='JSON, misal {"iuran": 125e12}')):
-    return JSONResponse(_clean(national.payload(_override(target))))
+def get_nasional(target: str | None = Query(None, description='JSON, misal {"iuran": 125e12}'), tahun: int | None = None):
+    return JSONResponse(_clean(national.payload(_override(target), _tahun(tahun))))
 
 
 @app.get("/api/breakdown")
 def get_breakdown(indikator: str = "tk_jkk", metode: str = "proporsional",
-                  lapisan: str = "teknikal", dasar: str = "porsi", target: str | None = None):
+                  lapisan: str = "teknikal", dasar: str = "porsi", target: str | None = None, tahun: int | None = None):
     if indikator not in config.INDIKATOR:
         raise HTTPException(400, f"indikator tidak dikenal: {indikator}")
     if metode not in breakdown.metode_aktif():
         raise HTTPException(400, f"metode tidak dikenal: {metode}")
     if dasar not in breakdown.DASAR:
         raise HTTPException(400, f"dasar tidak dikenal: {dasar}")
-    return JSONResponse(_clean(breakdown.hitung(indikator, metode, lapisan, _override(target), dasar)))
+    return JSONResponse(_clean(breakdown.hitung(indikator, metode, lapisan, _override(target), dasar, _tahun(tahun))))
 
 
 @app.get("/api/metode")

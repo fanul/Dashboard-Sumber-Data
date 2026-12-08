@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 25, tokens: 408267 }
+cost: { minutes: 29, tokens: 478123 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -38,6 +38,8 @@ touches:
 - Uji lokal = backtest pembagian kenaikan nasional aktual (asal 2023-2025) ke kantor, galat WAPE kenaikan; bobot lokal dipakai hanya bila lebih kecil dari porsi pada tahun asal yang sama. Hasil awal: TK JKK campuran porsi+potensi, iuran porsi x PDRB, JHT dan JP tetap porsi.
 - Makro tanpa variabel terpilih tidak boleh diklaim lebih baik (model konstanta saja bukan makro).
 - Izza meminta "tidak pakai local dulu": lapisan lokal dimatikan lewat saklar config, kode dan data provinsi tetap disimpan supaya bisa dinyalakan lagi tanpa crawling ulang.
+- Izza meminta simulasi bisa sampai 2050 ("bebas"). Proyeksi teknikal dihitung sekali sampai tahun_maks dan dipotong per permintaan; target ICK hanya untuk 2027, tahun lain dari isian pengguna per tahun (localStorage, kunci per tahun; format lama tanpa tahun dibaca sebagai 2027).
+- Angka proyeksi tidak dipangkas: model terpilih (misalnya ARIMA drift log pada TK JKK) memberi 549 juta di 2050, jauh di atas penduduk bekerja 147,7 juta. Aplikasi menampilkan peringatan, bukan mengarang plafon.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -48,6 +50,11 @@ In the code: config/app.json kantor_iuran_bulan {"2026": 11}; simtarget/infra/ka
 - Atribut hidden tidak menyembunyikan .clay.panel karena CSS tema memberi display flex; panel disembunyikan dengan style.display.
 
 In the code: config/app.json "lapisan_lokal": false; breakdown.metode_aktif(); web/js/breakdown/lokal.js.
+- Model tren jangka pendek tidak cocok untuk 20+ tahun; kalau user butuh angka 2050 yang masuk akal, perlu model jenuh (logistik dengan plafon penduduk bekerja/proyeksi penduduk) yang diuji ulang dengan backtest.
+- Lapisan makro berhenti di 2027 karena proyeksi IMF/EIA hanya sampai situ.
+- Browser menyimpan JS lama; server sekarang mengirim Cache-Control no-cache untuk file statis.
+
+In the code: config/app.json tahun_maks; national.tahun_sah(); web/js/core/api.js overrides(tahun); web/js/ui/tahun.js.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

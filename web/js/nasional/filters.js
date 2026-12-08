@@ -1,6 +1,8 @@
 // Pemilih indikator dan lapisan (pemilih roda dasbor, bukan <select>).
 import { wheelPick } from "../ui/wheelpick.js";
 import { state, update } from "../core/state.js";
+import { setTahun } from "../core/api.js";
+import { ICON_TAHUN, opsiTahun } from "../ui/tahun.js";
 
 const $ = (id) => document.getElementById(id);
 const ICON = {
@@ -14,6 +16,10 @@ export const LAPISAN = [
 const pickers = [];
 
 export function initFilters() {
+  pickers.push(wheelPick($("pk-th"), {
+    label: "Tahun simulasi", icon: ICON_TAHUN, placeholder: "Ketik tahun, misal 2035", options: () => opsiTahun(state.data.tahun_pilihan),
+    get: () => state.tahun, set: (v) => { setTahun(v); update({ tahun: v }); }, isDefault: (v) => v === state.data.tahun_pilihan[0],
+  }));
   pickers.push(wheelPick($("pk-ind"), {
     label: "Indikator", icon: ICON.ind, placeholder: "Ketik, misal JHT",
     options: () => state.data.indikator.map((i) => ({ value: i.key, label: i.nama, cari: i.key })),

@@ -3,11 +3,11 @@ import json
 import math
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from simtarget import config
-from simtarget.services import breakdown, kantor_technical, lokal, macro, national, technical
+from simtarget.services import animasi, breakdown, kantor_technical, lokal, macro, national, technical
 
 app = FastAPI(title="Simulasi Target BPJS Ketenagakerjaan", docs_url="/api/docs")
 
@@ -56,16 +56,50 @@ def get_nasional(target: str | None = Query(None, description='JSON, misal {"iur
     return JSONResponse(_clean(national.payload(_override(target), _tahun(tahun))))
 
 
-@app.get("/api/breakdown")
-def get_breakdown(indikator: str = "tk_jkk", metode: str = "proporsional",
-                  lapisan: str = "teknikal", dasar: str = "porsi", target: str | None = None, tahun: int | None = None):
+def _cek_breakdown(indikator: str, metode: str, dasar: str) -> None:
     if indikator not in config.INDIKATOR:
         raise HTTPException(400, f"indikator tidak dikenal: {indikator}")
     if metode not in breakdown.metode_aktif():
         raise HTTPException(400, f"metode tidak dikenal: {metode}")
     if dasar not in breakdown.DASAR:
         raise HTTPException(400, f"dasar tidak dikenal: {dasar}")
+
+
+@app.get("/api/breakdown")
+def get_breakdown(indikator: str = "tk_jkk", metode: str = "proporsional",
+                  lapisan: str = "teknikal", dasar: str = "porsi", target: str | None = None, tahun: int | None = None):
+    _cek_breakdown(indikator, metode, dasar)
     return JSONResponse(_clean(breakdown.hitung(indikator, metode, lapisan, _override(target), dasar, _tahun(tahun))))
+
+
+def _video(buat) -> FileResponse:
+    try:
+        return FileResponse(buat(), media_type="video/mp4")
+    except animasi.ManimTidakAda as err:
+        raise HTTPException(503, str(err)) from err
+    except RuntimeError as err:
+        raise HTTPException(500, str(err)) from err
+
+
+@app.get("/api/animasi/nasional")
+def get_animasi_nasional(indikator: str = "tk_jkk", model: str | None = None, tahun: int | None = None):
+    """Video uji mundur dan proyeksi satu indikator nasional, dirender Manim sekali lalu disimpan."""
+    if indikator not in config.NASIONAL:
+        raise HTTPException(400, f"indikator tidak dikenal: {indikator}")
+    th = _tahun(tahun)
+    return _video(lambda: animasi.render("uji_mundur", animasi.data_nasional(indikator, model, th)))
+
+
+@app.get("/api/animasi/kantor")
+def get_animasi_kantor(kode: str, indikator: str = "tk_jkk", metode: str = "proporsional", lapisan: str = "teknikal",
+                       dasar: str = "porsi", target: str | None = None, tahun: int | None = None):
+    """Video hitungan target satu kantor dengan parameter yang sama dengan /api/breakdown."""
+    _cek_breakdown(indikator, metode, dasar)
+    try:
+        data = animasi.data_kantor(indikator, kode, metode, lapisan, _override(target), dasar, _tahun(tahun))
+    except KeyError as err:
+        raise HTTPException(404, f"kantor tidak ditemukan: {kode}") from err
+    return _video(lambda: animasi.render("hitung_kantor", data))
 
 
 @app.get("/api/metode")

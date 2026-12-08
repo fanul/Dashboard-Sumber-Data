@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 63, tokens: 1250244 }
+cost: { minutes: 73, tokens: 1408475 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -57,6 +57,9 @@ Efek 3D "seperti di tema" dibuat dari pasangan aksen PASTEL saja: gradasi linear
 Naskah akademik setiap model dan uji disimpan sebagai web/naskah/uji.json (bukan di JS) karena panjang dan batas 200 baris hanya berlaku untuk .js/.py/.css/.html/.yml. Tes test_naskah memastikan setiap kandidat di DAFTAR punya naskah.
 Izza minta naskah uji statistik bisa dipahami orang awam dan ditulis ulang dengan skill humanizer dan no-ai-slop. Setiap naskah sekarang dimulai dengan bahasa sehari-hari (bagian awam, analogi, batas lulus dalam kalimat biasa), lalu "Yang perlu diingat", dan rumus serta rujukan dilipat di bagian teknis. Jangan memindahkan rumus kembali ke atas.
 Di Breakdown, naskah selalu memuat simulasi angka satu kantor cabang: riwayat, rumus kantor dan ramalannya, porsi, baseline, bagian gap, target, dan pertumbuhan yang dibutuhkan. Kalau dibuka tanpa kantor tertentu, contohnya kantor teratas di tabel.
+- Pengguna minta animasi Manim (repo iart-ai/manim-skills) supaya simulasi di pop up naskah lebih mudah dipahami. Video dirender di server saat tombol "Putar animasi" diklik, dari angka yang sama dengan API, lalu disimpan per hash data + isi berkas adegan.
+- Manim dipasang di .venv-manim, bukan .venv server: dependensinya berat (pycairo, manimpango, numpy versi sendiri) dan aplikasi tetap jalan tanpanya (endpoint 503, tombol menampilkan pesan).
+- Dua adegan saja: uji mundur nasional (dipakai untuk naskah rumus, greedy, MAPE, relatif naive, bias, rentang 80%) dan hitungan satu kantor. Rentang 80% hanya untuk rumus yang dipakai server; rumus lain cuma garis ramalannya.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -93,6 +96,10 @@ In the code: web/js/nasional/chart.js dan chart-tip.js, web/js/ui/clay.js, web/j
 Simulasi kantor butuh proyeksi_kantor dan porsi_dasar di payload breakdown; tes test_breakdown_memuat_angka_untuk_simulasi_per_kantor menjaganya.
 
 In the code: web/naskah/uji.json (awam, catatan, teknis), web/js/ui/naskah.js, nasional/naskah-hasil.js, breakdown/naskah-hasil.js, simtarget/services/breakdown.py.
+- Angka di adegan tidak boleh dihitung ulang dengan cara lain: data_nasional memakai backtest.jalankan dan technical.proyeksi, data_kantor memakai baris breakdown.hitung yang sama dengan tabel.
+- Ubah gaya.py atau berkas adegan = semua video lama tidak terpakai lagi (kunci hash berubah); data/cache/animasi boleh dihapus kapan saja.
+
+In the code: animasi/gaya.py, animasi/uji_mundur.py, animasi/hitung_kantor.py, simtarget/services/animasi.py, /api/animasi/nasional dan /api/animasi/kantor di simtarget/api/app.py, web/js/ui/animasi.js, scripts/pasang_manim.sh.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.
@@ -101,3 +108,4 @@ In the code: web/naskah/uji.json (awam, catatan, teknis), web/js/ui/naskah.js, n
 In the code: scripts/unduh_makro.py, scripts/petakan_provinsi.py, scripts/bangun_provinsi.py, simtarget/services/lokal.py, data/eksternal/.
 - Mencari Keputusan DJSN tahun-tahun lalu di web: tidak ada teks per program yang bisa dikutip. Tabel LPP lebih lengkap dan punya halaman yang bisa dirujuk.
 Kolom "Renstra Badan" (angka target) yang di B 1907 berada di bawah judul Usulan ICK 2026 tidak dipakai, karena termasuk PBI dan tidak sebanding dengan realisasi KPJ. Target RPJMN 2026 (angka target) juga tidak dipakai.
+- MathTex/Tex: BasicTeX di laptop ini tidak punya standalone.cls, jadi render gagal. Semua teks memakai Text (Pango, font Avenir Next), tidak butuh LaTeX.

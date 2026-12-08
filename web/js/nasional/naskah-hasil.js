@@ -3,6 +3,7 @@
 import { state } from "../core/state.js";
 import { pct, nf, val, full, esc } from "../core/fmt.js";
 import { ind } from "./filters.js";
+import { blokAnimasi } from "../ui/animasi.js";
 
 const p3 = (v) => nf(v, 3);
 const lulusP = (p, a) => p != null && p > a;
@@ -86,7 +87,7 @@ function perModel(kode, i, a) {
     tabel(["Rumus", lb, "Artinya"], rows);
 }
 
-export function hasilNasional(kode) {
+function isiNasional(kode) {
   const a = state.data.aturan_uji, i = ind(), th = state.data.tahun_target, s = i.satuan;
   const u = i.uji.find((x) => x.model === kode);
   if (u) return simModel(u, i, a);
@@ -108,4 +109,16 @@ export function hasilNasional(kode) {
       : `<p>Lapisan makro belum punya hasil untuk ${esc(i.nama)}.</p>`;
   }
   return "";
+}
+
+const ANIM = new Set(["greedy", "mape", "relatif_naive", "bias", "rentang80"]);
+
+/** Video uji mundur untuk naskah rumus dan ukuran akurasi, lalu langkah hitung dalam kalimat. */
+export function hasilNasional(kode) {
+  const i = ind(), th = state.data.tahun_target, isi = isiNasional(kode);
+  const rumus = i.uji.some((u) => u.model === kode);
+  if (!rumus && !ANIM.has(kode)) return isi;
+  const model = rumus ? kode : i.proyeksi.model;
+  return blokAnimasi("nasional", { indikator: i.key, model, tahun: th },
+    `Video ±30 detik: rumus ${model} diuji mundur pada ${i.nama}, melesetnya diukur satu per satu, lalu proyeksi ${th}.`) + isi;
 }

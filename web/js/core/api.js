@@ -26,10 +26,13 @@ export function setOverride(tahun, key, value) {
   localStorage.setItem(KEY, JSON.stringify(o));
 }
 
-async function get(path, params = {}) {
+function query(params) {
   const o = params.tahun ? overrides(params.tahun) : {};
-  const q = new URLSearchParams({ ...params, ...(Object.keys(o).length ? { target: JSON.stringify(o) } : {}) });
-  const res = await fetch(`${path}?${q}`, { cache: "no-cache" });
+  return new URLSearchParams({ ...params, ...(Object.keys(o).length ? { target: JSON.stringify(o) } : {}) });
+}
+
+async function get(path, params = {}) {
+  const res = await fetch(`${path}?${query(params)}`, { cache: "no-cache" });
   if (!res.ok) throw new Error(`${path} gagal dimuat (${res.status})`);
   return res.json();
 }
@@ -37,3 +40,14 @@ async function get(path, params = {}) {
 export const nasional = (tahun) => get("/api/nasional", { tahun });
 export const breakdown = (indikator, metode, lapisan, dasar, tahun) => get("/api/breakdown", { indikator, metode, lapisan, dasar, tahun });
 export const metode = () => get("/api/metode");
+
+/** Video animasi Manim (server merendernya sekali lalu menyimpannya); hasilnya URL objek untuk <video>. */
+export async function animasi(jenis, params) {
+  const res = await fetch(`/api/animasi/${jenis}?${query(params)}`);
+  if (!res.ok) {
+    let pesan = `Animasi gagal dibuat (${res.status}).`;
+    try { pesan = (await res.json()).detail || pesan; } catch { /* bukan JSON */ }
+    throw new Error(pesan);
+  }
+  return URL.createObjectURL(await res.blob());
+}

@@ -43,7 +43,8 @@ simtarget/
   infra/                  seed_repo, kantor_repo, external_repo (satu-satunya yang membaca file)
   stats/                  candidates, backtest, diagnostics, greedy, makro_model (fungsi murni)
   services/               technical, macro, national, breakdown, allocation
-  api/app.py              FastAPI: /api/nasional, /api/breakdown, /api/metode, /api/muat-ulang
+  api/app.py              FastAPI: /api/nasional, /api/breakdown, /api/metode, /api/muat-ulang, /api/animasi/*
+animasi/                  adegan Manim (dijalankan oleh .venv-manim, bukan server): gaya, uji_mundur, hitung_kantor
 web/
   css/                    CSS akar disalin apa adanya dari Dashboard-Sumber-Data (tokens sampai motion),
                           page-*.css dari analisa/tk-grace, app.css tambahan halaman ini
@@ -109,3 +110,9 @@ Panel komposisi (web/js/nasional/paket.js) menghitung paket per tahun dari seri 
 ### Naskah akademik uji statistik
 
 Nama model dan nama uji di tabel uji greedy, panel makro, tabel kantor, dan dialog metode adalah tombol `data-nk`. Kliknya membuka pop up naskah (web/js/ui/naskah.js) dari web/naskah/uji.json. Setiap naskah punya bagian `awam` (bahasa sehari-hari, untuk pembaca umum, ditulis ulang dengan skill humanizer dan no-ai-slop), `catatan`, lalu `teknis` (rumus, estimasi, rujukan) yang dilipat di bawah. Setiap halaman menambahkan "Simulasi dengan data ini": di nasional, langkah hitung rumus dan hasil uji dengan angka indikator terpilih (nasional/naskah-hasil.js); di breakdown, hitungan target satu kantor cabang dari riwayat, rumus kantor, porsi, baseline, bagian gap, sampai target (breakdown/naskah-hasil.js, memakai `proyeksi_kantor` dan `porsi_dasar` di payload). Bila model atau uji di kode statistik berubah, perbarui naskahnya juga.
+
+### Animasi Manim di naskah
+
+Pop up naskah punya tombol "Putar animasi" (web/js/ui/animasi.js). Di nasional, untuk naskah rumus, greedy, MAPE, relatif naive, bias, dan rentang 80%: video uji mundur rumus itu pada indikator terpilih (tutup data sesudah tahun asal, ramal, buka kenyataan, ukur meleset, MAPE terhadap batas, lalu proyeksi dengan pita 80% bila rumusnya yang dipakai). Di breakdown, untuk kantor yang diklik: riwayat dan ramalan kantor, potongan baseline dari proyeksi nasional, potongan gap, lalu kolom target dibanding realisasi dan ramalan kantor.
+
+Server (simtarget/services/animasi.py) menyusun data dari fungsi yang sama dengan API (observasi, backtest, technical, breakdown.hitung), menulisnya ke JSON sementara, lalu menjalankan Manim di `.venv-manim` sebagai subproses. Video disimpan di data/cache/animasi dengan kunci hash data dan isi berkas adegan, jadi render hanya terjadi sekali per kombinasi angka (sekitar 10 sampai 15 detik). Adegan hanya memakai `Text` (Pango), bukan `MathTex`, supaya tidak butuh paket LaTeX; BasicTeX di laptop ini tidak punya `standalone.cls`. Manim dipasang terpisah dengan scripts/pasang_manim.sh agar dependensinya tidak bercampur dengan server; tanpa Manim, endpoint menjawab 503 dan tombol menampilkan pesannya.

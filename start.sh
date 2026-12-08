@@ -14,6 +14,10 @@ if [ ! -f sumber_data.xlsx ]; then
   echo "Peringatan: sumber_data.xlsx tidak ditemukan. Halaman Breakdown butuh file ini (lihat README.md)."
 fi
 
+if [ ! -x .venv-manim/bin/manim ]; then
+  echo "Info: animasi naskah belum aktif. Pasang sekali dengan scripts/pasang_manim.sh."
+fi
+
 URL="http://localhost:${PORT}/"
 echo "Aplikasi berjalan di ${URL} (tekan Ctrl+C untuk berhenti)"
 ( sleep 2; command -v open >/dev/null && open "$URL" || command -v xdg-open >/dev/null && xdg-open "$URL" ) >/dev/null 2>&1 &

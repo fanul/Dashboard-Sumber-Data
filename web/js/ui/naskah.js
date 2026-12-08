@@ -3,6 +3,7 @@
 import { openDialog } from "./detail.js";
 import { PASTEL } from "./icons.js";
 import { esc } from "../core/fmt.js";
+import { initAnimasi } from "./animasi.js";
 
 const $ = (id) => document.getElementById(id);
 let cache = null;
@@ -56,6 +57,7 @@ export async function bukaNaskah(kode, hasil = "") {
 
 /** Pasang sekali per halaman; konteks(kode, elemen) mengembalikan HTML hasil untuk data yang sedang tampil. */
 export function initNaskah(konteks) {
+  initAnimasi();
   document.addEventListener("click", (e) => {
     const to = e.target.closest("#db [data-to]");
     if (to) {

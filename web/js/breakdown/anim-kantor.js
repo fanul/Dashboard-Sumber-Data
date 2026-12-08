@@ -5,7 +5,8 @@ import { tube } from "../ui/clay.js";
 import { A, T, jalur, kepala, label, pas, rapikan, sumbu, titik } from "../ui/adegan.js";
 import { pct, nf, tiny, val } from "../core/fmt.js";
 import { babBaseline, babGap, babPembulatan, babTarget } from "./anim-kantor-bagi.js";
-import { babBobot, babPeluang } from "./anim-kantor-mc.js";
+import { babBobot } from "./anim-kantor-mc.js";
+import { babAsalPeluang, babPeluangTercapai } from "./anim-kantor-peluang.js";
 import { babSegmen } from "./anim-kantor-segmen.js";
 
 const KOTAK = { x: 80, y: 150, w: 520, h: 300 }, PANEL = 640;
@@ -34,7 +35,7 @@ export function adeganKantor(l, r, d, s, u, mc) {
   babPembulatan(l, c);
   babTarget(l, c);
   babSegmen(l, c);
-  babPeluang(l, c);
+  babPeluangTercapai(l, c, babAsalPeluang(l, c));
 }
 
 function babRiwayat(l, c) {
@@ -54,7 +55,7 @@ function babRiwayat(l, c) {
     const g = l.el("g", {}, "", wadah);
     titik(l, x, yy, "ungu", 6, g);
     l.teks(x, yy - 12, tiny(y[k]), { uk: 10, tebal: true, anchor: "middle" }, g);
-    l.muncul(g, 350).tunggu(250);
+    l.bunyi("pop", k).muncul(g, 350).tunggu(250);
   });
   const p = label(l, PANEL, 175, ["Datanya pendek", `${th.length} titik per kantor`], "ungu");
   const q = label(l, PANEL, 240, ["Karena itu", "rumus sederhana + pinjam laju kanwil/nasional"], "violet");
@@ -75,7 +76,7 @@ function babRumus(l, c) {
     l.teks(PANEL + 12, cy + (ringkas ? 17 : 22), `${i + 1}. ${k.model}`, { uk: 13, tebal: true }, chip);
     if (!ringkas) pas(l.teks(PANEL + 12, cy + 41, CARA[k.model] || k.deskripsi, { uk: 10, kelas: "mut" }, chip), 266);
     ket(`Rumus ${i + 1}: ${k.model}, ${CARA[k.model] || k.deskripsi}. Diuji mundur satu tahun ke depan.`);
-    l.muncul(chip, 450, 6).tunggu(pelan ? 1500 : 600);
+    l.bunyi("tik").muncul(chip, 450, 6).tunggu(pelan ? 1500 : 600);
     k.bt.forEach((b, j) => {
       const ia = th.indexOf(b.asal), xl = px(b.asal + 0.5), ys = [py(y[ia]), py(b.prediksi), py(b.aktual)];
       const tutup = l.el("rect", { x: xl, y: KOTAK.y - 4, width: KOTAK.x + KOTAK.w - xl + 4, height: KOTAK.h + 8, class: "pg-tutup" }, "", wadah);
@@ -98,6 +99,7 @@ function babRumus(l, c) {
     k.lolos ? A.hijau : null);
     const ram = [[px(th.at(-1)), py(y.at(-1))], ...k.ramalan.map((v, j) => [px(th.at(-1) + j + 1), py(v)])];
     garisRamal[k.model] = l.el("g", {}, tube(jalur(ram), "pg", pair, { w: 2.5, dash: "5 5", alpha: 0.8 }), wadah);
+    l.bunyi(k.model === "naive" ? "tik" : k.lolos ? "lulus" : "gagal");
     l.bersama((x) => x.muncul(st, 400), (x) => x.muncul(garisRamal[k.model], 700)).tunggu(pelan ? 2800 : 2200);
     chips.push([k.model, chip, cy]);
   });
@@ -110,7 +112,7 @@ function babRumus(l, c) {
     l.teks(ax - 10, ay - 12, tiny(r.proyeksi_kantor), { uk: 12, tebal: true, anchor: "end" }, akhir);
     ket(pakai.lolos ? `Dipakai ${pakai.model}. Ramalan kantor ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`
       : `Tidak ada yang lulus, jadi dipakai ${pakai.model} (meleset paling kecil). Ramalan ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`, A.violet);
-    l.bersama((x) => x.muncul(cincin, 500), (x) => x.muncul(akhir, 500),
+    l.bunyi("hasil").bersama((x) => x.muncul(cincin, 500), (x) => x.muncul(akhir, 500),
       ...Object.entries(garisRamal).filter(([m]) => m !== pakai.model).map(([, g]) => (x) => x.hilang(g, 500)));
     l.tunggu(4500).hilang(cincin, 300);
   }

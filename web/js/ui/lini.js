@@ -15,7 +15,11 @@ export class Lini {
     this.t = 0;
     this.trek = new Map();
     this.babs = [];
+    this.isyarat = [];
   }
+
+  /** Efek suara pendek (bunyi.js) pada detik saat ini; tidak memajukan waktu. nada menggeser tinggi nada. */
+  bunyi(jenis, nada = 0) { this.isyarat.push({ t: this.t, jenis, nada }); return this; }
 
   /** Elemen SVG baru (belum tampil sampai dimunculkan). html diisi sebagai isi, misalnya hasil tube(). */
   el(tag, attrs = {}, html = "", induk = this.svg) {
@@ -87,7 +91,7 @@ export class Lini {
   }
 
   /** Tandai awal bab; pemutar menampilkannya sebagai tombol lompat dan tanda di garis waktu. */
-  bab(judul) { this.babs.push({ t: this.t, judul }); return this; }
+  bab(judul) { this.babs.push({ t: this.t, judul }); return this.bunyi("bab"); }
 
   /** Rakit semua segmen menjadi animasi yang dijeda di detik 0. */
   rakit() {
@@ -108,6 +112,6 @@ export class Lini {
         anims.push(a);
       }
     }
-    return { anims, durasi: T, babs: this.babs };
+    return { anims, durasi: T, babs: this.babs, isyarat: this.isyarat.sort((a, b) => a.t - b.t) };
   }
 }

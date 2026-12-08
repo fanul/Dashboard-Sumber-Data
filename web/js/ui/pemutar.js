@@ -3,10 +3,13 @@
 // oleh fungsi adegan(lini) dari lini.js; durasi tiap adegan berbeda dan dibaca dari hasil rakitannya.
 import { Lini, W, H } from "./lini.js";
 import { esc } from "../core/fmt.js";
+import { bunyi, setSuara, suaraAktif } from "./bunyi.js";
 
 const IKON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l10.6-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.4"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4"/></svg>',
+  suara: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  bisu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   ulang: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 1-7.1 5.1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3.2 4.2l1.9 5.9 5.7-2.2z"/></svg>',
 };
 const KEC = [1, 1.5, 2, 0.75];
@@ -18,10 +21,10 @@ export class Pemutar {
       `<button type="button" class="pm-ov" aria-label="Putar"></button></div>` +
       `<div class="pm-ctl"><button type="button" class="pm-pp" aria-label="Jeda">${IKON.pause}</button>` +
       `<span class="pm-wkt">0:00</span><div class="pm-jalur"><input type="range" class="pm-geser" min="0" step="10" value="0" aria-label="Posisi animasi"><div class="pm-tanda"></div></div>` +
-      `<button type="button" class="pm-kec" aria-label="Kecepatan">1×</button></div><div class="pm-bab"></div></div>`;
+      `<button type="button" class="pm-suara"></button><button type="button" class="pm-kec" aria-label="Kecepatan">1×</button></div><div class="pm-bab"></div></div>`;
     const q = (s) => host.querySelector(s);
     Object.assign(this, { root: q(".pm"), pp: q(".pm-pp"), ov: q(".pm-ov"), wkt: q(".pm-wkt"), geser: q(".pm-geser"),
-      kec: q(".pm-kec"), babEl: q(".pm-bab"), tanda: q(".pm-tanda"), k: 0 });
+      kec: q(".pm-kec"), suara: q(".pm-suara"), babEl: q(".pm-bab"), tanda: q(".pm-tanda"), k: 0 });
     let r;
     try {
       const lini = new Lini(q("svg"));
@@ -40,6 +43,8 @@ export class Pemutar {
     q("svg").addEventListener("click", () => this.toggle());
     this.geser.addEventListener("input", () => this.ke(Number(this.geser.value)));
     this.kec.addEventListener("click", () => this.setKec((this.k + 1) % KEC.length));
+    this.suara.addEventListener("click", () => { setSuara(!suaraAktif()); this.ikonSuara(); });
+    this.ikonSuara();
     this.babEl.addEventListener("click", (e) => {
       const b = e.target.closest("[data-t]");
       if (b) { this.ke(Number(b.dataset.t)); this.main(); }
@@ -53,15 +58,30 @@ export class Pemutar {
     if (this.waktu >= this.durasi - 1) this.ke(0);
     this.anims.forEach((a) => a.play());
     this.jalan = true;
+    this.lalu = this.waktu;
     this.status();
     const loop = () => {
       if (!this.jalan) return;
       if (this.waktu >= this.durasi - 1) { this.jeda(); return; }
+      this.bunyikan();
       this.perbarui();
       this.raf = requestAnimationFrame(loop);
     };
     cancelAnimationFrame(this.raf);
     this.raf = requestAnimationFrame(loop);
+  }
+
+  /** Bunyikan isyarat suara yang terlewati sejak bingkai sebelumnya (paling banyak 3 sekaligus). */
+  bunyikan() {
+    const t = this.waktu, lewat = (this.isyarat || []).filter((c) => c.t > this.lalu && c.t <= t);
+    lewat.slice(-3).forEach((c) => bunyi(c.jenis, c.nada));
+    this.lalu = t;
+  }
+
+  ikonSuara() {
+    const on = suaraAktif();
+    this.suara.innerHTML = on ? IKON.suara : IKON.bisu;
+    this.suara.setAttribute("aria-label", on ? "Matikan suara" : "Nyalakan suara");
   }
 
   jeda() { this.anims.forEach((a) => a.pause()); this.jalan = false; this.perbarui(); this.status(); }
@@ -71,6 +91,7 @@ export class Pemutar {
   ke(t) {
     const v = Math.max(0, Math.min(this.durasi, t));
     this.anims.forEach((a) => { a.currentTime = v; });
+    this.lalu = v;
     this.perbarui();
     this.status();
   }

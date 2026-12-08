@@ -16,12 +16,14 @@ from simtarget.services import skenario
 
 PUTARAN, SEED = 2000, 2027
 PERSEN = (10, 50, 90)
+TITIK = 20  # plot titik kuantil (Kay dkk. 2016): 20 titik, masing-masing mewakili 5% putaran
 
 
-def _ringkas(hasil: np.ndarray, target: np.ndarray, alami: np.ndarray) -> list[dict]:
+def _ringkas(hasil: np.ndarray, target: np.ndarray, alami: np.ndarray, titik: bool = False) -> list[dict]:
     th = np.percentile(target, PERSEN, axis=0)
     ah = np.percentile(alami, PERSEN, axis=0)
-    return [{"target_p10": float(th[0, j]), "target_p50": float(th[1, j]), "target_p90": float(th[2, j]),
+    q = np.quantile(alami, (np.arange(TITIK) + 0.5) / TITIK, axis=0) if titik else None
+    return [{**({"alami_titik": q[:, j].tolist()} if titik else {}), "target_p10": float(th[0, j]), "target_p50": float(th[1, j]), "target_p90": float(th[2, j]),
              "alami_p10": float(ah[0, j]), "alami_p50": float(ah[1, j]), "alami_p90": float(ah[2, j]),
              "peluang": float((alami[:, j] >= hasil[j]).mean())} for j in range(len(hasil))]
 
@@ -52,6 +54,6 @@ def jalankan(d: dict, model_n: str | None = None, n: int = PUTARAN) -> dict:
         "nasional": {"peluang": float((N >= nas["target"]).mean()), "target": nas["target"],
                      "p10": float(np.percentile(N, 10)), "p50": float(np.percentile(N, 50)), "p90": float(np.percentile(N, 90)),
                      "histogram": hist.tolist(), "tepi": tepi.tolist()},
-        "kantor": [{"kode": c, **r} for c, r in zip(k["kode"], _ringkas(resmi, target, alami))],
+        "kantor": [{"kode": c, "sd": float(sd), **r} for c, sd, r in zip(k["kode"], sd_k, _ringkas(resmi, target, alami, True))],
         "kanwil": [{"kanwil": c, **r} for c, r in zip(kw.columns, _ringkas(resmi @ M, target @ M, alami @ M))],
     }

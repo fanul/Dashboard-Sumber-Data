@@ -56,7 +56,7 @@
   margin-top: 8px;
 }
 
-.pm-pp, .pm-kec {
+.pm-pp, .pm-kec, .pm-suara {
   all: unset;
   cursor: pointer;
   display: grid;
@@ -70,7 +70,9 @@
 .pm-pp { width: 34px; height: 34px; }
 .pm-pp svg { width: 18px; height: 18px; fill: currentColor; }
 .pm-kec { padding: 0 10px; height: 28px; font-weight: 800; font-size: 13px; }
-.pm-pp:focus-visible, .pm-kec:focus-visible { outline: 3px solid var(--a); }
+.pm-suara { width: 30px; height: 28px; }
+.pm-suara svg { width: 17px; height: 17px; fill: currentColor; }
+.pm-pp:focus-visible, .pm-kec:focus-visible, .pm-suara:focus-visible { outline: 3px solid var(--a); }
 .pm-wkt { font: 700 13px/1 Nunito, sans-serif; color: var(--mut); min-width: 84px; font-variant-numeric: tabular-nums; }
 
 .pm-jalur { position: relative; flex: 1; }

@@ -24,7 +24,7 @@ export function babSegmen(l, c) {
     l.teks(X0 - 12, y + 24, `${x.kode}${x.kunci ? " (dikunci)" : ikut(x.sumber) ? " (menyesuaikan)" : " (dilepas)"}`, { uk: 13, tebal: true, anchor: "end" }, g);
     const b = l.el("rect", { x: X0, y, width: w, height: tinggi, rx: 10, fill: `url(#pgL-${WARNA[x.kode] || "hijau"})`, filter: "url(#pgsh)" });
     const t = l.teks(X0 + w + 10, y + 24, `${val(x.nas, s)} · ${sumberLabel(x.sumber)}`, { uk: 12, tebal: true });
-    l.muncul(g, 300).tumbuh(b, 600).muncul(t, 300).tunggu(500);
+    l.bunyi("pop", i).muncul(g, 300).tumbuh(b, 600).muncul(t, 300).tunggu(500);
     semua.push(g, b, t);
   });
   const yt = y0 + isi.length * (tinggi + 12) + 20;
@@ -34,13 +34,24 @@ export function babSegmen(l, c) {
   ket("Tiap segmen dibagi terpisah: baseline segmen diseimbangkan dua arah (RAS) dengan baseline kantor, lalu gap segmen dibagi menurut bobot gap.", A.ungu);
   l.tunggu(3500);
   l.bersama(...semua.map((e) => (x) => x.hilang(e, 300)));
-  const rinci = isi.map((x) => `${x.kode} ${lengkap(x.kc, s)}`).join(" + ");
-  const a = label(l, 180, 170, [`Target ${r.nama} per segmen`, rinci], "violet", "start", 15);
-  const p = paragraf(l, 182, 250, d.jakon ? "Jakon kantor dibagi menurut porsi potensi Jakon kabupaten/kota yang dilayani, karena data kantor tidak memuat peserta Jakon." :
+  ket(`Bagian ${r.nama} dari setiap segmen, disusun dalam satu batang.`);
+  const a = l.el("g"), XS = 180, LS = 600;
+  l.teks(XS, 150, `Target ${r.nama} per segmen`, { uk: 14, tebal: true }, a);
+  l.muncul(a, 300);
+  let xs = XS;
+  const ruas = isi.map((x, i) => {
+    const w = totKc ? (LS * x.kc) / totKc : 0, g = l.el("g", {}, "", a);
+    l.el("rect", { x: xs, y: 162, width: Math.max(w - 2, 1), height: 44, rx: 8, fill: `url(#pgL-${WARNA[x.kode] || "hijau"})`, filter: "url(#pgsh)" }, "", g);
+    l.teks(xs + w / 2, 230 + (i % 2) * 18, `${x.kode} ${val(x.kc, s)}`, { uk: 11, tebal: true, warna: A[WARNA[x.kode] || "hijau"], anchor: "middle" }, g);
+    xs += w;
+    return g;
+  });
+  ruas.forEach((g, i) => l.bunyi("pop", i).tumbuh(g, 500).tunggu(250));
+  const p = paragraf(l, 182, 290, d.jakon ? "Jakon kantor dibagi menurut porsi potensi Jakon kabupaten/kota yang dilayani, karena data kantor tidak memuat peserta Jakon." :
     "Setiap segmen dibulatkan dengan sisa terbesar sehingga jumlah kantor tepat sama dengan target segmen nasional.", 600, 12, { kelas: "mut" });
-  const b = label(l, 180, 250 + p.tinggi + 30, [`Target total ${r.nama}${r.dikunci ? " (dikunci)" : ""}`, lengkap(totKc, s)], "hijau", "start", 16);
+  const b = label(l, 180, 290 + p.tinggi + 26, [`Target total ${r.nama}${r.dikunci ? " (dikunci)" : ""}`, lengkap(totKc, s)], "hijau", "start", 16);
   const jumlah = d.jakon ? d.jakon.jumlah_total : d.cek.jumlah_target;
-  const k = label(l, 180, 250 + p.tinggi + 100, ["Jumlah target seluruh kantor", `${lengkap(jumlah, s)} = ${lengkap(Math.round(total), s)}${jumlah === Math.round(total) ? " (habis terbagi)" : ""}`], "pink", "start", 15);
-  l.muncul(a, 500, 6).tunggu(2500).muncul(p.g, 500).tunggu(3000).muncul(b, 500, 6).tunggu(2500).muncul(k, 500, 6).tunggu(4000);
+  const k = label(l, 180, 290 + p.tinggi + 88, ["Jumlah target seluruh kantor", `${lengkap(jumlah, s)} = ${lengkap(Math.round(total), s)}${jumlah === Math.round(total) ? " (habis terbagi)" : ""}`], "pink", "start", 15);
+  l.tunggu(2000).muncul(p.g, 500).tunggu(3000).bunyi("hasil").muncul(b, 500, 6).tunggu(2500).bunyi("lulus").muncul(k, 500, 6).tunggu(4000);
   l.bersama(...[a, p.g, b, k].map((e) => (x) => x.hilang(e, 300)));
 }

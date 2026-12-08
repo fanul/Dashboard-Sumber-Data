@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 108, tokens: 2134724 }
+cost: { minutes: 110, tokens: 2174900 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -71,6 +71,8 @@ Di Breakdown, naskah selalu memuat simulasi angka satu kantor cabang: riwayat, r
 - Pembagian dua tingkat (kanwil menurut sisa kolam, lalu kantor menurut porsi) diuji sebagai calon sendiri; galatnya lebih besar dari porsi untuk TK JKK. Bila bobotnya aditif, dua tingkat sama saja dengan satu tingkat.
 - Ketidakpastian target kantor dan kanwil diukur dengan Monte Carlo (2000 putaran, seed 2027): proyeksi nasional diacak dari rentang 80% modelnya, ramalan kantor diacak dari MAPE uji mundurnya. Peluang tercapai = bagian putaran yang hasil alaminya (tren tanpa usaha tambahan) menyentuh target resmi.
 - Pengguna bisa memaksa model nasional lain dan rumus kantor lain untuk simulasi; model paksaan tetap diuji mundur dan dilaporkan lolos atau tidak.
+- Izza (8 Des 2026): target yang dibagi ke kantor harus total P1.1 basis KPJ ((angka target) untuk 2027), bukan TK JKK non-Jakon (angka target) saja. Ini menggantikan aturan lama bahwa Jakon tetap nasional.
+- Data kantor tidak punya peserta Jakon, jadi target dan proyeksi Jakon nasional dibagi menurut porsi potensi Jakon kabupaten/kota yang dilayani kantor (POT_JAKON sheet potensi). Bila sheet tidak ada, cadangannya porsi realisasi non-Jakon.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -129,6 +131,9 @@ In the code: simtarget/services/kolam.py, simtarget/infra/external_repo.kolam, c
 - Galat antarkantor dianggap saling bebas, jadi rentang kanwil cenderung terlalu sempit.
 
 In the code: simtarget/services/monte_carlo.py, simtarget/services/skenario.py, kolam_jabo di simtarget/services/kolam.py, /api/monte-carlo dan parameter model/rumus di simtarget/api/app.py.
+- Bagian Jakon belum diuji mundur dan tidak ikut Monte Carlo; kalau ada data realisasi Jakon per kantor, ganti bobotnya dengan uji yang sama seperti non-Jakon.
+
+In the code: simtarget/services/jakon.py, kolom target_jakon dan target_total di simtarget/services/breakdown.py, tests/test_kolam.py test_jakon_ikut_dibagi_sampai_total_kpj.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

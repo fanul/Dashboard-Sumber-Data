@@ -10,7 +10,7 @@ import pandas as pd
 
 from simtarget import config
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import allocation, kantor_technical, kolam, lokal, national, skenario
+from simtarget.services import allocation, jakon, kantor_technical, kolam, lokal, national, skenario
 
 METODE = {
     "proporsional": "Gap dibagi sesuai porsi realisasi kantor.",
@@ -89,10 +89,15 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
                    proyeksi_kantor=kt["proyeksi"].to_numpy(), porsi_dasar=dasar_porsi)
     kl = kolam.ringkas(key, pd.Index(df["kode"]), df[key])
     df = df.assign(kolam=None if kl is None else kl["kolam"].round().to_numpy())
+    jk = jakon.bagi(pd.Index(df["kode"]), df[key].to_numpy(), lapisan, override, tahun) if key == "tk_jkk" else None
+    df = df.assign(target_jakon=0 if jk is None else jk["target"], baseline_jakon=0 if jk is None else jk["baseline"])
+    df = df.assign(target_total=df["target"] + df["target_jakon"])
     rows = df[["kode", "nama", "kanwil", "kelas", key, "porsi", "bobot_gap", "baseline", "alokasi_gap", "target",
-               "riwayat", "model", "mape", "lolos", "proyeksi_kantor", "porsi_dasar", "kolam"]]
+               "riwayat", "model", "mape", "lolos", "proyeksi_kantor", "porsi_dasar", "kolam",
+               "target_jakon", "baseline_jakon", "target_total"]]
     rows = rows.rename(columns={key: "realisasi"})
-    kanwil = rows.groupby("kanwil")[["realisasi", "porsi", "baseline", "alokasi_gap", "target"]].sum()
+    kanwil = rows.groupby("kanwil")[["realisasi", "porsi", "baseline", "alokasi_gap", "target",
+                                     "target_jakon", "baseline_jakon", "target_total"]].sum()
     kanwil["kolam"] = None if kl is None else rows.groupby("kanwil")["kolam"].sum()
     kanwil = kanwil.reset_index()
     if g["target"] is None:
@@ -113,6 +118,8 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
         "tahun_pilihan": [config.load().tahun_target, config.load().tahun_maks],
         "tahun_realisasi": kantor_repo.tahun_akhir(key),
         "nasional": {"target": target_n, "baseline": base_n, "gap": target_n - base_n},
+        "jakon": None if jk is None else {"target": jk["target_n"], "baseline": jk["baseline_n"], "dasar": jk["dasar"],
+                                          "target_total": target_n + jk["target_n"], "jumlah_total": int(df["target_total"].sum())},
         "cek": {
             "jumlah_target": int(target_k.sum()), "target_bulat": total,
             "jumlah_gap": int((target_k - base_k).sum()), "seimbang": int(target_k.sum()) == total,

@@ -22,12 +22,16 @@ const COLS = [
   { key: "bobot_gap", label: "Bobot gap", fmt: (r) => pct(r.bobot_gap, 3) },
   { key: "alokasi_gap", label: "Alokasi gap", fmt: (r, s) => val(r.alokasi_gap, s) },
   { key: "target", label: "Target", fmt: (r, s) => `<b>${val(r.target, s)}</b>` },
+  { key: "target_jakon", label: "Target Jakon", j: 1, fmt: (r, s) => val(r.target_jakon, s) },
+  { key: "target_total", label: "Target total", j: 1, fmt: (r, s) => `<b>${val(r.target_total, s)}</b>` },
   { key: "peluang", label: "Peluang", fmt: (r) => (state.mc ? peluangHtml(r.peluang) : "…") },
 ];
 
+const cols = () => COLS.filter((c) => !c.j || state.data.jakon).map((c) => (c.key === "target" && state.data.jakon ? { ...c, label: "Target non-Jakon" } : c));
+
 export function tableRows() {
   const q = state.q.trim().toLowerCase(), { key, dir } = state.sortKc;
-  let rows = scoped(state.data.kantor).filter((r) => r.realisasi > 0 || r.target !== 0)
+  let rows = scoped(state.data.kantor).filter((r) => r.realisasi > 0 || r.target !== 0 || r.target_jakon > 0)
     .map((r) => ({ ...r, peluang: mcKantor(r.kode)?.peluang, tumbuh: r.riwayat.at(-2) > 0 ? r.riwayat.at(-1) / r.riwayat.at(-2) - 1 : null }));
   if (q) rows = rows.filter((r) => `${r.kode} ${r.nama}`.toLowerCase().includes(q));
   const sgn = dir === "asc" ? 1 : -1;
@@ -37,12 +41,13 @@ export function tableRows() {
 export function renderKantor() {
   const rows = tableRows(), s = unit();
   const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE)), page = Math.min(state.page, pages - 1);
-  const head = COLS.map((c) => `<th class="${c.l ? "l" : ""}" data-k="${c.key}" tabindex="0" scope="col" ` +
+  const COL = cols();
+  const head = COL.map((c) => `<th class="${c.l ? "l" : ""}" data-k="${c.key}" tabindex="0" scope="col" ` +
     `${state.sortKc.key === c.key ? `aria-sort="${state.sortKc.dir === "asc" ? "ascending" : "descending"}"` : ""}>${c.label}</th>`).join("");
   const body = rows.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((r) =>
-    `<tr data-k="${esc(r.kode)}" tabindex="0">${COLS.map((c) => `<td class="${c.l ? "l" : ""}">${c.fmt(r, s)}</td>`).join("")}</tr>`).join("");
-  $("tb-kc").innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body || `<tr><td class="l" colspan="${COLS.length}">Tidak ada kantor yang cocok.</td></tr>`}</tbody>`;
-  const all = scoped(state.data.kantor).filter((r) => r.realisasi > 0 || r.target !== 0).length;
+    `<tr data-k="${esc(r.kode)}" tabindex="0">${COL.map((c) => `<td class="${c.l ? "l" : ""}">${c.fmt(r, s)}</td>`).join("")}</tr>`).join("");
+  $("tb-kc").innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body || `<tr><td class="l" colspan="${COL.length}">Tidak ada kantor yang cocok.</td></tr>`}</tbody>`;
+  const all = scoped(state.data.kantor).filter((r) => r.realisasi > 0 || r.target !== 0 || r.target_jakon > 0).length;
   $("kc-hint").textContent = `Menampilkan ${nf(rows.length)} dari ${nf(all)} kantor${state.q ? ` yang cocok dengan "${state.q}"` : ""}. ` +
     "Klik judul kolom untuk mengurutkan, klik baris untuk rincian perhitungan.";
   $("pager").innerHTML = `<span class="sm">Halaman ${page + 1} dari ${pages}</span>` +
@@ -54,7 +59,8 @@ function detail(kode) {
   const r = state.data.kantor.find((x) => x.kode === kode), d = state.data, s = unit(), n = d.nasional;
   if (!r) return;
   openDialog({ icon: "bld", accent: PASTEL.oranye, title: `${r.nama} (${r.kode})`, subtitle: `Kanwil ${r.kanwil}${r.kelas ? ` · ${r.kelas}` : ""}`,
-    html: `<div class="big">${esc(full(r.target, s))}</div><p class="unit">Target ${d.tahun}</p>` +
+    html: (d.jakon ? `<div class="big">${esc(full(r.target_total, s))}</div><p class="unit">Target TK aktif total ${d.tahun}: non-Jakon ` +
+      `${esc(full(r.target, s))} + Jakon ${esc(full(r.target_jakon, s))}</p>` : `<div class="big">${esc(full(r.target, s))}</div><p class="unit">Target ${d.tahun}</p>`) +
       `<div class="kvs"><div><small>Realisasi terakhir</small><b>${val(r.realisasi, s)}</b></div><div><small>Porsi nasional</small><b>${pct(r.porsi, 3)}</b></div>` +
       `<div><small>Baseline</small><b>${val(r.baseline, s)}</b></div><div><small>Alokasi gap</small><b>${val(r.alokasi_gap, s)}</b></div>` +
       (r.kolam ? `<div><small>Kolam potensi</small><b>${val(r.kolam, s)}</b></div><div><small>Cakupan kolam</small><b>${pct(r.realisasi / r.kolam, 0)}</b></div>` : "") + `</div>` +
@@ -63,6 +69,8 @@ function detail(kode) {
       `<h4>Perhitungan</h4><p>${esc(d.dasar_label)} Baseline kantor ini ${val(r.baseline, s)}.<br>` +
       `Alokasi gap = gap nasional ${val(n.gap, s)} x bobot gap ${pct(r.bobot_gap, 3)} = ${val(r.alokasi_gap, s)}.<br>` +
       `Target = baseline + alokasi gap, dibulatkan dengan metode sisa terbesar agar jumlah semua kantor tepat sama dengan target nasional.</p>` +
+      (d.jakon ? `<p>Jakon: target Jakon nasional ${val(d.jakon.target, s)} dibagi menurut ${esc(d.jakon.dasar)} = ${val(r.target_jakon, s)} ` +
+        `(proyeksi Jakon kantor ini ${val(r.baseline_jakon, s)}). Data kantor tidak memuat peserta Jakon, jadi bagian ini belum bisa diuji mundur.</p>` : "") +
       mcHtml(mcKantor(r.kode), r, s) + `<p class="sm">${esc(d.metode_label)}</p>` });
 }
 

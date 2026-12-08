@@ -25,3 +25,13 @@ def test_bobot_kolam_jumlah_satu_dan_semua_kantor_aktif_punya_kolam():
         assert np.isclose(w.sum(), 1) and (w >= 0).all()
     with pytest.raises(ValueError):
         kolam.ukuran("iuran", kode)
+
+
+def test_jakon_ikut_dibagi_sampai_total_kpj():
+    from simtarget.services import breakdown
+    d = breakdown.hitung("tk_jkk", "proporsional")
+    j = d["jakon"]
+    assert sum(r["target_jakon"] for r in d["kantor"]) == round(j["target"])
+    assert j["jumlah_total"] == round(d["nasional"]["target"] + j["target"])
+    assert sum(r["target_total"] for r in d["kanwil"]) == j["jumlah_total"]
+    assert breakdown.hitung("tk_jp", "proporsional")["jakon"] is None

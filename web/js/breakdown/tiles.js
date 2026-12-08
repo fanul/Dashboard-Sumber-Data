@@ -8,8 +8,15 @@ const $ = (id) => document.getElementById(id);
 
 export function renderTiles() {
   const d = state.data, s = d.indikator === "iuran" ? "rupiah" : "orang", n = d.nasional;
-  const rows = scoped(d.kantor), sum = (k) => rows.reduce((t, r) => t + r[k], 0);
-  const defs = [
+  const rows = scoped(d.kantor), sum = (k) => rows.reduce((t, r) => t + r[k], 0), j = d.jakon;
+  const defs = j ? [
+    { c: "pink", ic: "target", lb: `Target TK aktif total ${d.tahun}`, v: j.target_total, ch: `Non-Jakon ${val(n.target, s)} + Jakon ${val(j.target, s)}` },
+    { c: "ungu", ic: "grow", lb: `Proyeksi ${d.lapisan} ${d.tahun}`, v: n.baseline + j.baseline, ch: `${pct((n.baseline + j.baseline) / j.target_total)} dari target` },
+    { c: "oranye", ic: "split", lb: "Gap yang dibagi", v: j.target_total - n.baseline - j.baseline,
+      ch: `Non-Jakon ${val(n.gap, s)} + Jakon ${val(j.target - j.baseline, s)}`, bad: n.gap > 0 },
+    { c: "biru", ic: "bld", lb: state.kw ? `Target total Kanwil ${state.kw}` : "Jumlah target total kantor", v: sum("target_total"),
+      ch: `${nf(rows.filter((r) => r.target_total > 0).length)} kantor, Jakon ${val(sum("target_jakon"), s)}` },
+  ] : [
     { c: "pink", ic: "target", lb: `Target nasional ${d.tahun}`, v: n.target, ch: NAMA[d.indikator] },
     { c: "ungu", ic: "grow", lb: `Proyeksi ${d.lapisan} ${d.tahun}`, v: n.baseline, ch: `${pct(n.baseline / n.target)} dari target` },
     { c: "oranye", ic: "split", lb: "Gap yang dibagi", v: n.gap, ch: n.gap > 0 ? "Target di atas proyeksi" : "Tidak ada gap positif", bad: n.gap > 0 },

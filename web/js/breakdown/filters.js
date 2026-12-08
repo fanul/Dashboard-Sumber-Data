@@ -1,7 +1,7 @@
 // Filter halaman Breakdown memakai pemilih roda dasbor: indikator, metode alokasi gap, lapisan, model simulasi, dan kanwil.
 import { wheelPick } from "../ui/wheelpick.js";
 import { state, update } from "../core/state.js";
-import { nf, pct } from "../core/fmt.js";
+import { nf, pct, full } from "../core/fmt.js";
 import { setTahun } from "../core/api.js";
 import { ICON_TAHUN, opsiTahun } from "../ui/tahun.js";
 
@@ -13,7 +13,7 @@ const ICON = {
   lap: I('<path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>'),
   map: I('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
 };
-export const NAMA = { tk_jkk: "TK aktif JKK non-Jakon", tk_jht: "TK aktif JHT", tk_jp: "TK aktif JP", iuran: "Iuran" };
+export const NAMA = { tk_jkk: "TK aktif total KPJ (JKK + Jakon)", tk_jht: "TK aktif JHT", tk_jp: "TK aktif JP", iuran: "Iuran" };
 const MET = { proporsional: "Proporsional", ruang: "Ruang naik program", campuran: "Campuran 50:50", potensi_lokal: "Potensi lokal" };
 const pickers = [];
 
@@ -50,8 +50,12 @@ export function renderFilters() {
   const d = state.data;
   $("scope").textContent = `${MET[d.metode]}: ${d.metode_label} ${d.dasar_label} Lapisan ${d.lapisan}. ` +
     `${state.kw ? `Tabel kantor dibatasi Kanwil ${state.kw}. ` : ""}${nf(d.kantor.length)} kode kantor.` + simulasi(d);
-  $("subjudul").textContent = `Target ${NAMA[d.indikator]} ${d.tahun} dibagi habis ke seluruh kantor cabang: ` +
-    `baseline kantor dari proyeksi nasional, lalu gap nasional dibagi sesuai metode. Realisasi kantor posisi Desember ${d.tahun_realisasi}.`;
+  const j = d.jakon, s = d.indikator === "iuran" ? "rupiah" : "orang";
+  $("subjudul").textContent = (j ? `Target TK aktif total KPJ ${d.tahun} ${full(j.target_total, s)} = non-Jakon ${full(d.nasional.target, s)} ` +
+    `+ Jakon ${full(j.target, s)}, dibagi habis ke seluruh kantor cabang. Non-Jakon: baseline dari proyeksi nasional, gap dibagi sesuai metode. ` +
+    `Jakon: target dan proyeksi Jakon nasional dibagi menurut ${j.dasar}, karena data kantor tidak memuat peserta Jakon.`
+    : `Target ${NAMA[d.indikator]} ${d.tahun} dibagi habis ke seluruh kantor cabang: baseline kantor dari proyeksi nasional, lalu gap nasional dibagi sesuai metode.`) +
+    ` Realisasi kantor posisi Desember ${d.tahun_realisasi}.`;
 }
 
 function simulasi(d) {

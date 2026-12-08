@@ -1,5 +1,8 @@
 {
-  "kantor_xlsx": "sumber_data.xlsx",
+  "kantor_xlsx": [
+    "sumbar_data#2.xlsx",
+    "sumber_data#2.xlsx"
+  ],
   "sumber_data_dir": "../../sumber data",
   "tahun_target": 2027,
   "uji": {
@@ -7,5 +10,10 @@
     "alpha": 0.05,
     "asal_backtest_awal": 2017,
     "horizon": 2
+  },
+  "kantor_tahun_iuran_lengkap": 2025,
+  "uji_kantor": {
+    "mape_maks": 0.1,
+    "asal_backtest_awal": 2023
   }
 }

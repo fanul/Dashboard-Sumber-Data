@@ -21,5 +21,5 @@ async function get(path, params = {}) {
 }
 
 export const nasional = () => get("/api/nasional");
-export const breakdown = (indikator, metode, lapisan) => get("/api/breakdown", { indikator, metode, lapisan });
+export const breakdown = (indikator, metode, lapisan, dasar) => get("/api/breakdown", { indikator, metode, lapisan, dasar });
 export const metode = () => get("/api/metode");

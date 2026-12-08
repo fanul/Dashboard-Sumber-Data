@@ -15,10 +15,13 @@ export function renderNotes() {
     `<p class="sm">Gap habis terbagi bila jumlah target kantor sama persis dengan target nasional.</p>`;
   const notes = [
     ...d.catatan,
-    `Porsi kantor dari sumber_data.xlsx: ${nf(src.baris)} baris, ${nf(src.kantor)} kode kantor. Kolom blth_itrf terisi di ${nf(src.periode_terisi)} baris, ` +
-      "dan totalnya jauh di atas angka nasional LPP, jadi yang dipakai hanya porsi antarkantor, bukan angka absolutnya.",
+    `Data per kantor dari ${src.file}: ${nf(src.baris)} baris, ${nf(src.kantor)} kode kantor, posisi Desember ${src.tahun.join(", ")}. ` +
+      "Data ini tidak memuat Jasa Konstruksi, jadi TK JKK kantor adalah PU + BPU + PMI; target Jakon tetap di tingkat nasional.",
+    `Iuran memakai tahun lengkap terakhir (${src.tahun_iuran_lengkap}); iuran posisi Desember 2026 belum dipakai sampai dipastikan sudah satu tahun penuh.`,
+    `Uji per kantor: ${d.uji_kantor.lolos} dari ${d.uji_kantor.kantor_diuji} kantor lolos (MAPE backtest 1 tahun paling besar 10% dan lebih akurat dari naive); ` +
+      `model terpilih ${Object.entries(d.uji_kantor.model).map(([k, v]) => `${k} ${v}`).join(", ")}.`,
     "Kantor yang belum ada di daftar kantor 2026 ditandai kanwil \"Belum dipetakan\".",
-    "Ekonometrika lokal (PDRB, UMK, penduduk bekerja per wilayah) dan uji statistik per kantor menunggu riwayat per kantor dari Impala dan data wilayah; isi data/eksternal/lokal.csv untuk metode Potensi lokal.",
+    "Ekonometrika lokal (PDRB, UMK, penduduk bekerja per wilayah) menunggu data wilayah; isi data/eksternal/lokal.csv untuk metode Potensi lokal.",
   ];
   $("catatan").innerHTML = notes.map((x) => `<li>${esc(x)}</li>`).join("");
 }

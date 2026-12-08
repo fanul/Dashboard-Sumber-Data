@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from simtarget import config
-from simtarget.services import breakdown, macro, national, technical
+from simtarget.services import breakdown, kantor_technical, macro, national, technical
 
 app = FastAPI(title="Simulasi Target BPJS Ketenagakerjaan", docs_url="/api/docs")
 
@@ -42,23 +42,26 @@ def get_nasional(target: str | None = Query(None, description='JSON, misal {"iur
 
 @app.get("/api/breakdown")
 def get_breakdown(indikator: str = "tk_jkk", metode: str = "proporsional",
-                  lapisan: str = "teknikal", target: str | None = None):
+                  lapisan: str = "teknikal", dasar: str = "porsi", target: str | None = None):
     if indikator not in config.INDIKATOR:
         raise HTTPException(400, f"indikator tidak dikenal: {indikator}")
     if metode not in breakdown.METODE:
         raise HTTPException(400, f"metode tidak dikenal: {metode}")
-    return JSONResponse(_clean(breakdown.hitung(indikator, metode, lapisan, _override(target))))
+    if dasar not in breakdown.DASAR:
+        raise HTTPException(400, f"dasar tidak dikenal: {dasar}")
+    return JSONResponse(_clean(breakdown.hitung(indikator, metode, lapisan, _override(target), dasar)))
 
 
 @app.get("/api/metode")
 def get_metode():
-    return breakdown.METODE
+    return {**breakdown.METODE, **{f"dasar_{k}": v for k, v in breakdown.DASAR.items()}}
 
 
 @app.post("/api/muat-ulang")
 def reload_cache():
     """Hitung ulang setelah data eksternal atau seed diganti, tanpa menghentikan server."""
     technical.jalankan.cache_clear()
+    kantor_technical.jalankan.cache_clear()
     macro.jalankan.cache_clear()
     return {"ok": True}
 

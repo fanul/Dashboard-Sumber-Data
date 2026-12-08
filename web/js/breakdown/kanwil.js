@@ -43,7 +43,7 @@ function renderTable(rows, s) {
     `<td title="${esc(full(r.realisasi, s))}">${val(r.realisasi, s)}</td><td>${pct(r.porsi, 2)}</td><td>${val(r.baseline, s)}</td>` +
     `<td>${val(r.alokasi_gap, s)}</td><td title="${esc(full(r.target, s))}"><b>${val(r.target, s)}</b></td>` +
     `<td>${r.baseline ? pct(r.target / r.baseline - 1) : "-"}</td></tr>`;
-  $("tb-kw").innerHTML = `<thead><tr><th class="l">Kanwil</th><th>Realisasi (sumber_data.xlsx)</th><th>Porsi</th><th>Baseline</th>` +
+  $("tb-kw").innerHTML = `<thead><tr><th class="l">Kanwil</th><th>Realisasi ${state.data.tahun_realisasi}</th><th>Porsi</th><th>Baseline</th>` +
     `<th>Alokasi gap</th><th>Target</th><th>Kenaikan atas baseline</th></tr></thead>` +
     `<tbody>${rows.map((r) => tr(r, state.kw === r.kanwil ? "on" : "")).join("")}</tbody><tfoot>${tr(tot).replace("<tr", "<tr")}</tfoot>`;
 }

@@ -6,7 +6,7 @@ Aplikasi lokal dengan lapisan satu arah: **infra** (baca data) → **stats** (mo
 flowchart LR
   subgraph infra
     S[seed_repo: LPP, ICK, kantor]
-    K[kantor_repo: sumber_data.xlsx]
+    K[kantor_repo: sumbar_data#2.xlsx]
     E[external_repo: makro.csv, lokal.csv]
   end
   subgraph stats
@@ -75,14 +75,17 @@ Peserta JP pasti ikut JHT, JKK, dan JKM; peserta JHT pasti ikut JKK dan JKM. Mak
 ## Breakdown ke kantor
 
 ```
-baseline_k = proyeksi_nasional x porsi_k          porsi_k = realisasi_k / jumlah realisasi
+baseline_k = proyeksi_nasional x dasar_k
 target_k   = baseline_k + gap_nasional x bobot_k  gap = target ICK - proyeksi
 ```
+
+Dua pilihan `dasar_k`: porsi realisasi Desember terakhir, atau tren (proyeksi uji greedy per kantor dibagi jumlah proyeksi semua kantor). Uji per kantor memakai titik Desember 2022 sampai 2026, kandidat naive, drift, linear, loglinear, backtest 1 tahun dari 2023, dan lolos bila MAPE paling besar 10% serta lebih akurat dari naive. TK JKK nasional dipecah menjadi non-Jakon (yang dibagi ke kantor) dan Jakon (tetap nasional), karena file kantor tidak memuat Jakon.
 
 Metode bobot: proporsional (porsi realisasi), ruang (JHT: TK JKK belum JHT; JP: TK PU ber-JHT belum JP), campuran 50:50, dan potensi lokal (dari `lokal.csv`). Pembulatan sisa terbesar menjamin jumlah target kantor sama persis dengan target nasional.
 
 ## Keterbatasan yang diketahui
 
-- `sumber_data.xlsx` tidak punya periode (blth_itrf kosong) dan totalnya beberapa kali angka nasional, jadi hanya porsinya yang dipakai.
-- Seri nasional tahunan hanya 12 titik; uji per kantor dan ekonometrika lokal menunggu riwayat per kantor dari Impala.
+- Riwayat per kantor hanya 5 titik Desember (2022 sampai 2026), jadi uji per kantor memakai kandidat sederhana dan backtest 1 tahun.
+- Iuran per kantor memakai tahun lengkap terakhir (`kantor_tahun_iuran_lengkap`), karena iuran posisi Desember 2026 belum pasti setahun penuh.
+- Seri nasional tahunan hanya 12 titik dari LPP, ditambah total file kantor untuk tahun sesudah LPP; ekonometrika lokal menunggu data wilayah.
 - Definisi iuran berubah: penerimaan iuran (2014 sampai 2019), pendapatan iuran (2020 ke atas), PSAK 117 untuk JKK/JKM/JKP di 2025.

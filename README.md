@@ -23,13 +23,13 @@ Skrip membuat `.venv`, memasang paket dari `requirements.txt`, lalu membuka http
 
 | File | Isi | Ikut git |
 |---|---|---|
-| `data/seed/nasional_lpp.json` | Seri nasional TK JKK, JHT, JP, dan iuran, dengan halaman LPP sumbernya | ya |
+| `data/seed/nasional_lpp.json` | Seri nasional TK JKK non-Jakon, Jakon, JHT, JP, dan iuran, dengan halaman LPP sumbernya | ya |
 | `data/seed/ick_2027.json` | Target ICK 2027 (Keputusan DJSN 06/2026) | ya |
 | `data/seed/kantor_master.json` | Daftar kantor, kanwil, kelas (dari Dashboard-Sumber-Data) | ya |
-| `sumber_data.xlsx` | Realisasi per kantor, segmen, paket (porsi antarkantor) | tidak (data internal) |
+| `sumbar_data#2.xlsx` | Realisasi per kantor per `blth_proses` (posisi Desember 2022 sampai 2026), tanpa Jakon | tidak (data internal) |
 | `data/eksternal/makro.csv`, `lokal.csv` | Data makro/geopolitik dan lokal; lihat `data/eksternal/README.md` | ya |
 
-Taruh `sumber_data.xlsx` di akar folder. Setelah mengganti data, tekan muat ulang di halaman atau kirim `POST /api/muat-ulang`.
+Taruh `sumbar_data#2.xlsx` (atau `sumber_data#2.xlsx`, lihat `config/app.json`) di akar folder. Setelah mengganti data, tekan muat ulang di halaman atau kirim `POST /api/muat-ulang`.
 
 ## Pengembangan
 

@@ -16,11 +16,14 @@ export function renderGap() {
       `<td><span class="pp ${g.gap_teknikal == null ? "flat" : cls}">${val(g.gap_teknikal, s)}</span></td>` +
       `<td>${g.target ? pct(g.teknikal / g.target) : "-"}</td>` + (mk ? `<td>${val(g.gap_makro, s)}</td>` : "") + `</tr>`;
   }).join("");
+  const t = state.data.total;
+  const totRow = `<tr><td class="l"><b>${esc(t.nama)}</b></td><td>${val(t.target, "orang")}</td><td>${val(t.teknikal, "orang")}</td>` +
+    `<td><span class="pp ${t.gap_teknikal > 0 ? "up" : "down"}">${val(t.gap_teknikal, "orang")}</span></td><td>${pct(t.teknikal / t.target)}</td>${mk ? "<td></td>" : ""}</tr>`;
   const i = state.data.indikator.find((x) => x.key === state.ind);
   const rinc = i.ick.rincian ? Object.entries(i.ick.rincian).map(([k, v]) => `<div><small>${esc(k)}</small><b>${nf(v)}</b></div>`).join("") : "";
   const o = overrides();
   $("gap").innerHTML = `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Indikator</th><th>Target</th>` +
-    `<th>Proyeksi teknikal</th><th>Gap</th><th>Capaian proyeksi</th>${mk ? "<th>Gap makro</th>" : ""}</tr></thead><tbody>${rows}</tbody></table></div>` +
+    `<th>Proyeksi teknikal</th><th>Gap</th><th>Capaian proyeksi</th>${mk ? "<th>Gap makro</th>" : ""}</tr></thead><tbody>${rows}</tbody><tfoot>${totRow}</tfoot></table></div>` +
     (rinc ? `<h4>Rincian target ICK ${esc(i.nama)}</h4><div class="rk">${rinc}</div>` : "") +
     `<div class="rg tin" role="group" aria-label="Isian target iuran"><span>Target iuran ${th} (Rp)</span>` +
     `<input type="number" id="in-iuran" min="0" step="1000000000" placeholder="misal target RKAT" value="${o.iuran ?? ""}">` +
@@ -53,6 +56,6 @@ export function renderPaket() {
   const bar = parts.map((x) => `<i class="seg" style="--bc:${x.c};flex:${p[x.k]};border-radius:8px">${pct(p[x.k] / tot, 0)}</i>`).join("");
   $("paket").innerHTML = `<div class="pk-bar">${bar}</div><div class="kvs">` +
     parts.map((x) => `<div><small>${esc(x.lb)}</small><b>${val(p[x.k], "orang")}</b></div>`).join("") + `</div>` +
-    `<p class="sm">Proyeksi teknikal ${th}. TK JKK = jumlah ketiganya; TK JHT = dua bagian pertama; TK JP = bagian pertama.` +
+    `<p class="sm">Proyeksi teknikal ${th}, tanpa Jakon. TK JKK non-Jakon = jumlah ketiganya; TK JHT = dua bagian pertama; TK JP = bagian pertama.` +
     (state.data.rekonsiliasi.length ? ` Rekonsiliasi: ${esc(state.data.rekonsiliasi.join("; "))}.` : " Tidak ada proyeksi yang perlu dipangkas.") + `</p>`;
 }

@@ -74,4 +74,4 @@ def jalankan() -> dict:
                 "pesan": "Belum ada data makro/geopolitik di data/eksternal/makro.csv. Lapisan ini tidak mengarang angka."}
     cfg = config.load()
     return {"status": "siap", "sumber": external_repo.makro_sumber(),
-            "hasil": {key: _satu(key, makro, cfg.uji) for key in config.INDIKATOR}}
+            "hasil": {key: _satu(key, makro, cfg.uji) for key in config.NASIONAL}}

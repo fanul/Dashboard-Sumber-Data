@@ -1,6 +1,6 @@
 // Catatan data, tabel sumber angka riwayat, dan dialog definisi serta metode.
 import { state } from "../core/state.js";
-import { full, esc } from "../core/fmt.js";
+import { full, pct, esc } from "../core/fmt.js";
 import { openDialog } from "../ui/detail.js";
 import { PASTEL } from "../ui/icons.js";
 import { ind } from "./filters.js";
@@ -16,7 +16,9 @@ export function renderSources() {
   const i = ind();
   $("tb-src").innerHTML = `<thead><tr><th class="l">Tahun</th><th>${esc(i.nama)}</th><th class="l">Sumber</th></tr></thead><tbody>` +
     i.riwayat.tahun.map((y, j) => `<tr><td class="l">${y}</td><td>${esc(full(i.riwayat.nilai[j], i.satuan))}</td>` +
-      `<td class="l">${esc(i.riwayat.sumber[j])}</td></tr>`).join("") + `</tbody>`;
+      `<td class="l">${esc(i.riwayat.sumber[j])}</td></tr>`).join("") + `</tbody>` +
+    (i.kecocokan_kantor.length ? `<tfoot><tr><td class="l" colspan="3">Kecocokan jumlah data per kantor dengan LPP: ` +
+      i.kecocokan_kantor.map((k) => `${k.tahun} ${pct(k.selisih, 2)}`).join(", ") + `</td></tr></tfoot>` : "");
 }
 
 const DEF = [

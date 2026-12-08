@@ -19,16 +19,24 @@ function tile(i, n) {
     `<span class="sm2">${growth(g.teknikal / last - 1)} dari ${i.riwayat.tahun.at(-1)}</span></div>`;
 }
 
+function totalTile() {
+  const t = state.data.total, p = PASTEL[WARNA.total];
+  return `<div class="tile" style="--a:${p.aksen};--t:${p.latar};--n:5"><div class="ico">${icon(IKON.total)}</div>` +
+    `<p class="lb">${esc(t.nama)} ${state.data.tahun_target} (teknikal)</p><span class="num" title="${esc(full(t.teknikal, "orang"))}">${esc(val(t.teknikal, "orang"))}</span>` +
+    `<span class="ch${t.gap_teknikal > 0 ? " dn" : ""}">Gap ${esc(val(t.gap_teknikal, "orang"))} ke target ${esc(val(t.target, "orang"))}</span>` +
+    `<span class="sm2">JKK non-Jakon + Jakon</span></div>`;
+}
+
 export function renderTiles() {
   const el = $("tiles");
   el.removeAttribute("aria-busy");
-  el.innerHTML = state.data.indikator.map(tile).join("");
+  el.innerHTML = totalTile() + state.data.indikator.map(tile).join("");
 }
 
 export function initTiles() {
   $("tiles").addEventListener("click", (e) => {
     const t = e.target.closest(".tile");
-    if (!t) return;
+    if (!t || !t.dataset.k) return;
     const i = state.data.indikator.find((x) => x.key === t.dataset.k);
     if (!e.target.closest(".num")) return update({ ind: i.key });
     const g = i.gap, pr = i.proyeksi;

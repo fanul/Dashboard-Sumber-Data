@@ -11,7 +11,9 @@ EKSTERNAL = DATA / "eksternal"
 CACHE = DATA / "cache"
 WEB = ROOT / "web"
 
+# Indikator yang bisa dibagi ke kantor; Jakon hanya nasional karena tidak ada di data per kantor.
 INDIKATOR = ("tk_jkk", "tk_jht", "tk_jp", "iuran")
+NASIONAL = ("tk_jkk", "jakon", "tk_jht", "tk_jp", "iuran")
 # Urutan bersarang: peserta JP pasti ikut JHT, peserta JHT pasti ikut JKK dan JKM.
 NESTED = (("tk_jht", "tk_jkk"), ("tk_jp", "tk_jht"))
 
@@ -25,8 +27,16 @@ class UjiConfig:
 
 
 @dataclass(frozen=True)
+class UjiKantorConfig:
+    mape_maks: float
+    asal_backtest_awal: int
+
+
+@dataclass(frozen=True)
 class AppConfig:
     kantor_xlsx: Path
+    tahun_iuran_lengkap: int
+    uji_kantor: UjiKantorConfig
     sumber_data_dir: Path
     tahun_target: int
     uji: UjiConfig
@@ -35,8 +45,12 @@ class AppConfig:
 @lru_cache(maxsize=1)
 def load() -> AppConfig:
     raw = json.loads((ROOT / "config" / "app.json").read_text(encoding="utf-8"))
+    files = raw["kantor_xlsx"] if isinstance(raw["kantor_xlsx"], list) else [raw["kantor_xlsx"]]
+    xlsx = next((ROOT / f for f in files if (ROOT / f).exists()), ROOT / files[0])
     return AppConfig(
-        kantor_xlsx=(ROOT / raw["kantor_xlsx"]).resolve(),
+        kantor_xlsx=xlsx.resolve(),
+        tahun_iuran_lengkap=int(raw["kantor_tahun_iuran_lengkap"]),
+        uji_kantor=UjiKantorConfig(**raw["uji_kantor"]),
         sumber_data_dir=(ROOT / raw["sumber_data_dir"]).resolve(),
         tahun_target=int(raw["tahun_target"]),
         uji=UjiConfig(**raw["uji"]),

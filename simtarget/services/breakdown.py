@@ -8,7 +8,7 @@ import numpy as np
 
 from simtarget import config
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import allocation, national
+from simtarget.services import allocation, kantor_technical, national
 
 METODE = {
     "proporsional": "Gap dibagi sesuai porsi realisasi kantor.",
@@ -47,18 +47,36 @@ def _bobot(df, key, metode) -> tuple[np.ndarray, list[str]]:
     raise ValueError(f"metode tidak dikenal: {metode}")
 
 
-def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", override: dict | None = None) -> dict:
+DASAR = {
+    "porsi": "Baseline kantor = proyeksi nasional x porsi realisasi tahun terakhir.",
+    "tren": "Baseline kantor = proyeksi uji greedy per kantor (2022 sampai tahun terakhir), diskalakan agar jumlahnya sama dengan proyeksi nasional.",
+}
+
+
+def _riwayat(key, kode):
+    p = kantor_repo.panel(key).reindex(kode).fillna(0.0)
+    return [int(c) for c in p.columns], p.to_numpy().tolist()
+
+
+def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", override: dict | None = None,
+           dasar: str = "porsi") -> dict:
     g = national.gap(key, override)
     base_n = g["makro"] if lapisan == "makro" and g["makro"] is not None else g["teknikal"]
     target_n = g["target"] if g["target"] is not None else base_n
     df = kantor_repo.per_kantor().sort_values("kode").reset_index(drop=True)
     porsi = allocation.bobot_normal(df[key].to_numpy())
     w, notes = _bobot(df, key, metode)
+    kt = kantor_technical.jalankan(key).reindex(df["kode"])
+    dasar_porsi = kantor_technical.porsi_tren(key, df["kode"]) if dasar == "tren" else porsi
     total = int(round(target_n))
-    base_k = allocation.bulatkan(base_n * porsi, int(round(base_n)))
-    target_k = allocation.bulatkan(base_n * porsi + (target_n - base_n) * w, total)
-    df = df.assign(porsi=porsi, bobot_gap=w, baseline=base_k, target=target_k, alokasi_gap=target_k - base_k)
-    rows = df[["kode", "nama", "kanwil", "kelas", key, "porsi", "bobot_gap", "baseline", "alokasi_gap", "target"]]
+    base_k = allocation.bulatkan(base_n * dasar_porsi, int(round(base_n)))
+    target_k = allocation.bulatkan(base_n * dasar_porsi + (target_n - base_n) * w, total)
+    tahun, hist = _riwayat(key, df["kode"])
+    df = df.assign(porsi=porsi, bobot_gap=w, baseline=base_k, target=target_k, alokasi_gap=target_k - base_k,
+                   riwayat=hist, model=kt["model"].fillna("nol").to_numpy(), mape=kt["mape"].to_numpy(),
+                   lolos=kt["lolos"].fillna(False).to_numpy())
+    rows = df[["kode", "nama", "kanwil", "kelas", key, "porsi", "bobot_gap", "baseline", "alokasi_gap", "target",
+               "riwayat", "model", "mape", "lolos"]]
     rows = rows.rename(columns={key: "realisasi"})
     kanwil = rows.groupby("kanwil")[["realisasi", "porsi", "baseline", "alokasi_gap", "target"]].sum().reset_index()
     if g["target"] is None:
@@ -69,8 +87,13 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
         "indikator": key,
         "metode": metode,
         "metode_label": METODE[metode],
+        "dasar": dasar,
+        "dasar_label": DASAR[dasar],
+        "tahun_riwayat": tahun,
+        "uji_kantor": kantor_technical.ringkasan(key),
         "lapisan": lapisan if (lapisan != "makro" or g["makro"] is not None) else "teknikal",
         "tahun": config.load().tahun_target,
+        "tahun_realisasi": kantor_repo.tahun_akhir(key),
         "nasional": {"target": target_n, "baseline": base_n, "gap": target_n - base_n},
         "cek": {
             "jumlah_target": int(target_k.sum()), "target_bulat": total,

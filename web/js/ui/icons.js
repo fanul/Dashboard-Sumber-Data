@@ -23,8 +23,8 @@ export const PASTEL = {
 };
 
 /** Warna per indikator, tetap di semua halaman. */
-export const WARNA = { tk_jkk: "ungu", tk_jht: "biru", tk_jp: "hijau", iuran: "kuning" };
-export const IKON = { tk_jkk: "users", tk_jht: "act", tk_jp: "clip", iuran: "wal" };
+export const WARNA = { total: "pink", tk_jkk: "ungu", jakon: "cyan", tk_jht: "biru", tk_jp: "hijau", iuran: "kuning" };
+export const IKON = { total: "target", tk_jkk: "users", jakon: "bld", tk_jht: "act", tk_jp: "clip", iuran: "wal" };
 
 export function setAccent({ aksen, latar }) {
   const root = document.documentElement;

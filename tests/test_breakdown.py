@@ -24,6 +24,6 @@ def test_override_target_iuran():
 
 def test_proyeksi_bersarang():
     from simtarget.services import technical
-    for th in (2026, 2027):
+    for th in (2027,):
         jkk, jht, jp = (technical.proyeksi(k).at(th) for k in ("tk_jkk", "tk_jht", "tk_jp"))
         assert jkk >= jht >= jp

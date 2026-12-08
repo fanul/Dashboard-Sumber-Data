@@ -1,4 +1,8 @@
-"""Baca sumber_data.xlsx (snapshot per kantor) menjadi realisasi per kantor, dengan cache CSV."""
+"""Baca data per kantor (Excel blth_proses, posisi Desember tiap tahun) menjadi panel kantor x tahun.
+
+Data per kantor tidak memuat Jasa Konstruksi, jadi TK JKK kantor = PU + BPU + PMI (non-Jakon).
+"""
+import hashlib
 from functools import lru_cache
 
 import pandas as pd
@@ -12,23 +16,27 @@ KOLOM = {
     "tk_jp": "sum(tk_aktif_jpn)",
     "iuran": "sum(nom_pendapatan_iuran)",
 }
+DTYPE = {"kode_kantor": str, "kode_segmen": str, "kode_paket": str, "blth_proses": str}
 
 
 def _cache_path():
     src = config.load().kantor_xlsx
-    stamp = int(src.stat().st_mtime)
-    return config.CACHE / f"kantor_{stamp}.csv"
+    tag = hashlib.md5(f"{src.name}{src.stat().st_mtime}".encode()).hexdigest()[:10]
+    return config.CACHE / f"kantor_{tag}.pkl"
 
 
 @lru_cache(maxsize=1)
 def raw() -> pd.DataFrame:
-    """Baris asli Excel. Dibaca sekali lalu disimpan sebagai CSV agar start berikutnya cepat."""
+    """Baris asli Excel, disimpan sebagai pickle agar start berikutnya cepat."""
     path = _cache_path()
     if path.exists():
-        return pd.read_csv(path, dtype={"kode_kantor": str, "kode_segmen": str, "kode_paket": str})
-    df = pd.read_excel(config.load().kantor_xlsx, dtype={"kode_kantor": str, "kode_segmen": str, "kode_paket": str})
+        return pd.read_pickle(path)
+    df = pd.read_excel(config.load().kantor_xlsx, dtype=DTYPE)
+    if "blth_proses" not in df.columns:
+        raise ValueError(f"{config.load().kantor_xlsx.name} tidak punya kolom blth_proses")
+    df["tahun"] = df["blth_proses"].str[:4].astype(int)
     config.CACHE.mkdir(parents=True, exist_ok=True)
-    df.to_csv(path, index=False)
+    df.to_pickle(path)
     return df
 
 
@@ -40,15 +48,34 @@ def master() -> pd.DataFrame:
     return df[["kode", "nama", "kanwil", "kelas", "induk"]]
 
 
+@lru_cache(maxsize=8)
+def panel(key: str) -> pd.DataFrame:
+    """Index kode kantor, kolom tahun, isi nilai indikator (0 bila kantor belum/tidak ada)."""
+    df = raw()
+    p = df.pivot_table(index="kode_kantor", columns="tahun", values=KOLOM[key], aggfunc="sum").fillna(0.0)
+    if key == "iuran":
+        p = p[[c for c in p.columns if c <= config.load().tahun_iuran_lengkap]]
+    return p.sort_index()
+
+
+def tahun_akhir(key: str) -> int:
+    return int(panel(key).columns.max())
+
+
+def nasional(key: str) -> dict[int, float]:
+    """Jumlah seluruh kantor per tahun, untuk melengkapi seri LPP pada tahun yang belum ada LPP-nya."""
+    return {int(k): float(v) for k, v in panel(key).sum().items()}
+
+
 @lru_cache(maxsize=1)
 def per_kantor() -> pd.DataFrame:
-    """Realisasi per kantor untuk keempat indikator, plus TK PU (untuk ruang JP) dan nama kantor."""
+    """Realisasi tahun terakhir per kantor untuk keempat indikator, plus TK PU ber-JHT (ruang JP)."""
+    out = pd.DataFrame({key: panel(key)[tahun_akhir(key)] for key in KOLOM})
     df = raw()
-    agg = df.groupby("kode_kantor")[list(KOLOM.values())].sum()
-    agg.columns = list(KOLOM.keys())
-    pu = df[df["kode_segmen"] == "PU"].groupby("kode_kantor")[KOLOM["tk_jht"]].sum()
-    agg["tk_jht_pu"] = pu.reindex(agg.index).fillna(0.0)
-    out = agg.reset_index().rename(columns={"kode_kantor": "kode"})
+    last = tahun_akhir("tk_jht")
+    pu = df[(df["kode_segmen"] == "PU") & (df["tahun"] == last)].groupby("kode_kantor")[KOLOM["tk_jht"]].sum()
+    out["tk_jht_pu"] = pu.reindex(out.index).fillna(0.0)
+    out = out.reset_index().rename(columns={"kode_kantor": "kode", "index": "kode"})
     out = out.merge(master(), on="kode", how="left")
     out["nama"] = out["nama"].fillna("(belum ada di daftar kantor)")
     out["kanwil"] = out["kanwil"].fillna("Belum dipetakan")
@@ -58,10 +85,10 @@ def per_kantor() -> pd.DataFrame:
 def ringkasan() -> dict:
     df = raw()
     return {
+        "file": config.load().kantor_xlsx.name,
         "baris": int(len(df)),
         "kantor": int(df["kode_kantor"].nunique()),
-        "periode_terisi": int(df["blth_itrf"].notna().sum()),
-        "total": {k: float(df[c].sum()) for k, c in KOLOM.items()},
-        "segmen": df.groupby("kode_segmen")[KOLOM["tk_jkk"]].sum().to_dict(),
-        "paket": df.groupby("kode_paket")[KOLOM["tk_jkk"]].sum().to_dict(),
+        "tahun": sorted(int(t) for t in df["tahun"].unique()),
+        "tahun_iuran_lengkap": config.load().tahun_iuran_lengkap,
+        "total": {k: nasional(k) for k in KOLOM},
     }

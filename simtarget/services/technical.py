@@ -3,7 +3,7 @@ from functools import lru_cache
 
 from simtarget import config
 from simtarget.domain.types import Proyeksi
-from simtarget.infra import seed_repo
+from simtarget.services import observasi
 from simtarget.stats import greedy
 
 
@@ -25,8 +25,8 @@ def _rekonsiliasi(hasil: dict) -> list[str]:
 def jalankan() -> dict:
     cfg = config.load()
     hasil = {}
-    for key in config.INDIKATOR:
-        s = seed_repo.series(key)
+    for key in config.NASIONAL:
+        s = observasi.seri(key)
         langkah, proy = greedy.pilih(s, cfg.uji, cfg.tahun_target)
         hasil[key] = {"seri": s, "langkah": langkah, "proyeksi": proy}
     return {"hasil": hasil, "rekonsiliasi": _rekonsiliasi(hasil)}

@@ -84,6 +84,7 @@ def payload(override: dict | None = None, tahun: int | None = None) -> dict:
             "riwayat": {"tahun": s.tahun, "nilai": s.nilai, "sumber": s.sumber},
             "uji": [x.to_dict() for x in h["langkah"]],
             "proyeksi": h["proyeksi"].to_dict(tahun),
+            "kurva_s": h.get("kurva_s"),
             "ick": ick["target"][key],
             "target_seri": target_seri(key),
             "ick_seri": ick_seri(key, ick),

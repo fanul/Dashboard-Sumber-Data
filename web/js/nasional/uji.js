@@ -36,6 +36,8 @@ export function renderUji() {
   const k = i.uji_kantor;
   const kt = k ? ` Uji per kantor (seri 2022 sampai realisasi terakhir, backtest 1 tahun): ${k.lolos} dari ${k.kantor_diuji} kantor lolos ` +
     `(MAPE paling besar 10% dan lebih akurat dari naive), MAPE median ${pct(k.mape_median, 1)}. Rinciannya di halaman Breakdown.` : "";
-  $("uji-sub").textContent += kt;
+  const ks = i.kurva_s;
+  const kst = ks ? ` Untuk tahun jauh, setelah ${ks.mulai} laju tumbuh beralih bertahap ke kurva ${ks.model} dengan plafon kolam potensi ${nf(ks.plafon, 0)} (penuh mulai ${ks.penuh}).` : "";
+  $("uji-sub").textContent += kt + kst;
   $("uji-hint").innerHTML = `${i.uji.length} model dicoba · klik nama model atau uji untuk naskahnya · ${nk("greedy", "prosedur greedy")} · ${nk("rentang80", "rentang 80%")}`;
 }

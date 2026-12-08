@@ -42,6 +42,8 @@ class AppConfig:
     tahun_target: int
     tahun_maks: int
     uji: UjiConfig
+    kurva_s_mulai: int | None = None
+    kurva_s_transisi: int = 5
 
 
 @lru_cache(maxsize=1)
@@ -58,4 +60,6 @@ def load() -> AppConfig:
         tahun_target=int(raw["tahun_target"]),
         tahun_maks=int(raw.get("tahun_maks", raw["tahun_target"])),
         uji=UjiConfig(**raw["uji"]),
+        kurva_s_mulai=raw.get("kurva_s", {}).get("mulai"),
+        kurva_s_transisi=int(raw.get("kurva_s", {}).get("transisi", 5)),
     )

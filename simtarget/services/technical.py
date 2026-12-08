@@ -3,7 +3,7 @@ from functools import lru_cache
 
 from simtarget import config
 from simtarget.domain.types import Proyeksi
-from simtarget.services import kolam, observasi
+from simtarget.services import kolam, observasi, sambung
 from simtarget.stats import greedy, plafon
 
 
@@ -29,7 +29,8 @@ def jalankan() -> dict:
         s = observasi.seri(key)
         with plafon.pakai(kolam.nasional(key)):
             langkah, proy = greedy.pilih(s, cfg.uji, cfg.tahun_maks)
-        hasil[key] = {"seri": s, "langkah": langkah, "proyeksi": proy}
+            kurva = sambung.sambung(s, proy, cfg)
+        hasil[key] = {"seri": s, "langkah": langkah, "proyeksi": proy, "kurva_s": kurva}
     return {"hasil": hasil, "rekonsiliasi": _rekonsiliasi(hasil)}
 
 

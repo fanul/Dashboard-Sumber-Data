@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 24, tokens: 395224 }
+cost: { minutes: 25, tokens: 408267 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -37,6 +37,7 @@ touches:
 - Data lokal per provinsi, bukan kab/kota: BPS hanya menyajikan tabel penduduk bekerja per provinsi di Tabel Statistik, dan tidak ada peta kantor ke kab/kota. Kantor dipetakan ke provinsi dari awalan kode + daftar pengecualian; enam provinsi Papua digabung (pemekaran 2023).
 - Uji lokal = backtest pembagian kenaikan nasional aktual (asal 2023-2025) ke kantor, galat WAPE kenaikan; bobot lokal dipakai hanya bila lebih kecil dari porsi pada tahun asal yang sama. Hasil awal: TK JKK campuran porsi+potensi, iuran porsi x PDRB, JHT dan JP tetap porsi.
 - Makro tanpa variabel terpilih tidak boleh diklaim lebih baik (model konstanta saja bukan makro).
+- Izza meminta "tidak pakai local dulu": lapisan lokal dimatikan lewat saklar config, kode dan data provinsi tetap disimpan supaya bisa dinyalakan lagi tanpa crawling ulang.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -44,6 +45,9 @@ touches:
 - Hapus entri kantor_iuran_bulan setelah data Desember lengkap, kalau tidak iuran akan terlalu besar 1/11.
 
 In the code: config/app.json kantor_iuran_bulan {"2026": 11}; simtarget/infra/kantor_repo.py panel(); simtarget/services/observasi.py seri().
+- Atribut hidden tidak menyembunyikan .clay.panel karena CSS tema memberi display flex; panel disembunyikan dengan style.display.
+
+In the code: config/app.json "lapisan_lokal": false; breakdown.metode_aktif(); web/js/breakdown/lokal.js.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

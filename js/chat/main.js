@@ -1,7 +1,6 @@
 // Widget Asisten Data: tombol melayang di kanan bawah yang membuka panel chat dengan tool calling.
 // Dipasang di setiap halaman dengan <script type="module" src=".../js/chat/main.js">.
 import { SARAN, MODEL } from "./config.js";
-import { apiKey, unlock, forgetSandi, savedSandi } from "./secret.js";
 import { ask, resetHistory, dropLast } from "./agent.js";
 import { TOOL_LABEL } from "./tools.js";
 import { md, esc } from "./render.js";
@@ -26,12 +25,9 @@ function mount() {
       <button class="cb-ib" id="cb-new" title="Percakapan baru" aria-label="Percakapan baru">${ICON.baru}</button>
       <button class="cb-ib" id="cb-x" aria-label="Tutup asisten">${ICON.x}</button></header>
     <div class="cb-log" id="cb-log" aria-live="polite"></div>
-    <form class="cb-lock" id="cb-lock" hidden><b>Buka asisten</b><p>Masukkan kata sandi asisten sekali saja. Kata sandi membuka API key yang tersimpan terenkripsi dan diingat di browser ini.</p>
-      <input type="password" id="cb-pw" autocomplete="current-password" placeholder="Kata sandi asisten" aria-label="Kata sandi asisten"><p class="cb-err" id="cb-err" role="alert"></p>
-      <button class="cb-go" type="submit">Buka</button></form>
     <form class="cb-in" id="cb-in"><textarea id="cb-q" rows="1" placeholder="Tanya tentang data dasbor, misalnya rasio grace Jawa Barat" aria-label="Pertanyaan"></textarea>
       <button class="cb-send" id="cb-send" type="submit" aria-label="Kirim">${ICON.send}</button></form>
-    <footer class="cb-f"><span>Jawaban AI bisa keliru, cocokkan dengan angka di dasbor.</span><button type="button" id="cb-forget">Lupakan kata sandi</button></footer>
+    <footer class="cb-f"><span>Jawaban AI bisa keliru, cocokkan dengan angka di dasbor.</span></footer>
   </section>`;
   document.body.append(wrap);
 }
@@ -51,18 +47,12 @@ function welcome() {
     `<div class="cb-sug">${SARAN.map((s) => `<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`);
 }
 
-async function showLock(show) {
-  $("#cb-lock").hidden = !show;
-  $("#cb-in").hidden = show;
-  if (show) setTimeout(() => $("#cb-pw").focus(), 50);
-}
-
 function toggle(open) {
   $("#cb-panel").hidden = !open;
   $("#cb-fab").setAttribute("aria-expanded", String(open));
   document.querySelector(".cb").classList.toggle("open", open);
   if (!open) return $("#cb-fab").focus();
-  apiKey().then((k) => { showLock(!k); if (k) $("#cb-q").focus(); });
+  $("#cb-q").focus();
 }
 
 async function send(text) {
@@ -97,7 +87,6 @@ async function send(text) {
     work.querySelector(".cb-dots")?.remove();
     const msg = e.name === "AbortError" ? "Dihentikan." : e.message;
     work.insertAdjacentHTML("beforeend", `<p class="cb-err">${esc(msg)}</p>`);
-    if (e.code === "kunci") showLock(true);
   } finally {
     busy = null;
     $("#cb-send").innerHTML = ICON.send;
@@ -110,28 +99,13 @@ function bind() {
   $("#cb-fab").addEventListener("click", () => toggle($("#cb-panel").hidden));
   $("#cb-x").addEventListener("click", () => toggle(false));
   $("#cb-new").addEventListener("click", () => { busy?.abort(); resetHistory(); welcome(); });
-  $("#cb-forget").addEventListener("click", () => { forgetSandi(); showLock(true); });
   $("#cb-log").addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (b) send(b.dataset.s); });
   $("#cb-in").addEventListener("submit", (e) => { e.preventDefault(); if (busy) busy.abort(); else send($("#cb-q").value); });
   $("#cb-q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#cb-in").requestSubmit(); } });
   $("#cb-q").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = `${Math.min(140, e.target.scrollHeight)}px`; });
-  $("#cb-lock").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    $("#cb-err").textContent = "Membuka…";
-    try {
-      await unlock($("#cb-pw").value);
-      $("#cb-pw").value = "";
-      $("#cb-err").textContent = "";
-      showLock(false);
-      $("#cb-q").focus();
-    } catch (err) {
-      $("#cb-err").textContent = err.message;
-    }
-  });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#cb-panel").hidden && !document.querySelector("dialog[open]")) toggle(false); });
 }
 
 mount();
 welcome();
 bind();
-if (savedSandi()) apiKey();

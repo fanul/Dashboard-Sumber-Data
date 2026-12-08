@@ -1,11 +1,9 @@
-// Pengaturan asisten AI. API key hanya disimpan terenkripsi (lihat scripts/enkripsi_key.mjs);
-// pengguna membuka kuncinya dengan kata sandi asisten, yang diingat di browser masing-masing.
+// Pengaturan asisten AI. API key tidak ditulis di repo: GitHub Actions mengisi js/chat/env.js
+// dari secret ASISTEN_API_KEY saat deploy (lihat .github/workflows/pages.yml).
 
+export { API_KEY } from "./env.js";
 export const BASE_URL = "https://api.kelontongai.id/v1";
 export const MODEL = "deepseek-v4.1-flash";
-
-/** Hasil scripts/enkripsi_key.mjs. Ganti bila key atau kata sandi berubah. */
-export const KEY_TERENKRIPSI = {"v":1,"iter":250000,"salt":"llA5jkMDLjvVEpnTKOfRDQ==","iv":"dV/XIiFTh3Bef6+R","ct":"bbIn9/4JH6AaO2BzlFJlWMbhCeLkb3PDvJleD0Y30++ND4nYqZX4JAHPqXjqOBTqM1yRCwlBecs7Gk1zreDHKPTGLyo3"};
 
 /** Batas putaran pemanggilan tool per pertanyaan, agar tidak berputar tanpa henti. */
 export const MAX_PUTARAN = 6;

@@ -107,7 +107,7 @@ Workflow `.github/workflows/data.yml` berjalan pada setiap push dan pull request
 
 ## Penerbitan
 
-- **GitHub Pages** (`main`, folder akar): https://fanul.github.io/Dashboard-Sumber-Data/. File `.nojekyll` membuat semua file disajikan apa adanya. Export CSV langsung mengunduh.
+- **GitHub Pages** lewat workflow `pages.yml` (sumber Pages = GitHub Actions, isi repo dari `main`): https://fanul.github.io/Dashboard-Sumber-Data/. File `.nojekyll` membuat semua file disajikan apa adanya. Export CSV langsung mengunduh.
 - **Artifact claude.ai**: file yang sama diterbitkan sebagai artifact multi-file. Di sana unduhan dari halaman dibatasi, jadi Export CSV menampilkan kotak salin.
 - **Lokal**: modul ES dan `fetch` tidak jalan dari `file://`. Jalankan `python3 -m http.server` di akar repo lalu buka `http://localhost:8000`.
 
@@ -132,9 +132,12 @@ Semua halaman, termasuk halaman analisa di `analisa/`, harus terlihat dan terasa
 
 Tombol "Asisten" di kanan bawah setiap halaman (`js/chat/`, `css/chat.css`) membuka panel chat yang memanggil API chat completions yang kompatibel dengan OpenAI (`BASE_URL` dan `MODEL` di `js/chat/config.js`). Model mengumpulkan informasi lewat tool yang berjalan di browser (`js/chat/tools.js`): `daftar_indikator`, `ambil_indikator`, `cari_catatan` untuk angka LPP; `ringkasan_grace`, `bandingkan_kanwil_grace`, `peringkat_kantor_grace`, `detail_kantor_grace` untuk data internal TK grace; dan `hitung` untuk aritmetika. Satu pertanyaan paling banyak `MAX_PUTARAN` kali pemanggilan tool.
 
-- **API key tidak pernah ditulis polos di repo.** `KEY_TERENKRIPSI` adalah hasil AES-GCM 256 dengan kunci dari PBKDF2-SHA256 (250.000 iterasi). Pengguna memasukkan kata sandi asisten sekali; browser membuka key-nya dengan WebCrypto dan mengingat kata sandinya di `localStorage`. Tanpa kata sandi, key tidak bisa dibaca. Siapa pun yang memegang kata sandi bisa melihat key di tab Network, jadi bagikan kata sandi hanya ke pengguna yang dipercaya.
-- **Mengganti key atau kata sandi:** `ASISTEN_KEY="sk-..." ASISTEN_SANDI="..." node scripts/enkripsi_key.mjs`, lalu tempel JSON hasilnya ke `KEY_TERENKRIPSI`. Kata sandi lama otomatis tidak berlaku lagi.
-- **Kalau layanan AI menolak permintaan dari browser (CORS),** panel menampilkan pesan galat. Jalan keluarnya adalah proxy kecil (misalnya Cloudflare Worker) yang menyimpan key di server; `BASE_URL` lalu diarahkan ke proxy itu.
+- **API key dari environment, bukan dari repo.** `js/chat/env.js` di repo berisi key kosong. Workflow `.github/workflows/pages.yml` berjalan setelah "Data dan kode" lulus di `main`, mengisi `env.js` dari secret `ASISTEN_API_KEY` (secret repo atau environment `github-pages`), lalu menerbitkan situs ke GitHub Pages. Key tidak pernah masuk riwayat git.
+- **Key tetap terbaca di situs yang terbit.** Situs statis memanggil layanan AI langsung dari browser, jadi pengunjung yang membuka tab Network bisa melihat key. Pemilik sudah membatasi pemakaian wajar di sisi server LLM; kalau key harus tersembunyi sepenuhnya, pakai proxy server (misalnya Cloudflare Worker) dan arahkan `BASE_URL` ke sana.
+- **Syarat sekali atur di GitHub:** Settings > Secrets and variables > Actions > `ASISTEN_API_KEY`, dan Settings > Pages > Source = GitHub Actions. Selama Pages masih menerbitkan langsung dari branch, `env.js` kosong dan panel menampilkan pesan "API key asisten belum terpasang".
+- **Mengganti key:** ubah nilai secret, lalu jalankan workflow "Terbitkan situs" (Run workflow) atau push apa pun ke `main`.
+- **Lokal:** `env.js` kosong, jadi asisten tidak memanggil layanan. Untuk mencoba, isi key sementara di `env.js` dan jangan commit perubahannya.
+- **Kalau layanan AI menolak permintaan dari browser (CORS),** panel menampilkan pesan galat; jalan keluarnya juga proxy server.
 - Jawaban dirender dari markdown terbatas yang di-escape dulu (`js/chat/render.js`), jadi teks model tidak bisa menyisipkan HTML.
 
 ## Keputusan dan pertimbangan

@@ -130,11 +130,10 @@
 .cb-dots i:nth-child(2) { animation-delay: .15s; }
 .cb-dots i:nth-child(3) { animation-delay: .3s; }
 
-.cb-in, .cb-lock { padding: 12px; border-top: 2px solid var(--line); background: var(--card); }
+.cb-in { padding: 12px; border-top: 2px solid var(--line); background: var(--card); }
 .cb-in { display: flex; gap: 8px; align-items: flex-end; }
-.cb-in[hidden], .cb-lock[hidden] { display: none; }
 
-.cb-in textarea, .cb-lock input {
+.cb-in textarea {
   flex: 1;
   font: inherit;
   font-size: 15px;
@@ -150,9 +149,9 @@
   outline: none;
 }
 
-.cb-in textarea:focus-visible, .cb-lock input:focus-visible { box-shadow: 0 0 0 3px #b9a9f6,inset 0 2px 5px var(--sh); }
+.cb-in textarea:focus-visible { box-shadow: 0 0 0 3px #b9a9f6,inset 0 2px 5px var(--sh); }
 
-.cb-send, .cb-go {
+.cb-send {
   all: unset;
   box-sizing: border-box;
   cursor: pointer;
@@ -167,10 +166,7 @@
 }
 
 .cb-send svg { width: 20px; height: 20px; }
-.cb-send:focus-visible, .cb-go:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.cb-lock { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
-.cb-lock p { margin: 0; color: var(--mut); }
-.cb-go { width: auto; height: 42px; border-radius: 99px; padding: 0 20px; font-weight: 900; align-self: flex-start; }
+.cb-send:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .cb-err { color: #b23a56 !important; font-weight: 800; min-height: 1em; }
 
 .cb-f { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px 10px; font-size: 12px; color: var(--mut); background: var(--card); }

@@ -1,0 +1,56 @@
+# Terbitkan situs ke GitHub Pages setelah workflow "Data dan kode" lulus di main.
+# API key Asisten Data diambil dari secret ASISTEN_API_KEY (repo atau environment github-pages)
+# dan hanya ditulis ke js/chat/env.js di salinan yang diterbitkan, tidak pernah di-commit.
+# Syarat sekali atur: Settings > Pages > Build and deployment > Source = GitHub Actions.
+name: Terbitkan situs
+
+on:
+  workflow_run:
+    workflows: ["Data dan kode"]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  terbit:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Pasang API key asisten dari secret
+        env:
+          ASISTEN_API_KEY: ${{ secrets.ASISTEN_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          key = os.environ.get("ASISTEN_API_KEY", "").strip()
+          if not key:
+              print("::warning::Secret ASISTEN_API_KEY kosong; Asisten Data akan menampilkan pesan belum terpasang.")
+          with open("js/chat/env.js", "w", encoding="utf-8") as f:
+              f.write("// Diisi saat deploy dari secret ASISTEN_API_KEY.\n")
+              f.write(f"export const API_KEY = {json.dumps(key)};\n")
+          PY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

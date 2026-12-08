@@ -1,6 +1,5 @@
 // Putaran percakapan dengan tool calling (format chat completions yang kompatibel dengan OpenAI).
-import { BASE_URL, MODEL, MAX_PUTARAN } from "./config.js";
-import { apiKey } from "./secret.js";
+import { API_KEY, BASE_URL, MODEL, MAX_PUTARAN } from "./config.js";
 import { TOOLS, runTool } from "./tools.js";
 import { pageContext } from "./data.js";
 
@@ -19,8 +18,8 @@ let history = [];
 export const resetHistory = () => { history = []; };
 
 async function call(messages, signal) {
-  const key = await apiKey();
-  if (!key) throw Object.assign(new Error("Asisten belum dibuka dengan kata sandi."), { code: "kunci" });
+  const key = API_KEY;
+  if (!key) throw new Error("API key asisten belum terpasang di situs ini. Isi secret ASISTEN_API_KEY di GitHub lalu deploy ulang.");
   let res;
   try {
     res = await fetch(`${BASE_URL}/chat/completions`, {

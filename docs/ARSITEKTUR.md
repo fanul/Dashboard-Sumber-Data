@@ -128,6 +128,15 @@ Semua halaman, termasuk halaman analisa di `analisa/`, harus terlihat dan terasa
 5. **Filter.** Filter yang berlaku untuk seluruh halaman ada di bar atas dan satu baris `.fbar` di bawah judul, dengan tombol `.nb` "Atur ulang". Filter khusus tabel ada di kepala panelnya dalam grup `.rg` (ikon garis, label, pemilih), seperti tabel "Semua indikator". Setiap tabel yang difilter menampilkan kalimat "Menampilkan X dari Y". Tombol aksi (Export CSV, Catatan data, Definisi) memakai `.nb`.
 6. **Komponen lain dipakai ulang, bukan ditiru.** Menu samping `.side`, kotak cari `.search` dan `.res`, kartu `.tile`, dialog `#dlg` dengan `.dh .ico`, tabel `css/table.css`, batang clay bergradasi. Halaman baru memuat CSS akar dengan urutan yang sama seperti `index.html` (layout setelah cards, `motion.css` terakhir), lalu CSS tambahan halaman.
 
+## Asisten Data (chatbot dengan tool calling)
+
+Tombol "Asisten" di kanan bawah setiap halaman (`js/chat/`, `css/chat.css`) membuka panel chat yang memanggil API chat completions yang kompatibel dengan OpenAI (`BASE_URL` dan `MODEL` di `js/chat/config.js`). Model mengumpulkan informasi lewat tool yang berjalan di browser (`js/chat/tools.js`): `daftar_indikator`, `ambil_indikator`, `cari_catatan` untuk angka LPP; `ringkasan_grace`, `bandingkan_kanwil_grace`, `peringkat_kantor_grace`, `detail_kantor_grace` untuk data internal TK grace; dan `hitung` untuk aritmetika. Satu pertanyaan paling banyak `MAX_PUTARAN` kali pemanggilan tool.
+
+- **API key tidak pernah ditulis polos di repo.** `KEY_TERENKRIPSI` adalah hasil AES-GCM 256 dengan kunci dari PBKDF2-SHA256 (250.000 iterasi). Pengguna memasukkan kata sandi asisten sekali; browser membuka key-nya dengan WebCrypto dan mengingat kata sandinya di `localStorage`. Tanpa kata sandi, key tidak bisa dibaca. Siapa pun yang memegang kata sandi bisa melihat key di tab Network, jadi bagikan kata sandi hanya ke pengguna yang dipercaya.
+- **Mengganti key atau kata sandi:** `ASISTEN_KEY="sk-..." ASISTEN_SANDI="..." node scripts/enkripsi_key.mjs`, lalu tempel JSON hasilnya ke `KEY_TERENKRIPSI`. Kata sandi lama otomatis tidak berlaku lagi.
+- **Kalau layanan AI menolak permintaan dari browser (CORS),** panel menampilkan pesan galat. Jalan keluarnya adalah proxy kecil (misalnya Cloudflare Worker) yang menyimpan key di server; `BASE_URL` lalu diarahkan ke proxy itu.
+- Jawaban dirender dari markdown terbatas yang di-escape dulu (`js/chat/render.js`), jadi teks model tidak bisa menyisipkan HTML.
+
 ## Keputusan dan pertimbangan
 
 - **Satu file per tanggal, bukan satu file besar.** Memudahkan pembaruan harian, riwayat git per angka, dan review. Biayanya sekitar 100 permintaan kecil saat halaman dibuka; masih ringan karena paralel dan di-cache. Bila jumlah file tumbuh besar, manifest bisa menunjuk file ringkasan per tahun tanpa mengubah komponen UI.

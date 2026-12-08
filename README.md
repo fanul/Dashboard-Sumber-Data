@@ -4,6 +4,7 @@ Dasbor kepesertaan dan layanan jaminan BPJS Ketenagakerjaan 2014 sampai 2025, di
 
 - Situs: https://fanul.github.io/Dashboard-Sumber-Data/
 - Arsitektur, kontrak data, dan cara menambah data: [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md)
+- Asisten Data: tombol Asisten di kanan bawah, chatbot dengan tool calling yang membaca data dasbor (butuh kata sandi asisten, lihat docs/ARSITEKTUR.md)
 - Analisa TK Grace BPU (data internal MIS, bukan LPP): https://fanul.github.io/Dashboard-Sumber-Data/analisa/tk-grace/
 
 ## Isi dasbor

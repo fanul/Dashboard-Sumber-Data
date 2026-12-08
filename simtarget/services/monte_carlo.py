@@ -41,7 +41,7 @@ def jalankan(d: dict, model_n: str | None = None, n: int = PUTARAN) -> dict:
     P = np.clip(pk * (1 + sd_k * rng.standard_normal((n, len(k)))), 0, None)
     S = P / P.sum(axis=1, keepdims=True)
     alami = N[:, None] * S
-    dasar = S if d["dasar"] == "tren" else k["porsi_dasar"].to_numpy(float)[None, :]
+    dasar = S if d["dasar"] in ("tren", "mint") else k["porsi_dasar"].to_numpy(float)[None, :]
     target = N[:, None] * dasar + (nas["target"] - N)[:, None] * k["bobot_gap"].to_numpy(float)[None, :]
     kw = pd.get_dummies(k["kanwil"]).astype(float)
     M = kw.to_numpy()

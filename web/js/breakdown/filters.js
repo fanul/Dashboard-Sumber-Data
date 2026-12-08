@@ -25,8 +25,9 @@ export function initFilters() {
     get: () => state.ind, set: (v) => update({ ind: v, page: 0 }) });
   mk("pk-met", { label: "Metode", icon: ICON.met, options: () => Object.entries(MET).filter(([k]) => k in state.metode).map(([value, label]) => ({ value, label, cari: state.metode[value] || "" })),
     get: () => state.met, set: (v) => update({ met: v, page: 0 }), isDefault: (v) => v === "potensi_lokal" });
-  mk("pk-dasar", { label: "Baseline kantor", icon: ICON.ind, options: () => [{ value: "tren", label: "Tren uji per kantor" }, { value: "porsi", label: "Porsi realisasi terakhir" }],
-    get: () => state.dasar, set: (v) => update({ dasar: v }), isDefault: (v) => v === "tren" });
+  mk("pk-dasar", { label: "Baseline kantor", icon: ICON.ind, options: () => [{ value: "uji", label: "Pilihan uji mundur" }, { value: "tren", label: "Tren uji per kantor" },
+    { value: "mint", label: "Rekonsiliasi MinT" }, { value: "porsi", label: "Porsi realisasi terakhir" }],
+    get: () => state.dasar, set: (v) => update({ dasar: v }), isDefault: (v) => v === "uji" });
   mk("pk-lap", { label: "Lapisan", icon: ICON.lap, options: () => [{ value: "teknikal", label: "Teknikal" }, { value: "makro", label: "Teknikal + makro" }],
     get: () => state.lap, set: (v) => update({ lap: v }), isDefault: (v) => v === "teknikal" });
   mk("pk-model", { label: "Model nasional", icon: ICON.lap, placeholder: "Ketik nama model",
@@ -38,7 +39,7 @@ export function initFilters() {
   mk("pk-kw", { label: "Kanwil", icon: ICON.map, placeholder: "Ketik nama kanwil", empty: "Kanwil itu tidak ada.",
     options: () => [{ value: "", label: "Semua kanwil" }, ...state.data.kanwil.map((w) => ({ value: w.kanwil, label: w.kanwil }))],
     get: () => state.kw, set: (v) => update({ kw: v, page: 0 }), isDefault: (v) => !v });
-  $("f-reset").onclick = () => update({ met: "potensi_lokal", lap: "teknikal", dasar: "tren", model: "", rumus: "", kw: "", q: "", page: 0 });
+  $("f-reset").onclick = () => update({ met: "potensi_lokal", lap: "teknikal", dasar: "uji", model: "", rumus: "", kw: "", q: "", page: 0 });
   const sync = (e) => update({ q: e.target.value, page: 0 });
   $("q").addEventListener("input", sync);
   $("q2").addEventListener("input", sync);

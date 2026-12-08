@@ -10,7 +10,7 @@ flowchart LR
     E[external_repo: makro.csv, lokal.csv]
   end
   subgraph stats
-    C[candidates: 11 model]
+    C[candidates: 13 model]
     B[backtest rolling origin]
     D[diagnostics: Ljung-Box, Shapiro, bias]
     G[greedy: pilih model pertama yang lolos]
@@ -58,7 +58,7 @@ tests/                    pytest: pembulatan, greedy, keseimbangan breakdown
 
 ## Uji statistik greedy
 
-Kandidat diuji berurutan dari yang paling sederhana: naive (pembanding), random walk dengan drift, tren linear, tren log-linear, keduanya dengan dummy pandemi 2020 dan 2021, Holt, Holt teredam, ARIMA(1,1,0), ARIMA(0,1,1), dan ARIMA dengan dummy pandemi. Model log bekerja pada log(nilai).
+Kandidat diuji berurutan dari yang paling sederhana: naive (pembanding), random walk dengan drift, tren linear, tren log-linear, keduanya dengan dummy pandemi 2020 dan 2021, Holt, Holt teredam, Theta (SES pada log dengan drift separuh tren linear, bentuk setara Hyndman dan Billah 2003), ARIMA(1,1,0), ARIMA(0,1,1), ARIMA dengan dummy pandemi, dan kombinasi (rata-rata log Holt teredam, ARIMA(0,1,1), dan Theta, gaya kombinasi M4). Model log bekerja pada log(nilai). Theta dan kombinasi ditambahkan 8 Des 2026 setelah riset (Theta juara M3 dan patokan M4; kombinasi sederhana masuk jajaran atas M4). Dampaknya: iuran sekarang memakai Theta (lolos semua gerbang, MAPE 3,9%; sebelumnya tidak ada yang lolos dan dipakai drift 3,3%), Jakon memakai kombinasi (tidak ada yang lolos, MAPE terendah 21,7% lawan Holt teredam 25,4%), TK JKK, JHT, dan JP tidak berubah.
 
 Setiap kandidat menjalani backtest rolling origin (asal 2017 sampai tahun terakhir dikurangi 1, horizon 1 dan 2 tahun), lalu lima gerbang: MAPE <= 5%, lebih akurat dari naive, Ljung-Box p > 0,05, Shapiro-Wilk p > 0,05, dan uji t bias p > 0,05. Pencarian **berhenti pada model pertama yang lolos**. Bila tidak ada yang lolos, dipakai MAPE terendah dan halaman menampilkan peringatan. Ambang ada di `config/app.json`.
 
@@ -79,7 +79,7 @@ baseline_k = proyeksi_nasional x dasar_k
 target_k   = baseline_k + gap_nasional x bobot_k  gap = target ICK - proyeksi
 ```
 
-Dua pilihan `dasar_k`: porsi realisasi Desember terakhir, atau tren (proyeksi uji greedy per kantor dibagi jumlah proyeksi semua kantor). Uji per kantor memakai titik Desember 2022 sampai 2026, kandidat naive, drift, linear, loglinear, backtest 1 tahun dari 2023, dan lolos bila MAPE paling besar 10% serta lebih akurat dari naive. TK JKK nasional dipecah menjadi non-Jakon (yang dibagi ke kantor) dan Jakon (tetap nasional), karena file kantor tidak memuat Jakon.
+Pilihan `dasar_k`: porsi realisasi Desember terakhir, tren (proyeksi uji greedy per kantor dibagi jumlah proyeksi semua kantor), MinT, atau `uji` (bawaan) yang memilih di antara ketiganya lewat uji mundur. MinT (`services/mint.py`, Wickramasuriya, Athanasopoulos, Hyndman 2019): ramalan dasar nasional (model terpilih), kanwil, dan kantor (uji greedy per kantor) digabung menjadi b~ = (S'W⁻¹S)⁻¹S'W⁻¹ŷ dengan W diagonal = (MAPE x ramalan)², karena seri kantor 4 sampai 5 titik terlalu pendek untuk kovarians penuh. Uji dasar: porsi setiap cara dari data sampai 2024 dan 2025 dikali jumlah kantor sebenarnya tahun berikutnya, galat WAPE per kantor. Hasil 8 Des 2026: TK JKK porsi realisasi 11,9% lawan tren 14,1% dan MinT 14,5%; JHT dan JP tren sedikit lebih baik (4,5% dan 4,2%); iuran MinT 4,13% lawan tren 4,15%. Jadi untuk TK JKK pembagian porsi realisasi memang paling tepat menurut uji, bukan karena malas. Uji per kantor memakai titik Desember 2022 sampai 2026, kandidat naive, drift, linear, loglinear, backtest 1 tahun dari 2023, dan lolos bila MAPE paling besar 10% serta lebih akurat dari naive. TK JKK nasional dipecah menjadi non-Jakon (yang dibagi ke kantor) dan Jakon (tetap nasional), karena file kantor tidak memuat Jakon.
 
 Metode bobot: proporsional (porsi realisasi), ruang (JHT: TK JKK belum JHT; JP: TK PU ber-JHT belum JP), campuran 50:50, dan potensi lokal.
 
@@ -91,7 +91,7 @@ Jakon ikut dibagi (`services/jakon.py`): Izza menegaskan yang dibagi ke kantor a
 
 Simulasi Monte Carlo (`services/monte_carlo.py`, `/api/monte-carlo`): 2000 putaran, seed 2027. Setiap putaran mengacak proyeksi nasional N = proyeksi x (1 + sd_n z) dengan sd_n dari rentang 80% model nasional, dan ramalan setiap kantor P_k = ramalan x (1 + sd_k z) dengan sd_k = MAPE uji mundur kantor x akar(pi/2), dibatasi 2% sampai 60%. Hasil alami = N x P_k / jumlah P. Peluang tercapai = bagian putaran yang hasil alaminya menyentuh target resmi. Target putaran = N x porsi + (target nasional - N) x bobot gap, sehingga terlihat seberapa jauh target kantor bergeser bila proyeksi meleset. Galat antarkantor dianggap saling bebas. TK JKK 2027: peluang nasional 23,5%, kanwil 14% (Sumbagsel) sampai 35% (DKI). Teori chaos tidak dipakai: 13 titik tahunan nasional dan 5 titik per kantor terlalu sedikit untuk mengukur eksponen Lyapunov atau merekonstruksi atraktor.
 
-Simulasi model lain (`services/skenario.py`): parameter `model` memaksa salah satu dari 11 model nasional; model itu tetap diuji mundur dengan greedy.uji_satu dan rentang 80%-nya dari galat ujinya sendiri. Parameter `rumus` memaksa rumus kantor (naive, drift, linear, loglinear); kantor yang datanya kurang untuk rumus itu tetap memakai pilihan greedy. Rekonsiliasi JKK >= JHT >= JP hanya berlaku untuk proyeksi terpilih. Halaman breakdown punya dua pemilih untuk keduanya.
+Simulasi model lain (`services/skenario.py`): parameter `model` memaksa salah satu dari 13 model nasional; model itu tetap diuji mundur dengan greedy.uji_satu dan rentang 80%-nya dari galat ujinya sendiri. Parameter `rumus` memaksa rumus kantor (naive, drift, linear, loglinear); kantor yang datanya kurang untuk rumus itu tetap memakai pilihan greedy. Rekonsiliasi JKK >= JHT >= JP hanya berlaku untuk proyeksi terpilih. Halaman breakdown punya dua pemilih untuk keduanya.
 
 ## Keterbatasan yang diketahui
 

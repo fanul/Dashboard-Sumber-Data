@@ -76,13 +76,13 @@ def _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus) -> d
 
 
 @app.get("/api/breakdown")
-def get_breakdown(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "tren",
+def get_breakdown(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "uji",
                   target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None):
     return JSONResponse(_clean(_hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus)))
 
 
 @app.get("/api/monte-carlo")
-def get_monte_carlo(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "tren",
+def get_monte_carlo(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "uji",
                     target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None):
     """Rentang target dan peluang tercapai per kantor dan kanwil dari 2.000 putaran acak (services/monte_carlo.py)."""
     d = _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus)

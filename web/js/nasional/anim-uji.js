@@ -22,6 +22,8 @@ const CARA = {
   arima110: "Perubahan tahunan = rata-rata kenaikan, ditambah sebagian dari perubahan tahun lalu (komponen AR).",
   arima011: "Perubahan tahunan = rata-rata kenaikan, ditambah sebagian kejutan tahun lalu yang belum terjelaskan (komponen MA).",
   arimax_covid: "Perubahan tahunan pada log = rata-rata pertumbuhan plus sebagian kejutan tahun lalu, dengan penanda pandemi 2020 dan 2021.",
+  theta: "Posisi terkini dihaluskan (tahun terbaru diberi bobot lebih), lalu diteruskan dengan separuh kemiringan tren jangka panjang.",
+  kombinasi: "Tiga model (Holt teredam, ARIMA(0,1,1), Theta) diramal terpisah, lalu hasilnya dirata-rata.",
 };
 
 export function adeganUji(l, d) {

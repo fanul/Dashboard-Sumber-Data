@@ -11,7 +11,7 @@ import { renderKanwil, initKanwil } from "./kanwil.js";
 import { renderKantor, initKantor } from "./kantor.js";
 import { initCsv } from "./csv.js";
 import { renderNotes, initMethod } from "./notes.js";
-import { renderLokal } from "./lokal.js";
+import { renderLokal, renderDasar } from "./lokal.js";
 import { renderMc } from "./montecarlo.js";
 import { initNaskah } from "../ui/naskah.js";
 import { hasilBreakdown } from "./naskah-hasil.js";
@@ -43,11 +43,12 @@ function renderAll(_s, changed = []) {
   renderKantor();
   renderNotes();
   renderLokal();
+  renderDasar();
   renderMc();
 }
 
 async function start() {
-  Object.assign(state, { tahun: tahunAktif(), ind: "tk_jkk", met: "potensi_lokal", lap: "teknikal", dasar: "tren", model: "", rumus: "", mc: null, kw: "", q: "", page: 0,
+  Object.assign(state, { tahun: tahunAktif(), ind: "tk_jkk", met: "potensi_lokal", lap: "teknikal", dasar: "uji", model: "", rumus: "", mc: null, kw: "", q: "", page: 0,
     sortKc: { key: "alokasi_gap", dir: "desc" }, metode: await metode().catch(() => ({})) });
   await fetchData();
   if (!state.data) return;

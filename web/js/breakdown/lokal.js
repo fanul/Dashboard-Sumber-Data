@@ -1,4 +1,5 @@
-// Panel uji ekonometrika lokal: bobot lokal (data provinsi BPS) dibandingkan dengan porsi realisasi lewat backtest.
+// Panel uji ekonometrika lokal (bobot gap dari data provinsi BPS dan kolam) dan panel uji dasar baseline kantor
+// (porsi, tren, MinT), keduanya dari backtest.
 import { state } from "../core/state.js";
 import { pct, esc } from "../core/fmt.js";
 
@@ -25,4 +26,22 @@ export function renderLokal() {
     `<tbody>${rows}</tbody></table></div>` +
     `<p class="sm">Sumber: ${esc(u.sumber.map((s) => `${s.variabel} ${s.tahun.join(", ")}: ${s.sumber}`).join(" | "))}. ` +
     `Kantor dipetakan ke provinsi lewat kode dan nama kantor (data/eksternal/kantor_provinsi.csv); enam provinsi Papua digabung.</p>`;
+}
+
+const NAMA_DASAR = { porsi: "Porsi realisasi terakhir", tren: "Porsi tren uji per kantor", mint: "Rekonsiliasi MinT (nasional, kanwil, kantor)" };
+
+/** Uji mundur dasar baseline: porsi dari tiap cara dikali jumlah kantor sebenarnya, galat WAPE per kantor. */
+export function renderDasar() {
+  const u = state.data.uji_dasar, d = state.data;
+  if (!u?.asal?.length) return void ($("uji-dasar").innerHTML = `<p class="sub">Data kantor terlalu pendek untuk diuji.</p>`);
+  const rows = Object.keys(NAMA_DASAR).map((m) => `<tr><td class="l">${NAMA_DASAR[m]}</td>` +
+    u.per_asal[m].map((v) => `<td>${pct(v, 1)}</td>`).join("") + `<td><b>${pct(u.wape[m], 1)}</b></td>` +
+    `<td><span class="pp ${m === u.terbaik ? "down" : "flat"}">${m === u.terbaik ? "Galat terkecil" : "-"}</span>` +
+    `${m === d.dasar ? ` <span class="pp down">Dipakai</span>` : ""}</td></tr>`).join("");
+  $("uji-dasar").innerHTML = `<p class="sub">Setiap cara meramal porsi kantor dari data sampai tahun asal. Porsinya dikali jumlah ` +
+    `kantor sebenarnya di tahun berikutnya, jadi yang diukur hanya ketepatan pembagian. Galatnya WAPE per kantor (makin kecil makin tepat). ` +
+    `Pilihan "uji mundur" memakai yang galatnya terkecil.</p><div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Dasar</th>` +
+    u.asal.map((t) => `<th>${t} ke ${t + 1}</th>`).join("") + `<th>Rata-rata</th><th>Keputusan</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+    `<p class="sm">MinT: Wickramasuriya, Athanasopoulos, dan Hyndman (2019), JASA 114(526). W diagonal dari MAPE uji mundur ` +
+    `setiap tingkat karena seri kantor terlalu pendek untuk menaksir kovarians penuh.</p>`;
 }

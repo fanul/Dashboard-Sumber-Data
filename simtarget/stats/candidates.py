@@ -81,6 +81,39 @@ def _arima(years, y, order, covid):
     return Fit(fitted, y - fitted, fc)
 
 
+def _theta(years, y):
+    """Metode Theta (Assimakopoulos dan Nikolopoulos 2000) dalam bentuk setaranya: SES dengan drift separuh kemiringan
+    tren linear (Hyndman dan Billah 2003), pada log. Alpha dipilih dari kisi 0,05 sampai 1 dengan galat kuadrat terkecil."""
+    z = np.log(y)
+    d = np.polyfit(np.arange(len(z)), z, 1)[0] / 2
+
+    def jalan(a):
+        lv, fit = z[0], [z[0]]
+        for v in z[1:]:
+            fit.append(lv + d)
+            lv = a * v + (1 - a) * (lv + d)
+        return lv, np.array(fit)
+    a = min(np.linspace(0.05, 1, 20), key=lambda a: float(np.sum((z[1:] - jalan(a)[1][1:]) ** 2)))
+    lv, fz = jalan(a)
+    fitted = np.exp(fz)
+    return Fit(fitted, y - fitted, lambda h: np.exp(lv + d * np.arange(1, h + 1)))
+
+
+def _kombinasi(years, y):
+    """Rata-rata log ramalan Holt teredam, ARIMA(0,1,1) drift, dan Theta (gaya kombinasi M4). Model yang gagal
+    dilewati; minimal dua model harus jalan."""
+    fits = []
+    for f in (lambda: _ets(years, y, True), lambda: _arima(years, y, (0, 1, 1), False), lambda: _theta(years, y)):
+        try:
+            fits.append(f())
+        except Exception:
+            continue
+    if len(fits) < 2:
+        raise ValueError("kombinasi butuh minimal dua model yang konvergen")
+    fitted = np.exp(np.mean([np.log(np.maximum(x.fitted, 1e-9)) for x in fits], axis=0))
+    return Fit(fitted, y - fitted, lambda h: np.exp(np.mean([np.log(np.maximum(x.forecast(h), 1e-9)) for x in fits], axis=0)))
+
+
 DAFTAR: list[Kandidat] = [
     Kandidat("naive", "Pembanding", "Random walk: tahun depan sama dengan tahun terakhir",
              lambda yr, y: _naive(yr, y, False), 2),
@@ -98,10 +131,14 @@ DAFTAR: list[Kandidat] = [
              lambda yr, y: _ets(yr, y, False), 6),
     Kandidat("holt_damped", "Pemulusan eksponensial", "ETS(A,Ad,N) Holt teredam pada log: tren melandai",
              lambda yr, y: _ets(yr, y, True), 7),
+    Kandidat("theta", "Pemulusan eksponensial", "Metode Theta: SES pada log dengan drift separuh tren linear",
+             lambda yr, y: _theta(yr, y), 6),
     Kandidat("arima110", "ARIMA", "ARIMA(1,1,0) dengan drift pada log",
              lambda yr, y: _arima(yr, y, (1, 1, 0), False), 6),
     Kandidat("arima011", "ARIMA", "ARIMA(0,1,1) dengan drift pada log",
              lambda yr, y: _arima(yr, y, (0, 1, 1), False), 6),
     Kandidat("arimax_covid", "ARIMA + intervensi", "ARIMA(0,1,1) drift pada log dengan dummy 2020 dan 2021",
              lambda yr, y: _arima(yr, y, (0, 1, 1), True), 7),
+    Kandidat("kombinasi", "Kombinasi", "Rata-rata Holt teredam, ARIMA(0,1,1), dan Theta (pada log)",
+             lambda yr, y: _kombinasi(yr, y), 7),
 ]

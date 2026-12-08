@@ -8,7 +8,7 @@
    "awam": [
     {
      "h": "Intinya",
-     "html": "<p>Ada sebelas cara meramal jumlah peserta tahun depan, dari yang paling polos (\"tahun depan sama dengan tahun ini\") sampai yang rumit. Aplikasi mencobanya satu per satu, mulai dari yang paling polos. Begitu ada satu cara yang lulus semua ujian, aplikasi berhenti dan memakai cara itu.</p><p>Kenapa mulai dari yang sederhana? Rumus yang rumit punya banyak \"tombol setel\". Dengan data hanya belasan tahun, tombol-tombol itu mudah tersetel pas untuk masa lalu tetapi meleset untuk masa depan. Rumus sederhana yang sudah cukup bagus biasanya lebih tahan.</p>"
+     "html": "<p>Ada tiga belas cara meramal jumlah peserta tahun depan, dari yang paling polos (\"tahun depan sama dengan tahun ini\") sampai yang rumit. Aplikasi mencobanya satu per satu, mulai dari yang paling polos. Begitu ada satu cara yang lulus semua ujian, aplikasi berhenti dan memakai cara itu.</p><p>Kenapa mulai dari yang sederhana? Rumus yang rumit punya banyak \"tombol setel\". Dengan data hanya belasan tahun, tombol-tombol itu mudah tersetel pas untuk masa lalu tetapi meleset untuk masa depan. Rumus sederhana yang sudah cukup bagus biasanya lebih tahan.</p>"
     },
     {
      "h": "Ujian yang harus dilewati",
@@ -599,6 +599,37 @@
     "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
    ]
   },
+  "theta": {
+   "judul": "Metode Theta: SES pada log dengan drift",
+   "jenis": "Pemulusan eksponensial",
+   "ringkas": "Angka terakhir dihaluskan dengan pemulusan eksponensial, lalu diteruskan dengan separuh kemiringan tren jangka panjang.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Rumus ini menggabungkan dua cara pandang. Yang pertama adalah posisi terkini: angka beberapa tahun terakhir dirata-rata dengan bobot lebih besar untuk tahun terbaru. Yang kedua adalah arah jangka panjang: garis lurus yang ditarik melalui semua tahun. Ramalannya berangkat dari posisi terkini dan naik dengan separuh kemiringan garis jangka panjang itu.</p><p>Metode ini menjadi yang terbaik di kompetisi peramalan internasional M3 (3.003 seri) dan dipakai sebagai patokan yang sulit dikalahkan di kompetisi M4. Data tahunan di M4 juga pendek, mulai dari 13 titik, mirip seri kepesertaan kita.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">z<sub>t</sub> = log y<sub>t</sub>, b<sub>0</sub> = kemiringan OLS z terhadap t<br>ℓ<sub>t</sub> = α z<sub>t</sub> + (1 − α)(ℓ<sub>t−1</sub> + b<sub>0</sub>/2)<br>ẑ<sub>T+h|T</sub> = ℓ<sub>T</sub> + h b<sub>0</sub>/2</div><p>Hyndman dan Billah (2003) membuktikan metode Theta standar (garis theta 0 dan 2, bobot sama) setara dengan pemulusan eksponensial sederhana (SES) ditambah drift sebesar separuh kemiringan tren linear. Bentuk setara inilah yang dipakai.</p>"
+    },
+    {
+     "h": "Estimasi",
+     "html": "<p>Kemiringan b<sub>0</sub> dari regresi kuadrat terkecil log nilai terhadap waktu. α dipilih dari kisi 0,05 sampai 1 (20 titik) yang meminimalkan jumlah kuadrat galat satu langkah. Level awal sama dengan pengamatan pertama. Butuh minimal 6 titik.</p>"
+    },
+    {
+     "h": "Catatan teknis",
+     "html": "<p>Bekerja pada log, jadi drift berarti pertumbuhan persen tetap. Proyeksi dikembalikan dengan exp(ẑ) tanpa koreksi bias retransformasi, sama seperti model log lain di daftar ini.</p>"
+    }
+   ],
+   "rujukan": [
+    "Assimakopoulos, V., & Nikolopoulos, K. (2000). The theta model: a decomposition approach to forecasting. International Journal of Forecasting, 16(4), 521–530.",
+    "Hyndman, R. J., & Billah, B. (2003). Unmasking the Theta method. International Journal of Forecasting, 19(2), 287–290.",
+    "Makridakis, S., Spiliotis, E., & Assimakopoulos, V. (2020). The M4 Competition: 100,000 time series and 61 forecasting methods. International Journal of Forecasting, 36(1), 54–74."
+   ]
+  },
   "arima110": {
    "judul": "ARIMA(1,1,0) dengan drift pada log",
    "jenis": "ARIMA",
@@ -710,6 +741,37 @@
     "Box, G. E. P., & Tiao, G. C. (1975). Intervention analysis with applications to economic and environmental problems. Journal of the American Statistical Association, 70(349), 70–79.",
     "Box, G. E. P., Jenkins, G. M., Reinsel, G. C., & Ljung, G. M. (2015). Time Series Analysis: Forecasting and Control (edisi ke-5). Wiley.",
     "Durbin, J., & Koopman, S. J. (2012). Time Series Analysis by State Space Methods (edisi ke-2). Oxford University Press."
+   ]
+  },
+  "kombinasi": {
+   "judul": "Kombinasi: rata-rata Holt teredam, ARIMA(0,1,1), dan Theta",
+   "jenis": "Kombinasi",
+   "ringkas": "Tiga model diramal terpisah, lalu hasilnya dirata-rata supaya kesalahan satu model tertutup oleh yang lain.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Daripada mempertaruhkan semuanya pada satu rumus, tiga rumus yang cara berpikirnya berbeda dijalankan bersama: Holt teredam (tren yang melandai), ARIMA(0,1,1) (kenaikan rata-rata plus koreksi kejutan), dan Theta (posisi terkini plus separuh tren panjang). Ramalannya adalah rata-rata ketiganya.</p><p>Di kompetisi peramalan M4, kombinasi sederhana seperti ini konsisten masuk jajaran atas. Kesalahan satu model sering berlawanan arah dengan model lain, jadi rata-ratanya lebih stabil.</p>"
+    }
+   ],
+   "catatan": "",
+   "teknis": [
+    {
+     "h": "Spesifikasi",
+     "html": "<div class=\"fm\">ẑ<sub>T+h|T</sub> = (ẑ<sup>Holt-d</sup> + ẑ<sup>ARIMA(0,1,1)</sup> + ẑ<sup>Theta</sup>) / 3, dengan z = log y</div><p>Rata-rata dihitung pada log (rata-rata geometrik pada satuan asli). Bobot sama, tidak ditaksir, karena penaksiran bobot dengan data pendek justru menambah galat (teka-teki kombinasi peramalan).</p>"
+    },
+    {
+     "h": "Estimasi",
+     "html": "<p>Setiap model ditaksir sendiri seperti di naskahnya masing-masing. Model yang tidak konvergen pada jendela uji mundur dilewati; minimal dua model harus jalan. Butuh minimal 7 titik.</p>"
+    },
+    {
+     "h": "Rentang 80%",
+     "html": "<p>Sama dengan model lain: dari RMSPE uji mundur kombinasi itu sendiri, bukan dari gabungan varians ketiga model.</p>"
+    }
+   ],
+   "rujukan": [
+    "Makridakis, S., Spiliotis, E., & Assimakopoulos, V. (2020). The M4 Competition: 100,000 time series and 61 forecasting methods. International Journal of Forecasting, 36(1), 54–74.",
+    "Claeskens, G., Magnus, J. R., Vasnev, A. L., & Wang, W. (2016). The forecast combination puzzle: A simple theoretical explanation. International Journal of Forecasting, 32(3), 754–762.",
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
    ]
   },
   "makro": {

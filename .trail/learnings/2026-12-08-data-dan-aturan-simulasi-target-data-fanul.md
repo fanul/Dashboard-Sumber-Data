@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 110, tokens: 2174900 }
+cost: { minutes: 114, tokens: 2250092 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -73,6 +73,8 @@ Di Breakdown, naskah selalu memuat simulasi angka satu kantor cabang: riwayat, r
 - Pengguna bisa memaksa model nasional lain dan rumus kantor lain untuk simulasi; model paksaan tetap diuji mundur dan dilaporkan lolos atau tidak.
 - Izza (8 Des 2026): target yang dibagi ke kantor harus total P1.1 basis KPJ ((angka target) untuk 2027), bukan TK JKK non-Jakon (angka target) saja. Ini menggantikan aturan lama bahwa Jakon tetap nasional.
 - Data kantor tidak punya peserta Jakon, jadi target dan proyeksi Jakon nasional dibagi menurut porsi potensi Jakon kabupaten/kota yang dilayani kantor (POT_JAKON sheet potensi). Bila sheet tidak ada, cadangannya porsi realisasi non-Jakon.
+- Izza minta algoritma hasil riset dikerjakan. Model nasional ditambah Theta (setelah Holt teredam) dan kombinasi Holt teredam + ARIMA(0,1,1) + Theta (paling akhir). Iuran berganti ke Theta, Jakon ke kombinasi; TK JKK, JHT, JP tetap.
+- Baseline kantor sekarang bawaannya "uji": memilih porsi realisasi, porsi tren, atau rekonsiliasi MinT menurut WAPE pembagian pada tahun asal 2024 dan 2025. TK JKK memilih porsi realisasi (11,9% lawan tren 14,1%, MinT 14,5%).
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -134,6 +136,9 @@ In the code: simtarget/services/monte_carlo.py, simtarget/services/skenario.py, 
 - Bagian Jakon belum diuji mundur dan tidak ikut Monte Carlo; kalau ada data realisasi Jakon per kantor, ganti bobotnya dengan uji yang sama seperti non-Jakon.
 
 In the code: simtarget/services/jakon.py, kolom target_jakon dan target_total di simtarget/services/breakdown.py, tests/test_kolam.py test_jakon_ikut_dibagi_sampai_total_kpj.
+- Izza pernah menolak porsi realisasi sebagai "cara malas". Sekarang porsi realisasi bisa terpilih untuk TK JKK karena menang uji mundur; jelaskan itu bila Izza bertanya.
+
+In the code: simtarget/stats/candidates.py (_theta, _kombinasi), simtarget/services/mint.py, _porsi_dasar di simtarget/services/breakdown.py, panel Uji dasar baseline kantor di web/js/breakdown/lokal.js.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.
@@ -145,3 +150,4 @@ Kolom "Renstra Badan" (angka target) yang di B 1907 berada di bawah judul Usulan
 - MathTex/Tex: BasicTeX di laptop ini tidak punya standalone.cls, jadi render gagal. Semua teks memakai Text (Pango, font Avenir Next), tidak butuh LaTeX.
 - Teori chaos (eksponen Lyapunov, atraktor): 13 titik tahunan nasional dan 5 titik per kantor terlalu sedikit. Jangan ditawarkan lagi tanpa data bulanan per kantor yang panjang.
 - Kolam potensi Jabodetabek sebagai satu kolam bersama: cakupan tetap 211% (11,78 juta peserta lawan 5,59 juta kolam), WAPE 82,4% lawan 82,0% kolam_campuran. Kelebihan cakupan DKI datang dari pemberi kerja seluruh Indonesia yang mendaftar di kantor pusatnya, bukan dari komuter Bodetabek.
+- MinT dengan kovarians penuh atau shrinkage: seri kantor hanya 4 sampai 5 titik, jadi W dibuat diagonal dari MAPE uji mundur.

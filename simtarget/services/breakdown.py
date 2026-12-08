@@ -1,8 +1,9 @@
 """Breakdown target nasional ke seluruh kantor cabang.
 
 target_kantor = baseline_kantor + gap_nasional x bobot_gap_kantor, dengan
-baseline_kantor = proyeksi nasional x porsi dasar kantor. Bawaannya porsi tren: ramalan uji greedy per kantor dibagi
-jumlah ramalan semua kantor (rekonsiliasi bottom-up ke top-down); pilihan lain porsi realisasi terakhir. Pembulatan sisa terbesar
+baseline_kantor = proyeksi nasional x porsi dasar kantor. Porsi dasar: porsi realisasi terakhir, porsi tren (ramalan uji
+greedy per kantor dibagi jumlahnya), atau MinT (services/mint.py); bawaan API "uji" memilih yang galat pembagiannya
+paling kecil pada uji mundur. Pembulatan sisa terbesar
 menjamin jumlah target kantor tepat sama dengan target nasional (gap habis terbagi).
 """
 import numpy as np
@@ -10,7 +11,7 @@ import pandas as pd
 
 from simtarget import config
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import allocation, jakon, kantor_technical, kolam, lokal, national, skenario
+from simtarget.services import allocation, jakon, kantor_technical, kolam, lokal, mint, national, skenario
 
 METODE = {
     "proporsional": "Gap dibagi sesuai porsi realisasi kantor.",
@@ -60,7 +61,20 @@ def _bobot(df, key, metode) -> tuple[np.ndarray, list[str]]:
 DASAR = {
     "porsi": "Baseline kantor = proyeksi nasional x porsi realisasi tahun terakhir.",
     "tren": "Baseline kantor = proyeksi uji greedy per kantor (2022 sampai tahun terakhir), diskalakan agar jumlahnya sama dengan proyeksi nasional.",
+    "mint": "Baseline kantor = rekonsiliasi MinT: ramalan nasional, kanwil, dan kantor digabung dengan bobot ketepatan masing-masing "
+            "(Wickramasuriya, Athanasopoulos, Hyndman 2019), lalu disetarakan dengan proyeksi nasional.",
+    "uji": "Dasar baseline dipilih uji mundur: porsi realisasi, porsi tren, atau MinT, mana yang galat pembagiannya paling kecil.",
 }
+
+
+def _porsi_dasar(key, dasar, kode, tahun, rumus_k, porsi) -> tuple[str, np.ndarray]:
+    if dasar == "uji":
+        dasar = mint.uji(key)["terbaik"]
+    if dasar == "tren":
+        return dasar, kantor_technical.porsi_tren(key, kode, tahun, rumus_k)
+    if dasar == "mint":
+        return dasar, mint.porsi(key, kode, tahun)
+    return dasar, porsi
 
 
 def _riwayat(key, kode):
@@ -78,7 +92,8 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
     porsi = allocation.bobot_normal(df[key].to_numpy())
     w, notes = _bobot(df, key, metode)
     kt = kantor_technical.jalankan(key, tahun, rumus_k).reindex(df["kode"])
-    dasar_porsi = kantor_technical.porsi_tren(key, df["kode"], tahun, rumus_k) if dasar == "tren" else porsi
+    dasar_pilihan = dasar
+    dasar, dasar_porsi = _porsi_dasar(key, dasar, df["kode"], tahun, rumus_k, porsi)
     total = int(round(target_n))
     base_k = allocation.bulatkan(base_n * dasar_porsi, int(round(base_n)))
     target_k = allocation.bulatkan(base_n * dasar_porsi + (target_n - base_n) * w, total)
@@ -109,7 +124,8 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
         "metode": metode,
         "metode_label": METODE[metode],
         "dasar": dasar,
-        "dasar_label": DASAR[dasar],
+        "dasar_label": (DASAR["uji"] + " Terpilih: " if dasar_pilihan == "uji" else "") + DASAR[dasar],
+        "dasar_pilihan": dasar_pilihan, "uji_dasar": mint.uji(key),
         "tahun_riwayat": tahun_r,
         "uji_kantor": kantor_technical.ringkasan(key, tahun),
         "uji_lokal": {**lokal.uji(key), "sumber": external_repo.provinsi_sumber()} if config.load().lapisan_lokal else None,

@@ -43,3 +43,27 @@ def test_endpoint_pilihan():
     assert r.status_code == 200 and r.json()["model_nasional"] == "drift"
     assert c.get("/api/breakdown", params={"model": "xx"}).status_code == 400
     assert c.get("/api/breakdown", params={"rumus": "xx"}).status_code == 400
+
+
+def test_mint_koheren_dan_uji_dasar():
+    import numpy as np
+    from simtarget.services import mint
+    b = mint.rekonsiliasi(100.0, 1.0, np.array([60.0, 50.0]), np.array([5.0, 5.0]),
+                          np.array([30.0, 30.0, 50.0]), np.array([3.0, 3.0, 3.0]), np.array([0, 0, 1]))
+    assert abs(b.sum() - 100.0) < 1  # nasional paling jitu, jadi jumlah kantor mendekati ramalan nasional
+    u = mint.uji("tk_jp")
+    assert set(u["wape"]) == {"porsi", "tren", "mint"} and u["terbaik"] in u["wape"]
+    d = breakdown.hitung("tk_jp", "proporsional", dasar="uji")
+    assert d["dasar"] == u["terbaik"] and d["dasar_pilihan"] == "uji" and d["cek"]["seimbang"]
+    assert breakdown.hitung("tk_jp", "proporsional", dasar="mint")["cek"]["seimbang"]
+
+
+def test_theta_dan_kombinasi_meramal_naik():
+    import numpy as np
+    from simtarget.stats.candidates import DAFTAR
+    yr = np.arange(2014, 2027)
+    y = 1e6 * 1.05 ** np.arange(13)
+    for kode in ("theta", "kombinasi"):
+        k = next(x for x in DAFTAR if x.kode == kode)
+        f = k.fit(yr, y).forecast(2)
+        assert f[0] > y[-1] and f[1] > f[0] and abs(f[0] / y[-1] - 1.05) < 0.03, kode

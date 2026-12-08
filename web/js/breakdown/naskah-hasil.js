@@ -40,6 +40,9 @@ function simKantor(r) {
       `${r.mape == null ? "(tidak bisa diuji)" : pct(r.mape, 1)}, ${r.lolos ? "lulus" : "tidak lulus; dipakai karena paling kecil melesetnya"}.`,
     `Bagian kantor ini dari realisasi semua kantor: ${val(r.realisasi, s)} ÷ ${val(sumReal, s)} = <b>${pct(r.porsi, 3)}</b>.`,
   ];
+  if (d.dasar === "mint") {
+    step.push(`Dasar baseline MinT: ramalan nasional, kanwil, dan kantor digabung dengan bobot ketepatan masing-masing. Ramalan kantor ini sendiri ${val(r.proyeksi_kantor, s)}; setelah digabung porsinya <b>${pct(r.porsi_dasar, 3)}</b>.`);
+  }
   if (d.dasar === "tren") {
     step.push(`Dasar baseline "tren": bagian kantor dari jumlah ramalan semua kantor = ${val(r.proyeksi_kantor, s)} ÷ ${val(sumProy, s)} = <b>${pct(r.porsi_dasar, 3)}</b>.`);
   }

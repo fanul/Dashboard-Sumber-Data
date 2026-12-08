@@ -23,6 +23,17 @@ const hapus = (l, els) => l.bersama(...els.flat().map((e) => (x) => x.hilang(e, 
 export function babBaseline(l, c) {
   const { r, d, s, ket } = c, n = d.nasional;
   l.bab("Ramalan ke baseline");
+  pilihDasar(l, c);
+  if (d.dasar === "mint") {
+    ket("Bab 3 · Rekonsiliasi MinT: ramalan nasional, kanwil, dan kantor digabung dengan bobot ketepatan masing-masing.");
+    l.tunggu(1500);
+    const a = label(l, 180, 175, [`Ramalan ${r.nama} sendiri`, lengkap(r.proyeksi_kantor || 0, s)], "violet", "start", 15);
+    const p = paragraf(l, 182, 245, "Ramalan yang galat uji mundurnya besar diberi bobot kecil, yang jitu diberi bobot besar. Hasilnya ramalan kantor yang jumlahnya cocok dengan kanwil dan nasional sekaligus.", 600, 12, { kelas: "mut" });
+    const b = label(l, 180, 245 + p.tinggi + 30, ["Porsi MinT", pct(r.porsi_dasar, 3)], "biru", "start", 15);
+    const g = label(l, 180, 245 + p.tinggi + 100, [`Baseline ${r.nama}`, `${val(n.baseline, s)} × ${pct(r.porsi_dasar, 3)} ≈ ${lengkap(r.baseline, s)}`], "hijau", "start", 15);
+    l.muncul(a, 500, 6).tunggu(2000).muncul(p.g, 500).tunggu(3500).muncul(b, 500, 6).tunggu(2000).muncul(g, 500, 6).tunggu(3500);
+    return l.bersama(...[a, p.g, b, g].map((e) => (x) => x.hilang(e, 300)));
+  }
   if (d.dasar === "tren") {
     const sigma = d.kantor.reduce((t, k) => t + (k.proyeksi_kantor || 0), 0), f = n.baseline / sigma;
     ket(`Bab 3 · Ramalan ${jumlah(d)} kantor dijumlahkan, lalu disetarakan dengan proyeksi nasional (rekonsiliasi).`);
@@ -48,6 +59,18 @@ export function babBaseline(l, c) {
     l.muncul(a, 500, 6).tunggu(2500).muncul(b, 500, 6).tunggu(3500);
     hapus(l, [...els, [a, b]]);
   }
+}
+
+/** Bila dasar dipilih uji mundur: tiga cara dan galat pembagiannya, yang terkecil dipakai. */
+function pilihDasar(l, c) {
+  const { d, ket } = c, u = d.uji_dasar;
+  if (d.dasar_pilihan !== "uji" || !u?.asal?.length) return;
+  ket(`Bab 3 · Tiga cara membagi baseline diuji mundur pada ${u.asal.join(" dan ")}; yang galatnya terkecil dipakai.`);
+  const nama = { porsi: "Porsi realisasi", tren: "Porsi tren per kantor", mint: "Rekonsiliasi MinT" };
+  const els = Object.keys(nama).map((m, i) => label(l, 180, 180 + i * 70, [nama[m], `galat pembagian ${pct(u.wape[m], 1)}${m === u.terbaik ? " · dipakai" : ""}`],
+    m === u.terbaik ? "hijau" : "kuning", "start", 15));
+  els.forEach((e) => l.muncul(e, 400, 6).tunggu(900));
+  l.tunggu(3000).bersama(...els.map((e) => (x) => x.hilang(e, 300)));
 }
 
 export function babGap(l, c) {

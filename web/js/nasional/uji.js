@@ -35,7 +35,7 @@ export function renderUji() {
     `Backtest rolling origin mulai ${a.asal_backtest_awal}, horizon ${a.horizon} tahun. ${stop}`;
   const k = i.uji_kantor;
   const kt = k ? ` Uji per kantor (seri 2022 sampai realisasi terakhir, backtest 1 tahun): ${k.lolos} dari ${k.kantor_diuji} kantor lolos ` +
-    `(MAPE paling besar 10% dan lebih akurat dari naive), MAPE median ${pct(k.mape_median, 1)}. Rinciannya di halaman Breakdown.` : "";
+    `(MAPE paling besar 10%, lebih akurat dari naive, dan lolos uji gabungan bias dan autokorelasi semua kantor), MAPE median ${pct(k.mape_median, 1)}. Rinciannya di halaman Breakdown.` : "";
   const ks = i.kurva_s;
   const kst = ks ? ` Untuk tahun jauh, setelah ${ks.mulai} laju tumbuh beralih bertahap ke kurva ${ks.model} dengan plafon kolam potensi ${nf(ks.plafon, 0)} (penuh mulai ${ks.penuh}).` : "";
   $("uji-sub").textContent += kt + kst;

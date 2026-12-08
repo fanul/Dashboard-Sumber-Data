@@ -22,6 +22,8 @@
   },
   "uji_kantor": {
     "mape_maks": 0.1,
-    "asal_backtest_awal": 2023
+    "asal_backtest_awal": 2023,
+    "bias_min": 0.02,
+    "autokorelasi_min": 0.2
   }
 }

@@ -16,7 +16,7 @@ def test_semua_model_kandidat_punya_naskah():
 
 def test_uji_dan_prosedur_punya_naskah_lengkap():
     n = _naskah()
-    for kode in ("greedy", "mape", "relatif_naive", "ljung_box", "shapiro", "bias", "rentang80", "makro", "greedy_kantor", "nol"):
+    for kode in ("greedy", "mape", "relatif_naive", "ljung_box", "shapiro", "bias", "rentang80", "makro", "greedy_kantor", "nol", "uji_gabungan", "pool_kanwil", "pool_nasional"):
         d = n[kode]
         assert d["judul"] and d["ringkas"] and d["awam"] and d["teknis"] and d["rujukan"], kode
 

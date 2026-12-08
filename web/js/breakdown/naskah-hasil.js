@@ -62,7 +62,23 @@ function simKantor(r) {
 function sebaran() {
   const u = state.data.uji_kantor, n = Math.max(u.kantor_diuji, 1);
   return `<h4>Semua kantor</h4><p>${nf(u.lolos)} dari ${nf(u.kantor_diuji)} kantor lulus uji; separuh kantor meleset kurang dari ${pct(u.mape_median, 1)}.</p><div class="kvs">` +
-    Object.entries(u.model).map(([k, v]) => `<div><small>${esc(k)}</small><b>${nf(v)} kantor</b><small>${pct(v / n, 1)}</small></div>`).join("") + `</div>`;
+    Object.entries(u.model).map(([k, v]) => `<div><small>${esc(k)}</small><b>${nf(v)} kantor</b><small>${pct(v / n, 1)}</small></div>`).join("") + `</div>` +
+    gabungan(u.gabungan);
+}
+
+const p3 = (v) => (v == null ? "-" : nf(v, 3));
+
+/** Uji gabungan semua kantor per rumus: padanan uji residual nasional (stats/uji_gabungan.py). */
+function gabungan(g) {
+  if (!g) return "";
+  const rows = Object.entries(g).map(([r, x]) => `<tr><td class="l">${esc(r)}</td><td>${nf(x.n)}</td><td>${pct(x.mape, 1)}</td><td>${pct(x.mpe, 1)}</td>` +
+    `<td>${p3(x.bias_p)}</td><td>${x.autokorelasi_r == null ? "-" : nf(x.autokorelasi_r, 2)}</td><td>${p3(x.autokorelasi_p)}</td><td>${p3(x.jarque_bera_p)}</td>` +
+    `<td>${p3(x.dm_p)}</td><td>${x.mase_median == null ? "-" : nf(x.mase_median, 2)}</td><td class="l">${r === "naive" ? "patokan" : x.lolos ? "lolos" : esc(x.alasan.join("; "))}</td></tr>`).join("");
+  return `<h4>Uji gabungan semua kantor per rumus</h4><p class="sm">Satu kantor hanya punya 1 sampai 3 titik uji mundur, jadi uji bias, autokorelasi, ` +
+    `normalitas, dan Diebold-Mariano dijalankan atas galat semua kantor sekaligus. Bias dan autokorelasi menjadi gerbang bila signifikan dan cukup besar ` +
+    `(|rata-rata galat| ≥ 2%, |r| ≥ 0,2); Jarque-Bera, DM, dan MASE hanya informasi.</p><div class="scroll"><table class="tbl dtbl"><thead><tr>` +
+    `<th class="l">Rumus</th><th>Titik</th><th>MAPE</th><th>Rata-rata galat</th><th>Bias p</th><th>r galat</th><th>Autokor. p</th><th>JB p</th><th>DM p</th><th>MASE</th><th class="l">Hasil</th>` +
+    `</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 export function hasilBreakdown(_kode, el) {
@@ -70,7 +86,7 @@ export function hasilBreakdown(_kode, el) {
   const r = state.data.kantor.find((x) => x.kode === kc) || tableRows()[0];
   if (!r) return state.data.uji_kantor ? sebaran() : "";
   const pilih = kc ? "" : `<p class="sm">Contoh memakai kantor teratas di tabel saat ini. Klik nama rumus di baris kantor lain untuk melihat hitungan kantor itu.</p>`;
-  const anim = blokAnimasi("kantor", { kode: r.kode }, `Animasi per bab: empat rumus diuji pada ${r.nama}, rekonsiliasi ke proyeksi nasional, uji bobot gap dan kolam potensi, bagian gap, pembulatan, target, sampai peluang tercapainya dari Monte Carlo.`);
+  const anim = blokAnimasi("kantor", { kode: r.kode }, `Animasi per bab: rumus kantor diuji pada ${r.nama}, rekonsiliasi ke proyeksi nasional, uji bobot gap dan kolam potensi, bagian gap, pembulatan, target, sampai peluang tercapainya dari Monte Carlo.`);
   return pilih + anim + simKantor(r) + (state.data.uji_kantor ? sebaran() : "");
 }
 

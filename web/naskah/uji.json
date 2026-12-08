@@ -817,26 +817,26 @@
   "greedy_kantor": {
    "judul": "Uji greedy per kantor cabang",
    "jenis": "Prosedur",
-   "ringkas": "Setiap kantor cabang diramal dengan rumus sederhana, lalu hasilnya dipakai untuk membagi target nasional.",
+   "ringkas": "Setiap kantor cabang diramal dengan tujuh rumus yang diuji mundur, lalu semua kantor diuji bersama per rumus; hasilnya dipakai untuk membagi target nasional.",
    "awam": [
     {
      "h": "Intinya",
-     "html": "<p>Data per kantor hanya 4 sampai 5 tahun (posisi Desember 2022 sampai sekarang). Itu terlalu sedikit untuk rumus yang rumit. Jadi setiap kantor dicoba dengan empat rumus sederhana: tetap, garis rata-rata kenaikan, garis lurus, dan persen tetap. Dipakai yang pertama dengan meleset paling banyak 10% saat diuji satu tahun ke belakang dan lebih jitu daripada tebakan \"tetap\".</p>"
+     "html": "<p>Data per kantor hanya 4 sampai 5 tahun (posisi Desember 2022 sampai sekarang). Itu terlalu sedikit untuk rumus rumit seperti Holt, ARIMA, atau kurva S. Jadi setiap kantor dicoba dengan tujuh rumus: tetap, rata-rata kenaikan, garis lurus, persen tetap, Theta, serta dua rumus yang meminjam laju tumbuh kanwil atau semua kantor.</p><p>Satu kantor hanya punya satu sampai tiga titik uji, jadi uji bias dan autokorelasi dijalankan atas galat semua kantor sekaligus. Rumus yang ternyata selalu kelebihan atau kekurangan meramal di banyak kantor tidak dihitung lulus.</p>"
     },
     {
      "h": "Dari ramalan kantor ke target kantor",
      "html": "<p>Jumlah ramalan semua kantor tidak harus sama dengan angka nasional. Karena itu angka nasional tetap menjadi patokan. Ramalan kantor hanya dipakai untuk menentukan bagian masing-masing kantor (bila dasar baseline \"tren\" dipilih). Lalu kekurangan terhadap target nasional (gap) dibagi ke semua kantor sesuai metode yang dipilih. Langkah lengkapnya dengan angka ada di bagian simulasi di bawah.</p>"
     }
    ],
-   "catatan": "<p>Uji per kantor hanya punya satu sampai dua titik uji. Kantor yang wilayahnya berubah atau baru dimekarkan bisa terlihat meleset jauh karena datanya berubah, bukan karena rumusnya buruk.</p>",
+   "catatan": "<p>Uji per kantor hanya punya satu sampai tiga titik uji. Kantor yang wilayahnya berubah atau baru dimekarkan bisa terlihat meleset jauh karena datanya berubah, bukan karena rumusnya buruk. Uji gabungan mengurangi masalah ini karena menilai rumus dari ratusan titik.</p>",
    "teknis": [
     {
      "h": "Mengapa disederhanakan",
-     "html": "<p>Seri per kantor hanya berisi posisi Desember 2022 sampai tahun terakhir (4 sampai 5 titik). Dengan sedikit titik, model yang punya banyak parameter tidak bisa ditaksir andal dan uji residual tidak punya daya. Karena itu kandidat dibatasi ke naive, drift, linear, dan log-linear, dan gerbang hanya akurasi.</p>"
+     "html": "<p>Seri per kantor hanya berisi posisi Desember 2022 sampai tahun terakhir (4 sampai 5 titik). Model dengan banyak parameter (Holt teredam butuh 7 titik, ARIMA 6, kombinasi 7 sampai 8, kurva S 5 dengan plafon kantor yang belum ada) tidak bisa ditaksir andal. Kandidat: naive, drift, linear, log-linear, Theta (3 titik), dan dua rumus <i>partial pooling</i> yang merata-rata laju log kantor dengan laju kanwil atau semua kantor, gagasan model global yang unggul untuk seri pendek di kompetisi M4 dan M5.</p>"
     },
     {
      "h": "Gerbang",
-     "html": "<ol><li>MAPE backtest horizon 1 tahun, mulai asal 2023, tidak lebih dari 10%.</li><li>Lebih akurat dari naive pada titik yang sama (relatif naive &lt; 1).</li></ol><p>Kantor yang tidak punya kandidat lolos memakai kandidat dengan MAPE terendah. Kantor baru atau hasil pemekaran mulai dihitung dari tahun pertama yang terisi.</p>"
+     "html": "<ol><li>MAPE backtest horizon 1 tahun, mulai asal 2023, tidak lebih dari 10%.</li><li>Lebih akurat dari naive pada titik yang sama (relatif naive &lt; 1).</li><li>Rumusnya lolos uji gabungan semua kantor: tidak bias (uji t galat persen gabungan) dan galat tahun berturut-turut tidak berkorelasi (padanan Ljung-Box lag 1). Gagal hanya bila signifikan (p &le; 0,05) dan cukup besar (|rata-rata galat| &ge; 2%, |r| &ge; 0,2), karena dengan ratusan titik p-value menolak efek sekecil apa pun.</li></ol><p>Jarque-Bera, Diebold-Mariano, dan MASE dilaporkan sebagai informasi. Kantor yang tidak punya kandidat lolos memakai kandidat dengan MAPE terendah, seperti nasional. Kantor baru atau hasil pemekaran mulai dihitung dari tahun pertama yang terisi.</p>"
     },
     {
      "h": "Dari proyeksi kantor ke target kantor",
@@ -851,7 +851,9 @@
     "Athanasopoulos, G., Ahmed, R. A., & Hyndman, R. J. (2009). Hierarchical forecasts for Australian domestic tourism. International Journal of Forecasting, 25(1), 146–166.",
     "Hyndman, R. J., Ahmed, R. A., Athanasopoulos, G., & Shang, H. L. (2011). Optimal combination forecasts for hierarchical time series. Computational Statistics & Data Analysis, 55(9), 2579–2589.",
     "Tashman, L. J. (2000). Out-of-sample tests of forecasting accuracy: an analysis and review. International Journal of Forecasting, 16(4), 437–450.",
-    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3",
+    "Montero-Manso, P., & Hyndman, R. J. (2021). Principles and algorithms for forecasting groups of time series: Locality and globality. International Journal of Forecasting, 37(4), 1632–1653.",
+    "Makridakis, S., Spiliotis, E., & Assimakopoulos, V. (2022). M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting, 38(4), 1346–1364."
    ]
   },
   "nol": {
@@ -1018,6 +1020,73 @@
     "Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. Journal of Business & Economic Statistics, 13(3), 253–263.",
     "Harvey, D., Leybourne, S., & Newbold, P. (1997). Testing the equality of prediction mean squared errors. International Journal of Forecasting, 13(2), 281–291.",
     "Costantini, M., & Kunst, R. M. (2011). On the usefulness of the Diebold-Mariano test in the selection of prediction models. IHS Economics Series 276."
+   ]
+  },
+  "pool_kanwil": {
+   "judul": "Pinjam laju kanwil",
+   "jenis": "Pinjam kekuatan (partial pooling)",
+   "teknis": [
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">g<sub>k</sub> = rata-rata Δ log y<sub>k,t</sub>, g<sub>a</sub> = rata-rata Δ log acuan<sub>t</sub> pada tahun yang sama<br>ŷ<sub>k,T+h</sub> = y<sub>k,T</sub> exp(h (g<sub>k</sub> + g<sub>a</sub>)/2)</div><p>Penyusutan separuh ke laju acuan adalah bentuk paling sederhana dari estimator penyusutan (James-Stein, empirical Bayes). Laju acuan dihitung hanya dari tahun yang ada di data latih, jadi uji mundur tidak membocorkan masa depan.</p>"
+    }
+   ],
+   "rujukan": [
+    "Montero-Manso, P., & Hyndman, R. J. (2021). Principles and algorithms for forecasting groups of time series: Locality and globality. International Journal of Forecasting, 37(4), 1632–1653.",
+    "Efron, B., & Morris, C. (1975). Data analysis using Stein's estimator and its generalizations. Journal of the American Statistical Association, 70(350), 311–319."
+   ],
+   "ringkas": "Laju tumbuh kantor dirata-rata separuh-separuh dengan laju tumbuh kanwilnya.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Empat titik data satu kantor mudah tertipu satu tahun yang aneh. Kanwil punya pola yang lebih stabil karena menjumlahkan banyak kantor. Rumus ini mengambil jalan tengah: separuh laju tumbuh kantor itu sendiri, separuh laju tumbuh kanwilnya.</p>"
+    }
+   ],
+   "catatan": ""
+  },
+  "pool_nasional": {
+   "judul": "Pinjam laju semua kantor",
+   "jenis": "Pinjam kekuatan (partial pooling)",
+   "teknis": [
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">g<sub>k</sub> = rata-rata Δ log y<sub>k,t</sub>, g<sub>a</sub> = rata-rata Δ log acuan<sub>t</sub> pada tahun yang sama<br>ŷ<sub>k,T+h</sub> = y<sub>k,T</sub> exp(h (g<sub>k</sub> + g<sub>a</sub>)/2)</div><p>Penyusutan separuh ke laju acuan adalah bentuk paling sederhana dari estimator penyusutan (James-Stein, empirical Bayes). Laju acuan dihitung hanya dari tahun yang ada di data latih, jadi uji mundur tidak membocorkan masa depan.</p>"
+    }
+   ],
+   "rujukan": [
+    "Montero-Manso, P., & Hyndman, R. J. (2021). Principles and algorithms for forecasting groups of time series: Locality and globality. International Journal of Forecasting, 37(4), 1632–1653.",
+    "Efron, B., & Morris, C. (1975). Data analysis using Stein's estimator and its generalizations. Journal of the American Statistical Association, 70(350), 311–319."
+   ],
+   "ringkas": "Laju tumbuh kantor dirata-rata separuh-separuh dengan laju tumbuh semua kantor.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Sama seperti pinjam laju kanwil, tetapi acuannya jumlah semua kantor. Cocok untuk kantor yang kanwilnya sendiri sedang bergejolak.</p>"
+    }
+   ],
+   "catatan": ""
+  },
+  "uji_gabungan": {
+   "judul": "Uji gabungan semua kantor",
+   "jenis": "Uji diagnostik",
+   "ringkas": "Bias dan autokorelasi galat diuji per rumus atas galat semua kantor sekaligus.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Satu kantor hanya punya satu sampai tiga tahun untuk diuji, terlalu sedikit untuk menyimpulkan apa pun. Tapi bila galat rumus yang sama dari ratusan kantor dikumpulkan, polanya terlihat: apakah rumus itu cenderung kelebihan meramal, dan apakah melesetnya berulang dari tahun ke tahun.</p>"
+    }
+   ],
+   "catatan": "<p>Dengan ratusan titik, uji statistik menolak selisih sekecil apa pun. Karena itu rumus baru dianggap gagal bila hasilnya signifikan dan cukup besar.</p>",
+   "teknis": [
+    {
+     "h": "Uji",
+     "html": "<ol><li>Bias: uji t satu sampel atas galat persen semua kantor dan semua asal. Gagal bila p &le; 0,05 dan |MPE| &ge; 2%.</li><li>Autokorelasi: korelasi Pearson galat asal berurutan dalam kantor yang sama (padanan Ljung-Box lag 1 untuk panel). Gagal bila p &le; 0,05 dan |r| &ge; 0,2.</li><li>Informasi: Jarque-Bera untuk normalitas galat, uji t berpasangan galat absolut terhadap naive (Diebold-Mariano panel), dan median MASE.</li></ol><p>Naive selalu dianggap lolos sebagai pembanding.</p>"
+    }
+   ],
+   "rujukan": [
+    "Jarque, C. M., & Bera, A. K. (1987). A test for normality of observations and regression residuals. International Statistical Review, 55(2), 163–172.",
+    "Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. Journal of Business & Economic Statistics, 13(3), 253–263.",
+    "Montero-Manso, P., & Hyndman, R. J. (2021). Principles and algorithms for forecasting groups of time series: Locality and globality. International Journal of Forecasting, 37(4), 1632–1653."
    ]
   }
  }

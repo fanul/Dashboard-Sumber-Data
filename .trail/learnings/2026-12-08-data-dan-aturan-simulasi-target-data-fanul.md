@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 148, tokens: 2963522 }
+cost: { minutes: 155, tokens: 3120000 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -83,6 +83,7 @@ Breakdown kantor dikerjakan per segmen: baseline kantor (bottom-up dari uji dasa
 Kantor yang dikunci tetap; selisihnya dipikul kantor lain per segmen (carry). Untuk tk_jkk kunci kantor = total KPJ termasuk Jakon, jadi kunci non-Jakon = L − target Jakon kantor.
 Izza setuju menambah kombinasi berbobot galat, kurva Gompertz dan logistik dengan plafon kolam potensi, serta MASE, Theil's U2, dan Diebold-Mariano. Kandidat baru diletakkan di akhir urutan greedy supaya pilihan yang sudah lolos tidak berubah; mereka hanya menentukan hasil bila tidak ada yang lolos sebelumnya atau bila dipaksa lewat pemilih model. MASE, Theil U, dan DM hanya kolom informasi: DM lemah dengan belasan titik uji dan literatur menyebut uji signifikansi tidak menambah akurasi pemilihan model.
 Izza mengoreksi: soft-lock bukan di halaman breakdown per segmen, tetapi di tingkat nasional. Bila TK aktif total dikunci, program dan segmen yang tidak diisi menyesuaikan otomatis; breakdown, Monte Carlo, dan animasi mengikuti. Sel yang tidak disebut ikut ICK kecuali induknya diisi pengguna. Komposisi acuan = ICK di tahun ICK, proyeksi di tahun lain (pakai proyeksi di 2027 membuat JHT turun di bawah ICK saat TK total dinaikkan). Halaman breakdown hanya ringkasan + kunci kantor.
+Seri kantor hanya 4 sampai 5 titik, jadi Ljung-Box, Shapiro, dan uji t bias per kantor tidak bisa. Pengganti: galat uji mundur semua kantor dikumpulkan per rumus, lalu bias (uji t) dan autokorelasi galat asal berurutan (Pearson lag 1) jadi gerbang. Rumus yang gagal tidak dihitung lolos di kantor mana pun. Kandidat ditambah theta dan dua rumus partial pooling (laju kanwil, laju semua kantor) karena Holt, ARIMA, dan kurva S butuh 6 sampai 8 titik.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -161,6 +162,9 @@ In the code: simtarget/stats/kandidat_tambahan.py, simtarget/stats/plafon.py, si
 Pembulatan harus di tingkat nasional (Hamilton) supaya TK total 70.000.000 tetap utuh setelah dibagi ke non-Jakon dan Jakon. Kunci lama tk_jkk._total (non-Jakon) masih dibaca. Target nasional tahun non-ICK tetap None bila tidak ada yang dikunci.
 
 In the code: simtarget/services/kunci_nasional.py, simtarget/services/national.py (rencana, target, gap, total), web/js/nasional/kunci.js, web/js/ui/kunci-ui.js, tests/test_kunci_nasional.py
+Iuran: semua rumus gagal autokorelasi (drift r = -0,84) karena iuran kantor melonjak sekali lalu kembali. Bukan dari anualisasi 2026: jumlah semua kantor tumbuh mulus. Hasilnya semua kantor iuran memakai MAPE terendah.
+
+In the code: simtarget/stats/kandidat_kantor.py, simtarget/stats/uji_gabungan.py, simtarget/services/kantor_technical.py _semua/_lolos/_pilih; config/app.json uji_kantor bias_min, autokorelasi_min.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.
@@ -173,3 +177,4 @@ Kolom "Renstra Badan" (angka target) yang di B 1907 berada di bawah judul Usulan
 - Teori chaos (eksponen Lyapunov, atraktor): 13 titik tahunan nasional dan 5 titik per kantor terlalu sedikit. Jangan ditawarkan lagi tanpa data bulanan per kantor yang panjang.
 - Kolam potensi Jabodetabek sebagai satu kolam bersama: cakupan tetap 211% (11,78 juta peserta lawan 5,59 juta kolam), WAPE 82,4% lawan 82,0% kolam_campuran. Kelebihan cakupan DKI datang dari pemberi kerja seluruh Indonesia yang mendaftar di kantor pusatnya, bukan dari komuter Bodetabek.
 - MinT dengan kovarians penuh atau shrinkage: seri kantor hanya 4 sampai 5 titik, jadi W dibuat diagonal dari MAPE uji mundur.
+Gerbang gabungan dengan p-value saja: dengan ratusan titik semua rumus ditolak dan hampir semua kantor jatuh ke naive. Sekarang gagal hanya bila p <= 0,05 dan |MPE| >= 2% atau |r| >= 0,2. Fallback bila tidak ada yang lolos adalah MAPE terendah di antara semua kandidat, bukan naive.

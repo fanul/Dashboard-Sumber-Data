@@ -30,6 +30,8 @@ class UjiConfig:
 class UjiKantorConfig:
     mape_maks: float
     asal_backtest_awal: int
+    bias_min: float = 0.02
+    autokorelasi_min: float = 0.2
 
 
 @dataclass(frozen=True)

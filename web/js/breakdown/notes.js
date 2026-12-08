@@ -20,7 +20,7 @@ export function renderNotes() {
       "Data ini tidak memuat Jasa Konstruksi, jadi TK JKK kantor adalah PU + BPU + PMI; target Jakon tetap di tingkat nasional.",
     ...Object.entries(src.iuran_bulan).map(([th, b]) => `Iuran ${th} baru berisi ${b} bulan (Desember masih berjalan), jadi disetahunkan x 12/${b}. ` +
       `TK aktif ${th} adalah posisi saat data diambil, selisih sekitar satu bulan dari posisi Desember.`),
-    `Uji per kantor: ${d.uji_kantor.lolos} dari ${d.uji_kantor.kantor_diuji} kantor lolos (MAPE backtest 1 tahun paling besar 10% dan lebih akurat dari naive); ` +
+    `Uji per kantor: ${d.uji_kantor.lolos} dari ${d.uji_kantor.kantor_diuji} kantor lolos (MAPE backtest 1 tahun paling besar 10%, lebih akurat dari naive, dan rumusnya lolos uji gabungan semua kantor); ` +
       `model terpilih ${Object.entries(d.uji_kantor.model).map(([k, v]) => `${k} ${v}`).join(", ")}.`,
     "Kantor yang belum ada di daftar kantor 2026 ditandai kanwil \"Belum dipetakan\".",
     d.uji_lokal ? "Ekonometrika lokal memakai data provinsi BPS (penduduk bekerja Sakernas, laju PDRB); hasil ujinya ada di panel Uji ekonometrika lokal. " +

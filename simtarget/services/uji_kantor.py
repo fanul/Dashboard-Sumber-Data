@@ -1,14 +1,14 @@
 """Rincian uji greedy satu kantor untuk animasi: setiap rumus kandidat yang dicoba, titik uji mundurnya, dan ramalannya.
 
-Mengikuti kantor_technical._satu langkah demi langkah (kandidat, gerbang MAPE dan relatif naive, berhenti di rumus
-pertama yang lolos), sehingga rumus yang ditandai dipakai sama dengan kolom rumus di tabel kantor.
+Mengikuti kantor_technical langkah demi langkah (kandidat termasuk rumus pinjam kekuatan, gerbang MAPE, relatif naive,
+dan gerbang gabungan semua kantor, berhenti di rumus pertama yang lolos), sehingga rumus yang ditandai dipakai sama
+dengan kolom rumus di tabel kantor.
 """
 import numpy as np
 
 from simtarget import config
 from simtarget.infra import kantor_repo
 from simtarget.services import kantor_technical
-from simtarget.stats import backtest
 
 
 def rincian(key: str, kode: str, tahun: int) -> dict:
@@ -19,20 +19,16 @@ def rincian(key: str, kode: str, tahun: int) -> dict:
     years, y = np.array(p.columns, dtype=int), p.loc[kode].to_numpy(dtype=float)
     aktif = y > 0
     yr, v = years[aktif], y[aktif]
-    kandidat, base = [], None
+    gab = kantor_technical.gabungan(key)
+    ok_gab = {r for r, g in gab.items() if g["lolos"]}
+    kandidat = []
     if aktif.sum() >= 2 and y[-1] > 0:
-        for k in kantor_technical.KANDIDAT:
-            if k.kode == "loglinear" and (v <= 0).any():
-                continue
-            bt = backtest.jalankan(k, yr, v, cfg.asal_backtest_awal, 1)
-            m = backtest.metrik(bt, base)
-            ok = k.kode != "naive" and m.get("n", 0) > 0 and m["mape"] <= cfg.mape_maks and (m.get("relatif_naive") or 9) < 1
-            if k.kode == "naive":
-                base = bt
+        for k, bt, m in kantor_technical._uji(yr, v, kantor_technical.kandidat(key, kode), cfg):
+            ok = kantor_technical._lolos(k, m, cfg, ok_gab)
             f = k.fit(yr, v).forecast(tahun - int(yr[-1]))
             kandidat.append({
                 "model": k.kode, "deskripsi": k.deskripsi, "lolos": bool(ok), "mape": m.get("mape"),
-                "relatif_naive": m.get("relatif_naive"),
+                "relatif_naive": m.get("relatif_naive"), "gabungan": gab.get(k.kode, {}).get("alasan", []),
                 "bt": [{"asal": a, "aktual": ak, "prediksi": pr} for a, ak, pr in zip(bt.asal, bt.aktual, bt.prediksi)],
                 "ramalan": [float(max(x, 0.0)) for x in f],
             })

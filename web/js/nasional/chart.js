@@ -82,7 +82,7 @@ export function renderChart() {
   $("chart").innerHTML = `${svg}${kolom}</svg>`;
   $("ch-title").textContent = `${i.nama}: riwayat, proyeksi, dan target`;
   $("ch-sub").textContent = `Garis utuh realisasi LPP ${i.riwayat.tahun[0]} sampai ${lastY}; garis putus proyeksi model ${pr.model} ` +
-    `dengan rentang 80% dari galat backtest. Titik merah muda target ICK (${state.data.tahun_ick} basis KPJ) atau isian Anda; cincin abu target RKAT LPP. ` +
+    `dengan rentang 80% dari deviasi-error backtest. Titik merah muda target ICK (${state.data.tahun_ick} basis KPJ) atau isian Anda; cincin abu target RKAT LPP. ` +
     `Angka gap hanya untuk ${th}: target ICK dibanding proyeksi. Arahkan ke kolom tahun mana pun untuk rincian lengkap tahun itu.` +
     (state.lap === "makro" && !mk ? " Proyeksi makro belum tersedia." : "");
   const ball = (a) => `background:radial-gradient(circle at 35% 30%,#fff 0,${a} 70%)`;

@@ -5,7 +5,7 @@ Setiap sel program x segmen punya dua keadaan:
 - dilepas: nilainya dihitung aplikasi. Bila total program dikunci, sel yang dilepas berbagi sisa total menurut
   proyeksinya (memproporsi). Bila total tidak dikunci, sel yang dilepas = proyeksinya sendiri (gap nol).
 Proyeksi segmen = proyeksi nasional program x porsi segmen tahun target. Porsi segmen dipilih uji mundur satu tahun:
-porsi tahun terakhir atau tren linear porsi, mana yang galatnya lebih kecil (data per kantor 2022 sampai tahun akhir).
+porsi tahun terakhir atau tren linear porsi, mana yang deviasi-error-nya lebih kecil (data per kantor 2022 sampai tahun akhir).
 Target program = jumlah targetnya per segmen, sehingga breakdown per segmen habis terbagi ke target program.
 """
 from functools import lru_cache
@@ -48,7 +48,7 @@ def _tren(p: pd.DataFrame, ke: int) -> np.ndarray:
 
 @lru_cache(maxsize=32)
 def porsi(key: str, tahun: int) -> dict:
-    """Porsi segmen untuk tahun target, cara terpilih, dan galat uji mundur satu tahun kedua cara."""
+    """Porsi segmen untuk tahun target, cara terpilih, dan deviasi-error uji mundur satu tahun kedua cara."""
     p = _porsi_tahun(key)
     if len(p.columns) == 1:
         return {"porsi": {p.columns[0]: 1.0}, "cara": "tunggal", "galat": {}}

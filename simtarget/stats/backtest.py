@@ -1,6 +1,6 @@
 """Backtest rolling origin: latih sampai tahun asal, proyeksikan h tahun, bandingkan dengan realisasi.
 
-Ukuran pembanding naive: relatif naive (rasio galat absolut, gerbang), Theil's U2 (rasio RMSE), MASE (galat absolut
+Ukuran pembanding naive: relatif naive (rasio deviasi-error absolut, gerbang), Theil's U2 (rasio RMSE), MASE (deviasi-error absolut
 dibagi rata-rata perubahan tahunan seri, Hyndman dan Koehler 2006), dan p Diebold-Mariano. Tiga yang terakhir
 hanya informasi: dengan belasan titik uji, daya uji DM lemah sehingga tidak dijadikan gerbang.
 """
@@ -21,7 +21,7 @@ class HasilBacktest:
     gagal: int
 
     def pe(self) -> np.ndarray:
-        """Galat persen bertanda: (prediksi - aktual) / aktual."""
+        """Deviasi-error persen bertanda: (prediksi - aktual) / aktual."""
         a, p = np.array(self.aktual), np.array(self.prediksi)
         return (p - a) / a if len(a) else np.array([])
 
@@ -54,7 +54,7 @@ def jalankan(k: Kandidat, years: np.ndarray, y: np.ndarray, asal_awal: int, hori
 
 def _dm(d: np.ndarray, h: int) -> float | None:
     """Diebold-Mariano (1995) dengan koreksi sampel kecil Harvey, Leybourne, Newbold (1997): p dua sisi, uji t n-1.
-    d = selisih galat kuadrat model dan naive per pasangan (asal, horizon); varians jangka panjang sampai lag h-1."""
+    d = selisih deviasi-error kuadrat model dan naive per pasangan (asal, horizon); varians jangka panjang sampai lag h-1."""
     n = d.size
     if n < 4:
         return None

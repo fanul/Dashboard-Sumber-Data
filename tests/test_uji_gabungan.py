@@ -1,4 +1,4 @@
-"""Uji gabungan kantor: rumus yang bias atau galatnya berautokorelasi di banyak kantor tidak lolos."""
+"""Uji gabungan kantor: rumus yang bias atau deviasi-error-nya berautokorelasi di banyak kantor tidak lolos."""
 import numpy as np
 
 from simtarget.stats import kandidat_kantor, uji_gabungan

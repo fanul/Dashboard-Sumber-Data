@@ -75,9 +75,9 @@ function gabungan(g) {
     `<td>${p3(x.bias_p)}</td><td>${x.autokorelasi_r == null ? "-" : nf(x.autokorelasi_r, 2)}</td><td>${p3(x.autokorelasi_p)}</td><td>${p3(x.jarque_bera_p)}</td>` +
     `<td>${p3(x.dm_p)}</td><td>${x.mase_median == null ? "-" : nf(x.mase_median, 2)}</td><td class="l">${r === "naive" ? "patokan" : x.lolos ? "lolos" : esc(x.alasan.join("; "))}</td></tr>`).join("");
   return `<h4>Uji gabungan semua kantor per rumus</h4><p class="sm">Satu kantor hanya punya 1 sampai 3 titik uji mundur, jadi uji bias, autokorelasi, ` +
-    `normalitas, dan Diebold-Mariano dijalankan atas galat semua kantor sekaligus. Bias dan autokorelasi menjadi gerbang bila signifikan dan cukup besar ` +
-    `(|rata-rata galat| ≥ 2%, |r| ≥ 0,2); Jarque-Bera, DM, dan MASE hanya informasi.</p><div class="scroll"><table class="tbl dtbl"><thead><tr>` +
-    `<th class="l">Rumus</th><th>Titik</th><th>MAPE</th><th>Rata-rata galat</th><th>Bias p</th><th>r galat</th><th>Autokor. p</th><th>JB p</th><th>DM p</th><th>MASE</th><th class="l">Hasil</th>` +
+    `normalitas, dan Diebold-Mariano dijalankan atas deviasi-error semua kantor sekaligus. Bias dan autokorelasi menjadi gerbang bila signifikan dan cukup besar ` +
+    `(|rata-rata deviasi-error| ≥ 2%, |r| ≥ 0,2); Jarque-Bera, DM, dan MASE hanya informasi.</p><div class="scroll"><table class="tbl dtbl"><thead><tr>` +
+    `<th class="l">Rumus</th><th>Titik</th><th>MAPE</th><th>Rata-rata deviasi-error</th><th>Bias p</th><th>r deviasi-error</th><th>Autokor. p</th><th>JB p</th><th>DM p</th><th>MASE</th><th class="l">Hasil</th>` +
     `</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 

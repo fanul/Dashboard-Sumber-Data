@@ -2,7 +2,7 @@
 
 target_kantor = baseline_kantor + gap_nasional x bobot_gap_kantor, dengan
 baseline_kantor = proyeksi nasional x porsi dasar kantor. Porsi dasar: porsi realisasi terakhir, porsi tren (ramalan uji
-greedy per kantor dibagi jumlahnya), atau MinT (services/mint.py); bawaan API "uji" memilih yang galat pembagiannya
+greedy per kantor dibagi jumlahnya), atau MinT (services/mint.py); bawaan API "uji" memilih yang deviasi-error pembagiannya
 paling kecil pada uji mundur. Pembulatan sisa terbesar
 menjamin jumlah target kantor tepat sama dengan target nasional (gap habis terbagi).
 """
@@ -64,7 +64,7 @@ DASAR = {
     "tren": "Baseline kantor = proyeksi uji greedy per kantor (2022 sampai tahun terakhir), diskalakan agar jumlahnya sama dengan proyeksi nasional.",
     "mint": "Baseline kantor = rekonsiliasi MinT: ramalan nasional, kanwil, dan kantor digabung dengan bobot ketepatan masing-masing "
             "(Wickramasuriya, Athanasopoulos, Hyndman 2019), lalu disetarakan dengan proyeksi nasional.",
-    "uji": "Dasar baseline dipilih uji mundur: porsi realisasi, porsi tren, atau MinT, mana yang galat pembagiannya paling kecil.",
+    "uji": "Dasar baseline dipilih uji mundur: porsi realisasi, porsi tren, atau MinT, mana yang deviasi-error pembagiannya paling kecil.",
 }
 
 

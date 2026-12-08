@@ -1,4 +1,4 @@
-"""Lapisan lokal dan makro: data eksternal terbaca, bobot sah, dan pilihan greedy konsisten dengan galat."""
+"""Lapisan lokal dan makro: data eksternal terbaca, bobot sah, dan pilihan greedy konsisten dengan deviasi-error."""
 import numpy as np
 import pytest
 

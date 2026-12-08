@@ -3,7 +3,7 @@
 Seri kantor hanya 4 sampai 5 titik. Kandidat (stats/kandidat_kantor.py): naive, drift, linear, log-linear, Theta, dan dua
 rumus pinjam kekuatan (laju kanwil, laju semua kantor). Dua tahap:
 1. Uji mundur 1 tahun setiap rumus di setiap kantor (asal mulai config uji_kantor.asal_backtest_awal).
-2. Uji gabungan per rumus atas galat semua kantor (stats/uji_gabungan.py): bias dan autokorelasi menjadi gerbang,
+2. Uji gabungan per rumus atas deviasi-error semua kantor (stats/uji_gabungan.py): bias dan autokorelasi menjadi gerbang,
    menggantikan uji residual nasional yang tidak bisa dijalankan per kantor.
 Lalu greedy per kantor: rumus pertama yang lolos MAPE <= batas, lebih akurat dari naive, dan lolos gerbang gabungan.
 Proyeksi semua kantor lalu direkonsiliasi agar jumlahnya sama dengan proyeksi nasional (bottom-up dikunci top-down).

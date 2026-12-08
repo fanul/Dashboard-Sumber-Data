@@ -2,13 +2,13 @@
 
 Ramalan dasar dibuat terpisah di tiga tingkat: nasional dari model uji greedy, kanwil dan kantor dari uji greedy per
 kantor (naive, drift, linear, loglinear) atas seri Desember. Ketiganya lalu digabung menjadi ramalan kantor yang koheren
-b~ = (S' W^-1 S)^-1 S' W^-1 y^, dengan S matriks penjumlahan dan W diagonal varians galat ramalan dasar (MinT diagonal
+b~ = (S' W^-1 S)^-1 S' W^-1 y^, dengan S matriks penjumlahan dan W diagonal varians deviasi-error ramalan dasar (MinT diagonal
 atau WLS-var). Kovarians penuh tidak ditaksir karena seri kantor hanya 4 sampai 5 titik (lihat Steinmeister dan Pauly
 2024 untuk masalah MinT pada seri sangat pendek). Varians = (MAPE uji mundur x ramalan)^2; MAPE dibatasi 2% sampai 60%.
 
 uji() membandingkan tiga dasar porsi pada tahun asal 2024 dan 2025: porsi realisasi, porsi tren (bottom-up yang
 disetarakan), dan MinT. Porsi dikali jumlah kantor sebenarnya di tahun berikutnya supaya yang diukur hanya ketepatan
-pembagian, lalu galatnya WAPE per kantor.
+pembagian, lalu deviasi-error-nya WAPE per kantor.
 """
 from functools import lru_cache
 

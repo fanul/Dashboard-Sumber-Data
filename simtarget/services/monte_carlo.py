@@ -3,10 +3,10 @@
 Setiap putaran mengacak dua sumber ketidakpastian yang sudah diukur oleh uji mundur:
 - proyeksi nasional: normal dengan simpangan baku relatif dari rentang 80% rumus nasional ((atas - nilai) / z80);
 - ramalan tiap kantor: normal dengan simpangan baku relatif MAPE backtest kantor x akar(pi/2) (MAPE = rata-rata
-  galat mutlak; untuk galat normal, simpangan baku = MAPE x akar(pi/2)), dibatasi 2% sampai 60%.
+  deviasi-error mutlak; untuk deviasi-error normal, simpangan baku = MAPE x akar(pi/2)), dibatasi 2% sampai 60%.
 Hasil alami kantor (tanpa usaha tambahan) = proyeksi nasional acak x porsi ramalan acak. Peluang tercapai = bagian
 putaran yang hasil alaminya >= target resmi. Target acak = baseline acak + gap acak x bobot gap: menunjukkan seberapa
-jauh target kantor bisa bergeser bila proyeksinya meleset. Galat antarkantor dianggap saling bebas; seed tetap
+jauh target kantor bisa bergeser bila proyeksinya meleset. Deviasi-error antarkantor dianggap saling bebas; seed tetap
 supaya hasil bisa diulang.
 """
 import numpy as np

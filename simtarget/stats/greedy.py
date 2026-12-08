@@ -2,10 +2,10 @@
 
 Gerbang (semua harus lolos):
   1. Akurasi  : MAPE backtest <= mape_maks
-  2. Nilai tambah: galat absolut rata-rata lebih kecil dari pembanding naive (relatif_naive < 1)
+  2. Nilai tambah: deviasi-error absolut rata-rata lebih kecil dari pembanding naive (relatif_naive < 1)
   3. Residual tidak berautokorelasi: Ljung-Box p > alpha
   4. Residual normal: Shapiro-Wilk p > alpha
-  5. Tidak bias: uji t galat persen backtest p > alpha
+  5. Tidak bias: uji t deviasi-error persen backtest p > alpha
 Bila tidak ada yang lolos, dipilih MAPE backtest terendah dan diberi peringatan.
 """
 import numpy as np
@@ -35,7 +35,7 @@ def _gerbang(m: dict, u: dict, cfg: UjiConfig, pembanding: bool) -> list[str]:
         alasan.append("Tidak lebih akurat dari naive")
     for key, label in (("ljung_box_p", "Residual berautokorelasi (Ljung-Box)"),
                        ("shapiro_p", "Residual tidak normal (Shapiro-Wilk)"),
-                       ("bias_p", "Proyeksi bias (uji t galat backtest)")):
+                       ("bias_p", "Proyeksi bias (uji t deviasi-error backtest)")):
         p = u.get(key)
         if p is None:
             alasan.append(f"{label}: tidak bisa diuji")

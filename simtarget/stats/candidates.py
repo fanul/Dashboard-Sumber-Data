@@ -83,7 +83,7 @@ def _arima(years, y, order, covid):
 
 def _theta(years, y):
     """Metode Theta (Assimakopoulos dan Nikolopoulos 2000) dalam bentuk setaranya: SES dengan drift separuh kemiringan
-    tren linear (Hyndman dan Billah 2003), pada log. Alpha dipilih dari kisi 0,05 sampai 1 dengan galat kuadrat terkecil."""
+    tren linear (Hyndman dan Billah 2003), pada log. Alpha dipilih dari kisi 0,05 sampai 1 dengan deviasi-error kuadrat terkecil."""
     z = np.log(y)
     d = np.polyfit(np.arange(len(z)), z, 1)[0] / 2
 

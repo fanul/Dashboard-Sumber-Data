@@ -5,12 +5,12 @@ import { nf, pct, val } from "../core/fmt.js";
 
 const lengkap = (v, s) => (s === "rupiah" ? `Rp${nf(v)}` : nf(v));
 
-/** Bab bobot gap: setiap calon bobot diuji mundur, batang galat WAPE, yang lolos hijau, terpilih dilingkari. */
+/** Bab bobot gap: setiap calon bobot diuji mundur, batang deviasi-error WAPE, yang lolos hijau, terpilih dilingkari. */
 export function babBobot(l, c) {
   const { r, d, s, ket } = c, u = d.uji_lokal;
   if (!u?.langkah?.length) return;
   l.bab("Bobot gap diuji");
-  ket(`Bab 4 · Calon cara membagi gap diuji mundur pada ${u.asal.join(", ")}: bagi kenaikan nyata tiap tahun, ukur galatnya (WAPE).`);
+  ket(`Bab 4 · Calon cara membagi gap diuji mundur pada ${u.asal.join(", ")}: bagi kenaikan nyata tiap tahun, ukur deviasi-error-nya (WAPE).`);
   l.tunggu(1500);
   const n = u.langkah.length, tinggi = Math.min(34, 300 / n), y0 = 140, X0 = 330, LB = 420;
   const maks = Math.max(...u.langkah.map((x) => x.wape || 0));
@@ -23,7 +23,7 @@ export function babBobot(l, c) {
     return { g, b, t, y, w, x };
   });
   baris.forEach(({ g, b, t, x }, i) => {
-    if (i === 1) ket("Calon diterima hanya bila galatnya turun dibanding calon terbaik sebelumnya, pada tahun uji yang sama.");
+    if (i === 1) ket("Calon diterima hanya bila deviasi-error-nya turun dibanding calon terbaik sebelumnya, pada tahun uji yang sama.");
     if (x.metode.startsWith("kolam") && !baris.slice(0, i).some((q) => q.x.metode.startsWith("kolam"))) {
       ket("Calon kolam: sisa kolam potensi kabupaten/kota (potensi dikurangi realisasi kantor, tidak boleh negatif).", A.hijau);
     }
@@ -31,7 +31,7 @@ export function babBobot(l, c) {
   });
   const pilih = baris.find((q) => q.x.metode === u.terpilih) || baris[0];
   const cincin = l.el("rect", { x: X0 - 6, y: pilih.y - 5, width: pilih.w + 12, height: tinggi + 10, rx: 12, fill: "none", stroke: A.violet, "stroke-width": 3.5 });
-  ket(`Terpilih ${u.terpilih}: ${u.label}. Galat ${pct(pilih.x.wape, 1)} dibanding porsi realisasi ${pct(u.langkah[0].wape, 1)}.`, A.hijau);
+  ket(`Terpilih ${u.terpilih}: ${u.label}. Deviasi-error ${pct(pilih.x.wape, 1)} dibanding porsi realisasi ${pct(u.langkah[0].wape, 1)}.`, A.hijau);
   l.muncul(cincin, 500).tunggu(3500);
   const yb = y0 + n * (tinggi + 6) + 30, isi = [cincin, ...baris.flatMap((q) => [q.g, q.b, q.t])];
   if (r.kolam) {
@@ -52,7 +52,7 @@ export function babPeluang(l, c) {
   const { r, s, ket, mc } = c, m = mc?.kantor?.find((x) => x.kode === r.kode);
   if (!m) return;
   l.bab("Peluang tercapai");
-  ket(`Bab 9 · ${nf(mc.putaran)} putaran acak: proyeksi nasional dan ramalan kantor diacak sesuai galat uji mundurnya.`);
+  ket(`Bab 9 · ${nf(mc.putaran)} putaran acak: proyeksi nasional dan ramalan kantor diacak sesuai deviasi-error uji mundurnya.`);
   l.tunggu(1500);
   const lo = Math.min(m.alami_p10, m.target_p10, r.target) * 0.97, hi = Math.max(m.alami_p90, m.target_p90, r.target) * 1.03;
   const X0 = 150, LB = 660, x = (v) => X0 + (LB * (v - lo)) / (hi - lo);

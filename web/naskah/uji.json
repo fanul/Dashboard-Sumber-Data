@@ -31,7 +31,7 @@
     },
     {
      "h": "Gerbang yang harus dilewati",
-     "html": "<p>Sebuah kandidat dinyatakan lolos bila memenuhi kelima syarat berikut sekaligus:</p><ol><li><b>Akurasi</b>: MAPE backtest tidak lebih dari batas (nasional 5%).</li><li><b>Nilai tambah</b>: galat absolut rata-rata lebih kecil dari model naive pada titik backtest yang sama (relatif naive &lt; 1).</li><li><b>Residual tidak berautokorelasi</b>: p-value uji Ljung-Box lebih besar dari &alpha;.</li><li><b>Residual normal</b>: p-value uji Shapiro-Wilk lebih besar dari &alpha;.</li><li><b>Tidak bias</b>: p-value uji t atas galat persen backtest lebih besar dari &alpha;.</li></ol><p>Nilai &alpha; adalah 0,05. Model naive sendiri tidak bisa lolos karena ia adalah patokan pembanding.</p>"
+     "html": "<p>Sebuah kandidat dinyatakan lolos bila memenuhi kelima syarat berikut sekaligus:</p><ol><li><b>Akurasi</b>: MAPE backtest tidak lebih dari batas (nasional 5%).</li><li><b>Nilai tambah</b>: deviasi-error absolut rata-rata lebih kecil dari model naive pada titik backtest yang sama (relatif naive &lt; 1).</li><li><b>Residual tidak berautokorelasi</b>: p-value uji Ljung-Box lebih besar dari &alpha;.</li><li><b>Residual normal</b>: p-value uji Shapiro-Wilk lebih besar dari &alpha;.</li><li><b>Tidak bias</b>: p-value uji t atas deviasi-error persen backtest lebih besar dari &alpha;.</li></ol><p>Nilai &alpha; adalah 0,05. Model naive sendiri tidak bisa lolos karena ia adalah patokan pembanding.</p>"
     },
     {
      "h": "Bila tidak ada yang lolos",
@@ -81,7 +81,7 @@
     },
     {
      "h": "Rumus",
-     "html": "<p>Galat persen bertanda untuk ramalan dari asal <i>o</i> pada horizon <i>h</i>:</p><div class=\"fm\">e<sub>o,h</sub> = (ŷ<sub>o+h|o</sub> − y<sub>o+h</sub>) / y<sub>o+h</sub></div><p>Mean absolute percentage error dan root mean squared percentage error:</p><div class=\"fm\">MAPE = (1/n) Σ |e<sub>o,h</sub>| &nbsp;&nbsp;&nbsp; RMSPE = √[(1/n) Σ e<sub>o,h</sub><sup>2</sup>]</div><p>MAPE h1 dan MAPE h2 adalah MAPE yang dihitung terpisah untuk horizon 1 dan 2 tahun. Biasanya MAPE h2 lebih besar karena ketidakpastian bertambah dengan horizon. Mean percentage error (MPE) adalah rata-rata e bertanda; MPE negatif berarti model cenderung meramal terlalu rendah.</p>"
+     "html": "<p>Deviasi-error persen bertanda untuk ramalan dari asal <i>o</i> pada horizon <i>h</i>:</p><div class=\"fm\">e<sub>o,h</sub> = (ŷ<sub>o+h|o</sub> − y<sub>o+h</sub>) / y<sub>o+h</sub></div><p>Mean absolute percentage error dan root mean squared percentage error:</p><div class=\"fm\">MAPE = (1/n) Σ |e<sub>o,h</sub>| &nbsp;&nbsp;&nbsp; RMSPE = √[(1/n) Σ e<sub>o,h</sub><sup>2</sup>]</div><p>MAPE h1 dan MAPE h2 adalah MAPE yang dihitung terpisah untuk horizon 1 dan 2 tahun. Biasanya MAPE h2 lebih besar karena ketidakpastian bertambah dengan horizon. Mean percentage error (MPE) adalah rata-rata e bertanda; MPE negatif berarti model cenderung meramal terlalu rendah.</p>"
     },
     {
      "h": "Mengapa MAPE",
@@ -89,7 +89,7 @@
     },
     {
      "h": "Keterbatasan",
-     "html": "<ul><li>MAPE asimetris: untuk realisasi yang sama, ramalan terlalu tinggi bisa menghasilkan galat persen tak terbatas, sedangkan ramalan terlalu rendah dibatasi 100% (Hyndman dan Koehler, 2006).</li><li>Dengan seri pendek, jumlah titik backtest kecil sehingga MAPE sendiri mempunyai ketidakpastian sampling yang besar; selisih MAPE kecil antara dua model belum tentu bermakna.</li><li>Titik backtest dari asal yang sama (h1 dan h2) saling berkorelasi, sehingga jumlah informasi efektif lebih kecil dari n.</li></ul>"
+     "html": "<ul><li>MAPE asimetris: untuk realisasi yang sama, ramalan terlalu tinggi bisa menghasilkan deviasi-error persen tak terbatas, sedangkan ramalan terlalu rendah dibatasi 100% (Hyndman dan Koehler, 2006).</li><li>Dengan seri pendek, jumlah titik backtest kecil sehingga MAPE sendiri mempunyai ketidakpastian sampling yang besar; selisih MAPE kecil antara dua model belum tentu bermakna.</li><li>Titik backtest dari asal yang sama (h1 dan h2) saling berkorelasi, sehingga jumlah informasi efektif lebih kecil dari n.</li></ul>"
     },
     {
      "h": "Penerapan di aplikasi ini",
@@ -97,7 +97,7 @@
     },
     {
      "h": "Catatan teknis",
-     "html": "<p>Data pandemi 2020 dan 2021 ikut menjadi titik backtest. Model tanpa dummy pandemi akan dihukum oleh lonjakan galat pada tahun itu; model dengan dummy bisa terlihat lebih akurat karena dummy menyerap tahun luar biasa. Bacalah MAPE bersama dengan model dan alasannya.</p>"
+     "html": "<p>Data pandemi 2020 dan 2021 ikut menjadi titik backtest. Model tanpa dummy pandemi akan dihukum oleh lonjakan deviasi-error pada tahun itu; model dengan dummy bisa terlihat lebih akurat karena dummy menyerap tahun luar biasa. Bacalah MAPE bersama dengan model dan alasannya.</p>"
     }
    ],
    "rujukan": [
@@ -124,7 +124,7 @@
     },
     {
      "h": "Rumus",
-     "html": "<div class=\"fm\">Relatif naive = [ (1/m) Σ |ŷ<sup>model</sup><sub>o+h|o</sub> − y<sub>o+h</sub>| ] / [ (1/m) Σ |ŷ<sup>naive</sup><sub>o+h|o</sub> − y<sub>o+h</sub>| ]</div><p>Penjumlahan hanya atas pasangan (asal, horizon) yang dimiliki kedua model, sehingga perbandingan adil. Nilai 0,60 berarti galat model 40% lebih kecil dari naive; nilai 1,10 berarti model lebih buruk 10% dari naive.</p>"
+     "html": "<div class=\"fm\">Relatif naive = [ (1/m) Σ |ŷ<sup>model</sup><sub>o+h|o</sub> − y<sub>o+h</sub>| ] / [ (1/m) Σ |ŷ<sup>naive</sup><sub>o+h|o</sub> − y<sub>o+h</sub>| ]</div><p>Penjumlahan hanya atas pasangan (asal, horizon) yang dimiliki kedua model, sehingga perbandingan adil. Nilai 0,60 berarti deviasi-error model 40% lebih kecil dari naive; nilai 1,10 berarti model lebih buruk 10% dari naive.</p>"
     },
     {
      "h": "Tafsiran dan batasan",
@@ -132,7 +132,7 @@
     },
     {
      "h": "Catatan teknis",
-     "html": "<p>Galat yang dibandingkan adalah galat absolut dalam satuan asli (orang atau rupiah), bukan persen. Untuk seri yang tumbuh, tahun-tahun belakangan memberi bobot lebih besar.</p>"
+     "html": "<p>Deviasi-error yang dibandingkan adalah deviasi-error absolut dalam satuan asli (orang atau rupiah), bukan persen. Untuk seri yang tumbuh, tahun-tahun belakangan memberi bobot lebih besar.</p>"
     }
    ],
    "rujukan": [
@@ -208,7 +208,7 @@
    "teknis": [
     {
      "h": "Tujuan",
-     "html": "<p>Rentang ramalan berbasis faktor z (misalnya 1,28 untuk 80%) mengandaikan galat kira-kira normal. Residual yang sangat menceng atau berekor tebal (misalnya karena satu tahun luar biasa) membuat rentang itu terlalu sempit di satu sisi.</p>"
+     "html": "<p>Rentang ramalan berbasis faktor z (misalnya 1,28 untuk 80%) mengandaikan deviasi-error kira-kira normal. Residual yang sangat menceng atau berekor tebal (misalnya karena satu tahun luar biasa) membuat rentang itu terlalu sempit di satu sisi.</p>"
     },
     {
      "h": "Hipotesis",
@@ -228,7 +228,7 @@
     },
     {
      "h": "Catatan teknis",
-     "html": "<p>Untuk model log-linear, Holt, dan ARIMA pada log, galat secara alami bersifat multiplikatif, sedangkan residual yang diuji dihitung dalam satuan asli. Seri yang tumbuh membuat residual tahun-tahun akhir lebih besar (heteroskedastis), yang bisa mendorong penolakan normalitas meski galat log-nya normal. Tahun 2020 dan 2021 sering menjadi pencilan pada model tanpa dummy.</p>"
+     "html": "<p>Untuk model log-linear, Holt, dan ARIMA pada log, deviasi-error secara alami bersifat multiplikatif, sedangkan residual yang diuji dihitung dalam satuan asli. Seri yang tumbuh membuat residual tahun-tahun akhir lebih besar (heteroskedastis), yang bisa mendorong penolakan normalitas meski deviasi-error log-nya normal. Tahun 2020 dan 2021 sering menjadi pencilan pada model tanpa dummy.</p>"
     }
    ],
    "rujukan": [
@@ -259,19 +259,19 @@
     },
     {
      "h": "Hipotesis",
-     "html": "<div class=\"fm\">H<sub>0</sub>: μ<sub>e</sub> = 0 &nbsp;&nbsp;(ramalan tidak bias)<br>H<sub>1</sub>: μ<sub>e</sub> ≠ 0</div><p>dengan μ<sub>e</sub> rata-rata populasi galat persen bertanda e<sub>o,h</sub> = (ŷ − y)/y dari backtest.</p>"
+     "html": "<div class=\"fm\">H<sub>0</sub>: μ<sub>e</sub> = 0 &nbsp;&nbsp;(ramalan tidak bias)<br>H<sub>1</sub>: μ<sub>e</sub> ≠ 0</div><p>dengan μ<sub>e</sub> rata-rata populasi deviasi-error persen bertanda e<sub>o,h</sub> = (ŷ − y)/y dari backtest.</p>"
     },
     {
      "h": "Statistik uji",
-     "html": "<div class=\"fm\">t = ē / (s<sub>e</sub> / √n), &nbsp;&nbsp; t ~ t<sub>n−1</sub> di bawah H<sub>0</sub></div><p>dengan ē rata-rata galat persen (MPE), s<sub>e</sub> simpangan baku sampelnya, dan n jumlah titik backtest. Uji dua sisi; H<sub>0</sub> ditolak bila p-value ≤ α. Tanda ē menunjukkan arah bias: negatif berarti ramalan cenderung terlalu rendah.</p>"
+     "html": "<div class=\"fm\">t = ē / (s<sub>e</sub> / √n), &nbsp;&nbsp; t ~ t<sub>n−1</sub> di bawah H<sub>0</sub></div><p>dengan ē rata-rata deviasi-error persen (MPE), s<sub>e</sub> simpangan baku sampelnya, dan n jumlah titik backtest. Uji dua sisi; H<sub>0</sub> ditolak bila p-value ≤ α. Tanda ē menunjukkan arah bias: negatif berarti ramalan cenderung terlalu rendah.</p>"
     },
     {
      "h": "Asumsi",
-     "html": "<p>Uji t satu sampel (Student, 1908) mengandaikan galat saling bebas dan kira-kira normal. Galat backtest rolling origin melanggar kebebasan: galat h1 dan h2 dari asal yang sama berkorelasi, dan asal yang berurutan berbagi sebagian besar data latih. Akibatnya simpangan baku ē cenderung terlalu kecil dan p-value terlalu optimistis (terlalu mudah menolak).</p>"
+     "html": "<p>Uji t satu sampel (Student, 1908) mengandaikan deviasi-error saling bebas dan kira-kira normal. Deviasi-error backtest rolling origin melanggar kebebasan: deviasi-error h1 dan h2 dari asal yang sama berkorelasi, dan asal yang berurutan berbagi sebagian besar data latih. Akibatnya simpangan baku ē cenderung terlalu kecil dan p-value terlalu optimistis (terlalu mudah menolak).</p>"
     },
     {
      "h": "Penerapan di aplikasi ini",
-     "html": "<p>Semua galat backtest (horizon 1 dan 2) digabung. Uji tidak dijalankan bila titik backtest kurang dari 3 atau seluruh galat sama. Implementasi: scipy.stats.ttest_1samp.</p>"
+     "html": "<p>Semua deviasi-error backtest (horizon 1 dan 2) digabung. Uji tidak dijalankan bila titik backtest kurang dari 3 atau seluruh deviasi-error sama. Implementasi: scipy.stats.ttest_1samp.</p>"
     },
     {
      "h": "Catatan teknis",
@@ -302,15 +302,15 @@
    "teknis": [
     {
      "h": "Rumus",
-     "html": "<div class=\"fm\">σ<sub>h</sub> = RMSPE<sub>min(h,2)</sub> × √( max(h,2) / 2 )<br>batas = ŷ<sub>T+h</sub> × (1 ± 1,2816 σ<sub>h</sub>)</div><p>1,2816 adalah kuantil 90% distribusi normal baku, sehingga rentang mencakup 80% di tengah bila galat persen normal dengan rata-rata nol.</p>"
+     "html": "<div class=\"fm\">σ<sub>h</sub> = RMSPE<sub>min(h,2)</sub> × √( max(h,2) / 2 )<br>batas = ŷ<sub>T+h</sub> × (1 ± 1,2816 σ<sub>h</sub>)</div><p>1,2816 adalah kuantil 90% distribusi normal baku, sehingga rentang mencakup 80% di tengah bila deviasi-error persen normal dengan rata-rata nol.</p>"
     },
     {
      "h": "Alasan memakai rentang empiris",
-     "html": "<p>Rentang yang diturunkan dari rumus model (misalnya varians ramalan ARIMA) sering terlalu sempit karena mengabaikan ketidakpastian pemilihan model dan perubahan struktural (Chatfield, 1993). Rentang empiris dari galat ramalan di luar sampel (Williams dan Goodman, 1971) langsung mencerminkan seberapa jauh model benar-benar meleset di masa lalu.</p>"
+     "html": "<p>Rentang yang diturunkan dari rumus model (misalnya varians ramalan ARIMA) sering terlalu sempit karena mengabaikan ketidakpastian pemilihan model dan perubahan struktural (Chatfield, 1993). Rentang empiris dari deviasi-error ramalan di luar sampel (Williams dan Goodman, 1971) langsung mencerminkan seberapa jauh model benar-benar meleset di masa lalu.</p>"
     },
     {
      "h": "Perluasan horizon",
-     "html": "<p>Backtest hanya sampai horizon 2. Untuk horizon lebih jauh, σ dilebarkan dengan √(h/2), sejalan dengan pertumbuhan varians galat ramalan random walk yang sebanding dengan horizon.</p>"
+     "html": "<p>Backtest hanya sampai horizon 2. Untuk horizon lebih jauh, σ dilebarkan dengan √(h/2), sejalan dengan pertumbuhan varians deviasi-error ramalan random walk yang sebanding dengan horizon.</p>"
     },
     {
      "h": "Catatan teknis",
@@ -438,7 +438,7 @@
     },
     {
      "h": "Tafsiran",
-     "html": "<p>Model ini cocok untuk seri yang tumbuh dengan persentase relatif tetap, seperti kepesertaan yang berkembang mengikuti populasi pekerja dan perluasan cakupan. Galat bersifat multiplikatif: makin besar seri, makin besar galat absolutnya.</p>"
+     "html": "<p>Model ini cocok untuk seri yang tumbuh dengan persentase relatif tetap, seperti kepesertaan yang berkembang mengikuti populasi pekerja dan perluasan cakupan. Deviasi-error bersifat multiplikatif: makin besar seri, makin besar deviasi-error absolutnya.</p>"
     },
     {
      "h": "Risiko ekstrapolasi",
@@ -446,7 +446,7 @@
     },
     {
      "h": "Catatan teknis",
-     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila deviasi-error log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk deviasi-error tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
@@ -512,7 +512,7 @@
     },
     {
      "h": "Catatan teknis",
-     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila deviasi-error log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk deviasi-error tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
@@ -539,11 +539,11 @@
    "teknis": [
     {
      "h": "Spesifikasi",
-     "html": "<p>Dengan z<sub>t</sub> = ln y<sub>t</sub>, metode tren linear Holt (1957):</p><div class=\"fm\">ℓ<sub>t</sub> = α z<sub>t</sub> + (1 − α)(ℓ<sub>t−1</sub> + b<sub>t−1</sub>)<br>b<sub>t</sub> = β*(ℓ<sub>t</sub> − ℓ<sub>t−1</sub>) + (1 − β*) b<sub>t−1</sub><br>ẑ<sub>T+h|T</sub> = ℓ<sub>T</sub> + h b<sub>T</sub>, &nbsp; ŷ = exp(ẑ)</div><p>0 ≤ α, β* ≤ 1 adalah parameter pemulusan. Dalam kerangka state space, metode ini setara dengan model ETS(A,A,N): galat aditif, tren aditif, tanpa musiman (Hyndman dkk., 2008).</p>"
+     "html": "<p>Dengan z<sub>t</sub> = ln y<sub>t</sub>, metode tren linear Holt (1957):</p><div class=\"fm\">ℓ<sub>t</sub> = α z<sub>t</sub> + (1 − α)(ℓ<sub>t−1</sub> + b<sub>t−1</sub>)<br>b<sub>t</sub> = β*(ℓ<sub>t</sub> − ℓ<sub>t−1</sub>) + (1 − β*) b<sub>t−1</sub><br>ẑ<sub>T+h|T</sub> = ℓ<sub>T</sub> + h b<sub>T</sub>, &nbsp; ŷ = exp(ẑ)</div><p>0 ≤ α, β* ≤ 1 adalah parameter pemulusan. Dalam kerangka state space, metode ini setara dengan model ETS(A,A,N): deviasi-error aditif, tren aditif, tanpa musiman (Hyndman dkk., 2008).</p>"
     },
     {
      "h": "Estimasi",
-     "html": "<p>α, β*, serta level dan tren awal ditaksir dengan meminimalkan jumlah kuadrat galat ramalan satu langkah di dalam sampel (statsmodels ExponentialSmoothing, inisialisasi <i>estimated</i>).</p>"
+     "html": "<p>α, β*, serta level dan tren awal ditaksir dengan meminimalkan jumlah kuadrat deviasi-error ramalan satu langkah di dalam sampel (statsmodels ExponentialSmoothing, inisialisasi <i>estimated</i>).</p>"
     },
     {
      "h": "Tafsiran",
@@ -555,7 +555,7 @@
     },
     {
      "h": "Catatan teknis",
-     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila deviasi-error log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk deviasi-error tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
@@ -586,11 +586,11 @@
     },
     {
      "h": "Estimasi",
-     "html": "<p>α, β*, φ, level awal, dan tren awal ditaksir bersama dengan meminimalkan jumlah kuadrat galat satu langkah. Butuh minimal 7 titik.</p>"
+     "html": "<p>α, β*, φ, level awal, dan tren awal ditaksir bersama dengan meminimalkan jumlah kuadrat deviasi-error satu langkah. Butuh minimal 7 titik.</p>"
     },
     {
      "h": "Catatan teknis",
-     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila deviasi-error log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk deviasi-error tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
@@ -617,7 +617,7 @@
     },
     {
      "h": "Estimasi",
-     "html": "<p>Kemiringan b<sub>0</sub> dari regresi kuadrat terkecil log nilai terhadap waktu. α dipilih dari kisi 0,05 sampai 1 (20 titik) yang meminimalkan jumlah kuadrat galat satu langkah. Level awal sama dengan pengamatan pertama. Butuh minimal 6 titik.</p>"
+     "html": "<p>Kemiringan b<sub>0</sub> dari regresi kuadrat terkecil log nilai terhadap waktu. α dipilih dari kisi 0,05 sampai 1 (20 titik) yang meminimalkan jumlah kuadrat deviasi-error satu langkah. Level awal sama dengan pengamatan pertama. Butuh minimal 6 titik.</p>"
     },
     {
      "h": "Catatan teknis",
@@ -664,7 +664,7 @@
     },
     {
      "h": "Catatan teknis",
-     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila deviasi-error log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk deviasi-error tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
@@ -699,7 +699,7 @@
     },
     {
      "h": "Catatan teknis",
-     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila deviasi-error log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk deviasi-error tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
@@ -722,7 +722,7 @@
    "teknis": [
     {
      "h": "Spesifikasi",
-     "html": "<div class=\"fm\">z<sub>t</sub> = δτ<sub>t</sub> + γ<sub>1</sub>D<sub>2020,t</sub> + γ<sub>2</sub>D<sub>2021,t</sub> + η<sub>t</sub><br>(1 − B) η<sub>t</sub> = (1 + θ<sub>1</sub>B) ε<sub>t</sub></div><p>Ini adalah <i>regression with ARIMA errors</i>: variabel eksogen (dummy) masuk sebagai regresor, dan galat regresinya mengikuti proses ARIMA. Karena galat dibedakan, efek dummy pada level bekerja sebagai pulsa pada pertumbuhan.</p><p>D<sub>2020,t</sub> dan D<sub>2021,t</sub> bernilai 1 pada tahun itu dan 0 di tahun lain. Saat meramal, keduanya diisi 0: pandemi dianggap tidak berulang.</p>"
+     "html": "<div class=\"fm\">z<sub>t</sub> = δτ<sub>t</sub> + γ<sub>1</sub>D<sub>2020,t</sub> + γ<sub>2</sub>D<sub>2021,t</sub> + η<sub>t</sub><br>(1 − B) η<sub>t</sub> = (1 + θ<sub>1</sub>B) ε<sub>t</sub></div><p>Ini adalah <i>regression with ARIMA errors</i>: variabel eksogen (dummy) masuk sebagai regresor, dan deviasi-error regresinya mengikuti proses ARIMA. Karena deviasi-error dibedakan, efek dummy pada level bekerja sebagai pulsa pada pertumbuhan.</p><p>D<sub>2020,t</sub> dan D<sub>2021,t</sub> bernilai 1 pada tahun itu dan 0 di tahun lain. Saat meramal, keduanya diisi 0: pandemi dianggap tidak berulang.</p>"
     },
     {
      "h": "Analisis intervensi",
@@ -734,7 +734,7 @@
     },
     {
      "h": "Catatan teknis",
-     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila galat log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk galat tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
+     "html": "<p>Proyeksi dikembalikan ke satuan asli dengan exp(ẑ) tanpa koreksi bias retransformasi. Bila deviasi-error log normal, exp(ẑ) adalah <i>median</i>, bukan rata-rata, distribusi ramalan; rata-ratanya lebih besar dengan faktor kira-kira exp(σ<sup>2</sup>/2). Untuk deviasi-error tahunan beberapa persen, selisihnya sangat kecil (Duan, 1983).</p>"
     }
    ],
    "rujukan": [
@@ -757,7 +757,7 @@
    "teknis": [
     {
      "h": "Spesifikasi",
-     "html": "<div class=\"fm\">ẑ<sub>T+h|T</sub> = (ẑ<sup>Holt-d</sup> + ẑ<sup>ARIMA(0,1,1)</sup> + ẑ<sup>Theta</sup>) / 3, dengan z = log y</div><p>Rata-rata dihitung pada log (rata-rata geometrik pada satuan asli). Bobot sama, tidak ditaksir, karena penaksiran bobot dengan data pendek justru menambah galat (teka-teki kombinasi peramalan).</p>"
+     "html": "<div class=\"fm\">ẑ<sub>T+h|T</sub> = (ẑ<sup>Holt-d</sup> + ẑ<sup>ARIMA(0,1,1)</sup> + ẑ<sup>Theta</sup>) / 3, dengan z = log y</div><p>Rata-rata dihitung pada log (rata-rata geometrik pada satuan asli). Bobot sama, tidak ditaksir, karena penaksiran bobot dengan data pendek justru menambah deviasi-error (teka-teki kombinasi peramalan).</p>"
     },
     {
      "h": "Estimasi",
@@ -821,7 +821,7 @@
    "awam": [
     {
      "h": "Intinya",
-     "html": "<p>Data per kantor hanya 4 sampai 5 tahun (posisi Desember 2022 sampai sekarang). Itu terlalu sedikit untuk rumus rumit seperti Holt, ARIMA, atau kurva S. Jadi setiap kantor dicoba dengan tujuh rumus: tetap, rata-rata kenaikan, garis lurus, persen tetap, Theta, serta dua rumus yang meminjam laju tumbuh kanwil atau semua kantor.</p><p>Satu kantor hanya punya satu sampai tiga titik uji, jadi uji bias dan autokorelasi dijalankan atas galat semua kantor sekaligus. Rumus yang ternyata selalu kelebihan atau kekurangan meramal di banyak kantor tidak dihitung lulus.</p>"
+     "html": "<p>Data per kantor hanya 4 sampai 5 tahun (posisi Desember 2022 sampai sekarang). Itu terlalu sedikit untuk rumus rumit seperti Holt, ARIMA, atau kurva S. Jadi setiap kantor dicoba dengan tujuh rumus: tetap, rata-rata kenaikan, garis lurus, persen tetap, Theta, serta dua rumus yang meminjam laju tumbuh kanwil atau semua kantor.</p><p>Satu kantor hanya punya satu sampai tiga titik uji, jadi uji bias dan autokorelasi dijalankan atas deviasi-error semua kantor sekaligus. Rumus yang ternyata selalu kelebihan atau kekurangan meramal di banyak kantor tidak dihitung lulus.</p>"
     },
     {
      "h": "Dari ramalan kantor ke target kantor",
@@ -836,7 +836,7 @@
     },
     {
      "h": "Gerbang",
-     "html": "<ol><li>MAPE backtest horizon 1 tahun, mulai asal 2023, tidak lebih dari 10%.</li><li>Lebih akurat dari naive pada titik yang sama (relatif naive &lt; 1).</li><li>Rumusnya lolos uji gabungan semua kantor: tidak bias (uji t galat persen gabungan) dan galat tahun berturut-turut tidak berkorelasi (padanan Ljung-Box lag 1). Gagal hanya bila signifikan (p &le; 0,05) dan cukup besar (|rata-rata galat| &ge; 2%, |r| &ge; 0,2), karena dengan ratusan titik p-value menolak efek sekecil apa pun.</li></ol><p>Jarque-Bera, Diebold-Mariano, dan MASE dilaporkan sebagai informasi. Kantor yang tidak punya kandidat lolos memakai kandidat dengan MAPE terendah, seperti nasional. Kantor baru atau hasil pemekaran mulai dihitung dari tahun pertama yang terisi.</p>"
+     "html": "<ol><li>MAPE backtest horizon 1 tahun, mulai asal 2023, tidak lebih dari 10%.</li><li>Lebih akurat dari naive pada titik yang sama (relatif naive &lt; 1).</li><li>Rumusnya lolos uji gabungan semua kantor: tidak bias (uji t deviasi-error persen gabungan) dan deviasi-error tahun berturut-turut tidak berkorelasi (padanan Ljung-Box lag 1). Gagal hanya bila signifikan (p &le; 0,05) dan cukup besar (|rata-rata deviasi-error| &ge; 2%, |r| &ge; 0,2), karena dengan ratusan titik p-value menolak efek sekecil apa pun.</li></ol><p>Jarque-Bera, Diebold-Mariano, dan MASE dilaporkan sebagai informasi. Kantor yang tidak punya kandidat lolos memakai kandidat dengan MAPE terendah, seperti nasional. Kantor baru atau hasil pemekaran mulai dihitung dari tahun pertama yang terisi.</p>"
     },
     {
      "h": "Dari proyeksi kantor ke target kantor",
@@ -878,7 +878,7 @@
    ]
   },
   "kombinasi_bobot": {
-   "judul": "Kombinasi berbobot galat",
+   "judul": "Kombinasi berbobot deviasi-error",
    "jenis": "Kombinasi",
    "ringkas": "Holt teredam, ARIMA(0,1,1), dan Theta diramal terpisah, lalu digabung dengan bobot menurut ketepatan masing-masing di tiga tahun terakhir.",
    "awam": [
@@ -891,11 +891,11 @@
    "teknis": [
     {
      "h": "Rumus",
-     "html": "<div class=\"fm\">log ŷ<sub>T+h</sub> = Σ<sub>j</sub> w<sub>j</sub> log ŷ<sup>(j)</sup><sub>T+h</sub>, w<sub>j</sub> = (1/MSE<sub>j</sub>) / Σ<sub>i</sub> (1/MSE<sub>i</sub>)</div><p>MSE<sub>j</sub> adalah rata-rata kuadrat galat log satu langkah komponen j pada asal bergulir di tiga titik terakhir data latih (minimal enam titik latih). Bobot dihitung ulang di setiap asal backtest, jadi tidak ada informasi masa depan yang bocor.</p>"
+     "html": "<div class=\"fm\">log ŷ<sub>T+h</sub> = Σ<sub>j</sub> w<sub>j</sub> log ŷ<sup>(j)</sup><sub>T+h</sub>, w<sub>j</sub> = (1/MSE<sub>j</sub>) / Σ<sub>i</sub> (1/MSE<sub>i</sub>)</div><p>MSE<sub>j</sub> adalah rata-rata kuadrat deviasi-error log satu langkah komponen j pada asal bergulir di tiga titik terakhir data latih (minimal enam titik latih). Bobot dihitung ulang di setiap asal backtest, jadi tidak ada informasi masa depan yang bocor.</p>"
     },
     {
      "h": "Catatan teknis",
-     "html": "<p>Komponen yang gagal konvergen dilewati; minimal dua komponen harus jalan. Komponen tanpa galat dalam memakai rata-rata bobot komponen lain. Butuh minimal delapan titik.</p>"
+     "html": "<p>Komponen yang gagal konvergen dilewati; minimal dua komponen harus jalan. Komponen tanpa deviasi-error dalam memakai rata-rata bobot komponen lain. Butuh minimal delapan titik.</p>"
     }
    ],
    "rujukan": [
@@ -967,11 +967,11 @@
      "html": "<p>MAPE mengukur kesalahan dalam persen. MASE mengukurnya dalam satuan \"perubahan setahun yang biasa\". Nilai 0,5 berarti kesalahan rumus rata-rata separuh dari besarnya perubahan tahunan seri ini. Nilai di atas 1 berarti rumus meleset lebih jauh daripada bila kita cukup menebak angka tahun lalu.</p>"
     }
    ],
-   "catatan": "<p>Hanya informasi, bukan gerbang. Gerbang nilai tambah tetap relatif naive, yang membandingkan galat di titik uji yang persis sama.</p>",
+   "catatan": "<p>Hanya informasi, bukan gerbang. Gerbang nilai tambah tetap relatif naive, yang membandingkan deviasi-error di titik uji yang persis sama.</p>",
    "teknis": [
     {
      "h": "Rumus",
-     "html": "<div class=\"fm\">MASE = [ (1/m) Σ |ŷ<sub>o+h|o</sub> − y<sub>o+h</sub>| ] / [ (1/(n−1)) Σ<sub>t=2..n</sub> |y<sub>t</sub> − y<sub>t−1</sub>| ]</div><p>Penyebut dihitung dari seluruh seri (bukan per asal), sehingga MASE di sini adalah versi seri penuh dari usulan Hyndman dan Koehler (2006). Untuk data tahunan tanpa musim, penyebutnya galat naive satu langkah.</p>"
+     "html": "<div class=\"fm\">MASE = [ (1/m) Σ |ŷ<sub>o+h|o</sub> − y<sub>o+h</sub>| ] / [ (1/(n−1)) Σ<sub>t=2..n</sub> |y<sub>t</sub> − y<sub>t−1</sub>| ]</div><p>Penyebut dihitung dari seluruh seri (bukan per asal), sehingga MASE di sini adalah versi seri penuh dari usulan Hyndman dan Koehler (2006). Untuk data tahunan tanpa musim, penyebutnya deviasi-error naive satu langkah.</p>"
     }
    ],
    "rujukan": [
@@ -981,7 +981,7 @@
   "theil_u": {
    "judul": "Theil's U2",
    "jenis": "Ukuran akurasi (informasi)",
-   "ringkas": "Rasio akar rata-rata kuadrat galat rumus terhadap naive. Di bawah 1 berarti lebih baik, dan kesalahan besar dihukum lebih berat.",
+   "ringkas": "Rasio akar rata-rata kuadrat deviasi-error rumus terhadap naive. Di bawah 1 berarti lebih baik, dan kesalahan besar dihukum lebih berat.",
    "awam": [
     {
      "h": "Intinya",
@@ -1069,18 +1069,18 @@
   "uji_gabungan": {
    "judul": "Uji gabungan semua kantor",
    "jenis": "Uji diagnostik",
-   "ringkas": "Bias dan autokorelasi galat diuji per rumus atas galat semua kantor sekaligus.",
+   "ringkas": "Bias dan autokorelasi deviasi-error diuji per rumus atas deviasi-error semua kantor sekaligus.",
    "awam": [
     {
      "h": "Intinya",
-     "html": "<p>Satu kantor hanya punya satu sampai tiga tahun untuk diuji, terlalu sedikit untuk menyimpulkan apa pun. Tapi bila galat rumus yang sama dari ratusan kantor dikumpulkan, polanya terlihat: apakah rumus itu cenderung kelebihan meramal, dan apakah melesetnya berulang dari tahun ke tahun.</p>"
+     "html": "<p>Satu kantor hanya punya satu sampai tiga tahun untuk diuji, terlalu sedikit untuk menyimpulkan apa pun. Tapi bila deviasi-error rumus yang sama dari ratusan kantor dikumpulkan, polanya terlihat: apakah rumus itu cenderung kelebihan meramal, dan apakah melesetnya berulang dari tahun ke tahun.</p>"
     }
    ],
    "catatan": "<p>Dengan ratusan titik, uji statistik menolak selisih sekecil apa pun. Karena itu rumus baru dianggap gagal bila hasilnya signifikan dan cukup besar.</p>",
    "teknis": [
     {
      "h": "Uji",
-     "html": "<ol><li>Bias: uji t satu sampel atas galat persen semua kantor dan semua asal. Gagal bila p &le; 0,05 dan |MPE| &ge; 2%.</li><li>Autokorelasi: korelasi Pearson galat asal berurutan dalam kantor yang sama (padanan Ljung-Box lag 1 untuk panel). Gagal bila p &le; 0,05 dan |r| &ge; 0,2.</li><li>Informasi: Jarque-Bera untuk normalitas galat, uji t berpasangan galat absolut terhadap naive (Diebold-Mariano panel), dan median MASE.</li></ol><p>Naive selalu dianggap lolos sebagai pembanding.</p>"
+     "html": "<ol><li>Bias: uji t satu sampel atas deviasi-error persen semua kantor dan semua asal. Gagal bila p &le; 0,05 dan |MPE| &ge; 2%.</li><li>Autokorelasi: korelasi Pearson deviasi-error asal berurutan dalam kantor yang sama (padanan Ljung-Box lag 1 untuk panel). Gagal bila p &le; 0,05 dan |r| &ge; 0,2.</li><li>Informasi: Jarque-Bera untuk normalitas deviasi-error, uji t berpasangan deviasi-error absolut terhadap naive (Diebold-Mariano panel), dan median MASE.</li></ol><p>Naive selalu dianggap lolos sebagai pembanding.</p>"
     }
    ],
    "rujukan": [

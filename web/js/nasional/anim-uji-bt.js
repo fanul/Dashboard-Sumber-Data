@@ -40,11 +40,11 @@ export function babUjiMundur(l, c) {
     if (pelan) l.tunggu(2400);
     if (pelan) ket("Langkah 3: tutup dibuka. Garis pink = jarak ramalan ke realisasi, dicatat sebagai batang di papan kanan.");
     l.hilang(tutup, 500 * kali);
-    const galat = l.el("g", {}, "", wadah), baris = [];
+    const deviasi-error = l.el("g", {}, "", wadah), baris = [];
     titikA.forEach((b, j) => {
       const [x, yp] = ram[j + 1], yn = py(b.aktual), e = pe[d.bt.indexOf(b)], yr = top + 30 + i * row;
-      l.el("path", { d: `M${x} ${yp}V${yn}`, stroke: A.pink, "stroke-width": 4, "stroke-linecap": "round" }, "", galat);
-      if (pelan || akhir) l.teks(x + 8, (yp + yn) / 2 + 4, pct(e, 1), { uk: 11, tebal: true, warna: A.pink }, galat);
+      l.el("path", { d: `M${x} ${yp}V${yn}`, stroke: A.pink, "stroke-width": 4, "stroke-linecap": "round" }, "", deviasi-error);
+      if (pelan || akhir) l.teks(x + 8, (yp + yn) / 2 + 4, pct(e, 1), { uk: 11, tebal: true, warna: A.pink }, deviasi-error);
       const g = l.el("g", {}, "", papan), ok = e <= d.mape_maks;
       l.teks(PANEL, yr + row * 0.65, `${b.asal}→${b.asal + b.h}`, { uk: Math.min(11, row / 1.6), kelas: "mut" }, g);
       const bar = l.el("rect", { x: bx, y: yr + row * 0.15, width: Math.max(sx(e) - bx, 2), height: row * 0.7, rx: 3,
@@ -53,13 +53,13 @@ export function babUjiMundur(l, c) {
       baris.push([g, bar]);
       i += 1;
     });
-    l.bersama((x) => x.gambar(galat, 900 * kali), ...baris.map(([g, bar], j) => (x) => x.tunggu(200 * j * kali).tumbuh(bar, 600 * kali)),
+    l.bersama((x) => x.gambar(deviasi-error, 900 * kali), ...baris.map(([g, bar], j) => (x) => x.tunggu(200 * j * kali).tumbuh(bar, 600 * kali)),
       ...baris.map(([g], j) => (x) => x.tunggu(200 * j * kali).muncul(g, 200)));
     if (pelan) {
       l.tunggu(3000);
       ket("Langkah yang sama diulang untuk setiap tahun di masa lalu.");
     } else l.tunggu(600);
-    l.bersama((x) => x.hilang(ramal, 300 * kali), (x) => x.hilang(galat, 300 * kali), (x) => x.hilang(kini, 300 * kali));
+    l.bersama((x) => x.hilang(ramal, 300 * kali), (x) => x.hilang(deviasi-error, 300 * kali), (x) => x.hilang(kini, 300 * kali));
   }
   const mape = d.metrik.mape, lulus = mape <= d.mape_maks, w = lulus ? A.hijau : A.pink;
   const garis = l.el("path", { d: `M${sx(mape)} ${top + 24}V${bawah}`, stroke: A.violet, "stroke-width": 3 }, "", papan);

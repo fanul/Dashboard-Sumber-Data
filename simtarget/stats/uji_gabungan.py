@@ -1,14 +1,14 @@
 """Uji gabungan seluruh kantor per rumus: padanan gerbang residual nasional untuk seri kantor yang pendek.
 
 Satu kantor hanya punya 1 sampai 3 titik uji mundur, terlalu sedikit untuk Ljung-Box, Shapiro, atau uji t bias. Tetapi
-316 kantor bersama-sama punya ratusan titik, jadi uji dijalankan atas galat persen gabungan per rumus:
-- bias      : uji t satu sampel, apakah rata-rata galat persen = 0 (gerbang, sama dengan nasional);
-- autokorelasi: korelasi Pearson galat asal t dan t+1 di kantor yang sama (padanan Ljung-Box lag 1, gerbang);
-- normalitas: Jarque-Bera (informasi saja: dengan ratusan titik hampir selalu menolak, dan galat kantor berekor tebal);
-- Diebold-Mariano: uji t berpasangan selisih galat persen kuadrat rumus dan naive (informasi);
+316 kantor bersama-sama punya ratusan titik, jadi uji dijalankan atas deviasi-error persen gabungan per rumus:
+- bias      : uji t satu sampel, apakah rata-rata deviasi-error persen = 0 (gerbang, sama dengan nasional);
+- autokorelasi: korelasi Pearson deviasi-error asal t dan t+1 di kantor yang sama (padanan Ljung-Box lag 1, gerbang);
+- normalitas: Jarque-Bera (informasi saja: dengan ratusan titik hampir selalu menolak, dan deviasi-error kantor berekor tebal);
+- Diebold-Mariano: uji t berpasangan selisih deviasi-error persen kuadrat rumus dan naive (informasi);
 - MASE median terhadap naive (informasi).
 Dengan ratusan titik, p-value menolak efek sekecil apa pun, jadi gerbang gagal hanya bila signifikan (p <= alpha) dan
-cukup besar: |rata-rata galat persen| >= bias_min, |r| >= auto_min (config uji_kantor). Rumus yang gagal gerbang
+cukup besar: |rata-rata deviasi-error persen| >= bias_min, |r| >= auto_min (config uji_kantor). Rumus yang gagal gerbang
 gabungan tidak dihitung lolos di kantor mana pun, seperti model nasional yang gagal uji residual.
 """
 import numpy as np
@@ -55,7 +55,7 @@ def jalankan(per_kantor: dict[str, dict], urutan: list[str], alpha: float = 0.05
         if bias is not None and bias <= alpha and abs(mpe) >= bias_min:
             alasan.append(f"bias gabungan {mpe:+.1%} (uji t p = {bias:.3f})".replace(".", ","))
         if auto is not None and auto <= alpha and abs(r_auto) >= auto_min:
-            alasan.append(f"galat berautokorelasi antar tahun r = {r_auto:.2f} (p = {auto:.3f})".replace(".", ","))
+            alasan.append(f"deviasi-error berautokorelasi antar tahun r = {r_auto:.2f} (p = {auto:.3f})".replace(".", ","))
         out[r] = {
             "n": int(pe.size), "mape": float(np.mean(np.abs(pe))) if pe.size else None,
             "mpe": float(np.mean(pe)) if pe.size else None, "bias_p": bias, "autokorelasi_p": auto,

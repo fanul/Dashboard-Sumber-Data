@@ -1,4 +1,4 @@
-"""Kandidat tambahan 8 Des 2026: kombinasi berbobot galat dan kurva S (Gompertz, logistik) dengan plafon.
+"""Kandidat tambahan 8 Des 2026: kombinasi berbobot deviasi-error dan kurva S (Gompertz, logistik) dengan plafon.
 
 Diletakkan di akhir urutan greedy supaya pilihan yang sudah lolos tidak berubah; kandidat ini menentukan hasil
 hanya bila kandidat sebelumnya tidak ada yang lolos, atau bila dipaksa lewat pemilih model.
@@ -14,7 +14,7 @@ KOMPONEN = (("holt_damped", lambda yr, y: _ets(yr, y, True)),
 
 
 def _galat_dalam(f, years, y, m: int = 3, min_n: int = 6) -> np.ndarray:
-    """Galat log satu langkah komponen pada m titik terakhir data latih (asal bergulir di dalam data latih)."""
+    """Deviasi-error log satu langkah komponen pada m titik terakhir data latih (asal bergulir di dalam data latih)."""
     e = []
     for j in range(max(min_n, len(y) - m), len(y)):
         try:
@@ -25,8 +25,8 @@ def _galat_dalam(f, years, y, m: int = 3, min_n: int = 6) -> np.ndarray:
 
 
 def _kombinasi_bobot(years, y):
-    """Rata-rata log tertimbang Holt teredam, ARIMA(0,1,1), dan Theta. Bobot = 1/MSE galat satu langkah di tiga titik
-    terakhir data latih (Bates dan Granger 1969); komponen tanpa galat dalam memakai bobot rata-rata yang lain."""
+    """Rata-rata log tertimbang Holt teredam, ARIMA(0,1,1), dan Theta. Bobot = 1/MSE deviasi-error satu langkah di tiga titik
+    terakhir data latih (Bates dan Granger 1969); komponen tanpa deviasi-error dalam memakai bobot rata-rata yang lain."""
     fits, mse = [], []
     for _, f in KOMPONEN:
         try:
@@ -64,7 +64,7 @@ def _cocok_k(years, y, k: float, bentuk: str):
 
 def _kurva_s(years, y, bentuk: str):
     """Kurva S dengan plafon K. K dari kolam potensi nasional bila ada (plafon.aktif); bila tidak, K dipilih dari kisi
-    1,05 sampai 5 kali nilai tertinggi yang meminimalkan galat persen kuadrat (profil likelihood sederhana)."""
+    1,05 sampai 5 kali nilai tertinggi yang meminimalkan deviasi-error persen kuadrat (profil likelihood sederhana)."""
     k = plafon.aktif()
     if k is not None:
         if y.max() >= 0.98 * k:
@@ -78,7 +78,7 @@ def _kurva_s(years, y, bentuk: str):
 
 
 TAMBAHAN = [
-    Kandidat("kombinasi_bobot", "Kombinasi", "Kombinasi Holt teredam, ARIMA(0,1,1), dan Theta dengan bobot 1/galat",
+    Kandidat("kombinasi_bobot", "Kombinasi", "Kombinasi Holt teredam, ARIMA(0,1,1), dan Theta dengan bobot 1/deviasi-error",
              _kombinasi_bobot, 8),
     Kandidat("gompertz", "Kurva S (jenuh)", "Kurva Gompertz dengan plafon kolam potensi: tumbuh lalu melandai",
              lambda yr, y: _kurva_s(yr, y, "gompertz"), 5),

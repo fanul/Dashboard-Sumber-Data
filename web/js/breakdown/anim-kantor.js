@@ -65,7 +65,7 @@ function babRiwayat(l, c) {
 function babRumus(l, c) {
   const { u, ket, wadah, px, py, r } = c, th = u.tahun, y = u.nilai, chips = [], garisRamal = {};
   l.bab("Rumus kantor diuji");
-  ket(`Bab 2 · Rumus dicoba berurutan. Lulus bila meleset rata-rata ≤ ${pct(u.mape_maks, 0)}, lebih jitu dari naive, dan lolos uji gabungan semua kantor (tidak bias, galat tidak berautokorelasi).`);
+  ket(`Bab 2 · Rumus dicoba berurutan. Lulus bila meleset rata-rata ≤ ${pct(u.mape_maks, 0)}, lebih jitu dari naive, dan lolos uji gabungan semua kantor (tidak bias, deviasi-error tidak berautokorelasi).`);
   const n = u.kandidat.length, step = Math.min(78, 380 / Math.max(n, 1)), tinggi = step - 8, ringkas = step < 70;
   l.tunggu(2500);
   u.kandidat.forEach((k, i) => {

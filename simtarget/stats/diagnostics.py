@@ -24,7 +24,7 @@ def shapiro(resid: np.ndarray) -> float | None:
 
 
 def bias(pe: np.ndarray) -> float | None:
-    """p-value uji t satu sampel: apakah rata-rata galat persen backtest berbeda dari nol."""
+    """p-value uji t satu sampel: apakah rata-rata deviasi-error persen backtest berbeda dari nol."""
     if pe.size < 3 or np.allclose(pe.std(), 0):
         return None
     return float(stats.ttest_1samp(pe, 0.0).pvalue)

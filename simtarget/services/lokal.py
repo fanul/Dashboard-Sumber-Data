@@ -2,14 +2,14 @@
 
 Pertanyaan yang diuji: bila kenaikan nasional tahun t ke t+1 sudah diketahui, bobot mana yang paling
 tepat membaginya ke kantor? Pembanding adalah porsi realisasi (proporsional). Bobot lokal dicoba satu
-per satu (greedy) dan hanya dipakai bila galat backtest turun, sama seperti lapisan makro.
+per satu (greedy) dan hanya dipakai bila deviasi-error backtest turun, sama seperti lapisan makro.
 
 - potensi: penduduk bekerja provinsi dikurangi TK JKK aktif provinsi (belum terlindungi), dibagi ke
   kantor di provinsi itu sesuai porsi realisasinya.
 - pdrb: porsi realisasi x laju PDRB riil provinsi (nilai negatif dianggap nol).
 - campuran: rata-rata bobot proporsional dan bobot potensi.
 - kolam, kolam_kanwil, kolam_campuran: sisa kolam potensi kabupaten/kota (lihat services/kolam.py).
-Galat: WAPE kenaikan = jumlah |kenaikan dugaan - kenaikan aktual| / jumlah |kenaikan aktual|.
+Deviasi-error: WAPE kenaikan = jumlah |kenaikan dugaan - kenaikan aktual| / jumlah |kenaikan aktual|.
 """
 from functools import lru_cache
 
@@ -94,7 +94,7 @@ def uji(key: str) -> dict:
             ok = bool(sama) and float(np.mean([per[t] for t in sama])) < banding
         langkah.append({"metode": m, "label": LABEL[m], "wape": rata, "per_asal": per, "wape_pembanding": banding,
                         "diterima": ok, "alasan": "pembanding" if terbaik is None else
-                        ("galat turun" if ok else "galat tidak turun")})
+                        ("deviasi-error turun" if ok else "deviasi-error tidak turun")})
         if terbaik is None or ok:
             terbaik, pilih = per, m
     return {"status": "siap", "terpilih": pilih, "label": LABEL[pilih], "asal": asal, "langkah": langkah}

@@ -35,7 +35,7 @@ function tabel(rows, s) {
   const urut = [...rows].sort((a, b) => a.peluang - b.peluang);
   const resmi = Object.fromEntries(state.data.kanwil.map((w) => [w.kanwil, w.target]));
   return `<div class="scroll"><table class="tbl"><thead><tr><th class="l">Kanwil</th><th>Target resmi</th>` +
-    `<th title="Target bila proyeksi nasional dan ramalan kantor meleset sesuai galat uji mundurnya">Rentang target P10 sampai P90</th>` +
+    `<th title="Target bila proyeksi nasional dan ramalan kantor meleset sesuai deviasi-error uji mundurnya">Rentang target P10 sampai P90</th>` +
     `<th title="Hasil tanpa usaha tambahan: proyeksi nasional acak x porsi ramalan acak">Hasil alami P50</th><th>Peluang tercapai</th></tr></thead><tbody>` +
     urut.map((r) => `<tr><td class="l">${esc(r.kanwil)}</td><td title="${esc(full(resmi[r.kanwil], s))}"><b>${val(resmi[r.kanwil], s)}</b></td>` +
       `<td>${val(r.target_p10, s)} sampai ${val(r.target_p90, s)}</td><td>${val(r.alami_p50, s)}</td><td>${peluangHtml(r.peluang)}</td></tr>`).join("") +
@@ -56,7 +56,7 @@ export function renderMc() {
     `<span class="legend"><span><i style="background:${C.bawah}"></i>Di bawah target</span><span><i style="background:${C.atas}"></i>Menyentuh target</span>` +
     `<span><i style="background:${C.target}"></i>Target nasional</span></span><div class="chart svgc" id="mc-hist">${histogram(n, s)}</div>` +
     `<h4>Per kanwil, peluang terendah di atas</h4>${tabel(m.kanwil, s)}` +
-    `<p class="sm">Galat antarkantor dianggap saling bebas; seed ${m.seed} supaya hasilnya sama setiap dibuka. Peluang per kantor ada di kolom tabel kantor.</p>`;
+    `<p class="sm">Deviasi-error antarkantor dianggap saling bebas; seed ${m.seed} supaya hasilnya sama setiap dibuka. Peluang per kantor ada di kolom tabel kantor.</p>`;
   bindTips($("mc-hist"), (k) => {
     const i = Number(k);
     return { title: `${val(n.tepi[i], s)} sampai ${val(n.tepi[i + 1], s)}`, rows: [{ label: "Putaran", value: nf(n.histogram[i]) },

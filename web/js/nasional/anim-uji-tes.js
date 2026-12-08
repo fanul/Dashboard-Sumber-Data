@@ -17,7 +17,7 @@ export function babResidual(l, c) {
     ["Shapiro-Wilk", "Apakah sebaran kesalahan wajar (normal)?", u.shapiro_p,
       "Rentang 80% di bab terakhir hanya bisa dipercaya bila sebaran kesalahannya wajar."],
     ["Uji t bias", "Apakah ramalan condong terlalu tinggi atau rendah?", u.bias_p,
-      `Rata-rata galat bertanda saat uji mundur ${growth(d.metrik.mpe)} (${d.metrik.mpe > 0 ? "cenderung terlalu tinggi" : "cenderung terlalu rendah"}).`],
+      `Rata-rata deviasi-error bertanda saat uji mundur ${growth(d.metrik.mpe)} (${d.metrik.mpe > 0 ? "cenderung terlalu tinggi" : "cenderung terlalu rendah"}).`],
   ];
   kartu.forEach(([j, tanya, p, arti], k) => {
     const x = 40 + k * 300, kk = kartuUji(l, x, 150, 280, j, tanya, p, d.alpha), par = paragraf(l, x + 4, 330, arti, 270, 12, { kelas: "mut" });

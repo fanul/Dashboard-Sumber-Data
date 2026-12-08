@@ -24,8 +24,8 @@ export function renderSources() {
 
 const DEF = [
   ["Lapisan teknikal", "Proyeksi hanya dari pola seri waktu nasional (LPP posisi Desember). Model dipilih dengan uji greedy: kandidat diuji berurutan dari yang paling sederhana, dan pencarian berhenti pada model pertama yang lolos semua gerbang bukti."],
-  ["Backtest rolling origin", "Model dilatih sampai tahun asal, lalu memproyeksikan 1 dan 2 tahun ke depan, dan dibandingkan dengan realisasi. Diulang untuk setiap tahun asal. MAPE adalah rata-rata galat persen absolut."],
-  ["Relatif naive", "Galat absolut rata-rata model dibagi galat model naive (tahun depan sama dengan tahun ini) pada titik yang sama. Di bawah 1 berarti model menambah ketepatan."],
+  ["Backtest rolling origin", "Model dilatih sampai tahun asal, lalu memproyeksikan 1 dan 2 tahun ke depan, dan dibandingkan dengan realisasi. Diulang untuk setiap tahun asal. MAPE adalah rata-rata deviasi-error persen absolut."],
+  ["Relatif naive", "Deviasi-error absolut rata-rata model dibagi deviasi-error model naive (tahun depan sama dengan tahun ini) pada titik yang sama. Di bawah 1 berarti model menambah ketepatan."],
   ["Ljung-Box, Shapiro-Wilk, bias", "Residual yang masih berautokorelasi atau tidak normal menandakan pola yang belum tertangkap. Uji t memeriksa apakah proyeksi backtest cenderung terlalu tinggi atau rendah."],
   ["Rentang 80%", "Proyeksi dikali 1 plus minus 1,28 kali RMSPE backtest untuk horizon yang sama."],
   ["Bersarang JKK >= JHT >= JP", "Peserta JP pasti ikut JHT, JKK, dan JKM; peserta JHT pasti ikut JKK dan JKM. Bila proyeksi program anak melebihi induknya, proyeksinya dipangkas ke induk."],

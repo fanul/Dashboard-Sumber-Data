@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 73, tokens: 1408475 }
+cost: { minutes: 79, tokens: 1487608 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -60,6 +60,9 @@ Di Breakdown, naskah selalu memuat simulasi angka satu kantor cabang: riwayat, r
 - Pengguna minta animasi Manim (repo iart-ai/manim-skills) supaya simulasi di pop up naskah lebih mudah dipahami. Video dirender di server saat tombol "Putar animasi" diklik, dari angka yang sama dengan API, lalu disimpan per hash data + isi berkas adegan.
 - Manim dipasang di .venv-manim, bukan .venv server: dependensinya berat (pycairo, manimpango, numpy versi sendiri) dan aplikasi tetap jalan tanpanya (endpoint 503, tombol menampilkan pesan).
 - Dua adegan saja: uji mundur nasional (dipakai untuk naskah rumus, greedy, MAPE, relatif naive, bias, rentang 80%) dan hitungan satu kantor. Rentang 80% hanya untuk rumus yang dipakai server; rumus lain cuma garis ramalannya.
+- Izza menolak video hasil render: animasi harus langsung diputar di HTML. Jalur Manim (adegan Python, .venv-manim, /api/animasi/*, cache MP4) dihapus seluruhnya.
+- Mesin kecil web/js/ui/panggung.js: adegan = fungsi async yang memanggil langkah (muncul, gambar, tumbuh, tunggu, ganti); tiap langkah satu Web Animation, sehingga jeda/lanjut/ulangi cukup pause/play/cancel. Gaya mengikuti Manim (langkah berurutan, keterangan berganti) dengan warna clay dasbor.
+- Nasional butuh titik backtest per rumus yang tidak ada di payload, jadi ada endpoint JSON /api/uji-mundur. Breakdown tidak butuh endpoint: semua angka kantor sudah ada di baris payload.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -100,6 +103,10 @@ In the code: web/naskah/uji.json (awam, catatan, teknis), web/js/ui/naskah.js, n
 - Ubah gaya.py atau berkas adegan = semua video lama tidak terpakai lagi (kunci hash berubah); data/cache/animasi boleh dihapus kapan saja.
 
 In the code: animasi/gaya.py, animasi/uji_mundur.py, animasi/hitung_kantor.py, simtarget/services/animasi.py, /api/animasi/nasional dan /api/animasi/kantor di simtarget/api/app.py, web/js/ui/animasi.js, scripts/pasang_manim.sh.
+- Elemen yang dimunculkan dengan muncul() berakhir opacity 1 (commitStyles); transparansi permanen harus lewat fill-opacity/stroke-opacity, bukan opacity.
+- CSS ".pg text:not([fill])" memberi warna tinta; teks berwarna harus pakai atribut fill.
+
+In the code: web/js/ui/panggung.js, web/js/ui/adegan.js, web/js/ui/animasi.js (daftarAdegan), web/js/nasional/anim-uji.js, web/js/breakdown/anim-kantor.js, simtarget/services/uji_mundur.py.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

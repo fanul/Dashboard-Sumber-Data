@@ -3,7 +3,9 @@
 import { state } from "../core/state.js";
 import { pct, nf, val, full, esc } from "../core/fmt.js";
 import { ind } from "./filters.js";
-import { blokAnimasi } from "../ui/animasi.js";
+import { blokAnimasi, daftarAdegan } from "../ui/animasi.js";
+import { ujiMundur } from "../core/api.js";
+import { adeganUji } from "./anim-uji.js";
 
 const p3 = (v) => nf(v, 3);
 const lulusP = (p, a) => p != null && p > a;
@@ -113,12 +115,17 @@ function isiNasional(kode) {
 
 const ANIM = new Set(["greedy", "mape", "relatif_naive", "bias", "rentang80"]);
 
-/** Video uji mundur untuk naskah rumus dan ukuran akurasi, lalu langkah hitung dalam kalimat. */
+/** Animasi uji mundur untuk naskah rumus dan ukuran akurasi, lalu langkah hitung dalam kalimat. */
 export function hasilNasional(kode) {
   const i = ind(), th = state.data.tahun_target, isi = isiNasional(kode);
   const rumus = i.uji.some((u) => u.model === kode);
   if (!rumus && !ANIM.has(kode)) return isi;
   const model = rumus ? kode : i.proyeksi.model;
   return blokAnimasi("nasional", { indikator: i.key, model, tahun: th },
-    `Video ±30 detik: rumus ${model} diuji mundur pada ${i.nama}, melesetnya diukur satu per satu, lalu proyeksi ${th}.`) + isi;
+    `Animasi ±30 detik: rumus ${model} diuji mundur pada ${i.nama}, melesetnya diukur satu per satu, lalu proyeksi ${th}.`) + isi;
 }
+
+daftarAdegan("nasional", async (q) => {
+  const d = await ujiMundur(q);
+  return (pg) => adeganUji(pg, d);
+});

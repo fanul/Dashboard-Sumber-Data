@@ -21,17 +21,6 @@ Skrip membuat `.venv`, memasang paket dari `requirements.txt`, lalu membuka http
 
 Tahun simulasi bisa dipilih dari 2027 sampai 2050 (atur `tahun_maks` di `config/app.json`). Target ICK hanya untuk 2027; untuk tahun lain isi target per indikator di halaman Target Nasional.
 
-### Animasi (opsional)
-
-Tombol "Putar animasi" di pop up naskah membuat video penjelasan dengan [Manim](https://www.manim.community/). Pasang sekali:
-
-```bash
-brew install ffmpeg cairo pango pkg-config   # macOS
-scripts/pasang_manim.sh
-```
-
-Manim dipasang di `.venv-manim`, terpisah dari `.venv`. LaTeX tidak perlu. Video pertama untuk setiap kombinasi angka dirender sekitar 10 sampai 15 detik, lalu disimpan di `data/cache/animasi`.
-
 ## Data
 
 | File | Isi | Ikut git |

@@ -16,7 +16,6 @@ if errorlevel 1 (
 )
 
 if not exist "sumber_data.xlsx" echo Peringatan: sumber_data.xlsx tidak ditemukan. Halaman Breakdown butuh file ini.
-if not exist ".venv-manim\Scripts\manim.exe" echo Info: animasi naskah belum aktif. Lihat README bagian Animasi.
 
 echo Aplikasi berjalan di http://localhost:%PORT%/ (tutup jendela ini untuk berhenti)
 start "" "http://localhost:%PORT%/"

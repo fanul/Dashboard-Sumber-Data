@@ -3,7 +3,8 @@
 import { state } from "../core/state.js";
 import { pct, nf, val, full, esc } from "../core/fmt.js";
 import { tableRows } from "./kantor.js";
-import { blokAnimasi } from "../ui/animasi.js";
+import { blokAnimasi, daftarAdegan } from "../ui/animasi.js";
+import { adeganKantor } from "./anim-kantor.js";
 
 const satuan = () => (state.data.indikator === "iuran" ? "rupiah" : "orang");
 
@@ -65,7 +66,12 @@ export function hasilBreakdown(_kode, el) {
   const r = state.data.kantor.find((x) => x.kode === kc) || tableRows()[0];
   if (!r) return state.data.uji_kantor ? sebaran() : "";
   const pilih = kc ? "" : `<p class="sm">Contoh memakai kantor teratas di tabel saat ini. Klik nama rumus di baris kantor lain untuk melihat hitungan kantor itu.</p>`;
-  const anim = blokAnimasi("kantor", { kode: r.kode, indikator: state.ind, metode: state.met, lapisan: state.lap, dasar: state.dasar, tahun: state.tahun },
-    `Video ±30 detik: ramalan ${r.nama}, bagian baseline, bagian gap, sampai targetnya.`);
+  const anim = blokAnimasi("kantor", { kode: r.kode }, `Animasi ±30 detik: ramalan ${r.nama}, bagian baseline, bagian gap, sampai targetnya.`);
   return pilih + anim + simKantor(r) + (state.data.uji_kantor ? sebaran() : "");
 }
+
+daftarAdegan("kantor", async ({ kode }) => {
+  const r = state.data.kantor.find((x) => x.kode === kode);
+  if (!r) throw new Error(`kantor ${kode} tidak ada di data yang sedang tampil`);
+  return (pg) => adeganKantor(pg, r, state.data, satuan());
+});

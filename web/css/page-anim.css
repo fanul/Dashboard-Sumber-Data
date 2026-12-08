@@ -1,4 +1,4 @@
-/* Tombol dan pemutar animasi Manim di dalam pop up naskah */
+/* Tombol dan panggung animasi SVG (gaya Manim) di dalam pop up naskah */
 .db .nk-anim {
   display: flex;
   flex-wrap: wrap;
@@ -42,8 +42,44 @@
   cursor: progress;
 }
 
-.db .nk-anim video {
-  width: 100%;
-  border-radius: 12px;
-  background: #f3eeff;
+.db .nk-anim.main {
+  display: block;
+  padding: 8px;
 }
+
+.db .pg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: var(--card);
+  font-family: Nunito, sans-serif;
+}
+
+.pg text:not([fill]) { fill: var(--ink); }
+.pg text.mut:not([fill]) { fill: var(--mut); }
+.pg .pg-grid { stroke: var(--line); stroke-width: 1; }
+.pg .pg-ax { fill: none; stroke: var(--mut); stroke-width: 1.5; stroke-opacity: .6; }
+.pg .pg-tutup { fill: var(--card); fill-opacity: .94; }
+
+.db .pg-ctl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.db .pg-ctl button {
+  all: unset;
+  cursor: pointer;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: 0 2px 6px var(--sh);
+}
+
+.db .pg-ctl button:focus-visible { outline: 3px solid var(--a); }
+.db .pg-st { font-size: 13px; color: var(--mut); }

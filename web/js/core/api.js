@@ -41,13 +41,5 @@ export const nasional = (tahun) => get("/api/nasional", { tahun });
 export const breakdown = (indikator, metode, lapisan, dasar, tahun) => get("/api/breakdown", { indikator, metode, lapisan, dasar, tahun });
 export const metode = () => get("/api/metode");
 
-/** Video animasi Manim (server merendernya sekali lalu menyimpannya); hasilnya URL objek untuk <video>. */
-export async function animasi(jenis, params) {
-  const res = await fetch(`/api/animasi/${jenis}?${query(params)}`);
-  if (!res.ok) {
-    let pesan = `Animasi gagal dibuat (${res.status}).`;
-    try { pesan = (await res.json()).detail || pesan; } catch { /* bukan JSON */ }
-    throw new Error(pesan);
-  }
-  return URL.createObjectURL(await res.blob());
-}
+/** Titik uji mundur satu rumus nasional dan proyeksinya, untuk animasi di naskah. */
+export const ujiMundur = (params) => get("/api/uji-mundur", params);

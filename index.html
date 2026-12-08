@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/sidebar.css">
 <link rel="stylesheet" href="css/picker.css">
 <link rel="stylesheet" href="css/wheel.css">
+<link rel="stylesheet" href="css/wheelpick.css">
 <link rel="stylesheet" href="css/search.css">
 <link rel="stylesheet" href="css/cards.css">
 <link rel="stylesheet" href="css/loading.css">
@@ -28,7 +29,7 @@
     <button class="xs" id="xs" aria-label="Tutup menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="who">
       <div class="logo"><svg width="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6a5f5"/><stop offset="1" stop-color="#7d68dc"/></linearGradient></defs><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="url(#lg)"/><path d="M24 4l16 6v12c0 10-7 18-16 22z" fill="#000" opacity=".08"/><path d="M17 24l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <div><b>Bank data LPP</b><br><span>BPJS Ketenagakerjaan</span></div>
+      <div><b>Bank Data</b><br><span>BPJS Ketenagakerjaan</span></div>
     </div>
     <ul class="nav" id="nav"></ul>
     <div class="promo"><b id="pb"></b><p id="pp"></p></div>
@@ -75,7 +76,7 @@
 
     <section class="clay panel">
       <div class="ph"><div class="pht"><h3>Semua indikator</h3><button class="nb" id="nb" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Catatan data</button><button class="nb" id="xb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export CSV</button></div>
-        <div class="rg" role="group" aria-label="Filter rentang tahun tabel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><label for="ra">Tahun</label><select id="ra"></select><span>s.d.</span><select id="rb" aria-label="Sampai tahun"></select></div></div>
+        <div class="rg" role="group" aria-label="Filter rentang tahun tabel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Tahun</span><div id="ra"></div><span>s.d.</span><div id="rb"></div></div></div>
       <p class="sm" style="margin:-4px 0 0" id="tbh">Klik angka mana saja untuk membuka detailnya</p>
       <div class="scroll"><table id="tb"><thead><tr id="th"></tr></thead><tbody></tbody></table></div>
     </section>

@@ -1,5 +1,5 @@
 // Pemilih roda serbaguna dengan kotak cari, tampilan dan perilakunya sama dengan pemilih Tahun (picker.js).
-// Dipakai halaman analisa untuk semua dropdown: jangan memakai <select> bawaan di halaman baru.
+// Dipakai untuk semua dropdown di semua halaman: jangan memakai <select> bawaan.
 //
 // const p = wheelPick(host, { label, icon, variant: "pill" | "inline", options: () => [{ value, label, cari }], get, set });
 // p.render() menyegarkan teks tombol dan daftar pilihan setelah keadaan berubah.
@@ -46,12 +46,21 @@ export function wheelPick(host, cfg) {
     mark();
   }
 
+  /** Jaga popover tetap di dalam layar: rata kanan bila tombol dekat tepi kanan. */
+  function fit() {
+    pop.style.left = pop.style.right = "";
+    const r = pop.getBoundingClientRect();
+    if (r.right > innerWidth - 8) Object.assign(pop.style, { left: "auto", right: "0" });
+    else if (r.left < 8) Object.assign(pop.style, { left: "0", right: "auto" });
+  }
+
   const current = () => Math.max(0, opts.findIndex((o) => String(o.value) === String(cfg.get())));
 
   function toggle(open) {
     pop.hidden = !open;
     btn.setAttribute("aria-expanded", open);
     if (!open) return;
+    fit();
     q.value = "";
     for (const li of wl.children) li.hidden = false;
     none.hidden = true;

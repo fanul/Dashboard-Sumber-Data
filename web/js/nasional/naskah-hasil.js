@@ -57,6 +57,7 @@ function simModel(u, i, a) {
       `Untuk ukuran seri sekarang, itu kira-kira <b>± ${val(m.mape * y.at(-1), s)}</b>. Batasnya ${pct(a.mape_maks, 0)}, jadi ${m.mape <= a.mape_maks ? "lulus" : "tidak lulus"}.`);
     if (m.mpe != null) step.push(`Arah melesetnya rata-rata ${m.mpe < 0 ? "terlalu rendah" : "terlalu tinggi"} ${pct(Math.abs(m.mpe), 2)}.`);
   }
+  if (m.theil_u != null) step.push(`Theil U (kesalahan kuadrat dibanding naive, syarat kedua): ${nf(m.theil_u, 2)}, ${m.theil_u < 1 ? "lebih jitu dari naive" : "tidak lebih jitu"}.`);
   if (m.relatif_naive != null) step.push(`Dibanding tebakan "sama dengan tahun lalu", kesalahannya ${m.relatif_naive < 1 ? `${pct(1 - m.relatif_naive, 0)} lebih kecil` : `${pct(m.relatif_naive - 1, 0)} lebih besar`} (nilai ${nf(m.relatif_naive, 2)}).`);
   const uji = [["pola kesalahan (Ljung-Box)", t.ljung_box_p], ["sebaran kesalahan (Shapiro-Wilk)", t.shapiro_p], ["kecondongan (uji t)", t.bias_p]];
   step.push("Pemeriksaan kesalahan: " + uji.map(([lb, p]) => p == null ? `${lb} tidak bisa diuji` :
@@ -72,6 +73,7 @@ const KOLOM = {
   bias: ["Uji t bias p", (u) => u.uji.bias_p, true],
   mape: ["MAPE", (u) => u.metrik.mape, false],
   relatif_naive: ["Relatif naive", (u) => u.metrik.relatif_naive, false],
+  theil_u: ["Theil U", (u) => u.metrik.theil_u, false],
 };
 
 function perModel(kode, i, a) {
@@ -84,7 +86,7 @@ function perModel(kode, i, a) {
     return [`${u.urutan}. ${esc(u.model)}${u.dipilih ? " (dipakai)" : ""}`, s, arti];
   });
   const pick = i.uji.find((u) => u.dipilih), pv = f(pick);
-  return `<p>Semua rumus yang dicoba untuk <b>${esc(i.nama)}</b>, sampai pencarian berhenti. Rumus yang dipakai, ${esc(pick.model)}, ` +
+  return `<p>Semua rumus yang dicoba untuk <b>${esc(i.nama)}</b>, lalu dipakai yang paling akurat di antara yang lulus. Rumus yang dipakai, ${esc(pick.model)}, ` +
     `${pv == null ? "tidak bisa diuji untuk ukuran ini" : `mendapat ${isP ? `p = ${p3(pv)}` : kode === "mape" ? pct(pv, 2) : nf(pv, 2)}`}.</p>` +
     tabel(["Rumus", lb, "Artinya"], rows);
 }
@@ -95,12 +97,17 @@ function isiNasional(kode) {
   if (u) return simModel(u, i, a);
   if (KOLOM[kode]) return perModel(kode, i, a);
   if (kode === "greedy") {
-    return `<ol class="nk-sim">${i.uji.map((x) => `<li>${esc(x.model)}: ${x.lolos ? "<b>lulus</b>, pencarian berhenti di sini." : `tidak lulus (${esc(x.alasan[0] || "")}), lanjut ke rumus berikutnya.`}</li>`).join("")}</ol>` +
-      `<p>Hasil untuk ${esc(i.nama)}: dipakai <b>${esc(i.uji.find((x) => x.dipilih).model)}</b>.</p>`;
+    const pk = i.uji.find((x) => x.dipilih);
+    return `<ol class="nk-sim">${i.uji.map((x) => `<li>${esc(x.model)}: ${x.lolos ? `<b>lulus</b>, MAPE ${pct(x.metrik.mape, 2)}${x.dipilih ? ", paling akurat di antara yang lulus" : ""}.`
+      : `tidak lulus (${esc(x.alasan[0] || "")}).`}</li>`).join("")}</ol>` +
+      `<p>Hasil untuk ${esc(i.nama)}: dipakai <b>${esc(pk.model)}</b>${pk.lolos ? "" : " (tidak ada yang lulus, jadi dipakai MAPE terendah)"}.</p>`;
   }
   if (kode === "rentang80") {
     const pr = i.proyeksi, k = pr.tahun.indexOf(th);
-    return `<p>Untuk ${th}, proyeksi ${esc(i.nama)} adalah <b>${full(pr.nilai[k], s)}</b>. Dengan keyakinan 80%, realisasinya diperkirakan antara ` +
+    const m = i.uji.find((x) => x.dipilih).metrik;
+    return `<p>Lebar pita diambil dari deviasi-error uji mundur tanpa menganggap sebarannya normal (conformal): 1 tahun ke depan ± ${pct(m.conformal_h1, 1)}, ` +
+      `2 tahun ± ${pct(m.conformal_h2 ?? m.conformal_h1, 1)}. Saat diuji ulang pada titik uji mundur, ${pct(m.cakupan80, 0)} realisasi jatuh di dalam pita.</p>` +
+      `<p>Untuk ${th}, proyeksi ${esc(i.nama)} adalah <b>${full(pr.nilai[k], s)}</b>. Dengan keyakinan 80%, realisasinya diperkirakan antara ` +
       `<b>${full(pr.bawah[k], s)}</b> dan <b>${full(pr.atas[k], s)}</b>, selebar ${val(pr.atas[k] - pr.bawah[k], s)}.</p>` +
       tabel(["Tahun", "Bawah", "Proyeksi", "Atas"], pr.tahun.map((y, j) => [y, val(pr.bawah[j], s), val(pr.nilai[j], s), val(pr.atas[j], s)]));
   }
@@ -113,7 +120,7 @@ function isiNasional(kode) {
   return "";
 }
 
-const ANIM = new Set(["greedy", "mape", "relatif_naive", "bias", "rentang80"]);
+const ANIM = new Set(["greedy", "mape", "relatif_naive", "theil_u", "bias", "rentang80"]);
 
 /** Animasi uji mundur untuk naskah rumus dan ukuran akurasi, lalu langkah hitung dalam kalimat. */
 export function hasilNasional(kode) {
@@ -122,7 +129,7 @@ export function hasilNasional(kode) {
   if (!rumus && !ANIM.has(kode)) return isi;
   const model = rumus ? kode : i.proyeksi.model;
   return blokAnimasi("nasional", { indikator: i.key, model, tahun: th },
-    `Animasi per bab: data, cara kerja rumus ${model}, uji mundur, banding naive, pemeriksaan kesalahan, greedy, dan proyeksi ${th} pada ${i.nama}.`) + isi;
+    `Animasi per bab: data, cara kerja rumus ${model}, uji mundur, banding naive, pemeriksaan kesalahan, pemilihan, dan proyeksi ${th} pada ${i.nama}.`) + isi;
 }
 
 daftarAdegan("nasional", async (q) => {

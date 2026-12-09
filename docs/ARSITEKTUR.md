@@ -13,7 +13,7 @@ flowchart LR
     C[candidates: 13 model]
     B[backtest rolling origin]
     D[diagnostics: Ljung-Box, Shapiro, bias]
-    G[greedy: pilih model pertama yang lolos]
+    G[seleksi: MAPE terendah di antara yang lolos]
     M[makro_model: dlog y ~ x]
   end
   subgraph services
@@ -56,7 +56,7 @@ data/eksternal/           data makro/geopolitik dan lokal (diisi dari sumber res
 tests/                    pytest: pembulatan, greedy, keseimbangan breakdown
 ```
 
-## Uji statistik greedy
+## Uji statistik dan pemilihan model
 
 Kandidat diuji berurutan dari yang paling sederhana: naive (pembanding), random walk dengan drift, tren linear, tren log-linear, keduanya dengan dummy pandemi 2020 dan 2021, Holt, Holt teredam, Theta (SES pada log dengan drift separuh tren linear, bentuk setara Hyndman dan Billah 2003), ARIMA(1,1,0), ARIMA(0,1,1), ARIMA dengan dummy pandemi, dan kombinasi (rata-rata log Holt teredam, ARIMA(0,1,1), dan Theta, gaya kombinasi M4). Model log bekerja pada log(nilai). Theta dan kombinasi ditambahkan 8 Des 2026 setelah riset (Theta juara M3 dan patokan M4; kombinasi sederhana masuk jajaran atas M4). Dampaknya: iuran sekarang memakai Theta (lolos semua gerbang, MAPE 3,9%; sebelumnya tidak ada yang lolos dan dipakai drift 3,3%), Jakon memakai kombinasi (tidak ada yang lolos, MAPE terendah 21,7% lawan Holt teredam 25,4%), TK JKK, JHT, dan JP tidak berubah.
 
@@ -68,11 +68,13 @@ Jakon open polis (arahan Izza 9 Des 2026): sebelum 2021 TK Jakon dicatat open po
 
 Perlambatan (diminishing return, `sambung.redam`): Izza bertanya apakah pertumbuhan melambat saat kolam hampir penuh. Sebelumnya tidak: TK JKK tumbuh 10,9% per tahun sampai 2030 walau kolam terisi 84%, lalu mentok di plafon 2033. Sekarang sejak tahun proyeksi pertama v_t = v_{t-1} x (1 + g_t x (K - v_{t-1}) / (K - y_T)), g_t laju model terpilih dan y_T realisasi terakhir; tahun pertama tidak berubah, jadi target 2027 dan gap tidak bergeser. Kolam yang pernah dilampaui realisasi (Jakon) tidak dipakai sebagai plafon. Simulasi model lain (skenario) ikut diredam dan disambung. Uji mundur 2017-2025 model terpilih: MAPE h2 TK JKK 9,84% lawan 9,43% tanpa redam, h3 7,74% lawan 6,45%; JP h2 17,97% lawan 16,93%; JHT sama. Hasil: TK JKK 2030 64,1 juta (dulu 69,7), 2035 74,7 juta, 2040 79,9 juta, laju turun mulus 9,1% (2028) ke 1,0% (2040).
 
-Ukuran tambahan (informasi, bukan gerbang): MASE (deviasi-error absolut backtest dibagi rata-rata perubahan tahunan seri penuh), Theil's U2 (rasio RMSE terhadap naive), dan p Diebold-Mariano dengan koreksi Harvey-Leybourne-Newbold. DM tidak dijadikan gerbang karena dayanya lemah dengan belasan titik uji (Costantini dan Kunst).
+Ukuran tambahan (informasi, bukan gerbang): relatif naive, MASE (deviasi-error absolut backtest dibagi rata-rata perubahan tahunan seri penuh), sMAPE, WAPE, hit rate arah, cakupan pita 80% leave-one-out (conformal dan normal lama), skor Winkler (stats/uji_info.py), dan p Diebold-Mariano dengan koreksi Harvey-Leybourne-Newbold. DM tidak dijadikan gerbang karena dayanya lemah dengan belasan titik uji (Costantini dan Kunst).
 
-Setiap kandidat menjalani backtest rolling origin (asal 2017 sampai tahun terakhir dikurangi 1, horizon 1 dan 2 tahun), lalu lima gerbang: MAPE <= 5%, lebih akurat dari naive, Ljung-Box p > 0,05, Shapiro-Wilk p > 0,05, dan uji t bias p > 0,05. Pencarian **berhenti pada model pertama yang lolos**. Bila tidak ada yang lolos, dipakai MAPE terendah dan halaman menampilkan peringatan. Ambang ada di `config/app.json`.
+Setiap kandidat menjalani backtest rolling origin (asal 2017 sampai tahun terakhir dikurangi 1, horizon 1 dan 2 tahun), lalu lima gerbang: MAPE <= 15%, Theil U < 1, Ljung-Box p > 0,05, Shapiro-Wilk p > 0,05, dan uji t bias p > 0,05. **Semua kandidat diuji, lalu dipakai MAPE terendah di antara yang lolos.** Bila tidak ada yang lolos, dipakai MAPE terendah (naive ikut dihitung) dan halaman menampilkan peringatan. Ambang ada di `config/app.json`.
 
-Rentang 80% = proyeksi x (1 ± 1,28 x RMSPE backtest horizon yang sama).
+Rentang 80% conformal = proyeksi x (1 ± q), q = kuantil peringkat ceil((n+1) x 0,8) dari |deviasi-error persen| backtest per horizon (maksimum sampai horizon itu), dilebarkan x akar(h/2) setelah 2 tahun; cadangan 1,28 x RMSPE (`greedy.pita`, juga dipakai lapisan makro). Uji Chow (log seri, tren linear) dengan patahan 2020 dan 2021 dihitung per indikator sebagai informasi (`technical` hasil `chow`).
+
+Review statistik 9 Des 2026 (Izza memilih bagian 1 dan 2 sesuai rekomendasi): sebelumnya batas MAPE 5%, gerbang nilai tambah relatif naive, pencarian berhenti pada model pertama yang lolos, dan rentang 1,28 x RMSPE. Dampak 2027: TK JKK tetap arimax_covid 51,22 juta; JHT linear 21,15 juta menjadi holt 21,64 juta; JP holt_damped 16,17 juta menjadi kombinasi_bobot 16,54 juta; iuran tetap theta; Jakon drift 7,38 juta menjadi naive 7,05 juta (tidak ada yang lolos; drift MAPE 22,4% dan Theil U 1,51, naive 12,6%). Pita conformal lebih lebar dari pita normal karena titik uji sedikit (TK JKK 2027 41,8 sampai 60,6 juta). Ditolak dari review: LOOCV, Giacomini-White, ADF/KPSS/PP, ARCH-LM (titik terlalu sedikit), winsorizing 2020-2021 (dummy pandemi sudah ada).
 
 ## Aturan program bersarang
 

@@ -12,13 +12,12 @@ from simtarget import config
 from simtarget.domain.types import Proyeksi
 from simtarget.infra import external_repo
 from simtarget.services import technical
-from simtarget.stats import backtest, diagnostics, makro_model
-from simtarget.stats.greedy import Z80
+from simtarget.stats import backtest, diagnostics, greedy, makro_model, uji_info
 
 
 def _uji(k, years, y, cfg):
     bt = backtest.jalankan(k, years, y, cfg.asal_backtest_awal, cfg.horizon)
-    return bt, backtest.metrik(bt, None)
+    return bt, {**backtest.metrik(bt, None), **uji_info.info(bt, years, y)}
 
 
 def _satu(key: str, makro, cfg) -> dict:
@@ -65,10 +64,8 @@ def _satu(key: str, makro, cfg) -> dict:
 def _proyeksi(k, s, m, tahun_akhir) -> Proyeksi:
     h = tahun_akhir - s.tahun[-1]
     f = k.fit(np.array(s.tahun), np.array(s.nilai, dtype=float)).forecast(h)
-    e = [m.get(f"rmspe_h{min(i, 2)}", m.get("rmspe", 0)) * np.sqrt(max(i, 2) / 2) for i in range(1, h + 1)]
-    return Proyeksi(list(range(s.tahun[-1] + 1, tahun_akhir + 1)), [float(v) for v in f],
-                    [float(v * (1 - Z80 * x)) for v, x in zip(f, e)],
-                    [float(v * (1 + Z80 * x)) for v, x in zip(f, e)], k.kode, "makro")
+    lo, hi = greedy.pita(f, m)
+    return Proyeksi(list(range(s.tahun[-1] + 1, tahun_akhir + 1)), [float(v) for v in f], lo, hi, k.kode, "makro")
 
 
 @lru_cache(maxsize=1)

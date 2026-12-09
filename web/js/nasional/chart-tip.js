@@ -48,7 +48,7 @@ export function infoTahun(yr, { i, pr, mk, tg, col, mkCol, th }) {
     rows.push({ label: "Rentang 80%", value: `${val(pr.bawah[b], s)} sampai ${val(pr.atas[b], s)}` });
     const t = tumbuh(v, prev);
     if (t) rows.push({ label: "Pertumbuhan", value: t });
-    notes.push(`Proyeksi teknikal: model ${pr.model} hasil uji greedy; rentang dari RMSPE backtest.`);
+    notes.push(`Proyeksi teknikal: model ${pr.model} paling akurat di antara yang lolos uji; rentang 80% conformal dari deviasi-error backtest.`);
   }
   if (c != null) {
     rows.push({ color: mkCol, label: "Proyeksi makro", value: full(mk.nilai[c], s) });

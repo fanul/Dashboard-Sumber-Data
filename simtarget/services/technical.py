@@ -4,7 +4,7 @@ from functools import lru_cache
 from simtarget import config
 from simtarget.domain.types import Proyeksi
 from simtarget.services import kolam, observasi, sambung
-from simtarget.stats import greedy, plafon
+from simtarget.stats import greedy, plafon, uji_info
 
 
 def _rekonsiliasi(hasil: dict) -> list[str]:
@@ -30,7 +30,8 @@ def jalankan() -> dict:
         with plafon.pakai(kolam.nasional(key)):
             langkah, proy = greedy.pilih(s, cfg.uji, cfg.tahun_maks)
             kurva = sambung.sambung(s, proy, cfg)
-        hasil[key] = {"seri": s, "langkah": langkah, "proyeksi": proy, "kurva_s": kurva}
+        chow = [c for c in (uji_info.chow(s.tahun, s.nilai, t) for t in (2020, 2021)) if c]
+        hasil[key] = {"seri": s, "langkah": langkah, "proyeksi": proy, "kurva_s": kurva, "chow": chow}
     return {"hasil": hasil, "rekonsiliasi": _rekonsiliasi(hasil)}
 
 

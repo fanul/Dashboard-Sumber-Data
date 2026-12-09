@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 186, tokens: 3855720 }
+cost: { minutes: 187, tokens: 3857866 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -92,6 +92,10 @@ Seri kantor hanya 4 sampai 5 titik, jadi Ljung-Box, Shapiro, dan uji t bias per 
 - Data kantor query-impala (9 Des 2026) punya peserta keluar per kantor, segmen, tahun 2022-2026. Peserta baru tersirat = aktif − aktif tahun lalu + keluar.
 - Laju keluar = keluar ÷ (aktif + keluar), bukan keluar ÷ aktif tahun lalu. BPU keluar-masuk berkali-kali dalam setahun sehingga keluar ÷ aktif awal bisa mendekati 60%; penyebut aktif + keluar tetap di bawah 100% dan bisa dibaca "dari semua yang pernah aktif".
 - Proyeksi komponen (laju rata-rata 3 tahun, peserta baru tren garis lurus) hanya pembanding di panel nasional dan bab animasi kantor. Backtest baru 3 pasang tahun; MAPE setara model terpilih (2,9% vs 2,8%) tapi angka 2027 jauh lebih rendah (47,5 vs 51,2 juta TK JKK), jadi tidak dipakai menggantikan model sampai Izza memutuskan.
+- Izza (9 Des 2026) memilih review statistik bagian 1 dan 2 sesuai rekomendasi. Ini menggantikan aturan lama "berhenti di model pertama yang lolos" dan "fallback bukan naive".
+- Semua kandidat diuji; dipakai MAPE backtest terendah di antara yang lolos. Batas MAPE nasional 15% (dulu 5%). Gerbang nilai tambah memakai Theil U < 1 (dulu relatif naive). Fallback bila tak ada yang lolos: MAPE terendah termasuk naive, sehingga Jakon 2021+ memakai naive 7,05 juta.
+- Rentang 80% conformal: kuantil peringkat ceil((n+1)x0,8) |deviasi-error persen| per horizon, maksimum sampai horizon itu supaya pita tidak menyempit, x akar(h/2) setelah 2 tahun.
+- Informasi saja: sMAPE, WAPE, hit rate arah, cakupan leave-one-out (conformal vs normal), Winkler, Chow 2020/2021.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -187,6 +191,8 @@ In the code: data/seed/nasional_lpp.json (jakon.mulai_model, jakon.patahan), sim
 - Asumsi: kolom keluar = jumlah keluar Jan-Des tahun itu. Belum dikonfirmasi Izza.
 - Desember 2026 di file ini tarikan lebih baru (TK JKK 45,18 juta vs 45,07 juta file lama).
 In the code: simtarget/stats/komponen.py, simtarget/services/peserta.py, kantor_repo.KELUAR/panel_segmen, web/js/nasional/peserta.js, web/js/breakdown/anim-kantor-arus.js.
+- Pita conformal lebih lebar dari pita normal lama karena per horizon hanya 6-7 titik, kuantilnya sering = meleset terbesar.
+In the code: simtarget/stats/greedy.py (pilih, lebar, pita), simtarget/stats/uji_info.py, config/app.json uji.mape_maks, web/naskah/uji.json greedy/rentang80/cakupan/chow.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.
@@ -200,3 +206,5 @@ Kolom "Renstra Badan" (angka target) yang di B 1907 berada di bawah judul Usulan
 - Kolam potensi Jabodetabek sebagai satu kolam bersama: cakupan tetap 211% (11,78 juta peserta lawan 5,59 juta kolam), WAPE 82,4% lawan 82,0% kolam_campuran. Kelebihan cakupan DKI datang dari pemberi kerja seluruh Indonesia yang mendaftar di kantor pusatnya, bukan dari komuter Bodetabek.
 - MinT dengan kovarians penuh atau shrinkage: seri kantor hanya 4 sampai 5 titik, jadi W dibuat diagonal dari MAPE uji mundur.
 Gerbang gabungan dengan p-value saja: dengan ratusan titik semua rumus ditolak dan hampir semua kantor jatuh ke naive. Sekarang gagal hanya bila p <= 0,05 dan |MPE| >= 2% atau |r| >= 0,2. Fallback bila tidak ada yang lolos adalah MAPE terendah di antara semua kandidat, bukan naive.
+- Pilihan greedy murni dengan batas 15% akan memilih drift untuk TK JKK (47,69 juta); ditolak, karena yang paling akurat (arimax_covid 51,22 juta) tetap lolos.
+- LOOCV, Giacomini-White, ADF/KPSS/PP, ARCH-LM: titik terlalu sedikit. Winsorizing 2020-2021: dummy pandemi sudah ada.

@@ -2,28 +2,28 @@
  "judul": "Naskah model dan uji statistik Simulasi Target",
  "naskah": {
   "greedy": {
-   "judul": "Prosedur seleksi model greedy",
+   "judul": "Prosedur seleksi model",
    "jenis": "Prosedur",
-   "ringkas": "Cara aplikasi memilih rumus ramalan: coba yang paling sederhana dulu, pakai yang pertama lulus semua ujian.",
+   "ringkas": "Cara aplikasi memilih rumus ramalan: semua rumus diuji, lalu dipakai yang paling jitu di antara yang lulus semua ujian.",
    "awam": [
     {
      "h": "Intinya",
-     "html": "<p>Ada tiga belas cara meramal jumlah peserta tahun depan, dari yang paling polos (\"tahun depan sama dengan tahun ini\") sampai yang rumit. Aplikasi mencobanya satu per satu, mulai dari yang paling polos. Begitu ada satu cara yang lulus semua ujian, aplikasi berhenti dan memakai cara itu.</p><p>Kenapa mulai dari yang sederhana? Rumus yang rumit punya banyak \"tombol setel\". Dengan data hanya belasan tahun, tombol-tombol itu mudah tersetel pas untuk masa lalu tetapi meleset untuk masa depan. Rumus sederhana yang sudah cukup bagus biasanya lebih tahan.</p>"
+     "html": "<p>Ada belasan cara meramal jumlah peserta tahun depan, dari yang paling polos (\"tahun depan sama dengan tahun ini\") sampai yang rumit. Aplikasi menguji semuanya satu per satu, mulai dari yang paling polos. Dari yang lulus semua ujian, dipakai yang paling kecil melesetnya saat diuji ke masa lalu.</p><p>Dulu aplikasi berhenti di cara pertama yang lulus. Sejak 9 Desember 2026 semua cara tetap diuji sampai habis, karena cara yang lulus belakangan bisa jauh lebih jitu.</p>"
     },
     {
      "h": "Ujian yang harus dilewati",
-     "html": "<p>Bayangkan calon peramal yang harus lulus lima ujian sebelum dipercaya:</p><ol><li>Kalau diuji meramal tahun-tahun lalu, rata-rata melesetnya tidak lebih dari 5%.</li><li>Lebih jitu daripada tebakan paling malas, yaitu \"sama dengan tahun lalu\".</li><li>Kesalahannya tidak berpola. Kalau tahun ini meleset ke atas lalu tahun depan juga cenderung ke atas, ada yang belum ditangkap.</li><li>Kesalahannya menyebar wajar, tidak ada satu tahun yang meleset jauh sekali.</li><li>Tidak condong ke satu arah, misalnya selalu meramal terlalu rendah.</li></ol>"
+     "html": "<p>Bayangkan calon peramal yang harus lulus lima ujian sebelum dipercaya:</p><ol><li>Kalau diuji meramal tahun-tahun lalu, rata-rata melesetnya tidak lebih dari 15%.</li><li>Lebih jitu daripada tebakan paling malas, yaitu \"sama dengan tahun lalu\". Yang diukur Theil U, jadi satu tahun yang meleset jauh dihukum lebih berat.</li><li>Kesalahannya tidak berpola. Kalau tahun ini meleset ke atas lalu tahun depan juga cenderung ke atas, ada yang belum ditangkap.</li><li>Kesalahannya menyebar wajar, tidak ada satu tahun yang meleset jauh sekali.</li><li>Tidak condong ke satu arah, misalnya selalu meramal terlalu rendah.</li></ol>"
     },
     {
      "h": "Kalau tidak ada yang lulus",
-     "html": "<p>Aplikasi tetap butuh ramalan, jadi dipakai cara yang paling kecil melesetnya di masa lalu. Tabel uji akan menandainya \"Dipakai (terbaik, tidak lolos)\". Ramalan seperti ini perlu dibaca dengan lebih hati-hati.</p>"
+     "html": "<p>Aplikasi tetap butuh ramalan, jadi dipakai cara yang paling kecil melesetnya di masa lalu, termasuk tebakan \"sama dengan tahun lalu\". Contohnya TK Jakon: datanya baru dari 2021, tidak ada rumus yang lulus, dan tebakan sama dengan tahun lalu justru paling jitu. Tabel uji menandainya \"Dipakai (terbaik, tidak lolos)\". Ramalan seperti ini perlu dibaca dengan lebih hati-hati.</p>"
     }
    ],
-   "catatan": "<p>Lulus ujian berarti tidak ada bukti kuat bahwa rumusnya salah. Itu belum membuktikan rumusnya benar. Datanya hanya sekitar 12 tahun, sehingga ujian-ujian ini hanya bisa menangkap masalah yang cukup besar. Selain itu, karena banyak rumus dicoba pada data yang sama, ada peluang satu rumus lulus karena kebetulan.</p>",
+   "catatan": "<p>Lulus ujian berarti tidak ada bukti kuat bahwa rumusnya salah. Itu belum membuktikan rumusnya benar. Datanya hanya sekitar 12 tahun, sehingga ujian-ujian ini hanya bisa menangkap masalah yang cukup besar. Karena banyak rumus dicoba pada data yang sama dan yang paling jitu dipilih, MAPE rumus terpilih cenderung sedikit lebih bagus daripada kinerjanya nanti.</p>",
    "teknis": [
     {
      "h": "Gagasan dasar",
-     "html": "<p>Seleksi greedy adalah prosedur pemilihan model bertahap yang mengutamakan <b>parsimoni</b>: di antara model yang sama-sama memadai, model yang lebih sederhana lebih disukai karena lebih sedikit parameter yang ditaksir dari data yang terbatas, sehingga varians taksiran dan risiko <i>overfitting</i> lebih kecil. Kandidat disusun dari yang paling sederhana (random walk) sampai yang paling kaya (ARIMA dengan variabel intervensi). Setiap kandidat dinilai terhadap sekumpulan gerbang yang harus dilewati seluruhnya; begitu satu kandidat lolos, pencarian dihentikan dan kandidat yang lebih rumit tidak lagi diuji.</p><p>Prosedur ini berbeda dari pemilihan berdasarkan kriteria informasi (AIC, BIC) yang membandingkan semua model sekaligus. Di sini keputusan diambil dari <b>kinerja proyeksi di luar sampel</b> (backtest) dan <b>diagnostik residual</b>, bukan dari kecocokan di dalam sampel. Alasannya, tujuan aplikasi ini adalah meramal, dan kecocokan di dalam sampel tidak menjamin ketepatan ramalan (Tashman, 2000; Hyndman dan Athanasopoulos, 2021).</p>"
+     "html": "<p>Setiap kandidat dinilai terhadap sekumpulan gerbang yang harus dilewati seluruhnya. Semua kandidat diuji; dari yang lolos, dipilih MAPE backtest terendah. Urutan dari sederhana ke rumit tetap dipakai untuk tampilan dan untuk memecah seri dengan MAPE sama.</p><p>Prosedur ini berbeda dari pemilihan berdasarkan kriteria informasi (AIC, BIC) yang membandingkan kecocokan di dalam sampel. Di sini keputusan diambil dari <b>kinerja proyeksi di luar sampel</b> (backtest) dan <b>diagnostik residual</b>, karena tujuan aplikasi ini meramal, dan kecocokan di dalam sampel tidak menjamin ketepatan ramalan (Tashman, 2000; Hyndman dan Athanasopoulos, 2021).</p><p>Versi sebelum 9 Desember 2026 berhenti pada kandidat pertama yang lolos (seleksi greedy, mengutamakan parsimoni) dengan batas MAPE 5%. Review statistik menunjukkan batas 5% terlalu ketat untuk seri yang terkena pandemi, sedangkan berhenti dini bisa melewatkan kandidat yang jauh lebih akurat. Batas dilonggarkan ke 15% dan pemilihan diganti menjadi yang paling akurat di antara yang lolos.</p>"
     },
     {
      "h": "Urutan kandidat",
@@ -31,15 +31,15 @@
     },
     {
      "h": "Gerbang yang harus dilewati",
-     "html": "<p>Sebuah kandidat dinyatakan lolos bila memenuhi kelima syarat berikut sekaligus:</p><ol><li><b>Akurasi</b>: MAPE backtest tidak lebih dari batas (nasional 5%).</li><li><b>Nilai tambah</b>: deviasi-error absolut rata-rata lebih kecil dari model naive pada titik backtest yang sama (relatif naive &lt; 1).</li><li><b>Residual tidak berautokorelasi</b>: p-value uji Ljung-Box lebih besar dari &alpha;.</li><li><b>Residual normal</b>: p-value uji Shapiro-Wilk lebih besar dari &alpha;.</li><li><b>Tidak bias</b>: p-value uji t atas deviasi-error persen backtest lebih besar dari &alpha;.</li></ol><p>Nilai &alpha; adalah 0,05. Model naive sendiri tidak bisa lolos karena ia adalah patokan pembanding.</p>"
+     "html": "<p>Sebuah kandidat dinyatakan lolos bila memenuhi kelima syarat berikut sekaligus:</p><ol><li><b>Akurasi</b>: MAPE backtest tidak lebih dari 15%.</li><li><b>Nilai tambah</b>: Theil U &lt; 1, yaitu akar rata-rata deviasi-error kuadrat lebih kecil dari model naive pada titik backtest yang sama. Theil U dipakai karena menghukum meleset besar, sedangkan relatif naive (rasio deviasi-error absolut) tetap ditampilkan sebagai informasi.</li><li><b>Residual tidak berautokorelasi</b>: p-value uji Ljung-Box lebih besar dari &alpha;.</li><li><b>Residual normal</b>: p-value uji Shapiro-Wilk lebih besar dari &alpha;.</li><li><b>Tidak bias</b>: p-value uji t atas deviasi-error persen backtest lebih besar dari &alpha;.</li></ol><p>Nilai &alpha; adalah 0,05. Model naive tidak bisa lolos karena ia patokan pembanding, tetapi tetap ikut dihitung bila tidak ada kandidat yang lolos.</p>"
     },
     {
      "h": "Bila tidak ada yang lolos",
-     "html": "<p>Bila seluruh kandidat gagal di salah satu gerbang, dipilih kandidat dengan MAPE backtest terendah (di luar naive) dan aplikasi memberi peringatan. Proyeksi dari model seperti ini harus dibaca lebih hati-hati: model itu paling akurat di masa lalu, tetapi masih menyisakan pola atau bias yang belum tertangkap.</p>"
+     "html": "<p>Bila seluruh kandidat gagal di salah satu gerbang, dipilih kandidat dengan MAPE backtest terendah, naive ikut dihitung, dan aplikasi memberi peringatan. Proyeksi dari model seperti ini harus dibaca lebih hati-hati: model itu paling akurat di masa lalu, tetapi masih menyisakan pola atau bias yang belum tertangkap.</p>"
     },
     {
      "h": "Dasar metodologis",
-     "html": "<p>Kompetisi peramalan berskala besar (Makridakis dan Hibon, 2000) menunjukkan bahwa model yang rumit tidak otomatis lebih akurat daripada model sederhana, terutama pada seri tahunan pendek. Karena itu urutan dari sederhana ke rumit dengan aturan berhenti dini adalah cara yang wajar untuk menghindari kerumitan yang tidak didukung data.</p>"
+     "html": "<p>Kompetisi peramalan berskala besar (Makridakis dan Hibon, 2000) menunjukkan bahwa model yang rumit tidak otomatis lebih akurat daripada model sederhana, terutama pada seri tahunan pendek. Karena itu batas akurasi dan diagnostik residual tetap dipertahankan sebagai saringan sebelum memilih yang paling akurat.</p>"
     },
     {
      "h": "Catatan teknis",
@@ -70,7 +70,7 @@
     },
     {
      "h": "Batas yang dipakai",
-     "html": "<p>Untuk angka nasional, rumus dianggap cukup jitu bila MAPE paling besar 5%. Untuk kantor cabang batasnya 10%, karena data per kantor hanya 4 sampai 5 tahun dan angkanya lebih naik turun.</p>"
+     "html": "<p>Untuk angka nasional, rumus dianggap cukup jitu bila MAPE paling besar 15%. Batas ini dilonggarkan dari 5% pada 9 Desember 2026 karena pandemi membuat semua rumus meleset besar di 2020 sampai 2021. Dari yang lulus, tetap dipakai yang MAPE-nya paling kecil. Untuk kantor cabang batasnya 10%, karena data per kantor hanya 4 sampai 5 tahun dan angkanya lebih naik turun.</p>"
     }
    ],
    "catatan": "<p>Tahun pandemi 2020 dan 2021 ikut diuji. Rumus yang tidak tahu ada pandemi akan terlihat meleset besar di tahun itu. Rumus yang punya penanda pandemi bisa terlihat lebih jitu, karena penanda itu menyerap tahun yang tidak biasa. Jumlah titik ujinya juga sedikit, jadi selisih MAPE yang kecil antara dua rumus belum tentu berarti.</p>",
@@ -93,7 +93,7 @@
     },
     {
      "h": "Penerapan di aplikasi ini",
-     "html": "<p>Tingkat nasional: tahun asal awal 2017, horizon 2 tahun, batas MAPE 5%. Tingkat kantor: tahun asal awal 2023, horizon 1 tahun, batas MAPE 10% (seri kantor hanya 4 sampai 5 titik). RMSPE per horizon juga dipakai untuk membentuk rentang 80% proyeksi.</p>"
+     "html": "<p>Tingkat nasional: tahun asal awal 2017, horizon 2 tahun, batas MAPE 15%, dipilih MAPE terendah di antara yang lolos. Tingkat kantor: tahun asal awal 2023, horizon 1 tahun, batas MAPE 10% (seri kantor hanya 4 sampai 5 titik). RMSPE per horizon juga dipakai untuk membentuk rentang 80% proyeksi.</p>"
     },
     {
      "h": "Catatan teknis",
@@ -108,15 +108,15 @@
   },
   "relatif_naive": {
    "judul": "Akurasi relatif terhadap naive",
-   "jenis": "Uji nilai tambah",
+   "jenis": "Ukuran akurasi (informasi)",
    "ringkas": "Apakah rumus ini lebih jitu daripada tebakan paling malas: tahun depan sama dengan tahun ini.",
    "awam": [
     {
      "h": "Intinya",
-     "html": "<p>Siapa pun bisa menebak \"tahun depan sama dengan tahun ini\" tanpa rumus apa pun. Rumus yang lebih rumit baru ada gunanya kalau lebih jitu dari tebakan itu.</p><p>Angka relatif naive membandingkan keduanya. Nilai 0,60 berarti kesalahan rumus ini 40% lebih kecil daripada tebakan malas. Nilai 1,10 berarti malah 10% lebih buruk. Syarat lulusnya: di bawah 1.</p>"
+     "html": "<p>Siapa pun bisa menebak \"tahun depan sama dengan tahun ini\" tanpa rumus apa pun. Rumus yang lebih rumit baru ada gunanya kalau lebih jitu dari tebakan itu.</p><p>Angka relatif naive membandingkan keduanya. Nilai 0,60 berarti kesalahan rumus ini 40% lebih kecil daripada tebakan malas. Nilai 1,10 berarti malah 10% lebih buruk. Di bawah 1 berarti lebih jitu.</p>"
     }
    ],
-   "catatan": "<p>Nilai yang hanya sedikit di bawah 1, misalnya 0,97, belum tentu sungguh lebih baik. Dengan sedikit titik uji, selisih sekecil itu bisa muncul karena kebetulan.</p>",
+   "catatan": "<p>Sejak 9 Desember 2026 relatif naive hanya informasi; gerbang nilai tambah memakai Theil U, yang menghukum meleset besar. Nilai yang hanya sedikit di bawah 1, misalnya 0,97, belum tentu sungguh lebih baik.</p>",
    "teknis": [
     {
      "h": "Gagasan",
@@ -295,14 +295,14 @@
     },
     {
      "h": "Dari mana lebarnya",
-     "html": "<p>Lebar pita diambil dari seberapa jauh rumus ini meleset saat diuji ke masa lalu. Rumus yang dulu sering meleset besar akan punya pita yang lebar. Untuk tahun yang lebih jauh dari dua tahun, pita diperlebar lagi, karena makin jauh ke depan makin tidak pasti.</p>"
+     "html": "<p>Lebar pita diambil dari seberapa jauh rumus ini meleset saat diuji ke masa lalu. Semua meleset diurutkan dari kecil ke besar, lalu dipakai yang ada di urutan ke-80 dari 100. Cara ini disebut conformal: tidak perlu menganggap meleset menyebar seperti lonceng. Kalau titik ujinya sedikit, yang terpakai bisa meleset terbesar, jadi pita lebih lebar dan lebih jujur. Untuk tahun yang lebih jauh dari dua tahun, pita diperlebar lagi.</p><p>Pitanya juga diuji ulang: tiap titik uji mundur diberi pita dari titik lain, lalu dihitung berapa yang benar-benar masuk. Hasilnya ada di kolom Cakupan 80% tabel uji.</p>"
     }
    ],
    "catatan": "<p>Pita ini hanya memuat ketidakpastian dari pola data masa lalu. Perubahan aturan, krisis baru, atau keputusan target tidak ada di dalamnya. Untuk tahun yang sangat jauh, misalnya 2040 ke atas, pita hanya gambaran kasar: rumus tren tidak tahu bahwa jumlah pekerja di Indonesia ada batasnya.</p>",
    "teknis": [
     {
      "h": "Rumus",
-     "html": "<div class=\"fm\">σ<sub>h</sub> = RMSPE<sub>min(h,2)</sub> × √( max(h,2) / 2 )<br>batas = ŷ<sub>T+h</sub> × (1 ± 1,2816 σ<sub>h</sub>)</div><p>1,2816 adalah kuantil 90% distribusi normal baku, sehingga rentang mencakup 80% di tengah bila deviasi-error persen normal dengan rata-rata nol.</p>"
+     "html": "<div class=\"fm\">q<sub>h</sub> = |e|<sub>(k)</sub>, &nbsp; k = ⌈(n<sub>h</sub> + 1) × 0,8⌉ (bila k &gt; n<sub>h</sub>, dipakai |e| terbesar)<br>σ<sub>i</sub> = max(q<sub>1</sub>, …, q<sub>min(i,2)</sub>) × √( max(i,2) / 2 )<br>batas = ŷ<sub>T+i</sub> × (1 ± σ<sub>i</sub>)</div><p>e adalah deviasi-error persen backtest pada horizon h, |e|<sub>(k)</sub> nilai ke-k setelah diurutkan. Ini prediksi conformal terpisah (split conformal) dengan titik backtest sebagai himpunan kalibrasi (Vovk dkk., 2005; Lei dkk., 2018). Bila deviasi-error dapat ditukar (exchangeable), cakupan paling sedikit 80% tanpa anggapan sebaran normal. Pengambilan maksimum lintas horizon menjaga pita tidak menyempit dari tahun ke-1 ke tahun ke-2. Pita normal lama (1,2816 × RMSPE) tetap dipakai sebagai cadangan bila kuantil tidak bisa dihitung.</p>"
     },
     {
      "h": "Alasan memakai rentang empiris",
@@ -320,7 +320,9 @@
    "rujukan": [
     "Chatfield, C. (1993). Calculating interval forecasts. Journal of Business & Economic Statistics, 11(2), 121–135.",
     "Williams, W. H., & Goodman, M. L. (1971). A simple method for the construction of empirical confidence limits for economic forecasts. Journal of the American Statistical Association, 66(336), 752–754.",
-    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3"
+    "Hyndman, R. J., & Athanasopoulos, G. (2021). Forecasting: Principles and Practice (edisi ke-3). OTexts, Melbourne. otexts.com/fpp3",
+    "Vovk, V., Gammerman, A., & Shafer, G. (2005). Algorithmic Learning in a Random World. New York: Springer.",
+    "Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J., & Wasserman, L. (2018). Distribution-free predictive inference for regression. Journal of the American Statistical Association, 113(523), 1094–1111."
    ]
   },
   "naive": {
@@ -765,7 +767,7 @@
     },
     {
      "h": "Rentang 80%",
-     "html": "<p>Sama dengan model lain: dari RMSPE uji mundur kombinasi itu sendiri, bukan dari gabungan varians ketiga model.</p>"
+     "html": "<p>Sama dengan model lain: pita conformal dari deviasi-error uji mundur kombinasi itu sendiri, bukan dari gabungan varians ketiga model.</p>"
     }
    ],
    "rujukan": [
@@ -980,7 +982,7 @@
   },
   "theil_u": {
    "judul": "Theil's U2",
-   "jenis": "Ukuran akurasi (informasi)",
+   "jenis": "Uji nilai tambah (gerbang)",
    "ringkas": "Rasio akar rata-rata kuadrat deviasi-error rumus terhadap naive. Di bawah 1 berarti lebih baik, dan kesalahan besar dihukum lebih berat.",
    "awam": [
     {
@@ -988,7 +990,7 @@
      "html": "<p>Mirip relatif naive, tetapi kesalahannya dikuadratkan dulu. Satu tahun yang meleset jauh membuat nilainya naik tajam. Bila relatif naive di bawah 1 tetapi Theil's U di atas 1, rumus itu biasanya jitu namun sesekali meleset besar.</p>"
     }
    ],
-   "catatan": "<p>Hanya informasi, bukan gerbang.</p>",
+   "catatan": "<p>Sejak 9 Desember 2026 Theil U menjadi gerbang kedua menggantikan relatif naive: rumus lolos bila Theil U di bawah 1. Dengan sedikit titik uji, nilai yang hanya sedikit di bawah 1 belum tentu sungguh lebih baik.</p>",
    "teknis": [
     {
      "h": "Rumus",
@@ -1087,6 +1089,94 @@
     "Jarque, C. M., & Bera, A. K. (1987). A test for normality of observations and regression residuals. International Statistical Review, 55(2), 163–172.",
     "Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. Journal of Business & Economic Statistics, 13(3), 253–263.",
     "Montero-Manso, P., & Hyndman, R. J. (2021). Principles and algorithms for forecasting groups of time series: Locality and globality. International Journal of Forecasting, 37(4), 1632–1653."
+   ]
+  },
+  "smape_wape": {
+   "judul": "sMAPE dan WAPE",
+   "jenis": "Ukuran akurasi (informasi)",
+   "ringkas": "Dua cara lain mengukur meleset dalam persen, yang lebih adil daripada MAPE untuk ramalan terlalu tinggi dan untuk tahun dengan angka besar.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>MAPE membagi meleset dengan realisasi. Akibatnya ramalan terlalu tinggi bisa dihukum lebih berat daripada ramalan terlalu rendah. sMAPE membagi dengan rata-rata ramalan dan realisasi, jadi kedua arah diperlakukan hampir sama.</p><p>WAPE menjumlahkan semua meleset lalu membaginya dengan jumlah semua realisasi. Tahun dengan peserta lebih banyak ikut berbobot lebih besar. Kalau MAPE, sMAPE, dan WAPE berdekatan, akurasinya tidak tergantung cara ukur.</p>"
+    }
+   ],
+   "catatan": "<p>Hanya informasi, bukan gerbang.</p>",
+   "teknis": [
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">sMAPE = (1/n) Σ 2|ŷ − y| / (|ŷ| + |y|)<br>WAPE = Σ |ŷ − y| / Σ |y|</div><p>Penjumlahan atas semua pasangan (asal, horizon) backtest.</p>"
+    }
+   ],
+   "rujukan": [
+    "Makridakis, S. (1993). Accuracy measures: theoretical and practical concerns. International Journal of Forecasting, 9(4), 527–529.",
+    "Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. International Journal of Forecasting, 22(4), 679–688.",
+    "Kolassa, S., & Schütz, W. (2007). Advantages of the MAD/MEAN ratio over the MAPE. Foresight, 6, 40–43."
+   ]
+  },
+  "arah": {
+   "judul": "Hit rate arah",
+   "jenis": "Ukuran akurasi (informasi)",
+   "ringkas": "Seberapa sering rumus menebak dengan benar apakah angka akan naik atau turun dari tahun asal.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Untuk perencanaan, kadang yang penting arahnya: tahun depan naik atau turun? Hit rate arah menghitung bagian titik uji mundur yang arahnya ditebak benar. 100% berarti arah selalu benar. Tebakan \"sama dengan tahun lalu\" tidak pernah menebak arah, jadi kolomnya kosong.</p>"
+    }
+   ],
+   "catatan": "<p>Seri peserta hampir selalu naik, jadi hit rate tinggi mudah dicapai. Angka ini lebih berguna untuk melihat rumus yang menebak turun padahal naik, misalnya setelah pandemi.</p>",
+   "teknis": [
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">Arah = (1/m) Σ 1[ sign(ŷ<sub>o+h|o</sub> − y<sub>o</sub>) = sign(y<sub>o+h</sub> − y<sub>o</sub>) ]</div><p>Hanya titik dengan perubahan aktual dan ramalan tidak nol. Uji keberartian Pesaran dan Timmermann (1992) tidak dipakai karena titiknya terlalu sedikit.</p>"
+    }
+   ],
+   "rujukan": [
+    "Pesaran, M. H., & Timmermann, A. (1992). A simple nonparametric test of predictive performance. Journal of Business & Economic Statistics, 10(4), 461–465."
+   ]
+  },
+  "cakupan": {
+   "judul": "Cakupan pita 80% dan skor Winkler",
+   "jenis": "Uji rentang (informasi)",
+   "ringkas": "Apakah pita 80% benar-benar menangkap sekitar 8 dari 10 realisasi, dan berapa harga lebar pitanya.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Pita yang bilang 80% seharusnya menangkap sekitar 8 dari 10 realisasi. Untuk memeriksanya, tiap titik uji mundur disembunyikan, pita dibuat dari titik uji lain, lalu dilihat apakah realisasinya masuk. Cakupan 80% berarti pitanya jujur. Jauh di bawah 80% berarti pita terlalu sempit.</p><p>Skor Winkler menjumlahkan lebar pita dengan denda kalau realisasi jatuh di luar. Makin kecil makin baik: pita yang sempit tetapi sering meleset akan kena denda besar.</p>"
+    }
+   ],
+   "catatan": "<p>Dengan 5 sampai 7 titik per horizon, cakupan hanya bisa bernilai kasar (misalnya 67% atau 83%). Kolom dalam kurung menunjukkan cakupan pita normal lama sebagai pembanding.</p>",
+   "teknis": [
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">Cakupan = (1/m) Σ 1[ L<sub>j</sub> ≤ y<sub>j</sub> ≤ U<sub>j</sub> ]<br>Winkler<sub>j</sub> = [ (U<sub>j</sub> − L<sub>j</sub>) + (2/α)(L<sub>j</sub> − y<sub>j</sub>)<sub>+</sub> + (2/α)(y<sub>j</sub> − U<sub>j</sub>)<sub>+</sub> ] / y<sub>j</sub>, α = 0,2</div><p>L dan U untuk titik j dihitung dari titik backtest lain dengan horizon sama (leave-one-out), sehingga titik j tidak ikut menentukan pitanya sendiri. Skor Winkler adalah skor interval yang proper (Gneiting dan Raftery, 2007), di sini dibagi realisasi agar bisa dibaca sebagai persen.</p>"
+    }
+   ],
+   "rujukan": [
+    "Winkler, R. L. (1972). A decision-theoretic approach to interval estimation. Journal of the American Statistical Association, 67(337), 187–191.",
+    "Gneiting, T., & Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. Journal of the American Statistical Association, 102(477), 359–378."
+   ]
+  },
+  "chow": {
+   "judul": "Uji Chow patahan 2020 dan 2021",
+   "jenis": "Uji struktural (informasi)",
+   "ringkas": "Apakah laju tumbuh seri berubah mulai tahun pandemi.",
+   "awam": [
+    {
+     "h": "Intinya",
+     "html": "<p>Kalau pandemi mengubah laju tumbuh peserta secara permanen, rumus yang memakai satu garis tren untuk seluruh tahun akan salah arah. Uji Chow membandingkan dua cara: satu garis untuk seluruh tahun, atau dua garis terpisah sebelum dan sesudah tahun patah. Kalau dua garis jauh lebih cocok, p-value kecil dan ada patahan.</p><p>Hasilnya tidak mengubah pilihan rumus. Gunanya menjelaskan kenapa rumus dengan dummy pandemi atau rumus yang lentur (Holt, ARIMA) sering menang di seri ini.</p>"
+    }
+   ],
+   "catatan": "<p>Dengan 6 sampai 7 titik di tiap sisi, uji ini kasar. TK Jakon tidak diuji karena datanya baru mulai 2021.</p>",
+   "teknis": [
+    {
+     "h": "Rumus",
+     "html": "<div class=\"fm\">F = [ (RSS<sub>p</sub> − RSS<sub>1</sub> − RSS<sub>2</sub>) / k ] / [ (RSS<sub>1</sub> + RSS<sub>2</sub>) / (n − 2k) ], &nbsp; k = 2</div><p>Model: log y<sub>t</sub> = a + b t. RSS<sub>p</sub> dari seluruh seri, RSS<sub>1</sub> sebelum tahun patah, RSS<sub>2</sub> mulai tahun patah. F menyebar F(k, n − 2k) di bawah hipotesis tidak ada patahan dengan deviasi-error normal homoskedastis. Tahun patah 2020 dan 2021 diuji terpisah; ini bukan pencarian patahan tak diketahui (Bai dan Perron, 1998), yang butuh seri lebih panjang.</p>"
+    }
+   ],
+   "rujukan": [
+    "Chow, G. C. (1960). Tests of equality between sets of coefficients in two linear regressions. Econometrica, 28(3), 591–605.",
+    "Bai, J., & Perron, P. (1998). Estimating and testing linear models with multiple structural changes. Econometrica, 66(1), 47–78."
    ]
   }
  }

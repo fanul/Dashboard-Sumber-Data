@@ -1,5 +1,5 @@
-// Bab 5 sampai 7 animasi nasional: tiga pemeriksaan kesalahan (p-value terhadap alpha), jalannya pencarian greedy,
-// dan proyeksi dengan rentang 80% yang dihitung dari RMSPE uji mundur, sama dengan rumus di simtarget/stats/greedy.py.
+// Bab 5 sampai 7 animasi nasional: tiga pemeriksaan kesalahan (p-value terhadap alpha), pemilihan rumus paling akurat,
+// dan proyeksi dengan rentang 80% conformal dari deviasi-error uji mundur, sama dengan rumus di simtarget/stats/greedy.py.
 import { tube } from "../ui/clay.js";
 import { A, jalur, kartu, kartuUji, label, paragraf, pas, titik } from "../ui/adegan.js";
 import { growth, nf, pct, val } from "../core/fmt.js";
@@ -34,8 +34,8 @@ export function babResidual(l, c) {
 export function babGreedy(l, c) {
   const { d, ket } = c, L = d.langkah || [];
   if (!L.length) return;
-  l.bab("Keputusan greedy");
-  ket("Bab 6 · Pencarian greedy: rumus dicoba dari yang paling sederhana, berhenti di rumus pertama yang lulus semua uji.");
+  l.bab("Pemilihan rumus");
+  ket("Bab 6 · Semua rumus diuji dari yang paling sederhana. Yang dipakai: paling akurat di antara yang lulus semua uji.");
   c.sembunyikan();
   l.tunggu(2500);
   const els = [];
@@ -48,19 +48,15 @@ export function babGreedy(l, c) {
     const sub = x.model === "naive" ? "patokan pembanding" : x.lolos ? "lulus semua uji" : x.alasan[0] || "tidak lulus";
     pas(l.teks(gx + 14, gy + 48, sub, { uk: 10, warna: A[pair] }, g), 180);
     if (x.dipilih) l.teks(gx + 14, gy + 66, "dipakai", { uk: 11, tebal: true, warna: A.violet }, g);
-    if (k === 1) ket("Tidak lulus? Lanjut ke rumus berikutnya yang sedikit lebih rumit.");
+    if (k === 1) ket("Lulus atau tidak, semua rumus tetap diuji sampai habis.");
     l.muncul(g, 500, 8).tunggu(k < 2 ? 1800 : 900);
     els.push(g);
   });
   const pilih = L.find((x) => x.dipilih);
   if (pilih) {
-    ket(pilih.lolos ? `Berhenti di ${pilih.model}: rumus pertama yang lulus semua uji, dipakai untuk proyeksi.`
+    ket(pilih.lolos ? `Dipakai ${pilih.model}: MAPE paling kecil di antara ${L.filter((x) => x.lolos).length} rumus yang lulus.`
       : `Tidak ada yang lulus semua uji, jadi dipakai ${pilih.model}, rumus dengan MAPE paling kecil.`, A.violet);
     l.tunggu(3500);
-  }
-  if (!L.some((x) => x.model === d.model)) {
-    ket(`Rumus ${d.model} tidak sempat dicoba di halaman karena pencarian sudah berhenti; ujiannya di atas dihitung khusus untuk naskah ini.`);
-    l.tunggu(4000);
   }
   l.bersama(...els.map((e) => (x) => x.hilang(e, 300)));
 }
@@ -79,18 +75,19 @@ export function babProyeksi(l, c) {
   const info = [label(l, PANEL, 170, [`Ramalan ${akhir}`, val(yhat, s)], "biru")];
   l.muncul(info[0], 500, 6).tunggu(2000);
   if (band) {
-    const e = d.metrik[`rmspe_h${Math.min(n, 2)}`] ?? d.metrik.rmspe, lebar = d.z80 * e * Math.sqrt(Math.max(n, 2) / 2);
-    ket(`Seberapa yakin? Lebar rentang diambil dari besar meleset saat uji mundur ${Math.min(n, 2)} tahun ke depan.`);
-    info.push(label(l, PANEL, 240, [`Meleset uji mundur (RMSPE h${Math.min(n, 2)})`, pct(e, 2)], "ungu"));
+    const hs = Array.from({ length: Math.min(n, 2) }, (_, j) => d.metrik[`conformal_h${j + 1}`]).filter((v) => v != null);
+    const e = Math.max(...hs), lebar = e * Math.sqrt(Math.max(n, 2) / 2);
+    ket(`Seberapa yakin? Deviasi-error uji mundur diurutkan; yang ke-80 dari 100 jadi lebar pita (conformal), tanpa anggapan lonceng.`);
+    info.push(label(l, PANEL, 240, [`Kuantil 80% meleset uji mundur (≤ ${Math.min(n, 2)} th)`, pct(e, 2)], "ungu"));
     l.muncul(info[1], 500, 6).tunggu(2200);
-    info.push(label(l, PANEL, 310, ["Lebar 80%", `${nf(d.z80, 4)} × ${pct(e, 2)}${n > 2 ? ` × √(${n}/2)` : ""} = ± ${pct(lebar, 2)}`], "violet"));
+    info.push(label(l, PANEL, 310, ["Lebar 80%", `${pct(e, 2)}${n > 2 ? ` × √(${n}/2)` : ""} = ± ${pct(lebar, 2)}`], "violet"));
     l.muncul(info[2], 500, 6).tunggu(2600);
     const atas = [awal, ...pr.tahun.map((t, k) => [px(t), py(pr.atas[k])])];
     const bawah = pr.tahun.map((t, k) => [px(t), py(pr.bawah[k])]).reverse();
     const pita = l.el("path", { d: `${jalur([...atas, ...bawah])}Z`, fill: A.biru, "fill-opacity": 0.22 });
     wadah.insertBefore(pita, wadah.children[1]);
     info.push(label(l, PANEL, 380, ["Rentang 80%", `${val(pr.bawah.at(-1), s)} sampai ${val(pr.atas.at(-1), s)}`], "biru"));
-    ket("Pita biru: 8 dari 10 kemungkinan realisasi diperkirakan jatuh di dalam pita ini.");
+    ket(`Pita biru: 8 dari 10 kemungkinan realisasi diperkirakan jatuh di dalam pita. Diuji ulang, ${pct(d.metrik.cakupan80 ?? 0, 0)} titik uji mundur memang masuk.`);
     l.bersama((x) => x.muncul(pita, 1000), (x) => x.tunggu(500).muncul(info[3], 500, 6));
     l.tunggu(4000);
   } else {

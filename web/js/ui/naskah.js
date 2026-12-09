@@ -18,8 +18,8 @@ export const nk = (kode, label, attrs = "") =>
   `<button type="button" class="lnk" data-nk="${esc(kode)}" ${attrs} title="Buka naskah akademik">${esc(label)}</button>`;
 
 const TERKAIT = {
-  Prosedur: ["mape", "relatif_naive", "ljung_box", "shapiro", "bias", "rentang80"],
-  default: ["greedy", "mape", "relatif_naive", "ljung_box", "shapiro", "bias"],
+  Prosedur: ["mape", "theil_u", "ljung_box", "shapiro", "bias", "rentang80", "cakupan"],
+  default: ["greedy", "mape", "theil_u", "ljung_box", "shapiro", "bias"],
 };
 
 function isi(kode, d, semua, hasil) {

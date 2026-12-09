@@ -97,9 +97,10 @@ export function babNaive(l, c) {
   }
   const [r2, t2] = bar(270, ae, `Rumus ${d.model}`, "ungu");
   l.tumbuh(r2, 900).muncul(t2, 300).tunggu(1000);
-  const rel = d.metrik.relatif_naive ?? ae / an, lebih = rel < 1;
-  const v = label(l, x0, 380, [`Rasio kesalahan = ${nf(rel, 2)}`, lebih ? `${pct(1 - rel, 0)} lebih kecil dari naive: rumus memberi nilai tambah`
-    : `${pct(rel - 1, 0)} lebih besar dari naive: tidak memberi nilai tambah`], lebih ? "hijau" : "pink");
+  const sq = (f) => Math.sqrt(pas.reduce((s, b) => s + f(b) ** 2, 0) / pas.length);
+  const rel = d.metrik.theil_u ?? sq((b) => b.prediksi - b.aktual) / sq((b) => nv.get(kunci(b))), lebih = rel < 1;
+  const v = label(l, x0, 380, [`Theil U = √(rata-rata kuadrat meleset rumus ÷ naive) = ${nf(rel, 2)}`, lebih ? "di bawah 1: rumus memberi nilai tambah"
+    : "1 atau lebih: tidak memberi nilai tambah"], lebih ? "hijau" : "pink");
   ket(lebih ? "Lulus syarat kedua: rumus harus lebih jitu daripada tebakan malas." : "Tidak lulus syarat kedua: rumus tidak lebih jitu daripada tebakan malas.", lebih ? A.hijau : A.pink);
   l.muncul(v, 500, 6).tunggu(4000);
   l.bersama(...[g, t1, t2, v].map((e) => (x) => x.hilang(e, 300)));

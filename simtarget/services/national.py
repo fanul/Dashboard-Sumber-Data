@@ -96,6 +96,7 @@ def payload(override: dict | None = None, tahun: int | None = None, kunci: dict 
             "riwayat": (lambda r: {"tahun": r.tahun, "nilai": r.nilai, "sumber": r.sumber})(observasi.lengkap(key)),
             **seed_repo.patahan(key),
             "uji": [x.to_dict() for x in h["langkah"]],
+            "chow": h.get("chow", []),
             "proyeksi": h["proyeksi"].to_dict(tahun),
             "kurva_s": h.get("kurva_s"),
             "ick": ick["target"][key],

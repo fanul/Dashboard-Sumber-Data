@@ -13,7 +13,7 @@
   },
   "lapisan_lokal": true,
   "uji": {
-    "mape_maks": 0.05,
+    "mape_maks": 0.15,
     "alpha": 0.05,
     "asal_backtest_awal": 2017,
     "horizon": 2

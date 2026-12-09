@@ -1,8 +1,9 @@
-// Panel halaman Kanwil: kartu ringkasan, uji mundur enam skenario, matriks porsi gap per kanwil, dan pemeriksaan dari bawah.
+// Panel halaman Kanwil: kartu ringkasan, uji mundur skenario, proyeksi per kanwil, matriks porsi gap per kanwil, dan pemeriksaan dari bawah.
 import { state } from "../core/state.js";
 import { setSkenarioKw } from "../core/api.js";
 import { val, full, pct, nf, esc } from "../core/fmt.js";
 import { icon, PASTEL } from "../ui/icons.js";
+import { RUMUS } from "./anim-kanwil-proyeksi.js";
 
 const $ = (id) => document.getElementById(id);
 const unit = () => (state.data.indikator === "iuran" ? "rupiah" : "orang");
@@ -64,4 +65,20 @@ export function renderIter() {
       : `<p>Tidak ada kantor yang melewati potensinya, jadi tidak perlu putaran.</p>`) +
     (lewat ? `<p class="sub" style="margin-top:14px"><b>${nf(k.lewat.length)} kantor baseline-nya sendiri sudah di atas potensi</b> (gap tidak bisa menolong, perlu ditinjau potensinya):</p>` +
       `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Kantor</th><th>Baseline</th><th>Potensi</th><th>Target</th></tr></thead><tbody>${lewat}</tbody></table></div>` : "");
+}
+
+/** Proyeksi tiap kanwil dengan uji statistik yang sama seperti cabang: gerbang gabungan per rumus, lalu rumus terpilih per kanwil. */
+export function renderProyeksi() {
+  const k = sk(), s = unit(), pj = k.proyeksi, gb = Object.entries(pj.gabungan);
+  const gate = gb.map(([r, v]) => `<tr><td class="l">${esc(RUMUS[r] || r)}</td><td>${nf(v.n)}</td><td>${v.mape == null ? "-" : pct(v.mape, 1)}</td><td>${v.mpe == null ? "-" : pct(v.mpe, 1)}</td>` +
+    `<td>${v.bias_p == null ? "-" : v.bias_p.toFixed(3).replace(".", ",")}</td><td>${v.autokorelasi_p == null ? "-" : v.autokorelasi_p.toFixed(3).replace(".", ",")}</td>` +
+    `<td><span class="pp ${v.lolos ? "down" : "flat"}">${r === "naive" ? "Pembanding" : v.lolos ? "Lolos" : "Gagal"}</span></td><td class="l">${esc(r === "naive" ? "Patokan, tidak digerbang" : v.alasan.join("; ") || "-")}</td></tr>`).join("");
+  const kw = pj.kanwil.map((r) => `<tr><td class="l"><span class="nm kw">${esc(r.kanwil)}</span></td><td class="l">${esc(RUMUS[r.model] || r.model)}${r.lolos ? "" : " *"}</td>` +
+    `<td>${r.mape == null ? "-" : pct(r.mape, 1)}</td><td>${val(r.realisasi, s)}</td><td><b>${val(r.proyeksi, s)}</b></td></tr>`).join("");
+  $("proyeksi").innerHTML = `<p class="sub">Skenario proyeksi meramal tiap kanwil dengan rumus yang sama seperti cabang (data kanwil = jumlah kantornya, 4 sampai 5 titik Desember). ` +
+    `Tiap rumus diuji mundur satu tahun di setiap kanwil, lalu semua kanwil diuji gabungan: bias rata-rata (uji t) dan autokorelasi antar tahun menjadi gerbang. ` +
+    `Rumus yang gagal tidak dipakai di kanwil mana pun.</p><div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Rumus</th><th>Titik uji</th><th>MAPE</th><th>Bias rata-rata</th>` +
+    `<th>p bias</th><th>p autokorelasi</th><th>Gerbang</th><th class="l">Alasan</th></tr></thead><tbody>${gate}</tbody></table></div>` +
+    `<p class="sub" style="margin-top:14px">Rumus terpilih tiap kanwil (greedy: pertama yang lolos MAPE, lebih jitu dari naive, dan lolos gerbang). Tanda * = tidak ada yang lolos, dipakai MAPE terendah.</p>` +
+    `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Kanwil</th><th class="l">Rumus</th><th>MAPE uji</th><th>Realisasi</th><th>Proyeksi ${pj.ke}</th></tr></thead><tbody>${kw}</tbody></table></div>`;
 }

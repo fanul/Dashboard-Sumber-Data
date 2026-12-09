@@ -8,7 +8,7 @@ import { X0, grup, batang, sembunyi, tampil } from "./anim-kanwil-alat.js";
 export function babIterasi(l, c) {
   const { sk, s, ket } = c, it = sk.iterasi;
   l.bab("Pemeriksaan dari bawah", true);
-  ket("Bab 5 · Setelah gap turun ke kantor, bagian kantor bisa melewati potensinya. Itu diperiksa dari bawah, lalu kelebihannya dipindahkan.");
+  ket("Bab 6 · Setelah gap turun ke kantor, bagian kantor bisa melewati potensinya. Itu diperiksa dari bawah, lalu kelebihannya dipindahkan.");
   const aturan = l.el("g", { "data-pop": 1 });
   kartu(l, "oranye", aturan, 14).ukur(60, 150, 840, 78);
   l.teks(80, 180, "Aturan: target kantor tidak boleh melewati potensinya", { uk: 15, tebal: true, warna: A.oranye }, aturan);
@@ -80,7 +80,7 @@ export function babRingkas(l, c) {
     ["Periksa dari bawah", sk.iterasi.length ? `${nf(sk.iterasi.length)} putaran: kelebihan di atas potensi dipindah, lalu dihitung ulang.` : "Tidak ada kantor di atas potensinya.", "oranye"],
   ];
   l.bab("Ringkasan", true);
-  ket("Bab 6 · Empat langkah dari gap nasional sampai target kantor. Skenario bisa diganti, hasilnya langsung dihitung ulang.");
+  ket("Bab 7 · Empat langkah dari gap nasional sampai target kantor. Skenario bisa diganti, hasilnya langsung dihitung ulang.");
   const gs = langkah.map(([j, k, p], i) => {
     const g = l.el("g", { "data-pop": 1 }), y = 160 + i * 84;
     kartu(l, p, g, 14).ukur(80, y, 800, 70);

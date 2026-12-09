@@ -116,7 +116,7 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
                                        np.array([b["target"] for b in sg["segmen"]]), kk)
     if metode == "kanwil":
         bs, sk, w = iterasi_kanwil.dua_tingkat(key, kantor_repo.tahun_akhir(key), pd.Index(df["kode"]), df["nama"], base_n * dasar_porsi,
-                                            target_n - base_n, skenario_kw, bagi)
+                                            target_n - base_n, skenario_kw, bagi, tahun)
         it = sk["iterasi"]
         pindah = f"{sum(x['dalam_kanwil'] + x['antar_kanwil'] for x in it):,.0f}".replace(",", ".")
         cek = (f"Pemeriksaan potensi dari bawah: {len(it)} putaran, {sum(len(x['penuh']) for x in it)} penahanan kantor, {pindah} dipindah "

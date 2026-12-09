@@ -4,16 +4,20 @@ import { A, kartu, kepala, paragraf } from "../ui/adegan.js";
 import { nf, pct, val } from "../core/fmt.js";
 import { X0, batang, grup, kartuNomor, sembunyi, tampil } from "./anim-kanwil-alat.js";
 import { babIterasi, babRingkas } from "./anim-kanwil-iter.js";
+import { babProyeksi } from "./anim-kanwil-proyeksi.js";
 
 const CARA = {
   porsi: ["Ukuran sekarang", "Gap mengikuti porsi peserta tiap kanwil sekarang"],
   naik_lalu: ["Siapa yang tumbuh", "Gap mengikuti porsi kenaikan tahun lalu"],
   potensi: ["Sisa potensi", "Gap mengikuti potensi domisili yang belum terisi"],
   campuran: ["Separuh-separuh", "Rata-rata ukuran sekarang dan sisa potensi"],
+  proyeksi: ["Proyeksi kanwil", "Porsi tiap kanwil dari proyeksi rumus yang diuji seperti cabang"],
+  naik_proyeksi: ["Kenaikan proyeksi", "Gap mengikuti kenaikan yang diproyeksikan tiap kanwil"],
+  campuran_proyeksi: ["Proyeksi dan potensi", "Rata-rata porsi proyeksi dan sisa potensi"],
   potensi_jabo: ["Potensi bersama", "Sisa potensi, Jabodetabek dihitung satu kesatuan"],
   campuran_jabo: ["Campuran bersama", "Rata-rata ukuran dan potensi Jabodetabek bersama"],
 };
-const PAIR = ["ungu", "biru", "hijau", "kuning", "pink", "oranye"];
+const PAIR = ["ungu", "biru", "hijau", "kuning", "pink", "oranye", "violet", "cyan", "ungu"];
 
 export function adeganKanwil(l, d) {
   const sk = d.skenario_kanwil, s = d.indikator === "iuran" ? "rupiah" : "orang";
@@ -21,6 +25,7 @@ export function adeganKanwil(l, d) {
   const c = { d, sk, s, ket, kw: [...sk.kanwil].sort((a, b) => b.realisasi - a.realisasi) };
   babMasalah(l, c);
   babEnam(l, c);
+  babProyeksi(l, c, 3);
   babUji(l, c);
   babBagi(l, c);
   babIterasi(l, c);
@@ -62,12 +67,12 @@ function babMasalah(l, c) {
   sembunyi(l, a.gb, a.gt, b.gb, b.gt, lg, k);
 }
 
-/** Bab 2: enam skenario sebagai kartu bernomor. */
+/** Bab 2: skenario sebagai kartu bernomor. */
 function babEnam(l, c) {
   const { sk, ket } = c, ks = Object.keys(sk.skenario);
-  l.bab("Enam skenario", true);
-  ket(`Bab 2 · Maka disiapkan ${nf(ks.length)} skenario cara membagi gap ke kanwil. Setiap skenario menghasilkan porsi kanwil yang berbeda.`);
-  const kartu6 = ks.map((k, i) => kartuNomor(l, 60 + (i % 3) * 290, 160 + Math.floor(i / 3) * 120, 270, i + 1, CARA[k][0], CARA[k][1], PAIR[i % 6]));
+  l.bab("Skenario kanwil", true);
+  ket(`Bab 2 · Maka disiapkan ${nf(ks.length)} skenario cara membagi gap ke kanwil: dari ukuran, kenaikan, dan potensi, sampai proyeksi. Setiap skenario menghasilkan porsi kanwil yang berbeda.`);
+  const kartu6 = ks.map((k, i) => kartuNomor(l, 60 + (i % 3) * 290, 150 + Math.floor(i / 3) * 108, 270, i + 1, CARA[k][0], CARA[k][1], PAIR[i % 6]));
   kartu6.forEach((g, i) => l.bunyi("pop", i).muncul(g, 420, 8).tunggu(900));
   l.tunggu(2800);
   sembunyi(l, kartu6);
@@ -77,16 +82,16 @@ function babEnam(l, c) {
 function babUji(l, c) {
   const { sk, ket } = c, ada = sk.uji.langkah.filter((x) => x.wape != null).sort((a, b) => a.wape - b.wape), maks = Math.max(...ada.map((x) => x.wape));
   l.bab("Uji mundur", true);
-  ket(`Bab 3 · Skenario mana yang paling cocok? Setiap skenario membagi kenaikan nasional tahun lalu ke kanwil, lalu dibandingkan dengan kenaikan nyata.`);
+  ket(`Bab 4 · Skenario mana yang paling cocok? Setiap skenario membagi kenaikan nasional tahun lalu ke kanwil, lalu dibandingkan dengan kenaikan nyata.`);
   const g = grup(l);
-  ada.forEach((x, i) => batang(l, g, 170 + i * 52, CARA[x.skenario][0], x.wape, maks, x.terbaik ? "hijau" : "ungu", `${pct(x.wape, 1)}${x.terbaik ? "  terbaik" : ""}`,
-    { tinggi: 22, tebal: x.terbaik, warnaTeks: x.terbaik ? A.hijau : undefined, pudar: !x.terbaik }));
+  ada.forEach((x, i) => batang(l, g, 160 + i * 36, CARA[x.skenario][0], x.wape, maks, x.terbaik ? "hijau" : "ungu", `${pct(x.wape, 1)}${x.terbaik ? "  terbaik" : ""}`,
+    { tinggi: 18, tebal: x.terbaik, warnaTeks: x.terbaik ? A.hijau : undefined, pudar: !x.terbaik }));
   tampil(l, g, 1400).tunggu(1500);
   ket(`Yang selisihnya (WAPE) paling kecil menang: ${sk.uji.langkah.find((x) => x.skenario === sk.uji.terbaik)?.label}. Makin pendek batang, makin dekat dengan kenyataan.`, A.hijau);
   const k = l.el("g", { "data-pop": 1 });
-  kartu(l, sk.mode === "manual" ? "kuning" : "hijau", k, 14).ukur(60, 170 + ada.length * 52 + 10, 840, 56);
+  kartu(l, sk.mode === "manual" ? "kuning" : "hijau", k, 14).ukur(60, 160 + ada.length * 36 + 6, 840, 52);
   const dipakai = sk.uji.langkah.find((x) => x.skenario === sk.dipakai);
-  l.teks(80, 170 + ada.length * 52 + 44, sk.mode === "manual" ? `Dipilih manual: ${dipakai.label}. Terbaik menurut uji: ${sk.uji.langkah.find((x) => x.skenario === sk.uji.terbaik).label}.`
+  l.teks(80, 160 + ada.length * 36 + 38, sk.mode === "manual" ? `Dipilih manual: ${dipakai.label}. Terbaik menurut uji: ${sk.uji.langkah.find((x) => x.skenario === sk.uji.terbaik).label}.`
     : `Dipakai: ${dipakai.label}, otomatis dari uji mundur. Bisa diganti manual di halaman Kanwil.`, { uk: 13, tebal: true }, k);
   l.bunyi("lulus").muncul(k, 500, 8).tunggu(4200);
   sembunyi(l, g.gb, g.gt, k);
@@ -96,7 +101,7 @@ function babUji(l, c) {
 function babBagi(l, c) {
   const { sk, s, ket } = c, kw = [...sk.kanwil].sort((a, b) => b.gap_awal - a.gap_awal), maks = kw[0].gap_awal;
   l.bab("Gap per kanwil", true);
-  ket(`Bab 4 · Skenario terpilih membagi gap ${val(sk.gap, s)}. Porsi kanwil dikali gap, jadi tiap kanwil tahu bagiannya.`);
+  ket(`Bab 5 · Skenario terpilih membagi gap ${val(sk.gap, s)}. Porsi kanwil dikali gap, jadi tiap kanwil tahu bagiannya.`);
   const g = grup(l);
   kw.forEach((r, i) => batang(l, g, 160 + i * 31, r.kanwil, r.gap_awal, maks, PAIR[i % 6], `${val(r.gap_awal, s)}  (${pct(r.gap_awal / (sk.gap || 1), 1)})`, { tinggi: 16 }));
   tampil(l, g, 1400).tunggu(1800);

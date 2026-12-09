@@ -42,3 +42,14 @@ def skenario_kanwil_iter(base, w, gap, cap, kw):
     from simtarget.services import iterasi_kanwil
     k = np.array(["k1", "k2", "k3"])
     return iterasi_kanwil.iterasi(base, w, gap, cap, kw, k, k)
+
+
+def test_proyeksi_kanwil_mengikuti_gerbang_gabungan():
+    from simtarget.services import proyeksi_kanwil
+    gab = proyeksi_kanwil.gabungan("tk_jkk")
+    ok = {r for r, g in gab.items() if g["lolos"]}
+    p = proyeksi_kanwil.proyeksi("tk_jkk", kantor_repo.tahun_akhir("tk_jkk"), 2027)
+    pakai = p[p["lolos"]]
+    assert len(pakai) and set(pakai["model"]) <= ok  # kanwil yang lolos hanya memakai rumus yang lolos gerbang gabungan
+    d = breakdown.hitung("tk_jkk", metode="kanwil", dasar="uji", skenario_kw="proyeksi")
+    assert d["cek"]["seimbang"] and len(d["skenario_kanwil"]["proyeksi"]["kanwil"]) >= 10

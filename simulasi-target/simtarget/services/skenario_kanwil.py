@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import allocation, kolam
+from simtarget.services import allocation, kolam, proyeksi_kanwil
 
 LABEL = {
     "porsi": "Porsi realisasi kanwil",
@@ -28,8 +28,11 @@ LABEL = {
     "campuran": "Rata-rata porsi dan sisa potensi",
     "potensi_jabo": "Sisa potensi, Jabodetabek satu potensi bersama",
     "campuran_jabo": "Rata-rata porsi dan potensi Jabodetabek bersama",
+    "proyeksi": "Porsi proyeksi kanwil (rumus diuji seperti cabang)",
+    "naik_proyeksi": "Porsi kenaikan menurut proyeksi kanwil",
+    "campuran_proyeksi": "Rata-rata proyeksi kanwil dan sisa potensi",
 }
-PERLU_POTENSI = {"potensi", "campuran", "potensi_jabo", "campuran_jabo"}
+PERLU_POTENSI = {"potensi", "campuran", "potensi_jabo", "campuran_jabo", "campuran_proyeksi"}
 
 
 def _kanwil(kode: pd.Index) -> pd.Series:
@@ -46,8 +49,8 @@ def _sisa(key: str, tahun: int, kode: pd.Index, jabo: bool) -> np.ndarray:
     return sisa.to_numpy()
 
 
-def porsi_kanwil(key: str, tahun: int, skenario: str, kode: pd.Index | None = None) -> pd.Series:
-    """Porsi tiap kanwil (jumlah 1) menurut skenario, dari data sampai tahun itu."""
+def porsi_kanwil(key: str, tahun: int, skenario: str, kode: pd.Index | None = None, ke: int | None = None) -> pd.Series:
+    """Porsi tiap kanwil (jumlah 1) menurut skenario, dari data sampai tahun itu; ke = tahun yang diproyeksikan (bawaan tahun + 1)."""
     p = kantor_repo.panel(key)
     kode = p.index if kode is None else kode
     kw, real = _kanwil(kode), p.reindex(kode).fillna(0.0)
@@ -59,6 +62,13 @@ def porsi_kanwil(key: str, tahun: int, skenario: str, kode: pd.Index | None = No
         return porsi
     if skenario == "naik_lalu":
         return norm(grup((real[tahun] - real[tahun - 1]).clip(lower=0).to_numpy()))
+    if skenario in ("proyeksi", "naik_proyeksi", "campuran_proyeksi"):
+        f = proyeksi_kanwil.proyeksi(key, tahun, ke or tahun + 1)["proyeksi"].reindex(ada).fillna(0.0)
+        if skenario == "proyeksi":
+            return norm(f)
+        if skenario == "naik_proyeksi":
+            return norm((f - grup(real[tahun].to_numpy()).reindex(ada).fillna(0.0)).clip(lower=0))
+        return norm(norm(f) + norm(grup(_sisa(key, tahun, kode, False))))
     pot = norm(grup(_sisa(key, tahun, kode, skenario.endswith("jabo"))))
     return pot if skenario.startswith("potensi") else norm(porsi + pot)
 
@@ -100,9 +110,9 @@ def pilih(key: str, skenario: str | None) -> str:
     return uji(key)["terbaik"]
 
 
-def bobot_kantor(key: str, tahun: int, skenario: str, kode: pd.Index) -> np.ndarray:
+def bobot_kantor(key: str, tahun: int, skenario: str, kode: pd.Index, ke: int | None = None) -> np.ndarray:
     """Bobot gap per kantor: porsi kanwil menurut skenario x porsi realisasi kantor di dalam kanwil."""
     kw, real = _kanwil(kode), kantor_repo.panel(key).reindex(kode).fillna(0.0)[tahun]
-    s = porsi_kanwil(key, tahun, skenario, kode)
+    s = porsi_kanwil(key, tahun, skenario, kode, ke)
     dalam = real.groupby(kw.to_numpy()).transform(lambda v: v / v.sum() if v.sum() else 0.0)
     return allocation.bobot_normal((kw.map(s) * dalam).to_numpy(dtype=float))

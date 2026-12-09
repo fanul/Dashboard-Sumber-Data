@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from simtarget.infra import kantor_repo
-from simtarget.services import kolam
+from simtarget.services import kolam, proyeksi_kanwil
 from simtarget.services.skenario_kanwil import LABEL, PERLU_POTENSI, _kanwil, bobot_kantor, pilih, porsi_kanwil, uji
 
 
@@ -51,23 +51,27 @@ def iterasi(baseline: np.ndarray, w: np.ndarray, gap: float, cap: np.ndarray, kw
 
 
 def ringkas(key: str, tahun: int, kode: pd.Index, dipakai: str, pilihan: str | None, gap: float, g_awal: np.ndarray,
-            g_akhir: np.ndarray, langkah: list, lewat: list) -> dict:
+            g_akhir: np.ndarray, langkah: list, lewat: list, ke: int | None = None) -> dict:
     """Payload untuk halaman kanwil dan animasi: uji, porsi tiap skenario, gap kanwil sebelum dan sesudah iterasi."""
     kw, real = _kanwil(kode), kantor_repo.panel(key).reindex(kode).fillna(0.0)[tahun]
-    per = {k: porsi_kanwil(key, tahun, k, kode) for k in LABEL if k not in PERLU_POTENSI or key in kolam.KOLOM}
+    per = {k: porsi_kanwil(key, tahun, k, kode, ke) for k in LABEL if k not in PERLU_POTENSI or key in kolam.KOLOM}
     grup = lambda v: pd.Series(v, index=kode).groupby(kw.to_numpy()).sum()
     awal, akhir, rl = grup(g_awal), grup(g_akhir), grup(real.to_numpy())
     baris = [{"kanwil": k, "realisasi": float(rl[k]), "porsi": {s: float(v.get(k, 0.0)) for s, v in per.items()},
               "gap_awal": float(awal[k]), "gap_akhir": float(akhir[k])} for k in rl.index if rl[k] > 0]
-    return {"uji": uji(key), "dipakai": dipakai, "mode": "manual" if pilihan and pilihan == dipakai else "uji", "label": LABEL[dipakai],
+    pj = proyeksi_kanwil.proyeksi(key, tahun, ke or tahun + 1)
+    proyeksi = {"ke": ke or tahun + 1, "gabungan": proyeksi_kanwil.gabungan(key),
+                "kanwil": [{"kanwil": k, "model": r["model"], "mape": None if pd.isna(r["mape"]) else float(r["mape"]), "lolos": bool(r["lolos"]),
+                            "dicoba": int(r["dicoba"]), "realisasi": float(rl.get(k, 0.0)), "proyeksi": float(r["proyeksi"])} for k, r in pj.iterrows() if rl.get(k, 0) > 0]}
+    return {"uji": uji(key), "proyeksi": proyeksi, "dipakai": dipakai, "mode": "manual" if pilihan and pilihan == dipakai else "uji", "label": LABEL[dipakai],
             "skenario": {k: LABEL[k] for k in per}, "gap": gap, "kanwil": baris, "iterasi": langkah, "lewat": lewat}
 
 
-def dua_tingkat(key: str, tahun: int, kode: pd.Index, nama: pd.Series, base_k: np.ndarray, gap: float, pilihan: str | None, bagi):
+def dua_tingkat(key: str, tahun: int, kode: pd.Index, nama: pd.Series, base_k: np.ndarray, gap: float, pilihan: str | None, bagi, ke: int | None = None):
     """Bagi gap per kanwil lalu per kantor; bagi(w) membagi per segmen dan mengembalikan hasil bagi_segmen.
     Mengembalikan (hasil bagi akhir, payload kanwil, bobot gap kantor akhir)."""
     dipakai = pilih(key, pilihan)
-    w0, cap, kw = bobot_kantor(key, tahun, dipakai, kode), batas(key, tahun, kode), _kanwil(kode).to_numpy()
+    w0, cap, kw = bobot_kantor(key, tahun, dipakai, kode, ke), batas(key, tahun, kode), _kanwil(kode).to_numpy()
     g_awal = max(gap, 0.0) * w0
     g, langkah = iterasi(base_k, w0, gap, cap, kw, kode, nama.to_numpy())
     w = g / gap if gap > 0 else w0
@@ -98,4 +102,4 @@ def dua_tingkat(key: str, tahun: int, kode: pd.Index, nama: pd.Series, base_k: n
     b = bs["baseline"].sum(axis=1)
     lewat = [{"kode": str(kode[j]), "nama": str(nama.iloc[j]), "target": float(t[j]), "batas": float(cap[j]), "baseline": float(b[j]),
               "dari_baseline": bool(b[j] >= cap[j])} for j in np.where((t > cap + 1) & ~bs["terkunci"])[0]]
-    return bs, ringkas(key, tahun, kode, dipakai, pilihan, gap, g_awal, g, langkah, lewat), w
+    return bs, ringkas(key, tahun, kode, dipakai, pilihan, gap, g_awal, g, langkah, lewat, ke), w

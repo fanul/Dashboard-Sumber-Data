@@ -8,7 +8,7 @@ import { initSidebar } from "../ui/sidebar.js";
 import { initAnimasi, blokAnimasi } from "../ui/animasi.js";
 import { ICON_TAHUN, opsiTahun } from "../ui/tahun.js";
 import { NAMA } from "../breakdown/filters.js";
-import { renderTiles, renderUji, renderMatriks, renderIter } from "./panel.js";
+import { renderTiles, renderUji, renderMatriks, renderIter, renderProyeksi } from "./panel.js";
 import "./adegan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -34,10 +34,11 @@ function gambar() {
   $("scope").textContent = "Pilihan skenario di sini ikut dipakai halaman Breakdown Target bila metodenya Per kanwil dulu.";
   renderTiles();
   renderUji();
+  renderProyeksi();
   renderMatriks();
   renderIter();
   $("anim").innerHTML = blokAnimasi("kanwil", { indikator: state.ind, tahun: state.tahun },
-    "Animasi per bab: kenapa satu skenario tidak cukup, enam skenario, uji mundur, pilihan, pembagian ke kanwil dan kantor, pemeriksaan dari bawah.");
+    "Animasi per bab: kenapa satu skenario tidak cukup, skenario porsi dan proyeksi, uji statistik, uji mundur, pilihan, pembagian ke kanwil dan kantor, pemeriksaan dari bawah.");
 }
 
 async function start() {

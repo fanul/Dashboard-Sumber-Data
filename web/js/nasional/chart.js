@@ -35,6 +35,14 @@ function dot(x, y, kind, pair) {
   return `<circle class="dot" cx="${x}" cy="${y}" r="${r}" fill="url(#${PX}R-${p})" ${sh}/>`;
 }
 
+/** Arsir tahun yang tidak sebanding dan tidak dipakai model (Jakon open polis sebelum 2021), dengan labelnya. */
+function arsir(pt, x, step) {
+  if (!pt) return "";
+  const x0 = L - 6, x1 = x(pt.sampai) + step / 2, k = PASTEL.kuning;
+  return `<rect x="${x0}" y="${T - 14}" width="${x1 - x0}" height="${H - B - T + 14}" rx="12" fill="${k.latar}" stroke="${k.aksen}" stroke-opacity=".5" stroke-dasharray="5 5"/>` +
+    `<text x="${(x0 + x1) / 2}" y="${T - 22}" text-anchor="middle" style="fill:${k.aksen};font-weight:800">${esc(pt.label)}: tidak dipakai proyeksi</text>`;
+}
+
 export function renderChart() {
   const i = ind(), pr = i.proyeksi, mk = makroProj(i), th = state.data.tahun_target;
   const pair = WARNA[i.key], c = PASTEL[pair], col = c.aksen;
@@ -68,7 +76,7 @@ export function renderChart() {
   }).join("");
 
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(i.nama)}: riwayat, proyeksi, dan target">${clayDefs(PX)}${areaDef(c)}` +
-    `<g class="grid">${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/>`).join("")}</g>` +
+    arsir(i.patahan, x, step) + `<g class="grid">${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/>`).join("")}</g>` +
     ticks.map((t) => `<text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${short(t, i.satuan)}</text>`).join("") +
     years.filter((yr, k) => k % Math.ceil(years.length / 14) === 0 || yr === years.at(-1))
       .map((yr) => `<text x="${x(yr)}" y="${H - 12}" text-anchor="middle">${yr}</text>`).join("") +
@@ -84,10 +92,12 @@ export function renderChart() {
   $("ch-sub").textContent = `Garis utuh realisasi LPP ${i.riwayat.tahun[0]} sampai ${lastY}; garis putus proyeksi model ${pr.model} ` +
     `dengan rentang 80% dari deviasi-error backtest. Titik merah muda target ICK (${state.data.tahun_ick} basis KPJ) atau isian Anda; cincin abu target RKAT LPP. ` +
     `Angka gap hanya untuk ${th}: target ICK dibanding proyeksi. Arahkan ke kolom tahun mana pun untuk rincian lengkap tahun itu.` +
+    (i.patahan ? ` Arsir kuning ${i.riwayat.tahun[0]} sampai ${i.patahan.sampai}: ${i.patahan.keterangan}` : "") +
     (state.lap === "makro" && !mk ? " Proyeksi makro belum tersedia." : "");
   const ball = (a) => `background:radial-gradient(circle at 35% 30%,#fff 0,${a} 70%)`;
   $("lg-chart").innerHTML = `<span><i style="${ball(col)}"></i>Realisasi</span><span><i style="background:var(--card);box-shadow:inset 0 0 0 2.5px ${col}"></i>Proyeksi teknikal</span>` +
     (mk ? `<span><i style="${ball(MK)}"></i>Proyeksi makro</span>` : "") +
+    (i.patahan ? `<span><i style="background:${PASTEL.kuning.latar};box-shadow:inset 0 0 0 2px ${PASTEL.kuning.aksen}"></i>${esc(i.patahan.label)} (tidak dipakai proyeksi)</span>` : "") +
     (tg.ick.length ? `<span><i style="${ball(TGT.aksen)}"></i>Target ICK</span>` : "") +
     (tg.rkat.length ? `<span><i style="background:var(--card);box-shadow:inset 0 0 0 2.5px ${RKAT}"></i>Target RKAT (LPP)</span>` : "");
   bindTips($("chart"), (yr) => infoTahun(Number(yr), ctx));

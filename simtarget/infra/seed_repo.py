@@ -28,6 +28,12 @@ def series(key: str) -> Series:
     )
 
 
+def patahan(key: str) -> dict:
+    """Awal tahun yang dipakai model dan rentang yang tidak sebanding (misalnya Jakon open polis sebelum 2021)."""
+    raw = nasional()["seri"][key]
+    return {"mulai_model": raw.get("mulai_model"), "patahan": raw.get("patahan")}
+
+
 def catatan_nasional() -> list[str]:
     return nasional()["catatan"]
 

@@ -69,7 +69,8 @@ def sambung(s: Series, proy: Proyeksi, cfg: AppConfig) -> dict | None:
         return None
     terbaik = _kurva_terbaik(s, cfg)
     if terbaik is None:
-        proy.catatan.append(f"Kurva S tidak bisa dicocokkan (realisasi melewati potensi), jadi setelah {mulai} tetap memakai {proy.model}.")
+        sebab = "realisasi melewati potensi" if max(s.nilai) >= k else "data terlalu pendek untuk backtest"
+        proy.catatan.append(f"Kurva S tidak bisa dicocokkan ({sebab}), jadi setelah {mulai} tetap memakai {proy.model}.")
         return None
     mape, kode, fit = terbaik
     f = fit.forecast(proy.tahun[-1] - s.tahun[-1])

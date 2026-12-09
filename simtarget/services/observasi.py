@@ -9,6 +9,17 @@ from simtarget.infra import kantor_repo, seed_repo
 
 
 def seri(key: str) -> Series:
+    """Seri untuk model: tahun sebelum mulai_model (data tidak sebanding, misalnya Jakon open polis) dibuang."""
+    s = lengkap(key)
+    mulai = seed_repo.patahan(key)["mulai_model"]
+    if mulai:
+        i = next((k for k, t in enumerate(s.tahun) if t >= mulai), len(s.tahun))
+        s.tahun, s.nilai, s.sumber = s.tahun[i:], s.nilai[i:], s.sumber[i:]
+    return s
+
+
+def lengkap(key: str) -> Series:
+    """Seri utuh untuk ditampilkan di grafik riwayat, termasuk tahun yang tidak dipakai model."""
     s = seed_repo.series(key)
     if key not in kantor_repo.KOLOM or not config.load().kantor_xlsx.exists():
         return s

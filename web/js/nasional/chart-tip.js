@@ -40,6 +40,7 @@ export function infoTahun(yr, { i, pr, mk, tg, col, mkCol, th }) {
     const t = tumbuh(v, prev);
     if (t) rows.push({ label: "Pertumbuhan", value: t });
     notes.push(`Realisasi: ${i.riwayat.sumber[a]}`);
+    if (i.patahan && yr <= i.patahan.sampai) notes.push(`${i.patahan.label}: angka tahun ini tidak sebanding dengan ${i.patahan.sampai + 1} ke atas dan tidak dipakai proyeksi.`);
   }
   if (b != null) {
     const v = pr.nilai[b];

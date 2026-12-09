@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 169, tokens: 3622994 }
+cost: { minutes: 174, tokens: 3675114 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -87,6 +87,8 @@ Seri kantor hanya 4 sampai 5 titik, jadi Ljung-Box, Shapiro, dan uji t bias per 
 - Izza minta pembanding algoritma peluang. Dipakai tiga pembanding di samping Monte Carlo normal: rumus z (tanpa ulangan), bootstrap deviasi-error backtest historis, dan ekonometrika panel laju tumbuh kantor. Kesimpulan "searah" bila selisih tertinggi dan terendah paling banyak 15 poin.
 - Faktor X = (target − realisasi) ÷ (P50 Monte Carlo − realisasi). Wajar bila ≤ 1,5, berat bila ≤ 3, tanda tanya bila > 3 atau laju yang dibutuhkan pernah dicapai kurang dari 5% kantor-tahun di panel. Bila P50 tidak di atas realisasi, faktor X tidak dihitung dan kenaikan dianggap harus dari usaha tambahan.
 - Bab 5 dan 6 memakai angka efektif per segmen (alokasi_gap ÷ gap, segmen_mentah dari bagi_segmen), karena gap dibagi per segmen dengan bobot × campuran segmen kantor; rumus lama baseline × porsi + gap × bobot tidak sama dengan hasil sebenarnya dan membuat lompatan pembulatan terlihat besar.
+- Izza (9 Des 2026): TK Jakon sebelum 2021 dicatat open polis (per proyek), baru 2021 ke atas per individu. Angka 2014-2020 tidak sebanding, jadi model, backtest, skenario, dan Monte Carlo memakai 2021 ke atas saja. Grafik tetap menampilkan semua tahun dengan arsir kuning "Open polis: tidak dipakai proyeksi".
+- Dipilih memotong seri, bukan dummy patahan, karena hasilnya hampir sama dan lebih mudah dijelaskan.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -175,6 +177,10 @@ In the code: web/js/breakdown/anim-kantor-banding.js, anim-kantor-analisa.js (WA
 - Setelah mengganti istilah di banyak file, jalankan scripts/cek_js.sh (node --check semua modul) selain pytest; pytest tidak menyentuh JS.
 
 In the code: web/js/nasional/anim-uji-bt.js baris 43, scripts/cek_js.sh.
+- Data Jakon tinggal 5 titik: tidak ada model yang lolos (dipakai drift), kurva S tidak bisa diuji mundur (min_n 5), rentang 80% lebih lebar.
+- Kegagalan kurva S Jakon dulu (realisasi melewati potensi) berasal dari angka open polis 2017-2019.
+
+In the code: data/seed/nasional_lpp.json (jakon.mulai_model, jakon.patahan), simtarget/services/observasi.py (seri vs lengkap), simtarget/infra/seed_repo.py patahan(), web/js/nasional/chart.js arsir().
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

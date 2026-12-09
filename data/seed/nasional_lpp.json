@@ -66,6 +66,13 @@
   "jakon": {
    "nama": "TK aktif Jasa Konstruksi",
    "satuan": "orang",
+   "mulai_model": 2021,
+   "patahan": {
+    "sampai": 2020,
+    "label": "Open polis",
+    "keterangan": "Sebelum 2021 TK Jakon dicatat open polis (per proyek, belum per individu), sehingga angkanya tidak sebanding dengan 2021 ke atas. Proyeksi memakai 2021 ke atas.",
+    "sumber": "Arahan Izza 2026-12-09"
+   },
    "data": {
     "2014": [
      3088105,

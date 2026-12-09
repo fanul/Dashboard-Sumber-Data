@@ -1,7 +1,38 @@
 {
   "indikator": "dana_kelolaan",
   "tanggal": "2026-06-30",
-  "nilai": null,
-  "keterangan": "Laporan bulanan Juni 2026 hanya memuat rekapitulasi dana per program (saldo awal, iuran, hasil pengembangan, klaim) tanpa total dana kelolaan dan tanpa Dana BPJS, jadi angka yang sebanding tidak bisa disusun.",
-  "sumber": "Laporan Bulanan Pengelolaan Program BPJS Ketenagakerjaan Juni 2026 (surat B/4328/072026 ke OJK), halaman PDF 65 sampai 75"
+  "nilai": 913913410000000,
+  "perbedaan": [
+    "Sumber berbeda: laporan Kinerja Investasi per 30 Juni 2026 (Reconciled) kepada Dewan Pengawas, bukan LPP tahunan. Angka ditulis dalam miliar rupiah dengan dua desimal.",
+    "Dana Badan (BPJS) disajikan non-konsolidasi dan termasuk dana PMN Rp937,64 miliar, SKP Rp1,76 triliun, dan TJSL Rp66,20 miliar.",
+    "Jumlah rincian per program Rp913.913,412 miliar, selisih Rp2 juta dari total karena pembulatan."
+  ],
+  "rincian": [
+    {
+      "nama": "JKK",
+      "nilai": 78369000000000
+    },
+    {
+      "nama": "JKM",
+      "nilai": 19494030000000
+    },
+    {
+      "nama": "JHT",
+      "nilai": 543605142000000
+    },
+    {
+      "nama": "JP",
+      "nilai": 240968930000000
+    },
+    {
+      "nama": "JKP",
+      "nilai": 17798530000000
+    },
+    {
+      "nama": "Dana BPJS",
+      "nilai": 13677780000000
+    }
+  ],
+  "sumber": "Kinerja Investasi BPJS Ketenagakerjaan per 30 Juni 2026 (Reconciled), memo internal MI/679/092026, halaman PDF 3 dan 7 (tabel Dana Investasi per Program)",
+  "keterangan": "Dana Jaminan Sosial (DJS) Rp900.235,63 miliar. Target RKAT 2026 Rp1.001,18 triliun, capaian 91,28%. Hasil investasi bruto Januari sampai Juni 2026 Rp31,74 triliun (YOI 7,01% annualized, realized); jika unrealized gain/loss dihitung, hasilnya Rp1,34 triliun."
 }

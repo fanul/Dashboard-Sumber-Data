@@ -1,7 +1,7 @@
 # Analisa cabang dengan kerangka lima lapis (dari chat Gemini)
 
 Diolah 2026-12-09 dari data kantor posisi Desember 2026 (TK JKK, segmen PU dan BPU) dan target 2027 dari breakdown aplikasi.
-Kode: `simtarget/services/analisa_layer.py`, endpoint `/api/analisa-layer`, tes `tests/test_analisa_layer.py`.
+Kode: `simtarget/services/analisa_layer.py`, endpoint `/api/analisa-layer`, tes `tests/test_analisa_layer.py`. Tampilan: panel "Analisa cabang lima lapis" dan animasi bab 10 di halaman Kanwil.
 
 ## Yang dipakai dari chat Gemini
 

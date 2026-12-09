@@ -96,9 +96,15 @@ def hitung() -> dict:
                          "lapis": r["lapis"], "informal_pct": _f(c.get("informal_pct")), "tpt_pct": _f(c.get("tpt_pct")), "rasio_upah_ump": _f(c.get("rasio_upah_ump"))})
     df = pd.DataFrame(rows)
     ringkas = (df.groupby(["kanwil", "segmen", "lapis"]).size().unstack(fill_value=0).reset_index().to_dict("records"))
-    nas = {s: _nasional(df[df["segmen"] == s]) for s in SEG}
+    nas = {s: {**_nasional(df[df["segmen"] == s]), "net_riwayat": _net(s)} for s in SEG}
     return {"tahun_realisasi": th, "tahun_target": ref["tahun"], "lapis": LAPIS, "ambang": ambang, "nasional": nas, "kantor": rows, "kanwil": ringkas,
             "tak_tersedia": TAK_TERSEDIA, "sumber_provinsi": external_repo.provinsi_sumber()}
+
+
+def _net(seg: str) -> dict:
+    """Kenaikan bersih aktif nasional per tahun (data kantor, TK JKK)."""
+    a = kantor_repo.panel_segmen("tk_jkk", "aktif").xs(seg, level=1).sum()
+    return {str(int(y)): float(a[y] - a[y - 1]) for y in a.index if y - 1 in a.index}
 
 
 def _f(v) -> float | None:

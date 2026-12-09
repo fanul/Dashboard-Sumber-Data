@@ -39,3 +39,8 @@ def test_kantor_data_tidak_didiagnosis_lapis(d):
 
 def test_tak_tersedia_diungkap(d):
     assert any("L2" in t for t in d["tak_tersedia"]) and any("Gemini" in t for t in d["tak_tersedia"])
+
+
+def test_riwayat_kenaikan_bersih(d):
+    n = d["nasional"]["BPU"]["net_riwayat"]
+    assert str(d["tahun_realisasi"]) in n and n[str(d["tahun_realisasi"])] > 0

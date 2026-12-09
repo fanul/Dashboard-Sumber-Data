@@ -1,7 +1,7 @@
 // Titik masuk halaman Kanwil: gap nasional dibagi ke kanwil menurut satu dari sembilan skenario (otomatis menurut uji mundur
 // atau pilihan manual), lalu pemeriksaan dari bawah. Pilihan skenario dibagi dengan halaman Breakdown lewat localStorage.
 import { state, subscribe, update } from "../core/state.js";
-import { breakdown, kanwilProgram, tahunAktif, setTahun, skenarioKw, setSkenarioKw } from "../core/api.js";
+import { breakdown, kanwilProgram, analisaLayer, tahunAktif, setTahun, skenarioKw, setSkenarioKw } from "../core/api.js";
 import { esc } from "../core/fmt.js";
 import { wheelPick } from "../ui/wheelpick.js";
 import { initSidebar } from "../ui/sidebar.js";
@@ -12,6 +12,7 @@ import { renderTiles, renderUji, renderMatriks, renderProyeksi } from "./panel.j
 import { renderIter } from "./panel-bawah.js";
 import { renderRinci } from "./panel-rinci.js";
 import { renderProgram } from "./panel-program.js";
+import { renderLayer } from "./panel-layer.js";
 import "./adegan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -44,8 +45,10 @@ function gambar() {
   renderProgram(null);
   const ini = nomor;
   kanwilProgram(state.ind, state.tahun).then((p) => ini === nomor && renderProgram(p)).catch(() => ini === nomor && ($("program").innerHTML = `<p class="sub">Target semua program gagal dimuat.</p>`));
+  renderLayer(null);
+  analisaLayer().then((a) => ini === nomor && renderLayer(a)).catch(() => ini === nomor && ($("layer").innerHTML = `<p class="sub">Analisa lima lapis gagal dimuat.</p>`));
   $("anim").innerHTML = blokAnimasi("kanwil", { indikator: state.ind, tahun: state.tahun },
-    "Animasi sepuluh bab: kenapa satu skenario tidak cukup, skenario porsi dan proyeksi, uji statistik, uji mundur, gap per kanwil, pemeriksaan dari bawah (cara pemindahan dan porsi manual), target per segmen, target per skala usaha, target per program, ringkasan.");
+    "Animasi sebelas bab: kenapa satu skenario tidak cukup, skenario porsi dan proyeksi, uji statistik, uji mundur, gap per kanwil, pemeriksaan dari bawah (cara pemindahan dan porsi manual), target per segmen, target per skala usaha, target per program, analisa lima lapis cabang, ringkasan.");
 }
 
 async function start() {

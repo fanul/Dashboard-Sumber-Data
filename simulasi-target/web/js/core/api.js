@@ -103,6 +103,9 @@ export function kanwilProgram(indikator, tahun) {
   return get("/api/kanwil-program", { indikator, metode: "kanwil", lapisan: "teknikal", dasar: "uji", tahun, ...(Object.keys(k).length ? { kunci: JSON.stringify(k) } : {}), ...(skenarioKw() ? { skenario_kw: skenarioKw() } : {}) });
 }
 
+/** Diagnosis lapis terikat per kantor dengan kerangka lima lapis (services/analisa_layer.py). */
+export const analisaLayer = () => get("/api/analisa-layer", {});
+
 export function kantorRinci(kode, indikator, metode, lapisan, dasar, tahun, model, rumus) {
   const k = kunci(tahun);
   return get("/api/kantor-rinci", { kode, indikator, metode, lapisan, dasar, tahun, ...(model ? { model } : {}), ...(rumus ? { rumus } : {}),

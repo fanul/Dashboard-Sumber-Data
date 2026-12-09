@@ -88,6 +88,7 @@ export const breakdown = (...a) => get("/api/breakdown", bd(...a));
 /** Rentang target dan peluang tercapai dari 2.000 putaran acak, dengan pilihan yang sama dengan breakdown. */
 export const monteCarlo = (...a) => get("/api/monte-carlo", bd(...a));
 export const metode = () => get("/api/metode");
+export const ujiPorsi = (indikator) => get("/api/uji-porsi", { indikator });
 
 /** Titik uji mundur satu rumus nasional dan proyeksinya, untuk animasi di naskah. */
 export const ujiMundur = (params) => get("/api/uji-mundur", params);

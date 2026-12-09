@@ -117,7 +117,11 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
     if metode == "kanwil":
         bs, sk, w = iterasi_kanwil.dua_tingkat(key, kantor_repo.tahun_akhir(key), pd.Index(df["kode"]), df["nama"], base_n * dasar_porsi,
                                             target_n - base_n, skenario_kw, bagi)
-        notes = [f"Skenario kanwil: {sk['label']} ({'dipilih manual' if sk['mode'] == 'manual' else 'terbaik menurut uji mundur'})."]
+        it = sk["iterasi"]
+        pindah = f"{sum(x['dalam_kanwil'] + x['antar_kanwil'] for x in it):,.0f}".replace(",", ".")
+        cek = (f"Pemeriksaan potensi dari bawah: {len(it)} putaran, {sum(len(x['penuh']) for x in it)} penahanan kantor, {pindah} dipindah "
+               "sampai tidak ada kantor yang melewati potensinya." if it else "Pemeriksaan potensi dari bawah: tidak ada kantor yang melewati potensinya, 0 putaran.")
+        notes = [f"Skenario kanwil: {sk['label']} ({'dipilih manual' if sk['mode'] == 'manual' else 'terbaik menurut uji mundur'}).", cek]
     else:
         bs, sk = bagi(w), None
     base_k, target_k = bs["baseline"].sum(axis=1), bs["target"].sum(axis=1)

@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from simtarget import config
 from simtarget.services import (breakdown, kantor_rinci, kantor_technical, lokal, macro, monte_carlo, national, skenario, technical,
-                                uji_kantor, uji_mundur)
+                                uji_kantor, uji_mundur, uji_porsi)
 
 app = FastAPI(title="Simulasi Target BPJS Ketenagakerjaan", docs_url="/api/docs")
 
@@ -93,7 +93,7 @@ def _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus, kunc
 
 
 @app.get("/api/breakdown")
-def get_breakdown(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "uji",
+def get_breakdown(indikator: str = "tk_jkk", metode: str = "kanwil", lapisan: str = "teknikal", dasar: str = "uji",
                   target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None,
                   kunci: str | None = Query(None, description='JSON, misal {"tk_jkk": {"PBPU": null}, "kantor": {"K13": 800000}}'),
                   skenario_kw: str | None = Query(None, description="skenario kanwil (metode kanwil); kosong = terbaik menurut uji")):
@@ -101,7 +101,7 @@ def get_breakdown(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapi
 
 
 @app.get("/api/kantor-rinci")
-def get_kantor_rinci(kode: str, indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal",
+def get_kantor_rinci(kode: str, indikator: str = "tk_jkk", metode: str = "kanwil", lapisan: str = "teknikal",
                      dasar: str = "uji", target: str | None = None, tahun: int | None = None, model: str | None = None,
                      rumus: str | None = None, kunci: str | None = None, skenario_kw: str | None = None):
     """Satu kantor, semua program: target per program, segmen, dan skala usaha. Kunci memuat kantor per indikator;
@@ -122,7 +122,7 @@ def get_kantor_rinci(kode: str, indikator: str = "tk_jkk", metode: str = "potens
 
 
 @app.get("/api/monte-carlo")
-def get_monte_carlo(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "uji",
+def get_monte_carlo(indikator: str = "tk_jkk", metode: str = "kanwil", lapisan: str = "teknikal", dasar: str = "uji",
                     target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None,
                     kunci: str | None = None, skenario_kw: str | None = None):
     """Rentang target dan peluang tercapai per kantor dan kanwil dari 2.000 putaran acak (services/monte_carlo.py)."""
@@ -147,6 +147,14 @@ def get_uji_kantor(kode: str, indikator: str = "tk_jkk", tahun: int | None = Non
         return JSONResponse(_clean(uji_kantor.rincian(indikator, kode, _tahun(tahun), target_kantor)))
     except KeyError as err:
         raise HTTPException(404, f"kantor tidak ditemukan: {kode}") from err
+
+
+@app.get("/api/uji-porsi")
+def get_uji_porsi(indikator: str = "tk_jkk"):
+    """Uji mundur tiga cara menebak komposisi segmen dan skala usaha, nasional dan per kantor, untuk panel dan animasi."""
+    if indikator not in config.INDIKATOR:
+        raise HTTPException(400, f"indikator tidak dikenal: {indikator}")
+    return JSONResponse(_clean({t: uji_porsi.uji(indikator, t) for t in uji_porsi.TINGKAT}))
 
 
 @app.get("/api/metode")

@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 220, tokens: 4464621 }
+cost: { minutes: 225, tokens: 4536937 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -106,6 +106,7 @@ In the code: simtarget/services/kantor_rinci.py SKALA.
 - Tombol unduh video merekam kanvas yang digambar ulang dari SVG tiap bingkai (MediaRecorder, MP4 bila bisa). Dipilih karena tanpa pustaka tambahan dan tanpa server.
 Tombol Unduh video membuat MP4 dengan menggeser animasi ke setiap detik bingkai (30 fps) lalu mengodekannya dengan WebCodecs; efek suara dirender di OfflineAudioContext pada detik yang sama dan digabung mp4-muxer. Waktu dihitung, bukan diukur, jadi suara dan gambar tidak bisa bergeser dan tab boleh tersembunyi.
 Gap nasional bisa dibagi ke kanwil dulu menurut salah satu dari enam skenario (ukuran, kenaikan lalu, sisa potensi, campuran, dua varian Jabodetabek satu potensi). Skenario dipilih otomatis lewat uji mundur WAPE atau manual, karena satu skenario saja bisa salah arah: potensi domisili membuat Jawa Barat tampak longgar padahal pekerjanya bekerja di Jakarta. Setelah itu gap dibagi ke kantor di dalam kanwil dan diperiksa dari bawah terhadap potensi kantor. Metode ini ditawarkan sebagai pilihan, tidak menjadi bawaan, because mengubahnya menggeser angka resmi.
+Tiga cara menebak komposisi segmen dan skala usaha diuji mundur (tahun terakhir, rata-rata tiga tahun, tren). Komposisi tahun terakhir kantor tetap dipakai untuk membagi target, because per kantor galatnya terkecil di JKK segmen (15,1% lawan 16,0% tren), JKK skala (16,0% lawan 17,5%), JP, JHT skala, dan iuran skala.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -217,6 +218,8 @@ In the code: web/js/ui/rekam.js, web/js/ui/lini.js (tempo, bab, teks), web/js/ui
 In the code: web/js/ui/rekam.js, web/js/ui/rekam-bingkai.js, jadwalkan/rekamSuara di web/js/ui/bunyi.js.
 Kantor DKI dan Banten tidak dibatasi potensi, because peserta dicatat di alamat pemberi kerja sedangkan potensi menurut domisili pekerja (DKI 768% dari potensinya).
 In the code: simtarget/services/skenario_kanwil.py, simtarget/services/iterasi_kanwil.py, breakdown.hitung(metode="kanwil").
+JHT segmen sedikit lebih baik dengan tren (2,1% lawan 2,4%), selisih kecil dan belum dipakai. Metode breakdown bawaan jadi "Per kanwil dulu" atas permintaan Izza.
+In the code: simtarget/services/uji_porsi.py, /api/uji-porsi.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

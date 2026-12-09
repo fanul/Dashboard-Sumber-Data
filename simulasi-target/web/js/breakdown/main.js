@@ -12,6 +12,7 @@ import { renderKantor, initKantor } from "./kantor.js";
 import { initCsv } from "./csv.js";
 import { renderNotes, initMethod } from "./notes.js";
 import { renderLokal, renderDasar } from "./lokal.js";
+import { renderPorsi } from "./porsi.js";
 import { renderMc } from "./montecarlo.js";
 import { renderKunci, initKunci } from "./kunci.js";
 import { initNaskah } from "../ui/naskah.js";
@@ -46,12 +47,13 @@ function renderAll(_s, changed = []) {
   renderNotes();
   renderLokal();
   renderDasar();
+  renderPorsi();
   renderMc();
 }
 
 async function start() {
   const metodeAda = await metode().catch(() => ({})), minta = new URLSearchParams(location.search).get("metode");
-  Object.assign(state, { tahun: tahunAktif(), ind: "tk_jkk", met: minta in metodeAda ? minta : "potensi_lokal", lap: "teknikal", dasar: "uji", model: "", rumus: "", mc: null, kw: "", q: "", page: 0,
+  Object.assign(state, { tahun: tahunAktif(), ind: "tk_jkk", met: minta in metodeAda ? minta : "kanwil", lap: "teknikal", dasar: "uji", model: "", rumus: "", mc: null, kw: "", q: "", page: 0,
     sortKc: { key: "alokasi_gap", dir: "desc" }, metode: metodeAda });
   await fetchData();
   if (!state.data) return;

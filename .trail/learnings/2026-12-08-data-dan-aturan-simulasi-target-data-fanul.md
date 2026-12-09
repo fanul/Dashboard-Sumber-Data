@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 187, tokens: 3857866 }
+cost: { minutes: 193, tokens: 3960261 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -96,6 +96,8 @@ Seri kantor hanya 4 sampai 5 titik, jadi Ljung-Box, Shapiro, dan uji t bias per 
 - Semua kandidat diuji; dipakai MAPE backtest terendah di antara yang lolos. Batas MAPE nasional 15% (dulu 5%). Gerbang nilai tambah memakai Theil U < 1 (dulu relatif naive). Fallback bila tak ada yang lolos: MAPE terendah termasuk naive, sehingga Jakon 2021+ memakai naive 7,05 juta.
 - Rentang 80% conformal: kuantil peringkat ceil((n+1)x0,8) |deviasi-error persen| per horizon, maksimum sampai horizon itu supaya pita tidak menyempit, x akar(h/2) setelah 2 tahun.
 - Informasi saja: sMAPE, WAPE, hit rate arah, cakupan leave-one-out (conformal vs normal), Winkler, Chow 2020/2021.
+- Pop up kantor memuat semua program sekaligus lewat endpoint rincian kantor yang menjalankan breakdown keempat indikator (cepat setelah cache hangat, sekitar 0,1 detik).
+- Target per skala usaha dibuat dari target PU kantor x porsi realisasi PU per skala tahun terakhir, dibulatkan sisa terbesar. Karena proporsional, kenaikan yang diperlukan sama untuk semua skala; yang dibandingkan adalah pertumbuhan tahun lalu tiap skala.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -193,6 +195,8 @@ In the code: data/seed/nasional_lpp.json (jakon.mulai_model, jakon.patahan), sim
 In the code: simtarget/stats/komponen.py, simtarget/services/peserta.py, kantor_repo.KELUAR/panel_segmen, web/js/nasional/peserta.js, web/js/breakdown/anim-kantor-arus.js.
 - Pita conformal lebih lebar dari pita normal lama karena per horizon hanya 6-7 titik, kuantilnya sering = meleset terbesar.
 In the code: simtarget/stats/greedy.py (pilih, lebar, pita), simtarget/stats/uji_info.py, config/app.json uji.mape_maks, web/naskah/uji.json greedy/rentang80/cakupan/chow.
+- Kode skala_usaha 1-5 dinamai besar, menengah, kecil, mikro, non ASN dari dugaan (rata-rata peserta per pemberi kerja dan LPP 2025 Tabel III.8). Tanyakan Izza sebelum dipakai di laporan.
+In the code: simtarget/services/kantor_rinci.py (SKALA, _skala), /api/kantor-rinci di simtarget/api/app.py, web/js/breakdown/kantor-rinci.js.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

@@ -88,3 +88,10 @@ export const ujiMundur = (params) => get("/api/uji-mundur", params);
 
 /** Rumus kandidat yang dicoba untuk satu kantor, titik uji mundurnya, dan ramalannya, untuk animasi di naskah. */
 export const ujiKantor = (kode, indikator, tahun, target) => get("/api/uji-kantor", { kode, indikator, tahun, target_kantor: target });
+
+/** Satu kantor, semua program: target per program, segmen, dan skala usaha (kunci kantor semua indikator ikut). */
+export function kantorRinci(kode, indikator, metode, lapisan, dasar, tahun, model, rumus) {
+  const k = kunci(tahun);
+  return get("/api/kantor-rinci", { kode, indikator, metode, lapisan, dasar, tahun, ...(model ? { model } : {}), ...(rumus ? { rumus } : {}),
+    ...(Object.keys(k).length ? { kunci: JSON.stringify(k) } : {}) });
+}

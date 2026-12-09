@@ -1,12 +1,16 @@
 // Tabel target per kantor: saring, urutkan, 25 baris per halaman, klik baris untuk rincian perhitungan.
 import { state, update } from "../core/state.js";
-import { val, full, pct, nf, esc, growth, goodTone } from "../core/fmt.js";
+import { val, pct, nf, esc, growth, goodTone } from "../core/fmt.js";
 import { openDialog } from "../ui/detail.js";
 import { PASTEL } from "../ui/icons.js";
 import { scoped } from "./filters.js";
 import { nk } from "../ui/naskah.js";
 import { mcKantor, peluangHtml } from "./montecarlo.js";
 import { GEMBOK, kunciKantorHtml } from "./kunci.js";
+import { kantorRinci } from "../core/api.js";
+import { rinciHtml, rinciMemuat } from "./kantor-rinci.js";
+
+const PROG = { tk_jkk: "TK JKK", tk_jht: "TK JHT", tk_jp: "TK JP", iuran: "iuran" };
 
 const $ = (id) => document.getElementById(id);
 const PER_PAGE = 25;
@@ -59,27 +63,26 @@ export function renderKantor() {
 function detail(kode) {
   const r = state.data.kantor.find((x) => x.kode === kode), d = state.data, s = unit(), n = d.nasional;
   if (!r) return;
-  openDialog({ icon: "bld", accent: PASTEL.oranye, title: `${r.nama} (${r.kode})`, subtitle: `Kanwil ${r.kanwil}${r.kelas ? ` · ${r.kelas}` : ""}`,
-    html: (d.jakon ? `<div class="big">${esc(full(r.target_total, s))}</div><p class="unit">Target TK aktif total ${d.tahun}: non-Jakon ` +
-      `${esc(full(r.target, s))} + Jakon ${esc(full(r.target_jakon, s))}</p>` : `<div class="big">${esc(full(r.target, s))}</div><p class="unit">Target ${d.tahun}</p>`) +
-      kunciKantorHtml(r) + segHtml(r, s) + `<div class="kvs"><div><small>Realisasi terakhir</small><b>${val(r.realisasi, s)}</b></div><div><small>Porsi nasional</small><b>${pct(r.porsi, 3)}</b></div>` +
+  const nama = PROG[d.indikator] || d.indikator;
+  openDialog({ icon: "bld", accent: PASTEL.oranye, title: `${r.nama} (${r.kode})`, subtitle: `Kanwil ${r.kanwil}${r.kelas ? ` · ${r.kelas}` : ""} · target ${d.tahun}`,
+    html: `<div id="kr" data-kode="${esc(r.kode)}">${rinciMemuat()}</div>` +
+      `<section class="kr-sec"><h4>Kunci target ${esc(nama)}</h4>${kunciKantorHtml(r)}</section>` +
+      `<details class="kr-det"><summary>Cara menghitung target ${esc(nama)} kantor ini</summary>` +
+      `<div class="kvs"><div><small>Realisasi terakhir</small><b>${val(r.realisasi, s)}</b></div><div><small>Porsi nasional</small><b>${pct(r.porsi, 3)}</b></div>` +
       `<div><small>Baseline</small><b>${val(r.baseline, s)}</b></div><div><small>Alokasi gap</small><b>${val(r.alokasi_gap, s)}</b></div>` +
       (r.kolam ? `<div><small>Potensi</small><b>${val(r.kolam, s)}</b></div><div><small>Cakupan potensi</small><b>${pct(r.realisasi / r.kolam, 0)}</b></div>` : "") + `</div>` +
       `<h4>Riwayat posisi Desember</h4><div class="kvs">${d.tahun_riwayat.map((y, j) => `<div><small>${y}</small><b>${val(r.riwayat[j], s)}</b></div>`).join("")}</div>` +
-      `<p>${nk("greedy_kantor", "Uji greedy per kantor")} memilih ${nk(r.model, r.model, `data-kc="${esc(r.kode)}"`)} (MAPE backtest ${pct(r.mape, 1)}, ${r.lolos ? "lolos" : "tidak lolos; dipakai yang terbaik"}). Klik nama model untuk naskahnya.</p>` +
+      `<p>${nk("greedy_kantor", "Uji per kantor")} memilih ${nk(r.model, r.model, `data-kc="${esc(r.kode)}"`)} (MAPE backtest ${pct(r.mape, 1)}, ${r.lolos ? "lolos" : "tidak lolos; dipakai yang terbaik"}). Klik nama model untuk naskah dan animasinya.</p>` +
       `<h4>Perhitungan</h4><p>${esc(d.dasar_label)} Baseline kantor ini ${val(r.baseline, s)}.<br>` +
       `Alokasi gap = gap nasional ${val(n.gap, s)} x bobot gap ${pct(r.bobot_gap, 3)} = ${val(r.alokasi_gap, s)}.<br>` +
       `Target = baseline + alokasi gap, dibulatkan dengan metode sisa terbesar agar jumlah semua kantor tepat sama dengan target nasional.</p>` +
       (d.jakon ? `<p>Jakon: target Jakon nasional ${val(d.jakon.target, s)} dibagi menurut ${esc(d.jakon.dasar)} = ${val(r.target_jakon, s)} ` +
         `(proyeksi Jakon kantor ini ${val(r.baseline_jakon, s)}). Data kantor tidak memuat peserta Jakon, jadi bagian ini belum bisa diuji mundur.</p>` : "") +
-      mcHtml(mcKantor(r.kode), r, s) + `<p class="sm">${esc(d.metode_label)}</p>` });
-}
-
-function segHtml(r, s) {
-  const seg = Object.entries(r.segmen || {});
-  if (seg.length < 2 && !state.data.jakon) return "";
-  const isi = [...seg, ...(state.data.jakon ? [["Jakon", r.target_jakon]] : [])];
-  return `<h4>Target per segmen</h4><div class="kvs">${isi.map(([k, v]) => `<div><small>${esc(k)}</small><b>${val(v, s)}</b></div>`).join("")}</div>`;
+      mcHtml(mcKantor(r.kode), r, s) + `<p class="sm">${esc(d.metode_label)}</p></details>` });
+  $("dlg").classList.add("kantor");
+  kantorRinci(r.kode, state.ind, state.met, state.lap, state.dasar, state.tahun, state.model, state.rumus)
+    .then((x) => { const el = $("kr"); if (el?.dataset.kode === r.kode) el.innerHTML = rinciHtml(x, d.indikator); })
+    .catch((e) => { const el = $("kr"); if (el?.dataset.kode === r.kode) el.innerHTML = `<p class="warn">Rincian semua program gagal dimuat: ${esc(e.message)}</p>`; });
 }
 
 function mcHtml(m, r, s) {
@@ -99,5 +102,6 @@ export function initKantor() {
     if (tr) detail(tr.dataset.k);
   };
   $("tb-kc").addEventListener("click", act);
+  $("dlg").addEventListener("close", () => $("dlg").classList.remove("kantor"));
   $("tb-kc").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(e); } });
 }

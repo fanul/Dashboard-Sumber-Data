@@ -37,11 +37,11 @@ function caraKerja(l, c, m) {
   const batas = r.mape != null && Math.abs(m.sd - r.mape * Math.sqrt(Math.PI / 2)) > 0.001 ? ", dibatasi 2% sampai 60%" : "";
   ket("Setiap ulangan mengambil dua angka acak, satu untuk nasional dan satu untuk kantor ini.");
   const k1 = label(l, X0, 165, ["Angka acak 1: proyeksi nasional", `boleh meleset sekitar ±${pct(mc.sd_nasional, 1)}, dari rentang 80% model nasional`], "ungu", "start", 14, 570);
-  const k2 = label(l, X0, 235, [`Angka acak 2: ramalan ${r.nama}`, `boleh meleset sekitar ±${pct(m.sd, 1)}, dari rata-rata meleset kantor saat uji mundur (MAPE ${pct(r.mape, 1)} × 1,25${batas})`], "pink", "start", 14, 570);
+  const k2 = label(l, X0, 235, [`Angka acak 2: forecast ${r.nama}`, `boleh meleset sekitar ±${pct(m.sd, 1)}, dari rata-rata meleset kantor saat uji mundur (MAPE ${pct(r.mape, 1)} × 1,25${batas})`], "pink", "start", 14, 570);
   const mx = Math.max(mc.sd_nasional, m.sd), c1 = lonceng(l, 800, 188, mc.sd_nasional, mx, "ungu"), c2 = lonceng(l, 800, 266, m.sd, mx, "pink");
   l.bunyi("pop", 0).muncul(k1, 450, 8).gambar(c1, 700).tunggu(2800).bunyi("pop", 2).muncul(k2, 450, 8).gambar(c2, 700).tunggu(3200);
   const z1 = 0.5, z2 = -1, contoh = m.alami_p50 * (1 + z1 * mc.sd_nasional) * (1 + z2 * m.sd);
-  const k3 = label(l, X0, 330, ["Contoh satu ulangan", `angka acak +0,5 dan −1,0: nasional naik ${pct(z1 * mc.sd_nasional, 1)}, ramalan kantor turun ${pct(-z2 * m.sd, 1)}`,
+  const k3 = label(l, X0, 330, ["Contoh satu ulangan", `angka acak +0,5 dan −1,0: nasional naik ${pct(z1 * mc.sd_nasional, 1)}, forecast kantor turun ${pct(-z2 * m.sd, 1)}`,
     `realisasi ${r.nama} ≈ nilai tengah ${val(m.alami_p50, c.s)} × ${nf(1 + z1 * mc.sd_nasional, 3)} × ${nf(1 + z2 * m.sd, 3)} ≈ ${val(contoh, c.s)}`], "biru");
   ket("Hasil satu ulangan = satu kemungkinan realisasi kantor di akhir tahun. Lalu diulang lagi dengan angka acak baru.");
   l.bunyi("pop", 4).muncul(k3, 450, 8).tunggu(5500);

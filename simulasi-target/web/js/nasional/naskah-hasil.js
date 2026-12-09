@@ -22,14 +22,14 @@ function ols(xs, ys) {
   return { a: my - b * mx, b };
 }
 
-/** Langkah hitung ramalan tahun simulasi untuk rumus yang bisa dihitung ulang di browser. */
+/** Langkah hitung forecast tahun simulasi untuk rumus yang bisa dihitung ulang di browser. */
 function langkah(kode, i, th) {
   const yr = i.riwayat.tahun, y = i.riwayat.nilai, s = i.satuan, n = y.length, h = th - yr.at(-1), t = yr.map((v) => v - yr[0]);
-  if (kode === "naive") return [`Angka terakhir (${yr.at(-1)}) adalah <b>${full(y.at(-1), s)}</b>.`, `Ramalan ${th} sama dengan angka itu: <b>${full(y.at(-1), s)}</b>.`];
+  if (kode === "naive") return [`Angka terakhir (${yr.at(-1)}) adalah <b>${full(y.at(-1), s)}</b>.`, `Forecast ${th} sama dengan angka itu: <b>${full(y.at(-1), s)}</b>.`];
   if (kode === "drift") {
     const d = (y.at(-1) - y[0]) / (n - 1);
     return [`Kenaikan dari ${yr[0]} (${val(y[0], s)}) sampai ${yr.at(-1)} (${val(y.at(-1), s)}) dibagi ${n - 1} tahun = <b>${val(d, s)} per tahun</b>.`,
-      `Ramalan ${th} = ${val(y.at(-1), s)} + ${h} × ${val(d, s)} = <b>${full(y.at(-1) + h * d, s)}</b>.`];
+      `Forecast ${th} = ${val(y.at(-1), s)} + ${h} × ${val(d, s)} = <b>${full(y.at(-1) + h * d, s)}</b>.`];
   }
   if (kode === "linear") {
     const { a, b } = ols(t, y);
@@ -50,8 +50,8 @@ function simModel(u, i, a) {
   const step = [`Data yang dipakai: realisasi ${esc(i.nama)} ${yr[0]} sampai ${yr.at(-1)} (${y.length} tahun), terakhir <b>${full(y.at(-1), s)}</b>.`];
   const hit = langkah(u.model, i, th);
   if (hit) step.push(...hit);
-  else if (u.dipilih && kPr >= 0) step.push(`Rumus ini dihitung di server (statsmodels). Ramalannya untuk ${th}: <b>${full(pr.nilai[kPr], s)}</b>.`);
-  else step.push("Ramalan rumus ini hanya dihitung bila rumus ini yang dipakai; di sini yang dinilai adalah hasil ujinya.");
+  else if (u.dipilih && kPr >= 0) step.push(`Rumus ini dihitung di server (statsmodels). Forecastnya untuk ${th}: <b>${full(pr.nilai[kPr], s)}</b>.`);
+  else step.push("Forecast rumus ini hanya dihitung bila rumus ini yang dipakai; di sini yang dinilai adalah hasil ujinya.");
   if (m.n) {
     step.push(`Uji mundur ke masa lalu dengan ${m.n} titik: rata-rata meleset <b>${pct(m.mape, 2)}</b>. ` +
       `Untuk ukuran seri sekarang, itu kira-kira <b>± ${val(m.mape * y.at(-1), s)}</b>. Batasnya ${pct(a.mape_maks, 0)}, jadi ${m.mape <= a.mape_maks ? "lulus" : "tidak lulus"}.`);

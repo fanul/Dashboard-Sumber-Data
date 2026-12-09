@@ -140,7 +140,7 @@ def get_uji_mundur(indikator: str = "tk_jkk", model: str | None = None, tahun: i
 
 @app.get("/api/uji-kantor")
 def get_uji_kantor(kode: str, indikator: str = "tk_jkk", tahun: int | None = None, target_kantor: float | None = None):
-    """Rumus kandidat yang dicoba untuk satu kantor beserta titik uji mundur dan ramalannya, untuk animasi."""
+    """Rumus kandidat yang dicoba untuk satu kantor beserta titik uji mundur dan forecast-nya, untuk animasi."""
     if indikator not in config.INDIKATOR:
         raise HTTPException(400, f"indikator tidak dikenal: {indikator}")
     try:

@@ -3,6 +3,7 @@
 import { A, kartu, paragraf, pas } from "../ui/adegan.js";
 import { nf, val } from "../core/fmt.js";
 import { X0, grup, batang, sembunyi, tampil } from "./anim-kanwil-alat.js";
+import { caraPindah, porsiManual } from "./anim-kanwil-cara.js";
 
 /** Bab 5: aturan batas, tiap putaran, lalu kantor yang baseline-nya sudah melewati potensi. */
 export function babIterasi(l, c) {
@@ -14,6 +15,8 @@ export function babIterasi(l, c) {
   l.teks(80, 180, "Aturan: target kantor tidak boleh melewati potensinya", { uk: 15, tebal: true, warna: A.oranye }, aturan);
   pas(l.teks(80, 208, "Kantor DKI dan Banten tidak dibatasi: pesertanya tercatat di alamat pemberi kerja, jadi potensi domisili bukan ukuran yang adil.", { uk: 11.5, kelas: "mut" }, aturan), 800);
   l.bunyi("pop", 1).muncul(aturan, 500, 8).tunggu(3000);
+  sembunyi(l, aturan);
+  caraPindah(l, c);
   const baris = it.slice(0, 5).map((x, i) => {
     const g = l.el("g", { "data-pop": 1 }), y = 246 + i * 50;
     kartu(l, x.dari_bawah ? "ungu" : "kuning", g, 12).ukur(60, y, 840, 42);
@@ -27,8 +30,9 @@ export function babIterasi(l, c) {
   else ket(`Putaran ${nf(1)} menahan ${nf(it[0].penuh.length)} kantor di batas potensi dan memindahkan ${val(it[0].dalam_kanwil + it[0].antar_kanwil, s)} ke kantor lain di kanwil yang sama dulu. Hasilnya dihitung ulang, dan diulang sampai tidak ada yang terlampaui.`);
   baris.forEach((g, i) => l.bunyi(i % 2 ? "ketuk" : "pop", i).muncul(g, 420, 8).tunggu(1500));
   l.tunggu(2500);
-  sembunyi(l, aturan, baris);
+  sembunyi(l, baris);
   kanwilSesudah(l, c);
+  porsiManual(l, c);
   lewat(l, c);
 }
 
@@ -77,17 +81,18 @@ export function babRingkas(l, c) {
     ["Pilih skenario", `${sk.label} (${sk.mode === "manual" ? "manual" : "terbaik menurut uji mundur"}).`, "ungu"],
     ["Bagi ke kanwil", `Gap ${val(sk.gap, s)} dibagi menurut porsi skenario itu.`, "biru"],
     ["Bagi ke kantor", "Di dalam kanwil, menurut porsi peserta kantor, lalu per segmen dan dibulatkan.", "hijau"],
-    ["Periksa dari bawah", sk.iterasi.length ? `${nf(sk.iterasi.length)} putaran: kelebihan di atas potensi dipindah, lalu dihitung ulang.` : "Tidak ada kantor di atas potensinya.", "oranye"],
+    ["Periksa dari bawah", sk.iterasi.length ? `${nf(sk.iterasi.length)} putaran: kelebihan di atas potensi dipindah menurut bobot (bukan undian), lalu dihitung ulang.` : "Tidak ada kantor di atas potensinya.", "oranye"],
+    ["Rinci per segmen dan skala", "Target kanwil = jumlah kantornya; per segmen dari jumlah segmen kantor, per skala usaha dari komposisi realisasi.", "pink"],
   ];
   l.bab("Ringkasan", true);
-  ket("Bab 7 · Empat langkah dari gap nasional sampai target kantor. Skenario bisa diganti, hasilnya langsung dihitung ulang.");
+  ket("Bab 9 · Lima langkah dari gap nasional sampai target kantor. Skenario bisa diganti, hasilnya langsung dihitung ulang.");
   const gs = langkah.map(([j, k, p], i) => {
-    const g = l.el("g", { "data-pop": 1 }), y = 160 + i * 84;
-    kartu(l, p, g, 14).ukur(80, y, 800, 70);
-    l.el("circle", { cx: 116, cy: y + 35, r: 16, fill: A[p] }, "", g);
-    l.teks(116, y + 41, String(i + 1), { uk: 16, tebal: true, warna: "#ffffff", anchor: "middle" }, g);
-    l.teks(150, y + 30, j, { uk: 15, tebal: true }, g);
-    pas(l.teks(150, y + 54, k, { uk: 12, kelas: "mut" }, g), 700);
+    const g = l.el("g", { "data-pop": 1 }), y = 150 + i * 70;
+    kartu(l, p, g, 14).ukur(80, y, 800, 62);
+    l.el("circle", { cx: 116, cy: y + 31, r: 16, fill: A[p] }, "", g);
+    l.teks(116, y + 37, String(i + 1), { uk: 16, tebal: true, warna: "#ffffff", anchor: "middle" }, g);
+    l.teks(150, y + 26, j, { uk: 15, tebal: true }, g);
+    pas(l.teks(150, y + 48, k, { uk: 12, kelas: "mut" }, g), 700);
     return g;
   });
   gs.forEach((g, i) => l.bunyi("pop", i).muncul(g, 450, 8).tunggu(1800));

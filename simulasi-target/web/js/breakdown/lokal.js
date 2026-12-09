@@ -38,7 +38,7 @@ export function renderDasar() {
     u.per_asal[m].map((v) => `<td>${pct(v, 1)}</td>`).join("") + `<td><b>${pct(u.wape[m], 1)}</b></td>` +
     `<td><span class="pp ${m === u.terbaik ? "down" : "flat"}">${m === u.terbaik ? "Deviasi-error terkecil" : "-"}</span>` +
     `${m === d.dasar ? ` <span class="pp down">Dipakai</span>` : ""}</td></tr>`).join("");
-  $("uji-dasar").innerHTML = `<p class="sub">Setiap cara meramal porsi kantor dari data sampai tahun asal. Porsinya dikali jumlah ` +
+  $("uji-dasar").innerHTML = `<p class="sub">Setiap cara melakukan forecasting porsi kantor dari data sampai tahun asal. Porsinya dikali jumlah ` +
     `kantor sebenarnya di tahun berikutnya, jadi yang diukur hanya ketepatan pembagian. Deviasi-error-nya WAPE per kantor (makin kecil makin tepat). ` +
     `Pilihan "uji mundur" memakai yang deviasi-error-nya terkecil.</p><div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Dasar</th>` +
     u.asal.map((t) => `<th>${t} ke ${t + 1}</th>`).join("") + `<th>Rata-rata</th><th>Keputusan</th></tr></thead><tbody>${rows}</tbody></table></div>` +

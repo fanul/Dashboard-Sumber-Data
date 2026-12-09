@@ -12,19 +12,19 @@ export const PANEL = 690;
 
 const CARA = {
   naive: "Rumus paling sederhana: angka tahun depan sama dengan angka tahun ini. Rumus ini tidak membaca tren, jadi dipakai sebagai patokan pembanding.",
-  drift: "Hitung kenaikan rata-rata per tahun dari tahun pertama sampai tahun terakhir. Ramalan tahun depan = angka terakhir ditambah kenaikan rata-rata itu.",
+  drift: "Hitung kenaikan rata-rata per tahun dari tahun pertama sampai tahun terakhir. Forecast tahun depan = angka terakhir ditambah kenaikan rata-rata itu.",
   linear: "Tarik satu garis lurus yang paling dekat ke semua titik. Artinya jumlah orang dianggap bertambah sama banyak setiap tahun.",
   loglinear: "Pertumbuhan dianggap sama dalam persen setiap tahun, misalnya selalu naik 5%. Makin besar angkanya, makin besar pula tambahannya.",
   linear_covid: "Garis lurus seperti rumus linear, tetapi tahun pandemi 2020 dan 2021 diberi tanda khusus agar tidak membelokkan garis.",
   loglinear_covid: "Pertumbuhan persen yang sama setiap tahun, dengan tanda khusus untuk tahun pandemi 2020 dan 2021.",
   holt: "Posisi dan arah naik-turun diperbarui setiap tahun. Data terbaru diberi bobot lebih besar daripada data lama.",
-  holt_damped: "Seperti Holt, tetapi kenaikan ke depan dibuat makin landai supaya ramalan untuk tahun yang jauh tidak berlebihan.",
+  holt_damped: "Seperti Holt, tetapi kenaikan ke depan dibuat makin landai supaya forecast untuk tahun yang jauh tidak berlebihan.",
   arima110: "Perubahan tiap tahun = kenaikan rata-rata, ditambah sebagian dari perubahan tahun sebelumnya.",
-  arima011: "Perubahan tiap tahun = kenaikan rata-rata, ditambah sebagian selisih ramalan tahun lalu yang belum terjelaskan.",
-  arimax_covid: "Pertumbuhan tiap tahun = pertumbuhan rata-rata, ditambah sebagian selisih ramalan tahun lalu, dengan tanda khusus untuk tahun pandemi 2020 dan 2021.",
+  arima011: "Perubahan tiap tahun = kenaikan rata-rata, ditambah sebagian selisih forecast tahun lalu yang belum terjelaskan.",
+  arimax_covid: "Pertumbuhan tiap tahun = pertumbuhan rata-rata, ditambah sebagian selisih forecast tahun lalu, dengan tanda khusus untuk tahun pandemi 2020 dan 2021.",
   theta: "Posisi terkini dihaluskan (tahun terbaru diberi bobot lebih), lalu diteruskan dengan separuh kemiringan tren jangka panjang.",
-  kombinasi: "Tiga rumus (Holt melandai, ARIMA, Theta) masing-masing meramal, lalu hasilnya dirata-rata.",
-  kombinasi_bobot: "Tiga rumus yang sama masing-masing meramal, lalu dirata-rata. Rumus yang paling tepat dalam tiga tahun terakhir mendapat bobot terbesar.",
+  kombinasi: "Tiga rumus (Holt melandai, ARIMA, Theta) masing-masing melakukan forecasting, lalu hasilnya dirata-rata.",
+  kombinasi_bobot: "Tiga rumus yang sama masing-masing melakukan forecasting, lalu dirata-rata. Rumus yang paling tepat dalam tiga tahun terakhir mendapat bobot terbesar.",
   gompertz: "Kurva berbentuk huruf S: naik cepat, lalu melandai saat mendekati batas potensi peserta.",
   logistik: "Kurva berbentuk huruf S yang simetris: paling cepat naik saat mencapai separuh batas potensi, lalu melandai.",
 };
@@ -88,7 +88,7 @@ function babData(l, c, sumbuG) {
 function babCocok(l, c) {
   const { d, px, py, ket, th, y, wadah } = c;
   l.bab("Cara rumus bekerja");
-  ket(`Bab 2 · Cara kerja rumus ${d.model}, rumus yang dipakai untuk meramal.`);
+  ket(`Bab 2 · Cara kerja rumus ${d.model}, rumus yang dipakai untuk melakukan forecasting.`);
   l.bersama(...c.panel.map((e) => (x) => x.hilang(e, 300)));
   const p = paragraf(l, PANEL, 170, CARA[d.model] || d.deskripsi, 240, 13);
   l.muncul(p.g, 600, 6).tunggu(2600);
@@ -104,7 +104,7 @@ function babCocok(l, c) {
   const rata = ok.reduce((sum, [, v, a]) => sum + Math.abs(a - v), 0) / ok.length;
   const kartu = label(l, PANEL, 150 + p.tinggi + 60, ["Rata-rata jarak (residual)", `± ${val(rata, d.satuan)} per tahun`], "pink");
   l.muncul(kartu, 450, 6).tunggu(2200);
-  ket("Cocok dengan data lama belum menjamin tepat meramal tahun depan. Karena itu rumus diuji lagi dengan uji mundur.");
+  ket("Cocok dengan data lama belum menjamin tepat melakukan forecasting tahun depan. Karena itu rumus diuji lagi dengan uji mundur.");
   l.tunggu(3000);
   l.bersama((x) => x.hilang(cocok, 300), (x) => x.hilang(res, 300), (x) => x.hilang(kartu, 300), (x) => x.hilang(p.g, 300));
 }

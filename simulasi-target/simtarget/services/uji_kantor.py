@@ -1,4 +1,4 @@
-"""Rincian uji greedy satu kantor untuk animasi: setiap rumus kandidat yang dicoba, titik uji mundurnya, dan ramalannya.
+"""Rincian uji greedy satu kantor untuk animasi: setiap rumus kandidat yang dicoba, titik uji mundurnya, dan forecast-nya.
 
 Mengikuti kantor_technical langkah demi langkah (kandidat termasuk rumus pinjam kekuatan, gerbang MAPE, relatif naive,
 dan gerbang gabungan semua kantor, berhenti di rumus pertama yang lolos), sehingga rumus yang ditandai dipakai sama

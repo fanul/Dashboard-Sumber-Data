@@ -9,7 +9,7 @@ function daftar(m, mc) {
   return [
     ["Monte Carlo normal", `${nf(mc.putaran)} ulangan dengan angka acak lonceng (bab 9 dan 10)`, m.peluang, "ungu"],
     ["Rumus z", "tanpa ulangan: jarak target ke P50 dibaca di tabel lonceng", m.peluang_z, "biru"],
-    ["Bootstrap historis", "angka acak diambil dari selisih ramalan yang benar-benar pernah terjadi", m.peluang_bootstrap, "violet"],
+    ["Bootstrap historis", "angka acak diambil dari selisih forecast yang benar-benar pernah terjadi", m.peluang_bootstrap, "violet"],
     ["Ekonometrika panel", m.eko ? `regresi laju tumbuh semua kantor (${nf(m.eko.n)} kantor-tahun, R² ${nf(m.eko.r2, 2)})` : "data kantor kurang", m.eko?.peluang, "oranye"],
   ].filter((x) => x[2] != null && Number.isFinite(x[2]));
 }

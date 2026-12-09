@@ -1,4 +1,4 @@
-// Bab 5 sampai 7 animasi nasional: tiga pemeriksaan selisih ramalan (p-value terhadap alpha), pemilihan rumus paling akurat,
+// Bab 5 sampai 7 animasi nasional: tiga pemeriksaan selisih forecast (p-value terhadap alpha), pemilihan rumus paling akurat,
 // dan proyeksi dengan rentang 80% conformal dari deviasi-error uji mundur, sama dengan rumus di simtarget/stats/greedy.py.
 import { tube } from "../ui/clay.js";
 import { A, dinamis, jalur, kartu, kartuUji, label, paragraf, pas, titik } from "../ui/adegan.js";
@@ -17,16 +17,16 @@ function sebab(alasan = []) {
 export function babResidual(l, c) {
   const { d, ket } = c, u = d.uji || {}, els = [];
   l.bab("Pemeriksaan selisih");
-  ket(`Bab 5 · Tiga pemeriksaan atas selisih ramalan. Tiap pemeriksaan memberi angka p antara 0 dan 1; lulus bila p di atas batas α ${nf(d.alpha, 2)}.`);
+  ket(`Bab 5 · Tiga pemeriksaan atas selisih forecast. Tiap pemeriksaan memberi angka p antara 0 dan 1; lulus bila p di atas batas α ${nf(d.alpha, 2)}.`);
   c.sembunyikan();
   l.tunggu(2200);
   const kartu = [
     ["Ljung-Box", "Apakah selisih tahun ini terulang tahun depan?", u.ljung_box_p,
-      "Kalau selisihnya berpola, ada bagian yang sebenarnya bisa diramal tetapi belum ditangkap rumus."],
+      "Kalau selisihnya berpola, ada bagian yang sebenarnya bisa di-forecast tetapi belum ditangkap rumus."],
     ["Shapiro-Wilk", "Apakah selisihnya menyebar wajar (normal)?", u.shapiro_p,
-      "Sebaran yang wajar membuat rentang ramalan lebih bisa dipercaya."],
-    ["Uji t bias", "Apakah ramalan cenderung terlalu tinggi atau terlalu rendah?", u.bias_p,
-      `Saat uji mundur, ramalan rata-rata ${growth(d.metrik.mpe)} dari angka nyata (${d.metrik.mpe > 0 ? "cenderung terlalu tinggi" : "cenderung terlalu rendah"}).`],
+      "Sebaran yang wajar membuat rentang forecast lebih bisa dipercaya."],
+    ["Uji t bias", "Apakah forecast cenderung terlalu tinggi atau terlalu rendah?", u.bias_p,
+      `Saat uji mundur, forecast rata-rata ${growth(d.metrik.mpe)} dari angka nyata (${d.metrik.mpe > 0 ? "cenderung terlalu tinggi" : "cenderung terlalu rendah"}).`],
   ];
   kartu.forEach(([j, tanya, p, arti], k) => {
     const x = 40 + k * 300, kk = kartuUji(l, x, 150, 280, j, tanya, p, d.alpha), par = paragraf(l, x + 4, 330, arti, 270, 12, { kelas: "mut" });
@@ -75,18 +75,18 @@ export function babProyeksi(l, c) {
   if (!pr.tahun.length) return;
   const n = pr.tahun.length, akhir = pr.tahun.at(-1), yhat = pr.nilai.at(-1);
   l.bab("Proyeksi dan rentang 80%");
-  ket(`Bab 7 · Ramalan ${akhir} memakai semua data ${th[0]}–${th.at(-1)}.`);
+  ket(`Bab 7 · Forecast ${akhir} memakai semua data ${th[0]}–${th.at(-1)}.`);
   c.tampilkan();
   const awal = [px(th.at(-1)), py(y.at(-1))], pts = pr.tahun.map((t, k) => [px(t), py(pr.nilai[k])]);
   const garis = l.el("g", {}, tube(jalur([awal, ...pts]), "pg", "biru", { w: 4, dash: "8 6" }), wadah);
   const ujung = titik(l, ...pts.at(-1), "biru", 7, wadah);
   l.bersama((x) => x.muncul(garis, 1000), (x) => x.tunggu(600).muncul(ujung, 400));
-  const info = [label(l, PANEL, 170, [`Ramalan ${akhir}`, val(yhat, s)], "biru")];
+  const info = [label(l, PANEL, 170, [`Forecast ${akhir}`, val(yhat, s)], "biru")];
   l.muncul(info[0], 500, 6).tunggu(2000);
   if (band) {
     const hs = Array.from({ length: Math.min(n, 2) }, (_, j) => d.metrik[`conformal_h${j + 1}`]).filter((v) => v != null);
     const e = Math.max(...hs), lebar = e * Math.sqrt(Math.max(n, 2) / 2);
-    ket("Seberapa yakin? Selisih ramalan saat uji mundur diurutkan dari kecil ke besar; selisih di urutan ke-80 dari 100 dipakai sebagai lebar pita.");
+    ket("Seberapa yakin? Selisih forecast saat uji mundur diurutkan dari kecil ke besar; selisih di urutan ke-80 dari 100 dipakai sebagai lebar pita.");
     info.push(label(l, PANEL, 240, ["Selisih urutan ke-80 dari 100", `${pct(e, 1)} (uji mundur ${Math.min(n, 2)} tahun ke depan)`], "ungu"));
     l.muncul(info[1], 500, 6).tunggu(2200);
     info.push(label(l, PANEL, 310, ["Lebar pita", `${pct(e, 1)}${n > 2 ? ` × √(${n}/2)` : ""} = ± ${pct(lebar, 1)}`], "violet"));
@@ -101,9 +101,9 @@ export function babProyeksi(l, c) {
     l.tunggu(4000);
   } else {
     const pakai = (d.langkah || []).find((x) => x.dipilih)?.model;
-    ket(`Pita 80% hanya dihitung untuk rumus yang dipakai${pakai ? ` (${pakai})` : ""}; untuk ${d.model} hanya ditampilkan garis ramalannya.`);
+    ket(`Pita 80% hanya dihitung untuk rumus yang dipakai${pakai ? ` (${pakai})` : ""}; untuk ${d.model} hanya ditampilkan garis forecast-nya.`);
     l.tunggu(4000);
   }
-  ket(`Intinya: rumus ${d.model} ${d.lolos ? "lulus semua uji" : "belum lulus semua uji"}, dan ramalan ${akhir} sekitar ${val(yhat, s)}.`, A.ungu);
+  ket(`Intinya: rumus ${d.model} ${d.lolos ? "lulus semua uji" : "belum lulus semua uji"}, dan forecast ${akhir} sekitar ${val(yhat, s)}.`, A.ungu);
   l.tunggu(3500);
 }

@@ -5,7 +5,7 @@ import { A, dinamis, label, paragraf } from "../ui/adegan.js";
 import { nf, pct, val } from "../core/fmt.js";
 
 const NAMA = { porsi: "Porsi realisasi", tren: "Porsi tren", mint: "Rekonsiliasi MinT" };
-const CARA = { porsi: "bagian kantor di realisasi tahun lalu", tren: "bagian ramalan kantor di jumlah ramalan", mint: "ramalan kantor, kanwil, nasional digabung" };
+const CARA = { porsi: "bagian kantor di realisasi tahun lalu", tren: "bagian forecast kantor di jumlah forecast", mint: "forecast kantor, kanwil, nasional digabung" };
 const WARNA = { porsi: "ungu", tren: "biru", mint: "cyan" };
 
 export function pilihDasar(l, c) {

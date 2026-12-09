@@ -93,7 +93,7 @@ export const ujiPorsi = (indikator) => get("/api/uji-porsi", { indikator });
 /** Titik uji mundur satu rumus nasional dan proyeksinya, untuk animasi di naskah. */
 export const ujiMundur = (params) => get("/api/uji-mundur", params);
 
-/** Rumus kandidat yang dicoba untuk satu kantor, titik uji mundurnya, dan ramalannya, untuk animasi di naskah. */
+/** Rumus kandidat yang dicoba untuk satu kantor, titik uji mundurnya, dan forecast-nya, untuk animasi di naskah. */
 export const ujiKantor = (kode, indikator, tahun, target) => get("/api/uji-kantor", { kode, indikator, tahun, target_kantor: target });
 
 /** Satu kantor, semua program: target per program, segmen, dan skala usaha (kunci kantor semua indikator ikut). */

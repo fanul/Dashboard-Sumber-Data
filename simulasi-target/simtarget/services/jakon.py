@@ -1,6 +1,6 @@
 """Bagian Jakon dari target TK aktif KPJ, dibagi ke kantor supaya yang terbagi adalah total P1.1 (62,68 juta di ICK 2027).
 
-File kantor tidak memuat peserta Jasa Konstruksi, jadi Jakon tidak punya realisasi atau ramalan per kantor. Target dan
+File kantor tidak memuat peserta Jasa Konstruksi, jadi Jakon tidak punya realisasi atau forecast per kantor. Target dan
 proyeksi Jakon nasional dibagi menurut porsi potensi Jakon kabupaten/kota yang dilayani kantor (kolom POT_JAKON sheet
 potensi). Bila sheet potensi tidak ada, dipakai porsi realisasi TK JKK non-Jakon. Pembulatan sisa terbesar menjaga
 jumlahnya tepat sama dengan target Jakon nasional.

@@ -2,9 +2,9 @@
 
 Setiap putaran mengacak dua sumber ketidakpastian yang sudah diukur oleh uji mundur:
 - proyeksi nasional: normal dengan simpangan baku relatif dari rentang 80% rumus nasional ((atas - nilai) / z80);
-- ramalan tiap kantor: normal dengan simpangan baku relatif MAPE backtest kantor x akar(pi/2) (MAPE = rata-rata
+- forecast tiap kantor: normal dengan simpangan baku relatif MAPE backtest kantor x akar(pi/2) (MAPE = rata-rata
   deviasi-error mutlak; untuk deviasi-error normal, simpangan baku = MAPE x akar(pi/2)), dibatasi 2% sampai 60%.
-Hasil alami kantor (tanpa usaha tambahan) = proyeksi nasional acak x porsi ramalan acak. Peluang tercapai = bagian
+Hasil alami kantor (tanpa usaha tambahan) = proyeksi nasional acak x porsi forecast acak. Peluang tercapai = bagian
 putaran yang hasil alaminya >= target resmi. Target acak = baseline acak + gap acak x bobot gap: menunjukkan seberapa
 jauh target kantor bisa bergeser bila proyeksinya meleset. Deviasi-error antarkantor dianggap saling bebas; seed tetap
 supaya hasil bisa diulang.
@@ -12,7 +12,7 @@ supaya hasil bisa diulang.
 import numpy as np
 import pandas as pd
 
-from simtarget.services import peluang_banding, skenario
+from simtarget.services import kejadian_langka, peluang_banding, skenario
 
 PUTARAN, SEED = 2000, 2027
 PERSEN = (10, 50, 90)
@@ -49,13 +49,19 @@ def jalankan(d: dict, model_n: str | None = None, n: int = PUTARAN) -> dict:
     M = kw.to_numpy()
     resmi = k["target"].to_numpy(float)
     hist, tepi = np.histogram(N, bins=28)
+    prm = kejadian_langka.parameter(d["indikator"])
+    N2 = N * kejadian_langka.lompatan(prm, n)
+    alami2 = N2[:, None] * S
+    bersama = np.linspace(min(N.min(), N2.min()), max(N.max(), N2.max()), 29)
+    pl, pk_ = (alami2 >= resmi).mean(axis=0), (alami2 @ M >= resmi @ M).mean(axis=0)
     return {
         "putaran": n, "seed": SEED, "sd_nasional": sd_n, "model_nasional": p.model,
         "nasional": {"peluang": float((N >= nas["target"]).mean()), "target": nas["target"],
                      "p10": float(np.percentile(N, 10)), "p50": float(np.percentile(N, 50)), "p90": float(np.percentile(N, 90)),
                      "histogram": hist.tolist(), "tepi": tepi.tolist()},
-        "kantor": [{"kode": c, "sd": float(sd), **r, **b} for c, sd, r, b in
-                   zip(k["kode"], sd_k, _ringkas(resmi, target, alami, True),
+        "langka": {"parameter": prm, "normal": kejadian_langka.ringkas(N, nas["target"], bersama), "campuran": kejadian_langka.ringkas(N2, nas["target"], bersama)},
+        "kantor": [{"kode": c, "sd": float(sd), "peluang_langka": float(q), **r, **b} for c, sd, q, r, b in
+                   zip(k["kode"], sd_k, pl, _ringkas(resmi, target, alami, True),
                        peluang_banding.hitung(d, k, pk, sd_n, sd_k, p.model, np.percentile(alami, 50, axis=0), n, rng))],
-        "kanwil": [{"kanwil": c, **r} for c, r in zip(kw.columns, _ringkas(resmi @ M, target @ M, alami @ M))],
+        "kanwil": [{"kanwil": c, "peluang_langka": float(q), **r} for c, q, r in zip(kw.columns, pk_, _ringkas(resmi @ M, target @ M, alami @ M))],
     }

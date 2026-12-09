@@ -3,7 +3,7 @@
 1. Rumus z (analitik, tanpa undian): P = 1 - Phi((target - P50) / (sd x P50)), sd = akar(sd_nasional^2 + sd_kantor^2).
 2. Bootstrap deviasi-error historis (Efron 1979): undian tidak dari kurva normal, tetapi dari deviasi-error uji mundur
    yang benar-benar pernah terjadi: rumus nasional terpilih (horizon yang sama) dan rumus kantor yang sama di semua
-   kantor. Realisasi = ramalan / (1 + deviasi-error), karena deviasi-error = (ramalan - realisasi) / realisasi.
+   kantor. Realisasi = forecast / (1 + deviasi-error), karena deviasi-error = (forecast - realisasi) / realisasi.
 3. Ekonometrika panel laju tumbuh (stats/ekonometrika_kantor.py): peluang laju kantor menyamai laju yang dibutuhkan.
 """
 from functools import lru_cache

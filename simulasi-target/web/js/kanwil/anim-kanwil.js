@@ -1,10 +1,11 @@
-// Animasi skenario kanwil, enam bab: kenapa satu skenario tidak cukup, enam skenario, uji mundur, gap per kanwil, pemeriksaan
-// dari bawah (anim-kanwil-iter.js), ringkasan. Angka dari payload /api/breakdown metode kanwil (skenario_kanwil).
+// Animasi skenario kanwil, sembilan bab: kenapa satu skenario tidak cukup, skenario, proyeksi, uji mundur, gap per kanwil, pemeriksaan
+// dari bawah (anim-kanwil-iter.js), target per segmen dan skala usaha (anim-kanwil-rinci.js), ringkasan. Angka dari payload /api/breakdown metode kanwil (skenario_kanwil).
 import { A, kartu, kepala, paragraf } from "../ui/adegan.js";
 import { nf, pct, val } from "../core/fmt.js";
 import { X0, batang, grup, kartuNomor, sembunyi, tampil } from "./anim-kanwil-alat.js";
 import { babIterasi, babRingkas } from "./anim-kanwil-iter.js";
 import { babProyeksi } from "./anim-kanwil-proyeksi.js";
+import { babSegmen, babSkala } from "./anim-kanwil-rinci.js";
 
 const CARA = {
   porsi: ["Ukuran sekarang", "Gap mengikuti porsi peserta tiap kanwil sekarang"],
@@ -29,6 +30,8 @@ export function adeganKanwil(l, d) {
   babUji(l, c);
   babBagi(l, c);
   babIterasi(l, c);
+  babSegmen(l, c, 7);
+  babSkala(l, c, 8);
   babRingkas(l, c);
 }
 

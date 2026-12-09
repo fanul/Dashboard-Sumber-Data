@@ -4,6 +4,7 @@ import { setSkenarioKw } from "../core/api.js";
 import { val, full, pct, nf, esc } from "../core/fmt.js";
 import { icon, PASTEL } from "../ui/icons.js";
 import { RUMUS } from "./anim-kanwil-proyeksi.js";
+import { baris, legenda } from "./panel-grafik.js";
 
 const $ = (id) => document.getElementById(id);
 const unit = () => (state.data.indikator === "iuran" ? "rupiah" : "orang");
@@ -34,8 +35,10 @@ export function renderUji() {
     asal.map((t) => `<td>${x.per_asal[t] == null ? "-" : pct(x.per_asal[t], 1)}</td>`).join("") +
     `<td><b>${x.wape == null ? "-" : pct(x.wape, 1)}</b></td><td>${x.terbaik ? '<span class="pp down">Terbaik</span> ' : ""}${x.skenario === dipakai ? '<span class="pp down">Dipakai</span>' : ""}</td>` +
     `<td><button class="nb" data-skw="${x.skenario}"${x.skenario === dipakai && k.mode === "manual" ? " disabled" : ""}>Pakai</button></td></tr>`).join("");
+  const ada = k.uji.langkah.filter((x) => x.wape != null).sort((a, b) => a.wape - b.wape), mk = Math.max(...ada.map((x) => x.wape), 0.01);
   $("uji").innerHTML = `<p class="sub">Setiap skenario membagi kenaikan nasional yang sebenarnya dari tahun asal ke tahun berikutnya ke kanwil, lalu dibandingkan dengan ` +
     `kenaikan nyata tiap kanwil (WAPE, makin kecil makin tepat). Yang terkecil dipilih otomatis; pengguna boleh memilih skenario lain.</p>` +
+    `<div style="margin:10px 0">${ada.map((x) => baris(x.label, [{ nilai: x.wape, c: x.terbaik ? "hijau" : "ungu" }], mk, `${pct(x.wape, 1)}${x.terbaik ? "  terbaik" : ""}`)).join("")}</div>` +
     `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Skenario</th>${asal.map((t) => `<th>${t} ke ${t + 1}</th>`).join("")}<th>Rata-rata</th><th>Keputusan</th><th></th></tr></thead>` +
     `<tbody>${rows}</tbody></table></div><p class="sm">Potensi domisili memakai sheet potensi kabupaten/kota (Pak Pram Cascading 2025) dikurangi realisasi tahun asal. ` +
     `Peserta DKI tercatat di alamat pemberi kerja sedangkan potensinya menurut tempat tinggal pekerja, jadi skenario Jabodetabek bersama menyatukan potensi DKI, Banten, dan sekitarnya.</p>`;
@@ -54,19 +57,6 @@ export function renderMatriks() {
     `<td>${val(r.gap_awal, s)}</td><td><b>${val(r.gap_akhir, s)}</b></td></tr>`).join("") + "</tbody>";
 }
 
-export function renderIter() {
-  const k = sk(), s = unit(), it = k.iterasi;
-  const baris = it.map((x) => `<tr><td>${x.putaran}</td><td class="l">${x.dari_bawah ? "Dari hasil sebenarnya (setelah per segmen)" : "Dari perkiraan awal"}</td><td>${nf(x.penuh.length)}</td>` +
-    `<td class="l">${esc(x.penuh.slice(0, 3).map((p) => p.nama).join(", "))}${x.penuh.length > 3 ? `, +${x.penuh.length - 3}` : ""}</td><td>${val(x.dalam_kanwil, s)}</td><td>${val(x.antar_kanwil, s)}</td></tr>`).join("");
-  const lewat = k.lewat.map((x) => `<tr><td class="l">${esc(x.nama)}</td><td>${val(x.baseline, s)}</td><td>${val(x.batas, s)}</td><td>${val(x.target, s)}</td></tr>`).join("");
-  $("iter").innerHTML = `<p class="sub">Batas tiap kantor = potensinya. Kantor yang targetnya melewati batas ditahan, kelebihan gapnya dipindah ke kantor lain di kanwil yang sama (atau ke kanwil lain bila seluruh kanwil penuh), ` +
-    `lalu dihitung ulang sampai tidak ada yang terlampaui. Kantor DKI dan Banten tidak dibatasi karena potensinya menurut domisili pekerja.</p>` +
-    (it.length ? `<div class="scroll"><table class="tbl dtbl"><thead><tr><th>Putaran</th><th class="l">Dasar hitungan</th><th>Kantor ditahan</th><th class="l">Contoh</th><th>Dipindah dalam kanwil</th><th>Dipindah antar kanwil</th></tr></thead><tbody>${baris}</tbody></table></div>`
-      : `<p>Tidak ada kantor yang melewati potensinya, jadi tidak perlu putaran.</p>`) +
-    (lewat ? `<p class="sub" style="margin-top:14px"><b>${nf(k.lewat.length)} kantor baseline-nya sendiri sudah di atas potensi</b> (gap tidak bisa menolong, perlu ditinjau potensinya):</p>` +
-      `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Kantor</th><th>Baseline</th><th>Potensi</th><th>Target</th></tr></thead><tbody>${lewat}</tbody></table></div>` : "");
-}
-
 /** Proyeksi tiap kanwil dengan uji statistik yang sama seperti cabang: gerbang gabungan per rumus, lalu rumus terpilih per kanwil. */
 export function renderProyeksi() {
   const k = sk(), s = unit(), pj = k.proyeksi, gb = Object.entries(pj.gabungan);
@@ -75,7 +65,11 @@ export function renderProyeksi() {
     `<td><span class="pp ${v.lolos ? "down" : "flat"}">${r === "naive" ? "Pembanding" : v.lolos ? "Lolos" : "Gagal"}</span></td><td class="l">${esc(r === "naive" ? "Patokan, tidak digerbang" : v.alasan.join("; ") || "-")}</td></tr>`).join("");
   const kw = pj.kanwil.map((r) => `<tr><td class="l"><span class="nm kw">${esc(r.kanwil)}</span></td><td class="l">${esc(RUMUS[r.model] || r.model)}${r.lolos ? "" : " *"}</td>` +
     `<td>${r.mape == null ? "-" : pct(r.mape, 1)}</td><td>${val(r.realisasi, s)}</td><td><b>${val(r.proyeksi, s)}</b></td></tr>`).join("");
-  $("proyeksi").innerHTML = `<p class="sub">Skenario proyeksi meramal tiap kanwil dengan rumus yang sama seperti cabang (data kanwil = jumlah kantornya, 4 sampai 5 titik Desember). ` +
+  const mk = Math.max(...pj.kanwil.map((r) => Math.max(r.realisasi, r.proyeksi)), 1);
+  const grafik = `<h4 class="ks-h">Realisasi dan proyeksi ${pj.ke} tiap kanwil</h4>` + [...pj.kanwil].sort((a, b) => b.proyeksi - a.proyeksi).map((r) =>
+    baris(r.kanwil, [{ nilai: r.realisasi, c: "ungu", pudar: true }, { nilai: r.proyeksi, c: "biru" }], mk, `${val(r.proyeksi, s)}  ${r.realisasi ? `${r.proyeksi >= r.realisasi ? "+" : "−"}${pct(Math.abs(r.proyeksi / r.realisasi - 1), 1)}` : ""}`)).join("") +
+    legenda([["ungu", "realisasi"], ["biru", `proyeksi ${pj.ke}`]]);
+  $("proyeksi").innerHTML = grafik + `<p class="sub" style="margin-top:14px">Skenario proyeksi melakukan forecasting tiap kanwil dengan rumus yang sama seperti cabang (data kanwil = jumlah kantornya, 4 sampai 5 titik Desember). ` +
     `Tiap rumus diuji mundur satu tahun di setiap kanwil, lalu semua kanwil diuji gabungan: bias rata-rata (uji t) dan autokorelasi antar tahun menjadi gerbang. ` +
     `Rumus yang gagal tidak dipakai di kanwil mana pun.</p><div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Rumus</th><th>Titik uji</th><th>MAPE</th><th>Bias rata-rata</th>` +
     `<th>p bias</th><th>p autokorelasi</th><th>Gerbang</th><th class="l">Alasan</th></tr></thead><tbody>${gate}</tbody></table></div>` +

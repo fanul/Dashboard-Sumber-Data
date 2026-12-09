@@ -1,7 +1,7 @@
 """Uji tambahan dari review statistik (9 Des 2026). Sebagian besar hanya informasi, bukan gerbang.
 
 - sMAPE dan WAPE: deviasi-error persen simetris dan deviasi-error tertimbang besar seri (Hyndman dan Koehler 2006).
-- Hit rate arah: seberapa sering ramalan menebak arah naik/turun dari tahun asal dengan benar (naive tidak menebak arah).
+- Hit rate arah: seberapa sering forecast menebak arah naik/turun dari tahun asal dengan benar (naive tidak menebak arah).
 - Pita 80% conformal (Vovk dkk. 2005; Lei dkk. 2018): lebar = kuantil ke-ceil((n+1) x 0,8)/n dari |deviasi-error persen|
   backtest per horizon, tanpa anggapan sebaran normal. Dipakai untuk rentang proyeksi.
 - Cakupan dan skor Winkler (Winkler 1972; Gneiting dan Raftery 2007): tiap titik backtest diberi pita dari titik lain

@@ -1,4 +1,4 @@
-// Bab 12 animasi kantor: analisa khusus kantor ini dari angkanya sendiri. Strategi BAU bertumpu pada segmen apa,
+// Bab 13 animasi kantor: analisa khusus kantor ini dari angkanya sendiri. Strategi BAU bertumpu pada segmen apa,
 // tambahan dari mana, faktor X (kenaikan yang dibutuhkan dibanding kenaikan alami P50), dan uji wajar faktor X
 // dengan ekonometrika panel (peluang dan seberapa sering laju setinggi itu pernah terjadi).
 import { A, label, paragraf } from "../ui/adegan.js";
@@ -26,7 +26,7 @@ export function babAnalisa(l, c, b) {
   if (!m || !r.realisasi) return;
   const a = analisa(r, m), isi = [];
   l.bab("Analisa cabang");
-  ket(`Bab ${c.u?.peserta ? 13 : 12} · Apa arti semua angka ini untuk ${r.nama}?`);
+  ket(`Bab ${c.u?.peserta ? 14 : 13} · Apa arti semua angka ini untuk ${r.nama}?`);
   l.tunggu(1500);
   const kartuIni = (y, baris, pair) => { const g = label(l, 80, y, baris, pair, "start", 14); isi.push(g); return g; };
   if (a.andalan) {

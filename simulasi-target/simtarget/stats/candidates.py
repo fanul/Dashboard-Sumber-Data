@@ -100,7 +100,7 @@ def _theta(years, y):
 
 
 def _kombinasi(years, y):
-    """Rata-rata log ramalan Holt teredam, ARIMA(0,1,1) drift, dan Theta (gaya kombinasi M4). Model yang gagal
+    """Rata-rata log forecast Holt teredam, ARIMA(0,1,1) drift, dan Theta (gaya kombinasi M4). Model yang gagal
     dilewati; minimal dua model harus jalan."""
     fits = []
     for f in (lambda: _ets(years, y, True), lambda: _arima(years, y, (0, 1, 1), False), lambda: _theta(years, y)):

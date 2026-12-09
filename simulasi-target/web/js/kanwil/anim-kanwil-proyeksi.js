@@ -11,7 +11,7 @@ const PENDEK = { naive: "Naive", drift: "Drift", linear: "Linear", loglinear: "L
 export function babProyeksi(l, c, no) {
   const { sk, s, ket } = c, pj = sk.proyeksi, gb = Object.entries(pj.gabungan), maks = Math.max(...gb.map(([, v]) => v.mape || 0)) * 2.3;
   l.bab("Proyeksi tiap kanwil", true);
-  ket(`Bab ${no} · Skenario proyeksi meramal tiap kanwil memakai rumus dan uji yang sama seperti cabang. Dulu rumusnya diuji bersama-sama: yang bias atau berpola tidak boleh dipakai.`);
+  ket(`Bab ${no} · Skenario proyeksi melakukan forecasting tiap kanwil memakai rumus dan uji yang sama seperti cabang. Dulu rumusnya diuji bersama-sama: yang bias atau berpola tidak boleh dipakai.`);
   const g = grup(l);
   gb.forEach(([r, v], i) => batang(l, g, 160 + i * 40, PENDEK[r] || r, v.mape || 0, maks, v.lolos || r === "naive" ? "hijau" : "pink",
     `${pct(v.mape || 0, 1)}  ${r === "naive" ? "pembanding (tidak digerbang)" : v.lolos ? "lolos gerbang" : `gagal: ${v.alasan[0] || "-"}`}`, { tinggi: 18, tebal: v.lolos, warnaTeks: v.lolos ? A.hijau : A.pink, pudar: !v.lolos }));

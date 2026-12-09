@@ -1,5 +1,5 @@
 // Animasi naskah breakdown untuk satu kantor, per bab: riwayat, tujuh rumus kandidat diuji mundur satu per satu
-// (greedy per kantor, sama dengan kantor_technical), lalu bab pembagian di anim-kantor-bagi.js: rekonsiliasi ramalan
+// (greedy per kantor, sama dengan kantor_technical), lalu bab pembagian di anim-kantor-bagi.js: rekonsiliasi forecast
 // ke proyeksi nasional, bagian gap, pembulatan, dan target. Angka dari baris kantor di payload dan /api/uji-kantor.
 import { tube } from "../ui/clay.js";
 import { A, dinamis, jalur, kartu, kepala, label, pas, rapikan, sumbu, titik } from "../ui/adegan.js";
@@ -9,6 +9,7 @@ import { babBobot } from "./anim-kantor-mc.js";
 import { babAsalPeluang } from "./anim-kantor-peluang.js";
 import { babPeluangTercapai } from "./anim-kantor-tercapai.js";
 import { babBanding } from "./anim-kantor-banding.js";
+import { babLangka } from "./anim-kantor-langka.js";
 import { babAnalisa } from "./anim-kantor-analisa.js";
 import { babArus } from "./anim-kantor-arus.js";
 import { babSegmen } from "./anim-kantor-segmen.js";
@@ -44,6 +45,7 @@ export function adeganKantor(l, r, d, s, u, mc) {
   babSegmen(l, c);
   babPeluangTercapai(l, c, babAsalPeluang(l, c));
   const b = babBanding(l, c);
+  babLangka(l, c, 12);
   babArus(l, c);
   babAnalisa(l, c, b);
 }
@@ -100,7 +102,7 @@ function babRumus(l, c) {
       const e = Math.abs(b.prediksi - b.aktual) / b.aktual, err = l.el("g", {}, "", wadah);
       l.el("path", { d: `M${px(b.asal + 1)} ${ys[1]}V${ys[2]}`, stroke: A.pink, "stroke-width": 4, "stroke-linecap": "round" }, "", err);
       l.teks(px(b.asal + 1) + 8, (ys[1] + ys[2]) / 2 + 4, pct(e, 1), { uk: 11, tebal: true, warna: A.pink }, err);
-      if (pelan && j === 0) ket(`Uji mundur: rumus hanya diberi data sampai ${b.asal}, lalu ramalannya untuk ${b.asal + 1} dicocokkan dengan angka nyata. Garis merah muda = selisihnya.`);
+      if (pelan && j === 0) ket(`Uji mundur: rumus hanya diberi data sampai ${b.asal}, lalu forecast-nya untuk ${b.asal + 1} dicocokkan dengan angka nyata. Garis merah muda = selisihnya.`);
       l.muncul(tutup, 400 * kali).muncul(ram, 600 * kali).hilang(tutup, 300 * kali).gambar(err, 600 * kali).tunggu(pelan ? 1400 : 600 * cepat);
       l.bersama((x) => x.hilang(ram, 250), (x) => x.hilang(err, 250));
     });
@@ -125,8 +127,8 @@ function babRumus(l, c) {
     const akhir = l.el("g", {}, "", wadah), ax = px(u.tahun_target), ay = py(pakai.ramalan.at(-1));
     titik(l, ax, ay, WARNA[pakai.model] || "biru", 7, akhir);
     l.teks(ax - 10, ay - 12, tiny(r.proyeksi_kantor), { uk: 12, tebal: true, anchor: "end" }, akhir);
-    ket(pakai.lolos ? `Intinya: dipakai ${nm(pakai.model)}. Ramalan kantor untuk ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`
-      : `Intinya: belum ada yang lulus, jadi dipakai ${nm(pakai.model)} (rata-rata meleset paling kecil). Ramalan ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`, A.violet);
+    ket(pakai.lolos ? `Intinya: dipakai ${nm(pakai.model)}. Forecast kantor untuk ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`
+      : `Intinya: belum ada yang lulus, jadi dipakai ${nm(pakai.model)} (rata-rata meleset paling kecil). Forecast ${u.tahun_target}: ${val(r.proyeksi_kantor, c.s)}.`, A.violet);
     l.bunyi("hasil").bersama((x) => x.muncul(cincin, 500), (x) => x.muncul(akhir, 500),
       ...Object.entries(garisRamal).filter(([m]) => m !== pakai.model).map(([, g]) => (x) => x.hilang(g, 500)));
     l.tunggu(4500).hilang(cincin, 300);

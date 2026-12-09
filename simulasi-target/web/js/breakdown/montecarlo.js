@@ -4,6 +4,7 @@ import { state } from "../core/state.js";
 import { val, full, pct, nf, esc } from "../core/fmt.js";
 import { PASTEL } from "../ui/icons.js";
 import { bindTips } from "../ui/tip.js";
+import { langkaHtml } from "./montecarlo-langka.js";
 
 const $ = (id) => document.getElementById(id);
 const unit = () => (state.data.indikator === "iuran" ? "rupiah" : "orang");
@@ -35,10 +36,10 @@ function tabel(rows, s) {
   const urut = [...rows].sort((a, b) => a.peluang - b.peluang);
   const resmi = Object.fromEntries(state.data.kanwil.map((w) => [w.kanwil, w.target]));
   return `<div class="scroll"><table class="tbl"><thead><tr><th class="l">Kanwil</th><th>Target resmi</th>` +
-    `<th title="Target bila proyeksi nasional dan ramalan kantor meleset sesuai deviasi-error uji mundurnya">Rentang target P10 sampai P90</th>` +
-    `<th title="Hasil tanpa usaha tambahan: proyeksi nasional acak x porsi ramalan acak">Hasil alami P50</th><th>Peluang tercapai</th></tr></thead><tbody>` +
+    `<th title="Target bila proyeksi nasional dan forecast kantor meleset sesuai deviasi-error uji mundurnya">Rentang target P10 sampai P90</th>` +
+    `<th title="Hasil tanpa usaha tambahan: proyeksi nasional acak x porsi forecast acak">Hasil alami P50</th><th>Peluang tercapai</th><th title="Peluang tercapai bila tahun bencana dan durian runtuh ikut diundi">Peluang dengan kejadian langka</th></tr></thead><tbody>` +
     urut.map((r) => `<tr><td class="l">${esc(r.kanwil)}</td><td title="${esc(full(resmi[r.kanwil], s))}"><b>${val(resmi[r.kanwil], s)}</b></td>` +
-      `<td>${val(r.target_p10, s)} sampai ${val(r.target_p90, s)}</td><td>${val(r.alami_p50, s)}</td><td>${peluangHtml(r.peluang)}</td></tr>`).join("") +
+      `<td>${val(r.target_p10, s)} sampai ${val(r.target_p90, s)}</td><td>${val(r.alami_p50, s)}</td><td>${peluangHtml(r.peluang)}</td><td>${peluangHtml(r.peluang_langka)}</td></tr>`).join("") +
     `</tbody></table></div>`;
 }
 
@@ -48,14 +49,14 @@ export function renderMc() {
   if (m.gagal) return void ($("mc").innerHTML = `<p class="sub">Simulasi gagal dihitung.</p>`);
   const n = m.nasional;
   $("mc").innerHTML = `<p class="sub">${nf(m.putaran)} putaran acak. Setiap putaran mengacak proyeksi nasional (simpangan baku ` +
-    `${pct(m.sd_nasional, 1)} dari rentang 80% model ${esc(m.model_nasional)}) dan ramalan setiap kantor (simpangan baku dari MAPE uji mundurnya). ` +
+    `${pct(m.sd_nasional, 1)} dari rentang 80% model ${esc(m.model_nasional)}) dan forecast setiap kantor (simpangan baku dari MAPE uji mundurnya). ` +
     `Hasil alami adalah capaian bila tren berjalan tanpa usaha tambahan; peluang tercapai adalah bagian putaran yang hasil alaminya ` +
     `menyentuh target resmi.</p>` +
     `<p>Nasional: peluang target ${esc(val(n.target, s))} tercapai dengan tren saja <b>${pct(n.peluang, 1)}</b>. ` +
     `Separuh putaran berakhir di bawah ${esc(val(n.p50, s))}.</p>` +
     `<span class="legend"><span><i style="background:${C.bawah}"></i>Di bawah target</span><span><i style="background:${C.atas}"></i>Menyentuh target</span>` +
     `<span><i style="background:${C.target}"></i>Target nasional</span></span><div class="chart svgc" id="mc-hist">${histogram(n, s)}</div>` +
-    `<h4>Per kanwil, peluang terendah di atas</h4>${tabel(m.kanwil, s)}` +
+    `<h4>Per kanwil, peluang terendah di atas</h4>${tabel(m.kanwil, s)}` + langkaHtml(m, s) +
     `<p class="sm">Deviasi-error antarkantor dianggap saling bebas; seed ${m.seed} supaya hasilnya sama setiap dibuka. Peluang per kantor ada di kolom tabel kantor.</p>`;
   bindTips($("mc-hist"), (k) => {
     const i = Number(k);

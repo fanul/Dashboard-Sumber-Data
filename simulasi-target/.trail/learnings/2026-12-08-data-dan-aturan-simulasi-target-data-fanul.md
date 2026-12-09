@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 226, tokens: 4539615 }
+cost: { minutes: 239, tokens: 4873905 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -108,6 +108,7 @@ Tombol Unduh video membuat MP4 dengan menggeser animasi ke setiap detik bingkai 
 Gap nasional bisa dibagi ke kanwil dulu menurut salah satu dari enam skenario (ukuran, kenaikan lalu, sisa potensi, campuran, dua varian Jabodetabek satu potensi). Skenario dipilih otomatis lewat uji mundur WAPE atau manual, karena satu skenario saja bisa salah arah: potensi domisili membuat Jawa Barat tampak longgar padahal pekerjanya bekerja di Jakarta. Setelah itu gap dibagi ke kantor di dalam kanwil dan diperiksa dari bawah terhadap potensi kantor. Metode ini ditawarkan sebagai pilihan, tidak menjadi bawaan, because mengubahnya menggeser angka resmi.
 Tiga cara menebak komposisi segmen dan skala usaha diuji mundur (tahun terakhir, rata-rata tiga tahun, tren). Komposisi tahun terakhir kantor tetap dipakai untuk membagi target, because per kantor galatnya terkecil di JKK segmen (15,1% lawan 16,0% tren), JKK skala (16,0% lawan 17,5%), JP, JHT skala, dan iuran skala.
 Kanwil diperlakukan sama seperti cabang, because Izza menunjuk bahwa perlakuannya sama: seri kanwil (jumlah kantornya) diramal dengan rumus kandidat cabang, diuji mundur, diuji gabungan per rumus (bias dan autokorelasi sebagai gerbang), lalu greedy. Hasilnya tiga skenario porsi baru yang ikut diuji mundur bersama enam skenario lain.
+Peluang bila ada tahun bencana (ekor kiri) atau durian runtuh (ekor kanan) dihitung dengan campuran rezim berlompatan acak, bukan lonceng normal. Peluang dan dampak kejadian dibaca dari laju tumbuh tahunan nasional (menyimpang lebih dari 1,5 simpangan robust dari median), because aturan proyek melarang mengarang angka dan seri nasional cuma belasan tahun.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -223,6 +224,8 @@ JHT segmen sedikit lebih baik dengan tren (2,1% lawan 2,4%), selisih kecil dan b
 In the code: simtarget/services/uji_porsi.py, /api/uji-porsi.
 Batas titik uji gabungan kanwil 10 (bukan 30 seperti kantor), because hanya ada sebelas kanwil dan dengan 30 semua rumus otomatis gagal. Pada tahun asal lampau dipakai greedy tanpa gerbang gabungan, seperti uji dasar baseline cabang. TK JKK: proyeksi + potensi 40,6% hampir sama dengan porsi + potensi 40,6%; proyeksi saja 46,7%.
 In the code: simtarget/services/proyeksi_kanwil.py.
+Pemindahan kelebihan di pemeriksaan dari bawah memakai bobot, tanpa undian; yang perlu manual adalah kantor yang baseline-nya sudah di atas potensi. Kata forecast/forecasting dipakai di seluruh narasi, bukan ramalan, atas permintaan Izza.
+In the code: simtarget/services/kejadian_langka.py, simtarget/services/pindah_kanwil.py, simtarget/services/rinci_kanwil.py.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.
@@ -242,3 +245,4 @@ Gerbang gabungan dengan p-value saja: dengan ratusan titik semua rumus ditolak d
 - MediaRecorder + canvas.captureStream real time: gambar SVG ke kanvas butuh 40 sampai 60 ms per bingkai pada adegan padat, jadi bingkai jadi 15 fps tidak rata dan suara (dibunyikan per bingkai animasi) bergeser dari gambar. Izza melaporkan suara dan film tidak sinkron.
 - HyperFrames atau GSAP: keduanya merender HTML lewat Chrome tanpa layar + FFmpeg di server (Node). Lini kita sudah bisa digeser ke detik mana pun (Web Animations API, yang juga salah satu adaptor HyperFrames), jadi keuntungannya hanya cara render bingkai demi bingkai, yang sekarang sudah ada di peramban tanpa ketergantungan baru.
 Memindahkan semua kelebihan di atas potensi tanpa membedakan asalnya, because sebagian kantor baseline-nya sendiri sudah di atas potensi, jadi tidak ada gap yang bisa dipindah dan iterasi tidak pernah selesai. Sekarang hanya bagian gap yang dipindah, sisanya dilaporkan sebagai daftar tinjauan.
+Skew-normal, skew-t, dan teori nilai ekstrem (GPD) tidak dipakai, because butuh puluhan kejadian ekor sedangkan hanya ada satu bencana dan satu atau dua durian runtuh. Bootstrap historis tetap jadi pembanding saja, otherwise kejadian yang belum pernah terjadi tidak pernah muncul.

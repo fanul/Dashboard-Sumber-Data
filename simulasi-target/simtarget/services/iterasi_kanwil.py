@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from simtarget.infra import kantor_repo
-from simtarget.services import kolam, proyeksi_kanwil
+from simtarget.services import kolam, pindah_kanwil, proyeksi_kanwil
 from simtarget.services.skenario_kanwil import LABEL, PERLU_POTENSI, _kanwil, bobot_kantor, pilih, porsi_kanwil, uji
 
 
@@ -102,4 +102,6 @@ def dua_tingkat(key: str, tahun: int, kode: pd.Index, nama: pd.Series, base_k: n
     b = bs["baseline"].sum(axis=1)
     lewat = [{"kode": str(kode[j]), "nama": str(nama.iloc[j]), "target": float(t[j]), "batas": float(cap[j]), "baseline": float(b[j]),
               "dari_baseline": bool(b[j] >= cap[j])} for j in np.where((t > cap + 1) & ~bs["terkunci"])[0]]
-    return bs, ringkas(key, tahun, kode, dipakai, pilihan, gap, g_awal, g, langkah, lewat, ke), w
+    out = ringkas(key, tahun, kode, dipakai, pilihan, gap, g_awal, g, langkah, lewat, ke)
+    out["pindah"] = pindah_kanwil.rincian(kode.to_numpy(), nama.to_numpy(), kw, base_k, gap, w0, cap, langkah, lewat, bs["terkunci"])
+    return bs, out, w

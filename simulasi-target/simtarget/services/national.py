@@ -153,7 +153,7 @@ def _peringatan(indikator: list[dict], tot: dict, tahun: int) -> list[str]:
     out = []
     if tahun - config.load().tahun_target >= 5:
         out.append(f"Proyeksi {tahun} adalah ekstrapolasi tren {tahun - 2026} tahun dari data terakhir; "
-                   "model statistik jangka pendek makin tidak pasti untuk horizon panjang. Baca sebagai skenario, bukan ramalan.")
+                   "model statistik jangka pendek makin tidak pasti untuk horizon panjang. Baca sebagai skenario, bukan forecast.")
     if prov.empty:
         return out
     b = prov[prov["variabel"] == "bekerja"]

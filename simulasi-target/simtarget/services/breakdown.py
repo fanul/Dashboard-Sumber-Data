@@ -1,7 +1,7 @@
 """Breakdown target nasional ke seluruh kantor cabang.
 
 target_kantor = baseline_kantor + gap_nasional x bobot_gap_kantor, dengan
-baseline_kantor = proyeksi nasional x porsi dasar kantor. Porsi dasar: porsi realisasi terakhir, porsi tren (ramalan uji
+baseline_kantor = proyeksi nasional x porsi dasar kantor. Porsi dasar: porsi realisasi terakhir, porsi tren (forecast uji
 greedy per kantor dibagi jumlahnya), atau MinT (services/mint.py); bawaan API "uji" memilih yang deviasi-error pembagiannya
 paling kecil pada uji mundur. Pembulatan sisa terbesar
 menjamin jumlah target kantor tepat sama dengan target nasional (gap habis terbagi).
@@ -11,7 +11,7 @@ import pandas as pd
 
 from simtarget import config
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import (allocation, bagi_segmen, iterasi_kanwil, jakon, kantor_technical, kolam, lokal, mint, national,
+from simtarget.services import (allocation, bagi_segmen, iterasi_kanwil, jakon, rinci_kanwil, kantor_technical, kolam, lokal, mint, national,
                                 segmen, skenario)
 
 METODE = {
@@ -64,7 +64,7 @@ def _bobot(df, key, metode) -> tuple[np.ndarray, list[str]]:
 DASAR = {
     "porsi": "Baseline kantor = proyeksi nasional x porsi realisasi tahun terakhir.",
     "tren": "Baseline kantor = proyeksi uji greedy per kantor (2022 sampai tahun terakhir), diskalakan agar jumlahnya sama dengan proyeksi nasional.",
-    "mint": "Baseline kantor = rekonsiliasi MinT: ramalan nasional, kanwil, dan kantor digabung dengan bobot ketepatan masing-masing "
+    "mint": "Baseline kantor = rekonsiliasi MinT: forecast nasional, kanwil, dan kantor digabung dengan bobot ketepatan masing-masing "
             "(Wickramasuriya, Athanasopoulos, Hyndman 2019), lalu disetarakan dengan proyeksi nasional.",
     "uji": "Dasar baseline dipilih uji mundur: porsi realisasi, porsi tren, atau MinT, mana yang deviasi-error pembagiannya paling kecil.",
 }
@@ -156,6 +156,8 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
         notes.append("Belum ada target nasional untuk indikator ini; target kantor = baseline. Isi target di halaman Target Nasional.")
     if lapisan == "makro" and g["makro"] is None:
         notes.append("Proyeksi makro belum tersedia; baseline memakai proyeksi teknikal.")
+    if sk:
+        sk["rinci"] = rinci_kanwil.rinci(key, rows)
     return {
         "indikator": key,
         "metode": metode,

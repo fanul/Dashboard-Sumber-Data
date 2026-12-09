@@ -50,7 +50,7 @@ def test_mint_koheren_dan_uji_dasar():
     from simtarget.services import mint
     b = mint.rekonsiliasi(100.0, 1.0, np.array([60.0, 50.0]), np.array([5.0, 5.0]),
                           np.array([30.0, 30.0, 50.0]), np.array([3.0, 3.0, 3.0]), np.array([0, 0, 1]))
-    assert abs(b.sum() - 100.0) < 1  # nasional paling jitu, jadi jumlah kantor mendekati ramalan nasional
+    assert abs(b.sum() - 100.0) < 1  # nasional paling jitu, jadi jumlah kantor mendekati forecast nasional
     u = mint.uji("tk_jp")
     assert set(u["wape"]) == {"porsi", "tren", "mint"} and u["terbaik"] in u["wape"]
     d = breakdown.hitung("tk_jp", "proporsional", dasar="uji")

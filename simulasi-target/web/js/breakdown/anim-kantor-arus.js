@@ -30,7 +30,7 @@ export function babArus(l, c) {
   if (!p) return;
   const h = p.riwayat, n = h.tahun.length - 1, th = h.tahun[n], lalu = h.aktif[n] - h.baru[n] + h.keluar[n];
   l.bab("Peserta masuk dan keluar");
-  ket(`Bab 12 · Peserta ${r.nama} seperti air di ember: bertambah dari peserta baru, berkurang karena peserta keluar.`);
+  ket(`Bab 13 · Peserta ${r.nama} seperti air di ember: bertambah dari peserta baru, berkurang karena peserta keluar.`);
   l.tunggu(1800);
   const maks = Math.max(lalu + h.baru[n], (p.target || 0) / (1 - p.proyeksi.laju) || 0) * 1.05;
   const a = airTerjun(l, [[`Aktif ${th - 1}`, lalu, "dasar"], [`Baru ${th}`, h.baru[n], "tambah"], [`Keluar ${th}`, h.keluar[n], "kurang"], [`Aktif ${th}`, h.aktif[n], "dasar"]], maks, s);
@@ -57,7 +57,7 @@ export function babArus(l, c) {
   l.bersama(...[...b2, k1, k2].map((e) => (q) => q.hilang(e, 300)));
   const pr = p.proyeksi, m = c.r.proyeksi_kantor;
   const p3 = paragraf(l, 92, 170, `Dengan ${caraTeks(pr.cara)} (cara yang paling tepat pada uji mundur), peserta baru ${val(pr.baru, s)} dan laju keluar ${pct(pr.laju, 1)}: akhir ${t} ${r.nama} sekitar ${val(pr.aktif, s)}` +
-    `${m ? `; ramalan statistik kantor ${val(m, s)}` : ""}. Cara arus peserta ini diuji mundur pada ${p.uji.n} pasang tahun: rata-rata meleset ${pct(p.uji.mape, 1)}, patokan naive ${pct(p.uji.mape_naive, 1)}. ` +
+    `${m ? `; forecast statistik kantor ${val(m, s)}` : ""}. Cara arus peserta ini diuji mundur pada ${p.uji.n} pasang tahun: rata-rata meleset ${pct(p.uji.mape, 1)}, patokan naive ${pct(p.uji.mape_naive, 1)}. ` +
     "Datanya baru mulai 2022, jadi cara ini dipakai sebagai pembanding, belum menggantikan model kantor.", 780, 13);
   ket("Pembanding dari sisi arus peserta.");
   l.muncul(p3.g, 500).tunggu(7000).hilang(p3.g, 300);

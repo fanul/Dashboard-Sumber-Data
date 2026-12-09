@@ -9,13 +9,13 @@ export function babUjiMundur(l, c) {
   const { d, px, py, ket, th, y, wadah } = c;
   if (!d.bt.length) return;
   l.bab("Uji mundur");
-  ket("Bab 3 · Uji mundur: rumus diberi data sampai tahun tertentu saja, meramal tahun berikutnya, lalu ramalannya dicocokkan dengan angka nyata.");
+  ket("Bab 3 · Uji mundur: rumus diberi data sampai tahun tertentu saja, melakukan forecasting tahun berikutnya, lalu forecast-nya dicocokkan dengan angka nyata.");
   l.tunggu(1800);
   const pe = d.bt.map((b) => Math.abs(b.prediksi - b.aktual) / b.aktual);
   const n = d.bt.length, top = 150, row = Math.min(24, 270 / n), bx = PANEL + 80, bw = 120;
   const skala = Math.max(...pe, d.mape_maks * 1.3), sx = (v) => bx + (bw * v) / skala;
   const papan = l.el("g");
-  l.teks(PANEL, top + 12, "Selisih ramalan dari angka nyata", { uk: 12, tebal: true }, papan);
+  l.teks(PANEL, top + 12, "Selisih forecast dari angka nyata", { uk: 12, tebal: true }, papan);
   const bawah = top + 30 + n * row;
   l.el("path", { d: `M${sx(d.mape_maks)} ${top + 24}V${bawah}`, stroke: A.pink, "stroke-width": 1.5, "stroke-dasharray": "4 4" }, "", papan);
   l.teks(sx(d.mape_maks), bawah + 16, `batas ${pct(d.mape_maks, 0)}`, { uk: 10, warna: A.pink, anchor: "middle" }, papan);
@@ -33,13 +33,13 @@ export function babUjiMundur(l, c) {
     if (pelan) ket(`Langkah 1: anggap sekarang akhir ${a}. Data sesudah ${a} ditutup, rumus tidak boleh melihatnya.`);
     l.bersama((x) => x.muncul(tutup, 600 * kali), (x) => x.muncul(kini, 600 * kali));
     if (pelan) l.tunggu(2200);
-    if (pelan) ket(`Langkah 2: rumus ${d.model} dihitung ulang hanya dengan data ${th[0]}–${a}, lalu meramal ${titikA.map((b) => b.asal + b.h).join(" dan ")}.`);
+    if (pelan) ket(`Langkah 2: rumus ${d.model} dihitung ulang hanya dengan data ${th[0]}–${a}, lalu melakukan forecasting ${titikA.map((b) => b.asal + b.h).join(" dan ")}.`);
     const ram = [[px(a), py(y[ia])], ...titikA.map((b) => [px(b.asal + b.h), py(b.prediksi)])];
     const ramal = l.el("g", {}, tube(jalur(ram), "pg", "oranye", { w: 3, dash: "7 6" }), wadah);
     ram.slice(1).forEach(([x, yy]) => titik(l, x, yy, "oranye", 5, ramal));
     l.muncul(ramal, 900 * kali, 4);
     if (pelan) l.tunggu(2400);
-    if (pelan) ket("Langkah 3: tutup dibuka. Garis merah muda = jarak ramalan ke angka nyata, dicatat sebagai batang di sebelah kanan.");
+    if (pelan) ket("Langkah 3: tutup dibuka. Garis merah muda = jarak forecast ke angka nyata, dicatat sebagai batang di sebelah kanan.");
     l.hilang(tutup, 500 * kali);
     const galat = l.el("g", {}, "", wadah), baris = [];
     titikA.forEach((b, j) => {
@@ -65,7 +65,7 @@ export function babUjiMundur(l, c) {
   const mape = d.metrik.mape, lulus = mape <= d.mape_maks, w = lulus ? A.hijau : A.pink;
   const garis = l.el("path", { d: `M${sx(mape)} ${top + 24}V${bawah}`, stroke: A.violet, "stroke-width": 3 }, "", papan);
   const lab = l.teks(sx(mape), bawah + 34, `MAPE ${pct(mape, 1)}`, { uk: 12, tebal: true, warna: A.violet, anchor: "middle" }, papan);
-  ket(`Rata-rata semua batang (MAPE) = ${pct(mape, 1)}: rata-rata ramalan meleset sebesar itu. Batasnya ${pct(d.mape_maks, 0)}, jadi ${lulus ? "lulus uji ketepatan" : "belum lulus uji ketepatan"}.`, w);
+  ket(`Rata-rata semua batang (MAPE) = ${pct(mape, 1)}: rata-rata forecast meleset sebesar itu. Batasnya ${pct(d.mape_maks, 0)}, jadi ${lulus ? "lulus uji ketepatan" : "belum lulus uji ketepatan"}.`, w);
   l.bersama((x) => x.gambar(garis, 900), (x) => x.muncul(lab, 500));
   l.tunggu(4000);
   c.papan = papan;

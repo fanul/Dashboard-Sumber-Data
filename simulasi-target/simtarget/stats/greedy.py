@@ -9,7 +9,7 @@ Gerbang (semua harus lolos):
   4. Residual normal: Shapiro-Wilk p > alpha
   5. Tidak bias: uji t deviasi-error persen backtest p > alpha
 Bila tidak ada yang lolos, dipilih MAPE backtest terendah, naive ikut dihitung (seri pendek seperti Jakon 2021 ke atas
-bisa paling jujur diramal naive), dan diberi peringatan.
+bisa paling jujur di-forecast naive), dan diberi peringatan.
 """
 import numpy as np
 

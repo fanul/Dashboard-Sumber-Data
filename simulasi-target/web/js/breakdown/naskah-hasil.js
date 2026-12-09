@@ -15,12 +15,12 @@ function ols(xs, ys) {
   return { a: my - b * mx, b };
 }
 
-/** Kalimat cara rumus kantor sampai ke ramalannya, dihitung ulang dari riwayat kantor yang terisi. */
+/** Kalimat cara rumus kantor sampai ke forecast-nya, dihitung ulang dari riwayat kantor yang terisi. */
 function caraRumus(r, th, s) {
   const pairs = state.data.tahun_riwayat.map((y, j) => [y, r.riwayat[j]]).filter(([, v]) => v > 0);
-  if (pairs.length < 2) return "Data kantor ini terlalu sedikit untuk diuji, jadi ramalannya disamakan dengan angka terakhir.";
+  if (pairs.length < 2) return "Data kantor ini terlalu sedikit untuk diuji, jadi forecast-nya disamakan dengan angka terakhir.";
   const yr = pairs.map((p) => p[0]), y = pairs.map((p) => p[1]), h = th - yr.at(-1);
-  if (r.model === "naive") return `Rumus <b>naive</b>: ramalan ${th} sama dengan angka ${yr.at(-1)}, yaitu ${val(y.at(-1), s)}.`;
+  if (r.model === "naive") return `Rumus <b>naive</b>: forecast ${th} sama dengan angka ${yr.at(-1)}, yaitu ${val(y.at(-1), s)}.`;
   if (r.model === "drift") {
     const d = (y.at(-1) - y[0]) / (y.length - 1);
     return `Rumus <b>drift</b>: rata-rata kenaikan ${yr[0]} sampai ${yr.at(-1)} = ${val(d, s)} per tahun, jadi ${val(y.at(-1), s)} + ${h} × ${val(d, s)}.`;
@@ -41,10 +41,10 @@ function simKantor(r) {
     `Bagian kantor ini dari realisasi semua kantor: ${val(r.realisasi, s)} ÷ ${val(sumReal, s)} = <b>${pct(r.porsi, 3)}</b>.`,
   ];
   if (d.dasar === "mint") {
-    step.push(`Dasar baseline MinT: ramalan nasional, kanwil, dan kantor digabung dengan bobot ketepatan masing-masing. Ramalan kantor ini sendiri ${val(r.proyeksi_kantor, s)}; setelah digabung porsinya <b>${pct(r.porsi_dasar, 3)}</b>.`);
+    step.push(`Dasar baseline MinT: forecast nasional, kanwil, dan kantor digabung dengan bobot ketepatan masing-masing. Forecast kantor ini sendiri ${val(r.proyeksi_kantor, s)}; setelah digabung porsinya <b>${pct(r.porsi_dasar, 3)}</b>.`);
   }
   if (d.dasar === "tren") {
-    step.push(`Dasar baseline "tren": bagian kantor dari jumlah ramalan semua kantor = ${val(r.proyeksi_kantor, s)} ÷ ${val(sumProy, s)} = <b>${pct(r.porsi_dasar, 3)}</b>.`);
+    step.push(`Dasar baseline "tren": bagian kantor dari jumlah forecast semua kantor = ${val(r.proyeksi_kantor, s)} ÷ ${val(sumProy, s)} = <b>${pct(r.porsi_dasar, 3)}</b>.`);
   }
   step.push(`Baseline = proyeksi nasional ${val(n.baseline, s)} × ${pct(r.porsi_dasar, 3)} = <b>${full(r.baseline, s)}</b>. ` +
     "Inilah angka yang diperkirakan tercapai kalau tidak ada dorongan tambahan.");
@@ -54,7 +54,7 @@ function simKantor(r) {
     "Angka dibulatkan dengan metode sisa terbesar supaya jumlah semua kantor tepat sama dengan target nasional.");
   if (r.realisasi > 0) {
     step.push(`Artinya kantor ini perlu tumbuh <b>${pct(r.target / r.realisasi - 1, 1)}</b> dari realisasi ${d.tahun_realisasi} (${val(r.realisasi, s)}). ` +
-      `Ramalan kantor sendiri ${val(r.proyeksi_kantor, s)}, jadi target ${r.target >= r.proyeksi_kantor ? "di atas" : "di bawah"} ramalannya sebesar ${val(Math.abs(r.target - r.proyeksi_kantor), s)}.`);
+      `Forecast kantor sendiri ${val(r.proyeksi_kantor, s)}, jadi target ${r.target >= r.proyeksi_kantor ? "di atas" : "di bawah"} forecast-nya sebesar ${val(Math.abs(r.target - r.proyeksi_kantor), s)}.`);
   }
   return `<p><b>${esc(r.nama)} (${esc(r.kode)})</b>, kanwil ${esc(r.kanwil)}, target ${th}.</p><ol class="nk-sim">${step.map((x) => `<li>${x}</li>`).join("")}</ol>`;
 }

@@ -1,10 +1,10 @@
 """Rekonsiliasi MinT untuk baseline breakdown: nasional -> kanwil -> kantor (Wickramasuriya, Athanasopoulos, Hyndman 2019).
 
-Ramalan dasar dibuat terpisah di tiga tingkat: nasional dari model uji greedy, kanwil dan kantor dari uji greedy per
-kantor (naive, drift, linear, loglinear) atas seri Desember. Ketiganya lalu digabung menjadi ramalan kantor yang koheren
-b~ = (S' W^-1 S)^-1 S' W^-1 y^, dengan S matriks penjumlahan dan W diagonal varians deviasi-error ramalan dasar (MinT diagonal
+Forecast dasar dibuat terpisah di tiga tingkat: nasional dari model uji greedy, kanwil dan kantor dari uji greedy per
+kantor (naive, drift, linear, loglinear) atas seri Desember. Ketiganya lalu digabung menjadi forecast kantor yang koheren
+b~ = (S' W^-1 S)^-1 S' W^-1 y^, dengan S matriks penjumlahan dan W diagonal varians deviasi-error forecast dasar (MinT diagonal
 atau WLS-var). Kovarians penuh tidak ditaksir karena seri kantor hanya 4 sampai 5 titik (lihat Steinmeister dan Pauly
-2024 untuk masalah MinT pada seri sangat pendek). Varians = (MAPE uji mundur x ramalan)^2; MAPE dibatasi 2% sampai 60%.
+2024 untuk masalah MinT pada seri sangat pendek). Varians = (MAPE uji mundur x forecast)^2; MAPE dibatasi 2% sampai 60%.
 
 uji() membandingkan tiga dasar porsi pada tahun asal 2024 dan 2025: porsi realisasi, porsi tren (bottom-up yang
 disetarakan), dan MinT. Porsi dikali jumlah kantor sebenarnya di tahun berikutnya supaya yang diukur hanya ketepatan
@@ -35,7 +35,7 @@ def _dasar(rows: pd.DataFrame, years, tahun, cfg) -> tuple[np.ndarray, np.ndarra
 
 
 def _nasional(key: str, asal: int, tahun: int) -> tuple[float, float]:
-    """Ramalan nasional dengan model terpilih yang dilatih sampai tahun asal, dan simpangan bakunya (RMSPE h1)."""
+    """Forecast nasional dengan model terpilih yang dilatih sampai tahun asal, dan simpangan bakunya (RMSPE h1)."""
     pilih = next(x for x in technical.jalankan()["hasil"][key]["langkah"] if x.dipilih)
     k = next(x for x in DAFTAR if x.kode == pilih.model)
     s = observasi.seri(key)
@@ -48,7 +48,7 @@ def _nasional(key: str, asal: int, tahun: int) -> tuple[float, float]:
 
 
 def rekonsiliasi(f_n, sd_n, f_w, sd_w, f_k, sd_k, grup: np.ndarray) -> np.ndarray:
-    """Ramalan kantor koheren dari ramalan dasar tiga tingkat; grup = indeks kanwil tiap kantor."""
+    """Forecast kantor koheren dari forecast dasar tiga tingkat; grup = indeks kanwil tiap kantor."""
     n_w, n_k = len(f_w), len(f_k)
     S = np.vstack([np.ones((1, n_k)), np.eye(n_w)[grup].T, np.eye(n_k)])
     y = np.concatenate([[f_n], f_w, f_k])

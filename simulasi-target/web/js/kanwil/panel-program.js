@@ -1,6 +1,6 @@
 // Panel "Target tiap kanwil per program": batang komposisi kanwil untuk setiap program (TK JKK, JHT, JP, iuran) dan tabel
 // target per kanwil dengan kenaikan dari realisasi. Angka dari /api/kanwil-program (services/program_kanwil.py).
-import { val, full, pct, esc } from "../core/fmt.js";
+import { val, full, pct, esc, nf } from "../core/fmt.js";
 import { PASTEL } from "../ui/icons.js";
 import { NAMA } from "../breakdown/filters.js";
 import { pasangTip, tipAttr } from "./panel-grafik.js";
@@ -31,10 +31,19 @@ export function renderProgram(d) {
   }).join("")}</tr>`).join("");
   const foot = `<tr>${["<td class=\"l\"><b>Nasional</b></td>", ...ps.map((p) => `<td><b>${val(p.total.target_total, p.satuan)}</b> <span class="sm">${naik(p.total.realisasi, p.total.target)}</span></td>`)].join("")}</tr>`;
   const skn = ps.map((p) => `<li><b>${esc(namaProgram(p))}</b>: ${p.skenario ? `${esc(p.skenario.label)} (${p.skenario.mode === "manual" ? "dipilih manual" : "terbaik menurut uji"})` : "tanpa skenario kanwil"}${p.nasional.gap > 0 ? `, gap ${val(p.nasional.gap, p.satuan)}` : ", tanpa gap (target nasional belum diisi)"}</li>`).join("");
+  const rms = [...new Set(ps[0].uji_urutan.hasil.map((h) => h.rumus))], u0 = ps[0].uji_urutan.hasil[0];
+  const fyi = ps.map((p) => `<tr><td class="l">${esc(namaProgram(p))}</td>${rms.map((r) => {
+    const h = p.uji_urutan.hasil.find((x) => x.rumus === r), ok = h.langsung <= h.skala_dulu + 0.0005;
+    return `<td><b${ok ? "" : ' class="warn"'}>${pct(h.langsung, 1)}</b> <span class="sm">/ ${pct(h.skala_dulu, 1)}</span></td>`;
+  }).join("")}</tr>`).join("");
+  const nK = ps[0].uji_urutan.n_kantor;
   el.innerHTML = `<p class="sub">Setiap program dibagi dengan breakdown dua tingkat yang sama: gap nasional program itu dibagi ke kanwil menurut skenario, lalu ke kantor, per segmen, dan diperiksa dari bawah. ` +
     `Target kanwil adalah jumlah target kantornya. TK total KPJ sudah termasuk Jakon; JHT dan JP bergantung pada target nasionalnya masing-masing. Kenaikan (angka kecil) dibandingkan dengan realisasi ${esc(String(ps[0].tahun_realisasi))} tanpa Jakon, karena data kantor tidak memuat peserta Jakon.</p>` +
     `<h4 class="ks-h">Komposisi kanwil per program</h4>${bar}${lg}` +
     `<h4 class="ks-h">Target tiap kanwil per program</h4><div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Kanwil</th>${ps.map((p) => `<th>${esc(namaProgram(p))}</th>`).join("")}</tr></thead>` +
-    `<tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div><h4 class="ks-h">Skenario kanwil yang dipakai tiap program</h4><ul class="sm" style="margin:6px 0 0 18px">${skn}</ul>`;
+    `<tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div><h4 class="ks-h">Skenario kanwil yang dipakai tiap program</h4><ul class="sm" style="margin:6px 0 0 18px">${skn}</ul>` +
+    `<h4 class="ks-h">FYI: program dulu atau skala dulu?</h4><p class="sub">Angka program dihitung langsung dari total, dan skala usaha hanya rincian turunan. Sebagai pembanding, forecast per skala (PU-1 sampai PU-5, BPU, TKI) dijumlahkan menjadi program lalu diuji mundur di ${nf(nK)} kantor dengan rumus sederhana yang sama. ` +
+    `Hasilnya cara langsung sama atau lebih baik di hampir semua rumus, dan pada rumus laju skala dulu jauh lebih buruk; satu-satunya yang unggul hanya selisih sepersepuluh poin. Karena itu urutannya tidak diubah. Ini catatan pembanding, bukan model resmi, dan titik ujinya sedikit karena data baru lima tahun.</p>` +
+    `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Program</th>${rms.map((r) => `<th>${esc(r)}</th>`).join("")}</tr></thead><tbody>${fyi}</tbody></table></div><p class="sm">Tiap sel: WAPE cara langsung (tebal) / WAPE skala dulu. Uji ${u0.asal} ke ${u0.ke} di ${nf(nK)} kantor; makin kecil makin tepat.</p>`;
   pasangTip("program");
 }

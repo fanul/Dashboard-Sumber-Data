@@ -5,7 +5,7 @@ kanwil dari target kantor; jadi tiap program punya skenario kanwil terbaiknya se
 pengguna memilih satu skenario untuk semua. Jakon hanya ada pada TK total KPJ (tk_jkk) dan ikut di target_total.
 """
 from simtarget import config
-from simtarget.services import breakdown, observasi
+from simtarget.services import breakdown, observasi, uji_urutan_skala
 
 
 def hitung(opsi: dict) -> dict:
@@ -20,5 +20,5 @@ def hitung(opsi: dict) -> dict:
         tot = {k: sum(x[k] for x in kw) for k in ("realisasi", "baseline", "gap", "target", "target_jakon", "target_total")}
         program.append({"key": key, "nama": s.nama, "satuan": s.satuan, "tahun_realisasi": d["tahun_realisasi"], "jakon": bool(d["jakon"]),
                         "skenario": {"dipakai": sk["dipakai"], "label": sk["label"], "mode": sk["mode"]} if sk else None,
-                        "kanwil": kw, "total": tot, "nasional": d["nasional"]})
+                        "kanwil": kw, "total": tot, "nasional": d["nasional"], "uji_urutan": uji_urutan_skala.uji(key)})
     return {"tahun": tahun, "program": program}

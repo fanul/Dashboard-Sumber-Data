@@ -27,3 +27,10 @@ def test_target_total_termasuk_jakon_hanya_jkk(d):
     p = {x["key"]: x for x in d["program"]}
     assert p["tk_jkk"]["jakon"] and p["tk_jkk"]["total"]["target_jakon"] > 0
     assert not p["tk_jht"]["jakon"] and p["tk_jht"]["total"]["target_jakon"] == 0
+
+
+def test_uji_urutan_skala_langsung_tidak_kalah_jauh(d):
+    for p in d["program"]:
+        h = p["uji_urutan"]["hasil"]
+        assert h and p["uji_urutan"]["n_kantor"] > 100
+        assert all(x["langsung"] <= x["skala_dulu"] + 0.01 for x in h)

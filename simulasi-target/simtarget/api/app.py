@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from simtarget import config
-from simtarget.services import (breakdown, kantor_rinci, program_kanwil, kantor_technical, lokal, macro, monte_carlo, national, skenario, technical,
+from simtarget.services import (analisa_layer, breakdown, kantor_rinci, program_kanwil, kantor_technical, lokal, macro, monte_carlo, national, skenario, technical,
                                 uji_kantor, uji_mundur, uji_porsi)
 
 app = FastAPI(title="Simulasi Target BPJS Ketenagakerjaan", docs_url="/api/docs")
@@ -133,6 +133,12 @@ def get_kanwil_program(indikator: str = "tk_jkk", metode: str = "kanwil", lapisa
                        kunci: str | None = None, skenario_kw: str | None = None):
     """Target tiap kanwil untuk semua program (services/program_kanwil.py)."""
     return JSONResponse(_clean(program_kanwil.hitung(_opsi_semua(metode, lapisan, dasar, target, tahun, model, rumus, kunci, skenario_kw, indikator))))
+
+
+@app.get("/api/analisa-layer")
+def get_analisa_layer():
+    """Diagnosis lapis terikat per kantor dan segmen dengan kerangka lima lapis (services/analisa_layer.py)."""
+    return JSONResponse(_clean(analisa_layer.hitung()))
 
 
 @app.get("/api/monte-carlo")

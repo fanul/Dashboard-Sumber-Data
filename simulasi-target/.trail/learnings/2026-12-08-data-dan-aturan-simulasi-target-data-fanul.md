@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 256, tokens: 5138780 }
+cost: { minutes: 268, tokens: 5434147 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -110,6 +110,7 @@ Tiga cara menebak komposisi segmen dan skala usaha diuji mundur (tahun terakhir,
 Kanwil diperlakukan sama seperti cabang, because Izza menunjuk bahwa perlakuannya sama: seri kanwil (jumlah kantornya) diramal dengan rumus kandidat cabang, diuji mundur, diuji gabungan per rumus (bias dan autokorelasi sebagai gerbang), lalu greedy. Hasilnya tiga skenario porsi baru yang ikut diuji mundur bersama enam skenario lain.
 Peluang bila ada tahun bencana (ekor kiri) atau durian runtuh (ekor kanan) dihitung dengan campuran rezim berlompatan acak, bukan lonceng normal. Peluang dan dampak kejadian dibaca dari laju tumbuh tahunan nasional (menyimpang lebih dari 1,5 simpangan robust dari median), because aturan proyek melarang mengarang angka dan seri nasional cuma belasan tahun.
 Izza menetapkan setiap program non-negotiable dibedah per segmen, jadi iuran kini dibagi ke PPU, PBPU, PMI seperti program lain dan tidak lagi satu sel Total. Skala usaha tetap turunan dari target PPU, dan program dihitung langsung dari total (skala dulu tidak lebih akurat pada uji mundur kantor), because ketiganya diminta selaras di semua halaman.
+Kerangka lima lapis dari chat Gemini dipakai untuk diagnosis kantor, tetapi hanya lapis yang punya data yang diukur: L1 (kolam potensi, pasar kerja provinsi) dan L5 (aktif, keluar, peserta baru). L3 dan L4 digabung lewat laju peserta baru, L2 tidak diukur dan dicatat di tak_tersedia. Ambang lapis terikat memakai persentil data sendiri (churn p75, akuisisi p25), bukan angka dari Gemini. Kantor dengan aktif melebihi kolam diberi label DATA, tidak didiagnosis; kolam Jabodetabek bersama tidak dipakai lagi karena sudah ditolak.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -229,6 +230,9 @@ Pemindahan kelebihan di pemeriksaan dari bawah memakai bobot, tanpa undian; yang
 In the code: simtarget/services/kejadian_langka.py, simtarget/services/pindah_kanwil.py, simtarget/services/rinci_kanwil.py.
 JP memang hanya PPU: data kantor mencatat BPU dan TKI untuk JP sebesar nol, jadi itu bukan segmen yang hilang. Iuran besarnya 1e14, sehingga pembulatan segmen harus sisa terbesar terhadap jumlah total (bagi_segmen), otherwise jumlah target kantor meleset satu rupiah dari target nasional. Peringatan trail check pada docs/ARSITEKTUR.md baris 106 soal "tahun lalu web" salah tangkap karena kata "tahun lalu" saja.
 In the code: simtarget/services/segmen.py (PROGRAM iuran), simtarget/services/bagi_segmen.py, simtarget/services/program_kanwil.py.
+trail check menandai kalimat di docs/ARSITEKTUR.md sebagai konflik palsu (kecocokan frasa umum), isinya tidak membawa balik API BPS.
+
+In the code: simtarget/services/analisa_layer.py, docs/ANALISA_LAYER.md, scripts/bangun_provinsi.py.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.
@@ -249,3 +253,4 @@ Gerbang gabungan dengan p-value saja: dengan ratusan titik semua rumus ditolak d
 - HyperFrames atau GSAP: keduanya merender HTML lewat Chrome tanpa layar + FFmpeg di server (Node). Lini kita sudah bisa digeser ke detik mana pun (Web Animations API, yang juga salah satu adaptor HyperFrames), jadi keuntungannya hanya cara render bingkai demi bingkai, yang sekarang sudah ada di peramban tanpa ketergantungan baru.
 Memindahkan semua kelebihan di atas potensi tanpa membedakan asalnya, because sebagian kantor baseline-nya sendiri sudah di atas potensi, jadi tidak ada gap yang bisa dipindah dan iterasi tidak pernah selesai. Sekarang hanya bagian gap yang dipindah, sisanya dilaporkan sebagai daftar tinjauan.
 Skew-normal, skew-t, dan teori nilai ekstrem (GPD) tidak dipakai, because butuh puluhan kejadian ekor sedangkan hanya ada satu bencana dan satu atau dua durian runtuh. Bootstrap historis tetap jadi pembanding saja, otherwise kejadian yang belum pernah terjadi tidak pernah muncul.
+Angka simulasi Gemini (43 juta aktif, plafon retensi 55 sampai 58 persen) tidak dipakai sebagai masukan, hanya dibandingkan. Rasio upah/UMP provinsi tidak berkorelasi dengan churn kantor (rho 0,09 PU, 0,13 BPU). Tabel BPS pendapatan informal dan kemiskinan per provinsi gagal dimuat, tidak diambil.

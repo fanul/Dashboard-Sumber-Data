@@ -58,6 +58,15 @@ def main() -> None:
         for p, v in gabung_papua(nilai, bobot).items():
             note = "; PAPUA RAYA = rata-rata tertimbang penduduk bekerja" if p == "PAPUA RAYA" else ""
             rows.append((int(th), p, "pdrb_growth_pct", round(v, 4), f"{src_g}{note}"))
+    # Lapisan 5 lapis (analisa cabang): tingkat provinsi, dipakai services/analisa_layer.py. Rata-rata tertimbang penduduk bekerja untuk PAPUA RAYA.
+    for berkas, var in (("bps_informal_2025.txt", "informal_pct"), ("bps_tpt_2026.txt", "tpt_pct"), ("ump_2026.txt", "ump"),
+                        ("bps_upah_buruh_2026_02.txt", "upah_buruh")):
+        src_v, tbl = baca(berkas)
+        for th, nilai in tbl.items():
+            bobot = agu.get(th) or agu[max(agu)]
+            for p, v in gabung_papua(nilai, bobot).items():
+                note = "; PAPUA RAYA = rata-rata tertimbang penduduk bekerja" if p == "PAPUA RAYA" else ""
+                rows.append((int(th), p, var, round(v, 4), f"{src_v}{note}"))
     with OUT.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["tahun", "provinsi", "variabel", "nilai", "sumber"])

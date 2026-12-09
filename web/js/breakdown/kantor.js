@@ -8,7 +8,8 @@ import { nk } from "../ui/naskah.js";
 import { mcKantor, peluangHtml } from "./montecarlo.js";
 import { GEMBOK, kunciKantorHtml } from "./kunci.js";
 import { kantorRinci } from "../core/api.js";
-import { rinciHtml, rinciMemuat } from "./kantor-rinci.js";
+import { tampilRinci, rinciMemuat } from "./kantor-rinci.js";
+import { hideTip } from "../ui/tip.js";
 
 const PROG = { tk_jkk: "TK JKK", tk_jht: "TK JHT", tk_jp: "TK JP", iuran: "iuran" };
 
@@ -80,8 +81,9 @@ function detail(kode) {
         `(proyeksi Jakon kantor ini ${val(r.baseline_jakon, s)}). Data kantor tidak memuat peserta Jakon, jadi bagian ini belum bisa diuji mundur.</p>` : "") +
       mcHtml(mcKantor(r.kode), r, s) + `<p class="sm">${esc(d.metode_label)}</p></details>` });
   $("dlg").classList.add("kantor");
+  $("dlg").append($("tip"));  // dialog ada di lapisan atas; tooltip harus di dalamnya agar terlihat
   kantorRinci(r.kode, state.ind, state.met, state.lap, state.dasar, state.tahun, state.model, state.rumus)
-    .then((x) => { const el = $("kr"); if (el?.dataset.kode === r.kode) el.innerHTML = rinciHtml(x, d.indikator); })
+    .then((x) => { const el = $("kr"); if (el?.dataset.kode === r.kode) tampilRinci(el, x, d.indikator); })
     .catch((e) => { const el = $("kr"); if (el?.dataset.kode === r.kode) el.innerHTML = `<p class="warn">Rincian semua program gagal dimuat: ${esc(e.message)}</p>`; });
 }
 
@@ -102,6 +104,6 @@ export function initKantor() {
     if (tr) detail(tr.dataset.k);
   };
   $("tb-kc").addEventListener("click", act);
-  $("dlg").addEventListener("close", () => $("dlg").classList.remove("kantor"));
+  $("dlg").addEventListener("close", () => { $("dlg").classList.remove("kantor"); hideTip(); document.body.append($("tip")); });
   $("tb-kc").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(e); } });
 }

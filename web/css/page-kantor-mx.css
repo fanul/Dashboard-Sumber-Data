@@ -135,3 +135,16 @@
 @media (prefers-reduced-motion: reduce) {
   .kr-muat span { animation: none; }
 }
+
+.kr-hit, .kr-card, .kr-stk i {
+  cursor: help;
+}
+
+.kr-mx td.kr-hit:is(:hover, :focus-visible) {
+  background: light-dark(var(--t), color-mix(in srgb, var(--a) 20%, #251d45));
+  outline: none;
+}
+
+.kr-stk i:hover {
+  filter: brightness(1.08);
+}

@@ -92,6 +92,12 @@
 .tip .r strong { font-weight: 900; font-variant-numeric: tabular-nums; }
 .tip .k { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .tip .n { margin: 8px 0 0; color: var(--mut); font-size: 12px; font-weight: 700; }
+.tip .tsp { display: block; width: 100%; height: auto; margin-top: 8px; }
+.tip .tsp-r { fill: none; stroke: #8b74e8; stroke-width: 2.5; stroke-linejoin: round; }
+.tip .tsp-t { stroke: #f0874a; stroke-width: 2; stroke-dasharray: 4 4; }
+.tip .tsp-d { fill: #8b74e8; stroke: #fff; stroke-width: 1.5; }
+.tip .tsp-dt { fill: #f0874a; stroke: #fff; stroke-width: 1.5; }
+.tip .tsp text { font-size: 10px; fill: var(--mut); font-weight: 700; }
 
 .spark { display: block; }
 .spark path { fill: none; stroke: var(--grace); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }

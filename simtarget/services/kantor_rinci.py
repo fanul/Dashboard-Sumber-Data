@@ -16,7 +16,7 @@ import pandas as pd
 
 from simtarget import config
 from simtarget.infra import kantor_repo
-from simtarget.services import allocation, breakdown, observasi
+from simtarget.services import allocation, breakdown, observasi, segmen
 
 SKALA = {1: "Besar", 2: "Menengah", 3: "Kecil", 4: "Mikro", 5: "Non ASN"}
 SEG_NAMA = {"PPU": "Penerima upah", "PBPU": "Bukan penerima upah", "PMI": "Pekerja migran", "Total": "Total"}
@@ -42,6 +42,18 @@ def _nama_grup(g: str) -> str:
     return {"BPU": "Bukan penerima upah", "TKI": "Pekerja migran"}.get(g, g)
 
 
+def _tahun(key: str) -> list[int]:
+    return [int(t) for t in kantor_repo.panel(key).columns]
+
+
+def _riwayat_segmen(key: str, kode: str, seg: str) -> list[float]:
+    out = []
+    for y in _tahun(key):
+        p = segmen.panel(key, y)
+        out.append(float(p.loc[kode].get(seg, 0.0)) if kode in p.index else 0.0)
+    return out
+
+
 def _skala(key: str, kode: str, target: float, hanya_pu: bool) -> list[dict]:
     th = kantor_repo.tahun_akhir(key)
     now, lalu = _grup(key, th), _grup(key, th - 1)
@@ -54,8 +66,11 @@ def _skala(key: str, kode: str, target: float, hanya_pu: bool) -> list[dict]:
         return []
     t = allocation.bulatkan(r.to_numpy() / r.sum() * target, int(round(target)))
     l = lalu.loc[kode] if kode in lalu.index else pd.Series(dtype=float)
-    out = [{"kode": g, "nama": _nama_grup(g), "realisasi": float(v), "lalu": float(l.get(g, 0.0)), "target": int(x)}
-           for g, v, x in zip(r.index, r.to_numpy(), t)]
+    th_all = _tahun(key)
+    hist = {y: _grup(key, y) for y in th_all}
+    rw = lambda g: [float(hist[y].loc[kode].get(g, 0.0)) if kode in hist[y].index else 0.0 for y in th_all]
+    out = [{"kode": g, "nama": _nama_grup(g), "realisasi": float(v), "lalu": float(l.get(g, 0.0)), "target": int(x),
+            "porsi": float(v / r.sum()), "riwayat": rw(g)} for g, v, x in zip(r.index, r.to_numpy(), t)]
     return sorted(out, key=lambda x: -x["target"])
 
 
@@ -70,7 +85,8 @@ def rinci(kode: str, opsi: dict) -> dict:
         tahun = d["tahun"]
         s = observasi.seri(key)
         seg = [{"kode": k, "nama": SEG_NAMA.get(k, k), "target": v, "baseline": r["segmen_baseline"].get(k),
-                "realisasi": r["segmen_real"].get(k), "lalu": r["segmen_lalu"].get(k)} for k, v in r["segmen"].items()]
+                "realisasi": r["segmen_real"].get(k), "lalu": r["segmen_lalu"].get(k),
+                "riwayat": _riwayat_segmen(key, kode, k)} for k, v in r["segmen"].items()]
         if d["jakon"]:
             seg.append({"kode": "Jakon", "nama": "Jasa konstruksi", "target": r["target_jakon"], "baseline": r["baseline_jakon"],
                         "realisasi": None, "lalu": None})
@@ -79,7 +95,8 @@ def rinci(kode: str, opsi: dict) -> dict:
         program.append({
             "key": key, "nama": s.nama, "satuan": s.satuan, "target": r["target"], "target_total": r["target_total"],
             "realisasi": r["realisasi"], "baseline": r["baseline"], "alokasi_gap": r["alokasi_gap"],
-            "riwayat": r["riwayat"], "tahun_riwayat": d["tahun_riwayat"], "model": r["model"], "mape": r["mape"],
+            "riwayat": r["riwayat"], "tahun_riwayat": d["tahun_riwayat"], "porsi": r["porsi"], "bobot_gap": r["bobot_gap"],
+            "proyeksi_kantor": r["proyeksi_kantor"], "model": r["model"], "mape": r["mape"],
             "lolos": r["lolos"], "dikunci": r["dikunci"], "segmen": seg, "skala": skala,
             "skala_dari": "PU" if pu else "total", "tahun_realisasi": d["tahun_realisasi"],
         })

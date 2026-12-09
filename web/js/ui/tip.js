@@ -8,6 +8,34 @@ function el(tag, cls, text) {
   return e;
 }
 
+const NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.append(e);
+  return e;
+}
+
+/** Garis riwayat kecil: {tahun, nilai, target: {tahun, nilai}}; titik target diberi garis putus-putus. */
+function spark({ tahun, nilai, target }) {
+  const W = 260, H = 64, L = 6, B = 16, T = 8, xs = [...tahun, ...(target ? [target.tahun] : [])];
+  const vs = [...nilai, ...(target ? [target.nilai] : [])], pad = (Math.max(...vs) - Math.min(...vs)) * 0.15 || 1;
+  const lo = Math.min(...vs) - pad, hi = Math.max(...vs) + pad;
+  const px = (t) => L + ((t - xs[0]) / Math.max(xs.at(-1) - xs[0], 1)) * (W - 2 * L), py = (v) => H - B - ((v - lo) / (hi - lo || 1)) * (H - B - T);
+  const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "tsp", role: "img" });
+  svg("polyline", { points: tahun.map((t, i) => `${px(t)},${py(nilai[i])}`).join(" "), class: "tsp-r" }, g);
+  if (target) {
+    svg("line", { x1: px(tahun.at(-1)), y1: py(nilai.at(-1)), x2: px(target.tahun), y2: py(target.nilai), class: "tsp-t" }, g);
+    svg("circle", { cx: px(target.tahun), cy: py(target.nilai), r: 4, class: "tsp-dt" }, g);
+  }
+  tahun.forEach((t, i) => svg("circle", { cx: px(t), cy: py(nilai[i]), r: 3, class: "tsp-d" }, g));
+  [xs[0], tahun.at(-1), ...(target ? [target.tahun] : [])].forEach((t) => {
+    const x = svg("text", { x: px(t), y: H - 3, "text-anchor": t === xs[0] ? "start" : t === xs.at(-1) ? "end" : "middle" }, g);
+    x.textContent = String(t);
+  });
+  return g;
+}
+
 /**
  * Tampilkan tooltip di dekat titik (x, y) layar.
  * info = { title, rows: [{ color, label, value }], note }
@@ -28,6 +56,7 @@ export function showTip(x, y, info) {
     row.append(lab, el("strong", "", r.value));
     tip.append(row);
   }
+  if (info.spark) tip.append(spark(info.spark));
   for (const n of [].concat(info.note || [])) tip.append(el("p", "n", n));
   tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight;

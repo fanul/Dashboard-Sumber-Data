@@ -82,27 +82,28 @@ def _cek_breakdown(indikator: str, metode: str, dasar: str) -> None:
         raise HTTPException(400, f"dasar tidak dikenal: {dasar}")
 
 
-def _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus, kunci=None) -> dict:
+def _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus, kunci=None, skw=None) -> dict:
     _cek_breakdown(indikator, metode, dasar)
     if model and model not in skenario.KODE:
         raise HTTPException(400, f"model nasional tidak dikenal: {model}")
     if rumus and rumus not in kantor_technical.RUMUS:
         raise HTTPException(400, f"rumus kantor tidak dikenal: {rumus}")
     return breakdown.hitung(indikator, metode, lapisan, _override(target), dasar, _tahun(tahun), model or None, rumus or None,
-                            _kunci(kunci))
+                            _kunci(kunci), skw or None)
 
 
 @app.get("/api/breakdown")
 def get_breakdown(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "uji",
                   target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None,
-                  kunci: str | None = Query(None, description='JSON, misal {"tk_jkk": {"PBPU": null}, "kantor": {"K13": 800000}}')):
-    return JSONResponse(_clean(_hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus, kunci)))
+                  kunci: str | None = Query(None, description='JSON, misal {"tk_jkk": {"PBPU": null}, "kantor": {"K13": 800000}}'),
+                  skenario_kw: str | None = Query(None, description="skenario kanwil (metode kanwil); kosong = terbaik menurut uji")):
+    return JSONResponse(_clean(_hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus, kunci, skenario_kw)))
 
 
 @app.get("/api/kantor-rinci")
 def get_kantor_rinci(kode: str, indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal",
                      dasar: str = "uji", target: str | None = None, tahun: int | None = None, model: str | None = None,
-                     rumus: str | None = None, kunci: str | None = None):
+                     rumus: str | None = None, kunci: str | None = None, skenario_kw: str | None = None):
     """Satu kantor, semua program: target per program, segmen, dan skala usaha. Kunci memuat kantor per indikator;
     model dan rumus hanya berlaku untuk `indikator` yang sedang tampil."""
     k = _kunci(kunci) or {}
@@ -112,7 +113,8 @@ def get_kantor_rinci(kode: str, indikator: str = "tk_jkk", metode: str = "potens
         kk = {**{a: b for a, b in k.items() if a != "kantor"}, "kantor": (k.get("kantor") or {}).get(key) or {}}
         opsi[key] = {"metode": metode, "lapisan": lapisan, "override": _override(target), "dasar": dasar, "tahun": _tahun(tahun),
                      "model_n": model if key == indikator and model in skenario.KODE else None,
-                     "rumus_k": rumus if key == indikator and rumus in kantor_technical.RUMUS else None, "kunci": kk}
+                     "rumus_k": rumus if key == indikator and rumus in kantor_technical.RUMUS else None, "kunci": kk,
+                     "skenario_kw": skenario_kw or None}
     try:
         return JSONResponse(_clean(kantor_rinci.rinci(kode, opsi)))
     except KeyError as err:
@@ -122,9 +124,9 @@ def get_kantor_rinci(kode: str, indikator: str = "tk_jkk", metode: str = "potens
 @app.get("/api/monte-carlo")
 def get_monte_carlo(indikator: str = "tk_jkk", metode: str = "potensi_lokal", lapisan: str = "teknikal", dasar: str = "uji",
                     target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None,
-                    kunci: str | None = None):
+                    kunci: str | None = None, skenario_kw: str | None = None):
     """Rentang target dan peluang tercapai per kantor dan kanwil dari 2.000 putaran acak (services/monte_carlo.py)."""
-    d = _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus, kunci)
+    d = _hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus, kunci, skenario_kw)
     return JSONResponse(_clean(monte_carlo.jalankan(d, model or None)))
 
 

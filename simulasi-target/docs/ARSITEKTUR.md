@@ -109,6 +109,12 @@ Simulasi Monte Carlo (`services/monte_carlo.py`, `/api/monte-carlo`): 2000 putar
 
 Simulasi model lain (`services/skenario.py`): parameter `model` memaksa salah satu dari 13 model nasional; model itu tetap diuji mundur dengan greedy.uji_satu dan rentang 80%-nya dari deviasi-error ujinya sendiri. Parameter `rumus` memaksa rumus kantor (naive, drift, linear, loglinear, theta, pool_kanwil, pool_nasional); kantor yang datanya kurang untuk rumus itu tetap memakai pilihan greedy. Rekonsiliasi JKK >= JHT >= JP hanya berlaku untuk proyeksi terpilih. Halaman breakdown punya dua pemilih untuk keduanya.
 
+## Breakdown dua tingkat: kanwil dulu, lalu kantor
+
+Metode "Per kanwil dulu" (`breakdown.hitung(metode="kanwil")`) membagi gap nasional ke kanwil menurut satu dari enam skenario (`services/skenario_kanwil.py`): porsi realisasi, porsi kenaikan tahun lalu, sisa potensi domisili, rata-rata porsi dan potensi, serta dua varian dengan Jabodetabek berbagi satu potensi (peserta DKI tercatat di alamat pemberi kerja, potensi menurut tempat tinggal). Setiap skenario diuji mundur (kenaikan nasional t ke t+1 dibagi menurut skenario dari data tahun t, dibanding kenaikan nyata tiap kanwil, WAPE, asal 2023 ke atas). Yang terkecil dipilih otomatis, atau pengguna memilih manual di halaman Kanwil (`localStorage` `simtarget.skenarioKw`, param API `skenario_kw`). Di dalam kanwil, gap dibagi menurut porsi realisasi kantor, lalu per segmen lewat `bagi_segmen` seperti biasa.
+
+Pemeriksaan dari bawah (`services/iterasi_kanwil.py`): batas tiap kantor adalah potensinya (kolam, `services/kolam.py`; tidak terbatas untuk kantor yang realisasinya sudah di atas potensi, termasuk DKI dan Banten). Kantor yang bagiannya melewati batas ditahan, kelebihannya dipindah ke kantor lain di kanwil yang sama, atau ke kanwil lain bila seluruh kanwil penuh, lalu dihitung ulang dengan hasil sebenarnya setelah RAS dan pembulatan (paling banyak 8 putaran). Kantor yang proyeksinya sendiri sudah di atas potensi tidak bisa ditolong gap; daftarnya (`skenario_kanwil.lewat`) ditampilkan untuk ditinjau. Jumlah target kantor tetap sama dengan target nasional. Halaman `kanwil.html` memuat ringkasan, uji mundur, matriks porsi, putaran, dan animasi (`web/js/kanwil/`). Metode lain tidak berubah; metode ini belum menjadi bawaan.
+
 ## Keterbatasan yang diketahui
 
 - Riwayat per kantor hanya 5 titik Desember (2022 sampai 2026), jadi uji per kantor memakai kandidat sederhana dan backtest 1 tahun.

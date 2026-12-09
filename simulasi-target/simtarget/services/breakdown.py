@@ -11,14 +11,16 @@ import pandas as pd
 
 from simtarget import config
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import (allocation, bagi_segmen, jakon, kantor_technical, kolam, lokal, mint, national, segmen,
-                                skenario)
+from simtarget.services import (allocation, bagi_segmen, iterasi_kanwil, jakon, kantor_technical, kolam, lokal, mint, national,
+                                segmen, skenario)
 
 METODE = {
     "proporsional": "Gap dibagi sesuai porsi realisasi kantor.",
     "ruang": "Gap dibagi sesuai ruang naik program: JHT menurut TK JKK yang belum ikut JHT, "
              "JP menurut TK PU ber-JHT yang belum ikut JP. TK JKK dan iuran memakai porsi realisasi.",
     "campuran": "Rata-rata bobot proporsional dan bobot ruang (50:50).",
+    "kanwil": "Dua tingkat: gap nasional dibagi ke kanwil menurut skenario terpilih (otomatis menurut uji mundur atau manual di "
+              "halaman Kanwil), lalu ke kantor di dalam kanwil menurut porsi realisasi, dengan pemeriksaan potensi dari bawah.",
     "potensi_lokal": "Gap dibagi dengan bobot terbaik hasil backtest: sisa potensi kabupaten/kota (per kantor atau "
                      "per kanwil), potensi pekerja belum terlindungi provinsi (BPS), porsi x laju PDRB provinsi, campurannya, "
                      "atau tetap porsi bila tidak ada yang lebih tepat.",
@@ -85,7 +87,7 @@ def _riwayat(key, kode):
 
 def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", override: dict | None = None,
            dasar: str = "tren", tahun: int | None = None, model_n: str | None = None, rumus_k: str | None = None,
-           kunci: dict | None = None) -> dict:
+           kunci: dict | None = None, skenario_kw: str | None = None) -> dict:
     tahun = national.tahun_sah(tahun)
     kunci = kunci or {}
     g = national.gap(key, override, tahun, model_n, kunci)
@@ -98,7 +100,7 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
     target_n = sg["target"]
     df = kantor_repo.per_kantor().sort_values("kode").reset_index(drop=True)
     porsi = allocation.bobot_normal(df[key].to_numpy())
-    w, notes = _bobot(df, key, metode)
+    w, notes = (porsi, []) if metode == "kanwil" else _bobot(df, key, metode)
     kt = kantor_technical.jalankan(key, tahun, rumus_k).reindex(df["kode"])
     dasar_pilihan = dasar
     dasar, dasar_porsi = _porsi_dasar(key, dasar, df["kode"], tahun, rumus_k, porsi)
@@ -110,8 +112,14 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
     kk = {pos[k]: float(v) - tj[pos[k]] for k, v in (kunci.get("kantor") or {}).items() if k in pos and v is not None}
     real = segmen.panel(key, kantor_repo.tahun_akhir(key)).reindex(df["kode"]).fillna(0.0).to_numpy(float)
     real_lalu = segmen.panel(key, kantor_repo.tahun_akhir(key) - 1).reindex(df["kode"]).fillna(0.0).to_numpy(float)
-    bs = bagi_segmen.bagi(real, base_n * dasar_porsi, w, np.array([b["baseline"] for b in sg["segmen"]]),
-                          np.array([b["target"] for b in sg["segmen"]]), kk)
+    bagi = lambda ww: bagi_segmen.bagi(real, base_n * dasar_porsi, ww, np.array([b["baseline"] for b in sg["segmen"]]),
+                                       np.array([b["target"] for b in sg["segmen"]]), kk)
+    if metode == "kanwil":
+        bs, sk, w = iterasi_kanwil.dua_tingkat(key, kantor_repo.tahun_akhir(key), pd.Index(df["kode"]), df["nama"], base_n * dasar_porsi,
+                                            target_n - base_n, skenario_kw, bagi)
+        notes = [f"Skenario kanwil: {sk['label']} ({'dipilih manual' if sk['mode'] == 'manual' else 'terbaik menurut uji mundur'})."]
+    else:
+        bs, sk = bagi(w), None
     base_k, target_k = bs["baseline"].sum(axis=1), bs["target"].sum(axis=1)
     kode_s = [b["kode"] for b in sg["segmen"]]
     for j, b in enumerate(sg["segmen"]):
@@ -169,7 +177,7 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
             "jumlah_gap": int((target_k - base_k).sum()), "seimbang": int(target_k.sum()) == total,
         },
         "kantor": rows.to_dict("records"),
-        "kanwil": kanwil.to_dict("records"),
+        "kanwil": kanwil.to_dict("records"), "skenario_kanwil": sk,
         "catatan": notes,
         "sumber_kolam": None if kl is None else external_repo.SUMBER_KOLAM,
         "model_nasional": skenario.proyeksi(key, model_n)[1], "rumus_kantor": rumus_k or "terpilih",

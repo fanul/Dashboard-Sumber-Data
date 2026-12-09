@@ -1,6 +1,11 @@
 // Satu-satunya modul yang memanggil fetch: API lokal simulasi target, tahun simulasi, dan isian target pengguna.
 const KEY = "simtarget.target";
+const SKW = "simtarget.skenarioKw";
 const TH = "simtarget.tahun";
+
+/** Skenario kanwil pilihan pengguna ("" = otomatis menurut uji mundur), dibagi antara halaman Kanwil dan Breakdown. */
+export const skenarioKw = () => localStorage.getItem(SKW) || "";
+export const setSkenarioKw = (v) => localStorage.setItem(SKW, v || "");
 
 /** Tahun simulasi terakhir yang dipilih, dibagi antarhalaman. */
 export const tahunAktif = () => Number(localStorage.getItem(TH)) || 2027;
@@ -77,7 +82,8 @@ async function get(path, params = {}) {
 
 export const nasional = (tahun) => get("/api/nasional", { tahun, ...kunciParam(null, tahun) });
 const bd = (indikator, metode, lapisan, dasar, tahun, model, rumus) =>
-  ({ indikator, metode, lapisan, dasar, tahun, ...(model ? { model } : {}), ...(rumus ? { rumus } : {}), ...kunciParam(indikator, tahun) });
+  ({ indikator, metode, lapisan, dasar, tahun, ...(model ? { model } : {}), ...(rumus ? { rumus } : {}), ...kunciParam(indikator, tahun),
+    ...(metode === "kanwil" && skenarioKw() ? { skenario_kw: skenarioKw() } : {}) });
 export const breakdown = (...a) => get("/api/breakdown", bd(...a));
 /** Rentang target dan peluang tercapai dari 2.000 putaran acak, dengan pilihan yang sama dengan breakdown. */
 export const monteCarlo = (...a) => get("/api/monte-carlo", bd(...a));
@@ -93,5 +99,5 @@ export const ujiKantor = (kode, indikator, tahun, target) => get("/api/uji-kanto
 export function kantorRinci(kode, indikator, metode, lapisan, dasar, tahun, model, rumus) {
   const k = kunci(tahun);
   return get("/api/kantor-rinci", { kode, indikator, metode, lapisan, dasar, tahun, ...(model ? { model } : {}), ...(rumus ? { rumus } : {}),
-    ...(Object.keys(k).length ? { kunci: JSON.stringify(k) } : {}) });
+    ...(Object.keys(k).length ? { kunci: JSON.stringify(k) } : {}), ...(metode === "kanwil" && skenarioKw() ? { skenario_kw: skenarioKw() } : {}) });
 }

@@ -50,8 +50,9 @@ function renderAll(_s, changed = []) {
 }
 
 async function start() {
-  Object.assign(state, { tahun: tahunAktif(), ind: "tk_jkk", met: "potensi_lokal", lap: "teknikal", dasar: "uji", model: "", rumus: "", mc: null, kw: "", q: "", page: 0,
-    sortKc: { key: "alokasi_gap", dir: "desc" }, metode: await metode().catch(() => ({})) });
+  const metodeAda = await metode().catch(() => ({})), minta = new URLSearchParams(location.search).get("metode");
+  Object.assign(state, { tahun: tahunAktif(), ind: "tk_jkk", met: minta in metodeAda ? minta : "potensi_lokal", lap: "teknikal", dasar: "uji", model: "", rumus: "", mc: null, kw: "", q: "", page: 0,
+    sortKc: { key: "alokasi_gap", dir: "desc" }, metode: metodeAda });
   await fetchData();
   if (!state.data) return;
   initSidebar();

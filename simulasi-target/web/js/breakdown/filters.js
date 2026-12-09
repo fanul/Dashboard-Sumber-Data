@@ -14,7 +14,7 @@ const ICON = {
   map: I('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
 };
 export const NAMA = { tk_jkk: "TK aktif total KPJ (JKK + Jakon)", tk_jht: "TK aktif JHT", tk_jp: "TK aktif JP", iuran: "Iuran" };
-const MET = { proporsional: "Proporsional", ruang: "Ruang naik program", campuran: "Campuran 50:50", potensi_lokal: "Potensi lokal" };
+const MET = { proporsional: "Proporsional", ruang: "Ruang naik program", campuran: "Campuran 50:50", potensi_lokal: "Potensi lokal", kanwil: "Per kanwil dulu" };
 const pickers = [];
 
 export function initFilters() {

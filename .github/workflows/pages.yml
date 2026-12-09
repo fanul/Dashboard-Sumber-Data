@@ -45,6 +45,15 @@ jobs:
               f.write(f"export const API_KEY = {json.dumps(key)};\n")
           PY
 
+      # Halaman yang tidak ikut diterbitkan. simulasi-target butuh server FastAPI (Target TK Aktif dan
+      # Breakdown), jadi hanya disimpan di repo. Tambah atau hapus folder di daftar ini untuk memilih halaman.
+      - name: Keluarkan halaman yang tidak diterbitkan
+        run: |
+          for d in simulasi-target; do
+            rm -rf "$d"
+            echo "Tidak diterbitkan: $d"
+          done
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

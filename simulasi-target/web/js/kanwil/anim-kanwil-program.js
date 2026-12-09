@@ -28,16 +28,19 @@ export function babProgram(l, c, no) {
   tampil(l, g, 1500).tunggu(3200);
   sembunyi(l, g.gb, g.gt, lg);
   const k0 = urut[0], f = l.el("g", { "data-pop": 1 });
-  ket(`Contoh ${k0}: target tiap program berbeda karena gap, skenario kanwil, dan realisasinya berbeda. Tiap program memilih skenario kanwil terbaiknya sendiri menurut uji mundur.`);
-  kartu(l, "biru", f, 14).ukur(60, 150, 840, 70 + ps.length * 52);
-  ["Program", "Skenario kanwil", "Realisasi", "Target", "Naik"].forEach((h, i) => l.teks([80, 330, 640, 780, 890][i], 182, h, { uk: 12, tebal: true, kelas: "mut", anchor: i > 1 ? "end" : "start" }, f));
+  const KOL = ["PPU", "PBPU", "PMI", "Jakon"], X = [80, 330, 480, 630, 780, 890];
+  ket(`Contoh ${k0}: setiap program wajib dibedah per segmen. Target kanwil = jumlah target segmennya; tiap program memilih skenario kanwil terbaiknya sendiri menurut uji mundur.`);
+  kartu(l, "biru", f, 14).ukur(60, 150, 840, 90 + ps.length * 56);
+  ["Program", ...KOL.slice(0, 3).map((k) => (k === "PPU" ? "PPU" : k)), "Jakon", "Target"].forEach((h, i) => l.teks(X[i], 182, h, { uk: 12, tebal: true, kelas: "mut", anchor: i ? "end" : "start" }, f));
+  const seg = (p, x, k) => (k === "Jakon" ? (p.jakon ? x.target_jakon : null) : x.segmen.find((b) => b.kode === k)?.target ?? null);
   ps.forEach((p, j) => {
     const x = p.kanwil.find((y) => y.kanwil === k0);
     if (!x) return;
-    [nm(p).replace(" (JKK + Jakon)", ""), p.skenario?.label || "-", val(x.realisasi, p.satuan), val(x.target_total, p.satuan), naik(x.realisasi, x.target)].forEach((t, i) =>
-      pas(l.teks([80, 330, 640, 780, 890][i], 216 + j * 52, t, { uk: i === 1 ? 11.5 : 13.5, tebal: i === 0 || i === 3, anchor: i > 1 ? "end" : "start", warna: i === 3 ? A.biru : undefined, kelas: i === 1 ? "mut" : "" }, f), i === 1 ? 300 : i === 0 ? 240 : 140));
+    [nm(p).replace(" (JKK + Jakon)", ""), ...KOL.map((k) => (seg(p, x, k) == null ? "-" : val(seg(p, x, k), p.satuan))), val(x.target_total, p.satuan)].forEach((t, i) =>
+      pas(l.teks(X[i], 220 + j * 56, t, { uk: i ? 13 : 13.5, tebal: i === 0 || i === 5, anchor: i ? "end" : "start", warna: i === 5 ? A.biru : undefined }, f), i ? 120 : 200));
+    l.teks(X[0], 238 + j * 56, p.skenario?.label || "", { uk: 10, kelas: "mut" }, f);
   });
-  const p = paragraf(l, 80, 150 + 70 + ps.length * 52 - 4, "Realisasi dan kenaikan TK total KPJ tanpa Jakon (data kantor tidak memuat Jakon); target sudah termasuk Jakon.", 780, 11, { kelas: "mut" });
-  l.bunyi("pop", 2).muncul(f, 500, 8).muncul(p.g, 400).tunggu(6500);
+  const p = paragraf(l, 80, 150 + 90 + ps.length * 56 - 6, "Jumlah segmen = target kanwil. JP hanya memuat penerima upah (data BPU dan PMI JP nol). Jakon hanya di TK total KPJ.", 780, 11, { kelas: "mut" });
+  l.bunyi("pop", 2).muncul(f, 500, 8).muncul(p.g, 400).tunggu(7500);
   sembunyi(l, f, p.g);
 }

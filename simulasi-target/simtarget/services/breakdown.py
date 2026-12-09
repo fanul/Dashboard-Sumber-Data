@@ -104,7 +104,7 @@ def hitung(key: str, metode: str = "proporsional", lapisan: str = "teknikal", ov
     kt = kantor_technical.jalankan(key, tahun, rumus_k).reindex(df["kode"])
     dasar_pilihan = dasar
     dasar, dasar_porsi = _porsi_dasar(key, dasar, df["kode"], tahun, rumus_k, porsi)
-    total = int(sum(round(b["target"]) for b in sg["segmen"]))
+    total = int(round(sum(b["target"] for b in sg["segmen"])))
     jk = jakon.bagi(pd.Index(df["kode"]), df[key].to_numpy(), lapisan, override, tahun,
                     rc["program"]["jakon"]["target"], rc["program"]["jakon"]["segmen"][0]) if key == "tk_jkk" else None
     tj = np.zeros(len(df)) if jk is None else jk["target"]

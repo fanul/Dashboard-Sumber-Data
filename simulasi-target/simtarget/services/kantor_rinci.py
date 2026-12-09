@@ -3,8 +3,7 @@
 Target program dan segmen diambil dari breakdown yang sama dengan tabel (services/breakdown.py), satu kali per
 indikator. Target per skala usaha belum ada di breakdown, jadi dibuat di sini: target segmen PU kantor dibagi ke skala
 menurut porsi realisasi PU kantor itu per skala pada tahun realisasi terakhir, dibulatkan sisa terbesar sehingga
-jumlahnya tepat sama dengan target PU. Iuran tidak punya target per segmen, jadi target totalnya dibagi ke
-PU per skala, BPU, dan PMI dengan cara yang sama.
+jumlahnya tepat sama dengan target PU. Iuran dibagi per segmen (PPU, PBPU, PMI) dan skalanya dari target PPU, sama seperti program lain.
 
 Kode skala_usaha 1 besar, 2 menengah, 3 kecil, 4 mikro, 5 non ASN (dikonfirmasi Izza 9 Des 2026).
 """

@@ -4,6 +4,9 @@ import { val, full, pct, esc, nf } from "../core/fmt.js";
 import { PASTEL } from "../ui/icons.js";
 import { NAMA } from "../breakdown/filters.js";
 import { pasangTip, tipAttr } from "./panel-grafik.js";
+import { renderSegmen } from "./panel-program-segmen.js";
+
+let pilih = 0;
 
 const $ = (id) => document.getElementById(id);
 const AKSEN = Object.keys(PASTEL);
@@ -41,9 +44,15 @@ export function renderProgram(d) {
     `Target kanwil adalah jumlah target kantornya. TK total KPJ sudah termasuk Jakon; JHT dan JP bergantung pada target nasionalnya masing-masing. Kenaikan (angka kecil) dibandingkan dengan realisasi ${esc(String(ps[0].tahun_realisasi))} tanpa Jakon, karena data kantor tidak memuat peserta Jakon.</p>` +
     `<h4 class="ks-h">Komposisi kanwil per program</h4>${bar}${lg}` +
     `<h4 class="ks-h">Target tiap kanwil per program</h4><div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Kanwil</th>${ps.map((p) => `<th>${esc(namaProgram(p))}</th>`).join("")}</tr></thead>` +
-    `<tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div><h4 class="ks-h">Skenario kanwil yang dipakai tiap program</h4><ul class="sm" style="margin:6px 0 0 18px">${skn}</ul>` +
+    `<tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div><h4 class="ks-h">Setiap program dibedah per segmen</h4><div id="program-seg"></div><h4 class="ks-h">Skenario kanwil yang dipakai tiap program</h4><ul class="sm" style="margin:6px 0 0 18px">${skn}</ul>` +
     `<h4 class="ks-h">FYI: program dulu atau skala dulu?</h4><p class="sub">Angka program dihitung langsung dari total, dan skala usaha hanya rincian turunan. Sebagai pembanding, forecast per skala (PU-1 sampai PU-5, BPU, TKI) dijumlahkan menjadi program lalu diuji mundur di ${nf(nK)} kantor dengan rumus sederhana yang sama. ` +
     `Hasilnya cara langsung sama atau lebih baik di hampir semua rumus, dan pada rumus laju skala dulu jauh lebih buruk; satu-satunya yang unggul hanya selisih sepersepuluh poin. Karena itu urutannya tidak diubah. Ini catatan pembanding, bukan model resmi, dan titik ujinya sedikit karena data baru lima tahun.</p>` +
     `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Program</th>${rms.map((r) => `<th>${esc(r)}</th>`).join("")}</tr></thead><tbody>${fyi}</tbody></table></div><p class="sm">Tiap sel: WAPE cara langsung (tebal) / WAPE skala dulu. Uji ${u0.asal} ke ${u0.ke} di ${nf(nK)} kantor; makin kecil makin tepat.</p>`;
   pasangTip("program");
+  const seg = $("program-seg");
+  renderSegmen(seg, ps[pilih], pilih, ps);
+  seg.onclick = (e) => {
+    const b = e.target.closest("button[data-prog]");
+    if (b) { pilih = Number(b.dataset.prog); renderSegmen(seg, ps[pilih], pilih, ps); }
+  };
 }

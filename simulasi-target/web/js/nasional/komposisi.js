@@ -67,7 +67,7 @@ function info(id) {
     ...d.tahun.map((y, i) => ({ label: `Realisasi ${y}`, value: v[i] > 0 ? val(v[i], s) : "-", color: PASTEL.ungu.aksen }))];
   const pts = d.tahun.map((y, i) => [y, v[i]]).filter(([, x]) => x > 0);
   const cara = jenis === "s"
-    ? (key === "iuran" ? "Iuran tidak punya target per segmen; target total dibagi porsi realisasi segmen." : k === "Jakon" ? "Realisasi Jakon dari LPP." : "Target segmen dari rencana nasional (kunci, ICK, atau proyeksi).")
+    ? (k === "Jakon" ? "Realisasi Jakon dari LPP." : "Target segmen dari rencana nasional (kunci, ICK, atau proyeksi).")
     : "Target skala = target PU x porsi realisasi PU per skala tahun terakhir.";
   return { title: `${PROG.find((p) => p[0] === key)[1]} · ${nama(jenis, k, d)}`, wide: true, rows, note: [cara, "Garis ungu: realisasi. Titik oranye: target."],
     spark: { tahun: pts.map((p) => p[0]), nilai: pts.map((p) => p[1]), target: { tahun: th, nilai: t } } };
@@ -80,7 +80,7 @@ export function renderKomposisi() {
   const btn = (m, lb) => `<button class="nb" data-lihat="${m}" aria-pressed="${ui.lihat === m}">${lb}</button>`;
   el.innerHTML = `<div class="rg pk-ctl" role="group" aria-label="Komposisi yang dilihat">${btn("target", `Target ${state.data.tahun_target}`)}` +
     `${btn("realisasi", `Realisasi ${tr}`)}</div><div class="ks-grid"><div>${blok("s", "Per segmen")}</div><div>${blok("k", "Per skala usaha (penerima upah)")}</div></div>` +
-    `<p class="sm">Realisasi segmen dan skala dari data kantor (jumlah semua kantor, posisi Desember); Jakon dari LPP. Iuran tidak punya target per segmen, jadi target totalnya dibagi porsi realisasi segmen.</p>`;
+    `<p class="sm">Realisasi segmen dan skala dari data kantor (jumlah semua kantor, posisi Desember); Jakon dari LPP.</p>`;
   bindTips(el, info);
 }
 

@@ -13,11 +13,12 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
+from simtarget import config
 from simtarget.infra import kantor_repo, seed_repo
 
 KODE = {"PU": "PPU", "BPU": "PBPU", "TKI": "PMI"}
-NAMA = {"PPU": "Penerima Upah (PPU)", "PBPU": "Bukan Penerima Upah (PBPU)", "PMI": "Pekerja Migran (PMI)", "Total": "Total"}
-PROGRAM = {"tk_jkk": ["PPU", "PBPU", "PMI"], "tk_jht": ["PPU", "PBPU", "PMI"], "tk_jp": ["PPU"], "iuran": ["Total"]}
+NAMA = {"PPU": "Penerima Upah (PPU)", "PBPU": "Bukan Penerima Upah (PBPU)", "PMI": "Pekerja Migran (PMI)"}
+PROGRAM = {"tk_jkk": ["PPU", "PBPU", "PMI"], "tk_jht": ["PPU", "PBPU", "PMI"], "tk_jp": ["PPU"], "iuran": ["PPU", "PBPU", "PMI"]}
 TOTAL = "_total"
 
 
@@ -25,12 +26,12 @@ TOTAL = "_total"
 def panel(key: str, tahun: int) -> pd.DataFrame:
     """Realisasi per kantor per segmen pada satu tahun: index kode kantor, kolom segmen program."""
     seg = PROGRAM[key]
-    if seg == ["Total"]:
-        return kantor_repo.panel(key)[[tahun]].set_axis(["Total"], axis=1)
     df = kantor_repo.raw()
     df = df[df["tahun"] == tahun]
     p = df.pivot_table(index="kode_kantor", columns="kode_segmen", values=kantor_repo.KOLOM[key], aggfunc="sum")
-    return p.rename(columns=KODE).reindex(columns=seg).fillna(0.0)
+    p = p.rename(columns=KODE).reindex(columns=seg).fillna(0.0)
+    bln = config.load().iuran_bulan.get(tahun) if key == "iuran" else None
+    return p * 12 / bln if bln else p  # iuran tahun berjalan disetahunkan, sama dengan kantor_repo.panel
 
 
 def _porsi_tahun(key: str) -> pd.DataFrame:
@@ -64,8 +65,6 @@ def _ick(key: str, tahun: int) -> dict:
     if tahun != ick["tahun"]:
         return {}
     t = ick["target"].get(key, {})
-    if PROGRAM.get(key) == ["Total"]:
-        return {} if t.get("nilai") is None else {"Total": float(t["nilai"])}
     return {KODE.get(k, k): float(v) for k, v in (t.get("rincian") or {}).items()}
 
 

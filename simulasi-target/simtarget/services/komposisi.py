@@ -46,8 +46,6 @@ def hitung(rencana: dict) -> dict | None:
             continue
         pr = rencana["program"][key]
         tseg = {b["kode"]: float(b["target"]) for b in pr["segmen"] if b["kode"] in seg}
-        if not tseg:  # iuran: target total dibagi porsi segmen
-            tseg = {k: float(pr["target"]) * w for k, w in _porsi(seg).items()}
         if key == "tk_jkk":
             j = observasi.lengkap("jakon")
             m = dict(zip(j.tahun, j.nilai))

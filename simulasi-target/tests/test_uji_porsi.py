@@ -16,5 +16,5 @@ def test_uji_porsi_tiga_cara_dan_terbaik(tingkat):
         assert sum(c["terakhir"].values()) == pytest.approx(1)
 
 
-def test_program_satu_segmen_tidak_diuji():
-    assert not uji_porsi.uji("tk_jp", "segmen")["ada"] and not uji_porsi.uji("iuran", "segmen")["ada"]
+def test_program_satu_segmen_tidak_diuji_iuran_kini_diuji():
+    assert not uji_porsi.uji("tk_jp", "segmen")["ada"] and uji_porsi.uji("iuran", "segmen")["ada"]

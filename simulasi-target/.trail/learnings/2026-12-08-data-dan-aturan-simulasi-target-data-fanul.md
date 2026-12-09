@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 239, tokens: 4873905 }
+cost: { minutes: 256, tokens: 5138780 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -109,6 +109,7 @@ Gap nasional bisa dibagi ke kanwil dulu menurut salah satu dari enam skenario (u
 Tiga cara menebak komposisi segmen dan skala usaha diuji mundur (tahun terakhir, rata-rata tiga tahun, tren). Komposisi tahun terakhir kantor tetap dipakai untuk membagi target, because per kantor galatnya terkecil di JKK segmen (15,1% lawan 16,0% tren), JKK skala (16,0% lawan 17,5%), JP, JHT skala, dan iuran skala.
 Kanwil diperlakukan sama seperti cabang, because Izza menunjuk bahwa perlakuannya sama: seri kanwil (jumlah kantornya) diramal dengan rumus kandidat cabang, diuji mundur, diuji gabungan per rumus (bias dan autokorelasi sebagai gerbang), lalu greedy. Hasilnya tiga skenario porsi baru yang ikut diuji mundur bersama enam skenario lain.
 Peluang bila ada tahun bencana (ekor kiri) atau durian runtuh (ekor kanan) dihitung dengan campuran rezim berlompatan acak, bukan lonceng normal. Peluang dan dampak kejadian dibaca dari laju tumbuh tahunan nasional (menyimpang lebih dari 1,5 simpangan robust dari median), because aturan proyek melarang mengarang angka dan seri nasional cuma belasan tahun.
+Izza menetapkan setiap program non-negotiable dibedah per segmen, jadi iuran kini dibagi ke PPU, PBPU, PMI seperti program lain dan tidak lagi satu sel Total. Skala usaha tetap turunan dari target PPU, dan program dihitung langsung dari total (skala dulu tidak lebih akurat pada uji mundur kantor), because ketiganya diminta selaras di semua halaman.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -226,6 +227,8 @@ Batas titik uji gabungan kanwil 10 (bukan 30 seperti kantor), because hanya ada 
 In the code: simtarget/services/proyeksi_kanwil.py.
 Pemindahan kelebihan di pemeriksaan dari bawah memakai bobot, tanpa undian; yang perlu manual adalah kantor yang baseline-nya sudah di atas potensi. Kata forecast/forecasting dipakai di seluruh narasi, bukan ramalan, atas permintaan Izza.
 In the code: simtarget/services/kejadian_langka.py, simtarget/services/pindah_kanwil.py, simtarget/services/rinci_kanwil.py.
+JP memang hanya PPU: data kantor mencatat BPU dan TKI untuk JP sebesar nol, jadi itu bukan segmen yang hilang. Iuran besarnya 1e14, sehingga pembulatan segmen harus sisa terbesar terhadap jumlah total (bagi_segmen), otherwise jumlah target kantor meleset satu rupiah dari target nasional. Peringatan trail check pada docs/ARSITEKTUR.md baris 106 soal "tahun lalu web" salah tangkap karena kata "tahun lalu" saja.
+In the code: simtarget/services/segmen.py (PROGRAM iuran), simtarget/services/bagi_segmen.py, simtarget/services/program_kanwil.py.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

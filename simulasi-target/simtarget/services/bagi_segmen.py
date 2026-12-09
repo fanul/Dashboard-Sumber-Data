@@ -43,7 +43,7 @@ def bagi(real: np.ndarray, base_k: np.ndarray, w: np.ndarray, base_s: np.ndarray
     base = ras(base_k[:, None] * campur, base_k.astype(float), base_s.astype(float))
     W = _bobot(w, campur)
     mentah = base + (target_s - base.sum(axis=0))[None, :] * W
-    total_s = np.round(target_s).astype(np.int64)
+    total_s = np.asarray(allocation.bulatkan(np.asarray(target_s, float), int(round(float(np.sum(target_s))))), dtype=np.int64)
     kunci = {i: v for i, v in (kunci or {}).items() if 0 <= i < len(base_k)}
     terkunci = np.zeros(len(base_k), bool)
     hasil = np.zeros_like(mentah, dtype=np.int64)

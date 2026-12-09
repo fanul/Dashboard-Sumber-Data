@@ -13,11 +13,11 @@ let muat = null;
 function totalProgram(p, key, nama, satuan) {
   const dikunci = p.sumber_total === "isian";
   return barisKunci({ p: key, s: "_total", nama, target: p.target, proy: p.baseline, ick: p.segmen.every((b) => b.ick != null) ? p.segmen.reduce((t, b) => t + b.ick, 0) : null,
-    dikunci, sumber: p.sumber_total || (key === "iuran" ? p.segmen[0].sumber : "jumlah bagian"), satuan, tingkat: 0 });
+    dikunci, sumber: p.sumber_total || "jumlah bagian", satuan, tingkat: 0 });
 }
 
-const anak = (p, key, label, tingkat = 1) => p.segmen.map((b) => barisKunci({ p: key, s: b.kode, nama: label ? `${label} ${b.kode}` : b.nama, target: b.target,
-  proy: b.baseline, ick: b.ick, dikunci: b.kunci, sumber: b.sumber, satuan: "orang", tingkat }));
+const anak = (p, key, label, satuan = "orang", tingkat = 1) => p.segmen.map((b) => barisKunci({ p: key, s: b.kode, nama: label ? `${label} ${b.kode}` : b.nama, target: b.target,
+  proy: b.baseline, ick: b.ick, dikunci: b.kunci, sumber: b.sumber, satuan, tingkat }));
 
 export function renderKunciNasional() {
   const k = state.data.kunci;
@@ -28,7 +28,7 @@ export function renderKunciNasional() {
       sumber: tk.kunci ? "isian" : "jumlah bagian", satuan: "orang" }),
     ...anak(pr.tk_jkk, "tk_jkk", "TK JKK"), ...anak(pr.jakon, "jakon", null),
     ...PROG.flatMap(([key, nama]) => [totalProgram(pr[key], key, nama, "orang"), ...anak(pr[key], key, nama)]),
-    totalProgram(pr.iuran, "iuran", "Iuran", "rupiah"),
+    totalProgram(pr.iuran, "iuran", "Iuran", "rupiah"), ...anak(pr.iuran, "iuran", "Iuran", "rupiah"),
   ];
   $("kunci-nas").innerHTML = `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Bagian</th><th>Proyeksi ${state.data.tahun_target}</th>` +
     `<th>ICK</th><th>Target dipakai</th><th>Status</th><th>Isian kunci</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>` +

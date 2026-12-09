@@ -2,9 +2,9 @@
 
 Segmen: jumlah target, baseline, dan realisasi segmen semua kantor di kanwil (hasil bagi_segmen yang sudah dibulatkan).
 Skala usaha: target segmen PU (PPU) kanwil dibagi menurut komposisi realisasi PU per skala tahun terakhir kanwil itu,
-dibulatkan sisa terbesar; carranya sama dengan pop up kantor (kantor_rinci._skala), yang pada uji mundur
-(services/uji_porsi.py) terbukti paling tepat per kantor. Iuran: target total dibagi menurut komposisi PU skala 1 sampai 5,
-BPU, dan PMI. Program yang tidak punya data skala (tanpa kolom skala_usaha) hanya memuat segmen.
+dibulatkan sisa terbesar; caranya sama dengan pop up kantor (kantor_rinci._skala), yang pada uji mundur
+(services/uji_porsi.py) terbukti paling tepat per kantor. Semua program, iuran juga, memakai
+segmen PPU, PBPU, PMI. Program yang tidak punya data skala (tanpa kolom skala_usaha) hanya memuat segmen.
 """
 import numpy as np
 import pandas as pd

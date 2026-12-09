@@ -5,9 +5,13 @@ import numpy as np
 from fastapi.testclient import TestClient
 
 from simtarget.api.app import app
+from simtarget.infra import seed_repo
 from simtarget.services import bagi_segmen, breakdown, segmen
 
 client = TestClient(app)
+# Angka target ada di data/seed lokal (tidak ikut git), jadi tes membacanya dari sana.
+TOTAL = seed_repo.ick()["target_total"]["tk_aktif"]["nilai"]
+PPU = seed_repo.ick()["target"]["tk_jkk"]["rincian"]["PPU"]
 
 
 def _seg(d):
@@ -20,7 +24,7 @@ def test_bawaan_ick_per_segmen_dan_total_kpj():
     assert all(b["kunci"] and b["sumber"] == "ICK" for b in s.values())
     assert sum(b["target"] for b in s.values()) == d["nasional"]["target"]
     assert all(b["jumlah_kantor"] == round(b["target"]) for b in s.values())
-    assert d["jakon"]["jumlah_total"] == (angka target)
+    assert d["jakon"]["jumlah_total"] == TOTAL
 
 
 def test_segmen_dilepas_memakai_proyeksi():
@@ -32,11 +36,11 @@ def test_segmen_dilepas_memakai_proyeksi():
 
 
 def test_total_dikunci_membagi_sisa_ke_segmen_dilepas():
-    k = {"tk_jkk": {"_total": 60_000_000, "PPU": (angka target)}}
+    k = {"tk_jkk": {"_total": 60_000_000, "PPU": PPU}}
     d = breakdown.hitung("tk_jkk", "proporsional", "teknikal", None, "porsi", 2027, kunci=k)
     s = _seg(d)
     assert abs(d["nasional"]["target"] - 60_000_000) < 1
-    assert s["PPU"]["target"] == (angka target) and s["PBPU"]["sumber"] == "bagian total TK JKK non-Jakon"
+    assert s["PPU"]["target"] == PPU and s["PBPU"]["sumber"] == "bagian total TK JKK non-Jakon"
     assert d["cek"]["jumlah_target"] == 60_000_000
 
 
@@ -45,7 +49,7 @@ def test_kunci_kantor_tetap_dan_sisanya_dipikul_kantor_lain():
     d = breakdown.hitung("tk_jkk", "proporsional", "teknikal", None, "porsi", 2027, kunci=k)
     r = next(x for x in d["kantor"] if x["kode"] == "K13")
     assert r["dikunci"] and r["target_total"] == 900_000
-    assert d["jakon"]["jumlah_total"] == (angka target) and d["cek"]["seimbang"]
+    assert d["jakon"]["jumlah_total"] == TOTAL and d["cek"]["seimbang"]
 
 
 def test_ras_memenuhi_jumlah_baris_dan_kolom():

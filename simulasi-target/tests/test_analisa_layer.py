@@ -44,3 +44,23 @@ def test_tak_tersedia_diungkap(d):
 def test_riwayat_kenaikan_bersih(d):
     n = d["nasional"]["BPU"]["net_riwayat"]
     assert str(d["tahun_realisasi"]) in n and n[str(d["tahun_realisasi"])] > 0
+
+
+def test_tuas_hanya_menambah_peluang(d):
+    for k, r in d["ringkas"].items():
+        assert r["peluang_kini"] <= r["peluang_separuh"] + 1e-9 <= r["peluang_utama"] + 2e-9 <= r["peluang_semua"] + 3e-9, k
+        assert 0 <= r["peluang_kini"] <= 1 and r["gain_utama"] <= r["gain_semua"] + 1e-6
+
+
+def test_ringkas_unik_per_kantor(d):
+    r = d["ringkas"]
+    assert len(r) > 300 and d["harapan_tercapai"]["peluang_semua"] > d["harapan_tercapai"]["peluang_kini"]
+    assert len({tuple(x["rekomendasi"]) for x in r.values() if x["rekomendasi"]}) > 100  # bukan teks seragam
+
+
+def test_geser_tidak_mengubah_peluang_dasar():
+    from simtarget.services import breakdown, monte_carlo
+    b = breakdown.hitung("tk_jkk", metode="kanwil", dasar="uji")
+    a = monte_carlo.jalankan(b, None)["kantor"][0]
+    z = monte_carlo.jalankan(b, None, geser={a["kode"]: {"x": 1e6}})["kantor"][0]
+    assert a["peluang"] == z["peluang"] and z["peluang_tuas"]["x"] >= a["peluang"]

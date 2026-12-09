@@ -104,7 +104,8 @@ export function kanwilProgram(indikator, tahun) {
 }
 
 /** Diagnosis lapis terikat per kantor dengan kerangka lima lapis (services/analisa_layer.py). */
-export const analisaLayer = () => get("/api/analisa-layer", {});
+let _layer = null;
+export const analisaLayer = () => (_layer ||= get("/api/analisa-layer", {}).catch((e) => { _layer = null; throw e; }));
 
 export function kantorRinci(kode, indikator, metode, lapisan, dasar, tahun, model, rumus) {
   const k = kunci(tahun);

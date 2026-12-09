@@ -93,3 +93,23 @@ Korelasi peringkat Spearman antar kantor (kantor di provinsi sama berbagi nilai 
 3. Jalankan retensi dulu di Jawa Timur dan Jateng-DIY untuk BPU, akuisisi dulu di Jawa Barat dan Sumbagsel.
 4. Berikan data internal: agen Perisai, pengguna JMO dan auto-debit per kantor, alasan keluar. Dengan itu L3 dan L4 bisa
    dipisah dan prakiraan peserta tambahan menjadi lebih tajam.
+
+## Analisa unik per kantor dan peluang tercapai
+
+Tiap kantor punya tuas dari angkanya sendiri: churn segmen dinaikkan ke median segmen (retensi) dan peserta baru dinaikkan
+ke median segmen (akuisisi). Tuas utama adalah tuas lapis yang mengikat kantor itu. Monte Carlo (2.000 putaran, seed tetap)
+menambahkan tuas ke hasil alami kantor lalu menghitung ulang peluang menyentuh target resmi 2027 (TK total KPJ tanpa Jakon).
+
+| Jumlah kantor yang diharapkan mencapai target resminya (dari 316) | |
+|---|---|
+| Tanpa tuas (mengikuti tren) | 105 |
+| Separuh tuas utama | 133 |
+| Tuas utama penuh | 157 |
+| Semua tuas ke median | 181 |
+
+Contoh Tasikmalaya (K07): peluang 26 persen tanpa tuas, 62 persen dengan separuh tuas utama, 91 persen dengan tuas penuh
+(peserta baru BPU 5,4 persen kolam, median segmen 19,3 persen). Tuas penuh berarti menaikkan peserta baru sampai tiga kali
+lipat dalam setahun, jadi angka separuh tuas lebih layak dipegang. Angka ini skenario: ia menjawab "bila kantor mencapai
+median", bukan "pasti berhasil". Kantor yang kolamnya perlu dikoreksi tidak punya tuas. Kantor dianggap saling bebas, sehingga
+jumlah di atas hanya jumlah peluang tiap kantor, bukan peluang nasional (peluang nasional tetap dari Monte Carlo nasional).
+Tampilan: pemilih kantor di panel Kanwil, pop up kantor di Breakdown, dan bab animasi kantor "Tuas peluang".

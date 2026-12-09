@@ -28,8 +28,9 @@ def _ringkas(hasil: np.ndarray, target: np.ndarray, alami: np.ndarray, titik: bo
              "peluang": float((alami[:, j] >= hasil[j]).mean())} for j in range(len(hasil))]
 
 
-def jalankan(d: dict, model_n: str | None = None, n: int = PUTARAN) -> dict:
-    """d = hasil breakdown.hitung untuk indikator, tahun, metode, dan rumus yang sama."""
+def jalankan(d: dict, model_n: str | None = None, n: int = PUTARAN, geser: dict | None = None) -> dict:
+    """d = hasil breakdown.hitung untuk indikator, tahun, metode, dan rumus yang sama. geser = {kode: {nama: tambahan peserta}}:
+    peluang tercapai bila hasil alami kantor ditambah tuas itu, dikembalikan di kantor[].peluang_tuas."""
     rng = np.random.default_rng(SEED)
     nas, tahun = d["nasional"], d["tahun"]
     p, _ = skenario.proyeksi(d["indikator"], model_n)
@@ -48,6 +49,8 @@ def jalankan(d: dict, model_n: str | None = None, n: int = PUTARAN) -> dict:
     kw = pd.get_dummies(k["kanwil"]).astype(float)
     M = kw.to_numpy()
     resmi = k["target"].to_numpy(float)
+    nama_tuas = sorted({t for v in (geser or {}).values() for t in v})
+    tuas = {t: (alami + np.array([(geser or {}).get(c, {}).get(t, 0.0) for c in k["kode"]])[None, :] >= resmi).mean(axis=0) for t in nama_tuas}
     hist, tepi = np.histogram(N, bins=28)
     prm = kejadian_langka.parameter(d["indikator"])
     N2 = N * kejadian_langka.lompatan(prm, n)
@@ -60,8 +63,8 @@ def jalankan(d: dict, model_n: str | None = None, n: int = PUTARAN) -> dict:
                      "p10": float(np.percentile(N, 10)), "p50": float(np.percentile(N, 50)), "p90": float(np.percentile(N, 90)),
                      "histogram": hist.tolist(), "tepi": tepi.tolist()},
         "langka": {"parameter": prm, "normal": kejadian_langka.ringkas(N, nas["target"], bersama), "campuran": kejadian_langka.ringkas(N2, nas["target"], bersama)},
-        "kantor": [{"kode": c, "sd": float(sd), "peluang_langka": float(q), **r, **b} for c, sd, q, r, b in
-                   zip(k["kode"], sd_k, pl, _ringkas(resmi, target, alami, True),
-                       peluang_banding.hitung(d, k, pk, sd_n, sd_k, p.model, np.percentile(alami, 50, axis=0), n, rng))],
+        "kantor": [{"kode": c, "sd": float(sd), "peluang_langka": float(q), "peluang_tuas": {t: float(tuas[t][j]) for t in nama_tuas}, **r, **b} for j, (c, sd, q, r, b) in
+                   enumerate(zip(k["kode"], sd_k, pl, _ringkas(resmi, target, alami, True),
+                       peluang_banding.hitung(d, k, pk, sd_n, sd_k, p.model, np.percentile(alami, 50, axis=0), n, rng)))],
         "kanwil": [{"kanwil": c, "peluang_langka": float(q), **r} for c, q, r in zip(kw.columns, pk_, _ringkas(resmi @ M, target @ M, alami @ M))],
     }

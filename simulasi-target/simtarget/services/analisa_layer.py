@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from simtarget.infra import external_repo, kantor_repo
-from simtarget.services import breakdown
+from simtarget.services import analisa_kantor, breakdown
 
 SEG = {"PU": "PPU", "BPU": "PBPU"}
 LAPIS = {"L1": "L1 Demografi dan makro", "L5": "L5 Retensi", "L34": "L3/L4 Kanal dan literasi", "OK": "Tidak ada lapis yang mengikat", "DATA": "Data kolam perlu dikoreksi"}
@@ -97,7 +97,9 @@ def hitung() -> dict:
     df = pd.DataFrame(rows)
     ringkas = (df.groupby(["kanwil", "segmen", "lapis"]).size().unstack(fill_value=0).reset_index().to_dict("records"))
     nas = {s: {**_nasional(df[df["segmen"] == s]), "net_riwayat": _net(s)} for s in SEG}
-    return {"tahun_realisasi": th, "tahun_target": ref["tahun"], "lapis": LAPIS, "ambang": ambang, "nasional": nas, "kantor": rows, "kanwil": ringkas,
+    ringkas = analisa_kantor.ringkas(df, ref, {s: dict(v) for s, v in ambang.items()})
+    harap = {k: float(sum(x[k] for x in ringkas.values())) for k in ("peluang_kini", "peluang_separuh", "peluang_utama", "peluang_semua")}
+    return {"tahun_realisasi": th, "ringkas": ringkas, "harapan_tercapai": {**harap, "kantor": len(ringkas)}, "tahun_target": ref["tahun"], "lapis": LAPIS, "ambang": ambang, "nasional": nas, "kantor": rows, "kanwil": ringkas,
             "tak_tersedia": TAK_TERSEDIA, "sumber_provinsi": external_repo.provinsi_sumber()}
 
 

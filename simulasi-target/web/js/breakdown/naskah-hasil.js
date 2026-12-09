@@ -5,7 +5,7 @@ import { pct, nf, val, full, esc } from "../core/fmt.js";
 import { tableRows } from "./kantor.js";
 import { blokAnimasi, daftarAdegan } from "../ui/animasi.js";
 import { adeganKantor } from "./anim-kantor.js";
-import { monteCarlo, ujiKantor } from "../core/api.js";
+import { analisaLayer, monteCarlo, ujiKantor } from "../core/api.js";
 
 const satuan = () => (state.data.indikator === "iuran" ? "rupiah" : "orang");
 
@@ -86,7 +86,7 @@ export function hasilBreakdown(_kode, el) {
   const r = state.data.kantor.find((x) => x.kode === kc) || tableRows()[0];
   if (!r) return state.data.uji_kantor ? sebaran() : "";
   const pilih = kc ? "" : `<p class="sm">Contoh memakai kantor teratas di tabel saat ini. Klik nama rumus di baris kantor lain untuk melihat hitungan kantor itu.</p>`;
-  const anim = blokAnimasi("kantor", { kode: r.kode }, `Animasi per bab: rumus kantor diuji pada ${r.nama}, rekonsiliasi ke proyeksi nasional, uji bobot gap dan potensi, bagian gap, pembulatan, target, sampai peluang tercapainya dari Monte Carlo.`);
+  const anim = blokAnimasi("kantor", { kode: r.kode }, `Animasi per bab: rumus kantor diuji pada ${r.nama}, rekonsiliasi ke proyeksi nasional, uji bobot gap dan potensi, bagian gap, pembulatan, target, sampai peluang tercapainya dari Monte Carlo dan tuas lima lapis khusus kantor ini.`);
   return pilih + anim + simKantor(r) + (state.data.uji_kantor ? sebaran() : "");
 }
 
@@ -94,7 +94,7 @@ daftarAdegan("kantor", async ({ kode }) => {
   const r = state.data.kantor.find((x) => x.kode === kode);
   if (!r) throw new Error(`kantor ${kode} tidak ada di data yang sedang tampil`);
   const mcSiap = state.mc && !state.mc.gagal ? state.mc : null;
-  const [u, mc] = await Promise.all([ujiKantor(kode, state.ind, state.tahun, r.target),
-    mcSiap || monteCarlo(state.ind, state.met, state.lap, state.dasar, state.tahun, state.model, state.rumus).catch(() => null)]);
-  return (l) => adeganKantor(l, r, state.data, satuan(), u, mc);
+  const [u, mc, layer] = await Promise.all([ujiKantor(kode, state.ind, state.tahun, r.target),
+    mcSiap || monteCarlo(state.ind, state.met, state.lap, state.dasar, state.tahun, state.model, state.rumus).catch(() => null), state.ind === "tk_jkk" ? analisaLayer().catch(() => null) : null]);
+  return (l) => adeganKantor(l, r, state.data, satuan(), u, mc, layer);
 });

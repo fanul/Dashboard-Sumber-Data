@@ -7,7 +7,8 @@ import { scoped } from "./filters.js";
 import { nk } from "../ui/naskah.js";
 import { mcKantor, peluangHtml } from "./montecarlo.js";
 import { GEMBOK, kunciKantorHtml } from "./kunci.js";
-import { kantorRinci } from "../core/api.js";
+import { kantorRinci, analisaLayer } from "../core/api.js";
+import { kartuKantor } from "../kanwil/layer-kantor.js";
 import { tampilRinci, rinciMemuat } from "./kantor-rinci.js";
 import { hideTip } from "../ui/tip.js";
 
@@ -67,6 +68,7 @@ function detail(kode) {
   const nama = PROG[d.indikator] || d.indikator;
   openDialog({ icon: "bld", accent: PASTEL.oranye, title: `${r.nama} (${r.kode})`, subtitle: `Kanwil ${r.kanwil}${r.kelas ? ` · ${r.kelas}` : ""} · target ${d.tahun}`,
     html: `<div id="kr" data-kode="${esc(r.kode)}">${rinciMemuat()}</div>` +
+      `<section class="kr-sec"><h4>Lima lapis dan tuas peluang kantor ini</h4><div id="kr-layer" data-kode="${esc(r.kode)}"><p class="sm">Menghitung peluang dengan tuas…</p></div></section>` +
       `<section class="kr-sec"><h4>Kunci target ${esc(nama)}</h4>${kunciKantorHtml(r)}</section>` +
       `<details class="kr-det"><summary>Cara menghitung target ${esc(nama)} kantor ini</summary>` +
       `<div class="kvs"><div><small>Realisasi terakhir</small><b>${val(r.realisasi, s)}</b></div><div><small>Porsi nasional</small><b>${pct(r.porsi, 3)}</b></div>` +
@@ -82,6 +84,8 @@ function detail(kode) {
       mcHtml(mcKantor(r.kode), r, s) + `<p class="sm">${esc(d.metode_label)}</p></details>` });
   $("dlg").classList.add("kantor");
   $("dlg").append($("tip"));  // dialog ada di lapisan atas; tooltip harus di dalamnya agar terlihat
+  analisaLayer().then((a) => { const el = $("kr-layer"); if (el?.dataset.kode === r.kode) el.innerHTML = kartuKantor(a, r.kode); })
+    .catch(() => { const el = $("kr-layer"); if (el?.dataset.kode === r.kode) el.innerHTML = `<p class="warn">Analisa lima lapis gagal dimuat.</p>`; });
   kantorRinci(r.kode, state.ind, state.met, state.lap, state.dasar, state.tahun, state.model, state.rumus)
     .then((x) => { const el = $("kr"); if (el?.dataset.kode === r.kode) tampilRinci(el, x, d.indikator); })
     .catch((e) => { const el = $("kr"); if (el?.dataset.kode === r.kode) el.innerHTML = `<p class="warn">Rincian semua program gagal dimuat: ${esc(e.message)}</p>`; });

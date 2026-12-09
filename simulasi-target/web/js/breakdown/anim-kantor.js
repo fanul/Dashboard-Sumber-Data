@@ -11,6 +11,7 @@ import { babPeluangTercapai } from "./anim-kantor-tercapai.js";
 import { babBanding } from "./anim-kantor-banding.js";
 import { babLangka } from "./anim-kantor-langka.js";
 import { babAnalisa } from "./anim-kantor-analisa.js";
+import { babLayerKantor } from "./anim-kantor-layer.js";
 import { babArus } from "./anim-kantor-arus.js";
 import { babSegmen } from "./anim-kantor-segmen.js";
 
@@ -29,9 +30,9 @@ const CARA = {
 const NAMA = { pool_kanwil: "ikut arah kanwil", pool_nasional: "ikut arah nasional", loglinear: "log-linear" };
 const nm = (m) => NAMA[m] || m;
 
-export function adeganKantor(l, r, d, s, u, mc) {
+export function adeganKantor(l, r, d, s, u, mc, layer) {
   const ket = kepala(l, `Bagaimana target ${r.nama} dihitung`, `${r.kode} · Kanwil ${r.kanwil} · target ${d.tahun}`);
-  const c = { r, d, s, u, mc, ket, wadah: l.el("g") };
+  const c = { r, d, s, u, mc, layer, ket, wadah: l.el("g") };
   if (u.tahun.length) {
     babRiwayat(l, c);
     babRumus(l, c);
@@ -48,6 +49,7 @@ export function adeganKantor(l, r, d, s, u, mc) {
   babLangka(l, c, 12);
   babArus(l, c);
   babAnalisa(l, c, b);
+  babLayerKantor(l, c);
 }
 
 function babRiwayat(l, c) {

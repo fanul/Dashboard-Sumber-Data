@@ -66,7 +66,7 @@ def bangun() -> dict:
                   "Label skala usaha dari LPP 2025 (Audited) Tabel III.8, halaman PDF 126.",
         "catatan": [
             "TK aktif JKK sama dengan TK aktif JKM: setiap peserta aktif ikut JKK dan JKM.",
-            "Jasa Konstruksi (Jakon) tidak ada di file kantor, jadi tidak masuk halaman ini. Target ICK 2027 untuk Jakon 7.951.259.",
+            "Jasa Konstruksi (Jakon) tidak ada di file kantor, jadi tidak masuk halaman ini.",
             "JP hanya untuk Penerima Upah. JHT BPU dan PMI bersifat sukarela, jadi kecil.",
             "Kode skala usaha 1 sampai 5 dicocokkan dengan LPP 2025 Tabel III.8 (Besar, Menengah, Kecil, Mikro, Non ASN); "
             "jumlah PU Desember 2025 per kode selisih kurang dari 0,1% dari LPP. Kode 0 hanya berisi BPU dan PMI.",

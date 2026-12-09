@@ -15,3 +15,6 @@ graft/
 data/eksternal/raw/*
 !data/eksternal/raw/bi_rate.csv
 !data/eksternal/raw/bps_*.txt
+
+# Cadangan riwayat git lokal
+*.bundle

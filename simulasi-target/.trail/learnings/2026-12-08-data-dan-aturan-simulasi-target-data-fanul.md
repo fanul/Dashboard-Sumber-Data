@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 225, tokens: 4536937 }
+cost: { minutes: 226, tokens: 4539615 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -107,6 +107,7 @@ In the code: simtarget/services/kantor_rinci.py SKALA.
 Tombol Unduh video membuat MP4 dengan menggeser animasi ke setiap detik bingkai (30 fps) lalu mengodekannya dengan WebCodecs; efek suara dirender di OfflineAudioContext pada detik yang sama dan digabung mp4-muxer. Waktu dihitung, bukan diukur, jadi suara dan gambar tidak bisa bergeser dan tab boleh tersembunyi.
 Gap nasional bisa dibagi ke kanwil dulu menurut salah satu dari enam skenario (ukuran, kenaikan lalu, sisa potensi, campuran, dua varian Jabodetabek satu potensi). Skenario dipilih otomatis lewat uji mundur WAPE atau manual, karena satu skenario saja bisa salah arah: potensi domisili membuat Jawa Barat tampak longgar padahal pekerjanya bekerja di Jakarta. Setelah itu gap dibagi ke kantor di dalam kanwil dan diperiksa dari bawah terhadap potensi kantor. Metode ini ditawarkan sebagai pilihan, tidak menjadi bawaan, because mengubahnya menggeser angka resmi.
 Tiga cara menebak komposisi segmen dan skala usaha diuji mundur (tahun terakhir, rata-rata tiga tahun, tren). Komposisi tahun terakhir kantor tetap dipakai untuk membagi target, because per kantor galatnya terkecil di JKK segmen (15,1% lawan 16,0% tren), JKK skala (16,0% lawan 17,5%), JP, JHT skala, dan iuran skala.
+Kanwil diperlakukan sama seperti cabang, because Izza menunjuk bahwa perlakuannya sama: seri kanwil (jumlah kantornya) diramal dengan rumus kandidat cabang, diuji mundur, diuji gabungan per rumus (bias dan autokorelasi sebagai gerbang), lalu greedy. Hasilnya tiga skenario porsi baru yang ikut diuji mundur bersama enam skenario lain.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -220,6 +221,8 @@ Kantor DKI dan Banten tidak dibatasi potensi, because peserta dicatat di alamat 
 In the code: simtarget/services/skenario_kanwil.py, simtarget/services/iterasi_kanwil.py, breakdown.hitung(metode="kanwil").
 JHT segmen sedikit lebih baik dengan tren (2,1% lawan 2,4%), selisih kecil dan belum dipakai. Metode breakdown bawaan jadi "Per kanwil dulu" atas permintaan Izza.
 In the code: simtarget/services/uji_porsi.py, /api/uji-porsi.
+Batas titik uji gabungan kanwil 10 (bukan 30 seperti kantor), because hanya ada sebelas kanwil dan dengan 30 semua rumus otomatis gagal. Pada tahun asal lampau dipakai greedy tanpa gerbang gabungan, seperti uji dasar baseline cabang. TK JKK: proyeksi + potensi 40,6% hampir sama dengan porsi + potensi 40,6%; proyeksi saja 46,7%.
+In the code: simtarget/services/proyeksi_kanwil.py.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

@@ -26,7 +26,7 @@ export class Pemutar {
       `<div class="pm-ctl"><button type="button" class="pm-pp" aria-label="Jeda">${IKON.pause}</button>` +
       `<span class="pm-wkt">0:00</span><div class="pm-jalur"><input type="range" class="pm-geser" min="0" step="10" value="0" aria-label="Posisi animasi"><div class="pm-tanda"></div></div>` +
       `<button type="button" class="pm-suara"></button><button type="button" class="pm-kec" aria-label="Kecepatan">1×</button>` +
-      `<button type="button" class="pm-unduh" title="Unduh video: animasi diputar dari awal sambil direkam, pada kecepatan yang dipilih">${IKON.unduh}<span>Unduh video</span></button></div><div class="pm-bab"></div></div>`;
+      `<button type="button" class="pm-unduh" title="Unduh video MP4 dari awal sampai akhir, pada kecepatan yang dipilih (suara ikut)">${IKON.unduh}<span>Unduh video</span></button></div><div class="pm-bab"></div></div>`;
     const q = (s) => host.querySelector(s);
     Object.assign(this, { root: q(".pm"), pp: q(".pm-pp"), ov: q(".pm-ov"), wkt: q(".pm-wkt"), geser: q(".pm-geser"),
       kec: q(".pm-kec"), suara: q(".pm-suara"), babEl: q(".pm-bab"), tanda: q(".pm-tanda"), k: 0 });
@@ -79,13 +79,14 @@ export class Pemutar {
     const kepala = this.root.querySelector(".pm-layar > svg text")?.textContent || this.judul;
     const nama = kepala.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "animasi";
     try {
-      this.rek = await rekam(this, nama, (f) => { isi.textContent = `Merekam ${Math.round(f * 100)}% · klik untuk batal`; });
+      this.rek = await rekam(this, nama, KEC[this.k], (f) => { isi.textContent = `Membuat video ${Math.round(f * 100)}% · klik untuk batal`; });
       await this.rek.selesai;
     } catch (err) {
       alert(`Video tidak bisa dibuat: ${err.message}`);
     }
     this.rek = null;
     this.root.classList.remove("merekam");
+    this.ke(0);
     isi.textContent = "Unduh video";
   }
 

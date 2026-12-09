@@ -1,8 +1,9 @@
-// Bab 9 animasi kantor: simulasi Monte Carlo dijelaskan dengan bahasa sederhana (angka acak seperti dadu, tapi
-// mengikuti kurva lonceng), lalu 2.000 hasil diringkas jadi plot 20 titik kuantil (Kay dkk. 2016) dan P10/P50/P90.
+// Bab 9 animasi kantor: simulasi Monte Carlo dijelaskan dengan bahasa sederhana (peragaan dua dadu, lalu angka acak
+// kurva lonceng), lalu 2.000 hasil diringkas jadi plot 20 titik kuantil (Kay dkk. 2016) dan P10/P50/P90.
 // Angka dari /api/monte-carlo: putaran, seed, sd_nasional, kantor[].sd, alami_titik, alami_p10/p50/p90.
 import { A, T, label, rapikan, titik } from "../ui/adegan.js";
 import { nf, pct, val } from "../core/fmt.js";
+import { peragaanDadu } from "./anim-kantor-dadu.js";
 
 export const X0 = 110, LB = 740, AY = 392;
 const KOLOM = 9;
@@ -32,31 +33,15 @@ function caraKerja(l, c, m) {
   l.bab("Simulasi Monte Carlo");
   ket(`Bab 9 · Komputer mengulang tahun ${th} sebanyak ${put} kali, setiap kali dengan angka acak, lalu mencatat hasil ${r.nama}.`);
   l.tunggu(1800);
-  const k0 = label(l, X0, 165, ["Angka acak, seperti melempar dadu", `Deret angka acaknya dimulai dari kode awal (benih) ${mc.seed ?? 2027}.`,
-    "Deretnya tampak acak, tetapi bila diulang hasilnya sama persis, jadi angka di halaman tidak berubah-ubah."], "biru", "start", 14);
-  l.bunyi("pop", 0).muncul(k0, 450, 8).tunggu(4500);
-  ket("Bedanya dengan dadu: angka acaknya mengikuti kurva lonceng (distribusi normal).");
-  const big = lonceng(l, 480, 420, 1, 1, "violet", 300, 130, false), tulis = l.el("g");
-  [[-2, "jarang"], [-1, ""], [0, "sering"], [1, ""], [2, "jarang"]].forEach(([z, t]) => {
-    l.teks(480 + z * 100, 440, z > 0 ? `+${z}` : String(z), { uk: 12, tebal: true, anchor: "middle" }, tulis);
-    if (t) l.teks(480 + z * 100, z ? 400 : 275, `keluar ${t}`, { uk: 12, tebal: true, warna: z ? A.pink : A.hijau, anchor: "middle" }, tulis);
-  });
-  l.bunyi("garis").gambar(big, 900).muncul(tulis, 400);
-  const kocok = l.el("g");
-  [0.1, -0.6, 0.4, 1.3, -0.2, -1.1, 0.7, 0, -1.8, 0.3, 2.1, -0.4].forEach((z, i) => titik(l, 480 + z * 100, 468 + (i % 2) * 14, "ungu", 6, kocok));
-  l.teks(160, 472, "12 angka acak:", { uk: 11, kelas: "mut", anchor: "end" }, kocok);
-  l.muncul(kocok, 600, -40).tunggu(1200);
-  ket("Angka dekat 0 paling sering keluar; angka jauh seperti +2 atau −2 jarang. Begitu juga kenyataannya: ramalan yang meleset jauh itu jarang.");
-  l.tunggu(4500);
-  l.bersama(...[k0, big, tulis, kocok].map((e) => (q) => q.hilang(e, 300)));
+  l.bersama(...peragaanDadu(l, c, m).map((e) => (q) => q.hilang(e, 300)));
   const batas = r.mape != null && Math.abs(m.sd - r.mape * Math.sqrt(Math.PI / 2)) > 0.001 ? ", dibatasi 2% sampai 60%" : "";
   ket("Setiap ulangan mengambil dua angka acak, satu untuk nasional dan satu untuk kantor ini.");
-  const k1 = label(l, X0, 165, ["Angka acak 1: proyeksi nasional", `boleh meleset sekitar ±${pct(mc.sd_nasional, 1)}, dari rentang 80% model nasional`], "ungu");
-  const k2 = label(l, X0, 235, [`Angka acak 2: ramalan ${r.nama}`, `boleh meleset sekitar ±${pct(m.sd, 1)}, dari rata-rata meleset kantor saat uji mundur (MAPE ${pct(r.mape, 1)} × 1,25${batas})`], "pink");
+  const k1 = label(l, X0, 165, ["Angka acak 1: proyeksi nasional", `boleh meleset sekitar ±${pct(mc.sd_nasional, 1)}, dari rentang 80% model nasional`], "ungu", "start", 14, 570);
+  const k2 = label(l, X0, 235, [`Angka acak 2: ramalan ${r.nama}`, `boleh meleset sekitar ±${pct(m.sd, 1)}, dari rata-rata meleset kantor saat uji mundur (MAPE ${pct(r.mape, 1)} × 1,25${batas})`], "pink", "start", 14, 570);
   const mx = Math.max(mc.sd_nasional, m.sd), c1 = lonceng(l, 800, 188, mc.sd_nasional, mx, "ungu"), c2 = lonceng(l, 800, 266, m.sd, mx, "pink");
   l.bunyi("pop", 0).muncul(k1, 450, 8).gambar(c1, 700).tunggu(2800).bunyi("pop", 2).muncul(k2, 450, 8).gambar(c2, 700).tunggu(3200);
   const z1 = 0.5, z2 = -1, contoh = m.alami_p50 * (1 + z1 * mc.sd_nasional) * (1 + z2 * m.sd);
-  const k3 = label(l, X0, 310, ["Contoh satu ulangan", `angka acak +0,5 dan −1,0: nasional naik ${pct(z1 * mc.sd_nasional, 1)}, ramalan kantor turun ${pct(-z2 * m.sd, 1)}`,
+  const k3 = label(l, X0, 330, ["Contoh satu ulangan", `angka acak +0,5 dan −1,0: nasional naik ${pct(z1 * mc.sd_nasional, 1)}, ramalan kantor turun ${pct(-z2 * m.sd, 1)}`,
     `realisasi ${r.nama} ≈ nilai tengah ${val(m.alami_p50, c.s)} × ${nf(1 + z1 * mc.sd_nasional, 3)} × ${nf(1 + z2 * m.sd, 3)} ≈ ${val(contoh, c.s)}`], "biru");
   ket("Hasil satu ulangan = satu kemungkinan realisasi kantor di akhir tahun. Lalu diulang lagi dengan angka acak baru.");
   l.bunyi("pop", 4).muncul(k3, 450, 8).tunggu(5500);

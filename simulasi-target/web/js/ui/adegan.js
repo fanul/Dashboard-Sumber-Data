@@ -2,6 +2,7 @@
 // dan kartu uji p-value. Semua fungsi menerima lini (lini.js) dan menjadwalkan langkahnya di waktu lini saat itu.
 import { W } from "./lini.js";
 import { PASTEL } from "./icons.js";
+import { mix } from "./clay.js";
 import { nf } from "../core/fmt.js";
 
 export const A = Object.fromEntries(Object.entries(PASTEL).map(([k, v]) => [k, v.aksen]));
@@ -87,14 +88,20 @@ export const jalur = (pts) => pts.map(([x, y], k) => `${k ? "L" : "M"}${x.toFixe
 export const titik = (l, x, y, pair, r = 5.5, induk) =>
   l.el("circle", { cx: x, cy: y, r, fill: `url(#pgR-${pair})`, filter: "url(#pgsh)" }, "", induk);
 
-/** Kartu clay 3D: gradasi lembut pasangan aksen, bayangan, dan kilap putih di tepi atas. Atur x, y, width, height lewat ukur(). */
+/**
+ * Kartu gaya film penjelas: muka terang tanpa garis tepi, pita bayangan padat berwarna sama yang lebih gelap di bawah,
+ * dan kilap putih pendek di kiri atas. Atur x, y, width, height lewat ukur().
+ */
 export function kartu(l, pair, induk, rx = 12) {
-  const g = l.el("g", {}, "", induk);
-  const r = l.el("rect", { rx, fill: `url(#pgK-${pair})`, stroke: A[pair], "stroke-opacity": 0.55, "stroke-width": 1.5, filter: "url(#pgsh)" }, "", g);
-  const k = l.el("rect", { rx: rx - 2, fill: "none", stroke: "#ffffff", "stroke-opacity": 0.75, "stroke-width": 1.5 }, "", g);
+  const g = l.el("g", {}, "", induk), p = PASTEL[pair];
+  const bayang = l.el("rect", { rx, fill: mix(p.aksen, p.latar, 0.45) }, "", g);
+  const r = l.el("rect", { rx, fill: `url(#pgK-${pair})`, stroke: mix(p.aksen, p.latar, 0.6), "stroke-width": 1 }, "", g);
+  const kilap = l.el("path", { stroke: "#ffffff", "stroke-width": 2.5, "stroke-linecap": "round", "stroke-opacity": 0.85, fill: "none" }, "", g);
   const ukur = (x, y, w, h) => {
-    Object.entries({ x, y, width: w, height: h }).forEach(([a, v]) => r.setAttribute(a, v));
-    Object.entries({ x: x + 2, y: y + 2, width: Math.max(w - 4, 0), height: Math.max(h - 4, 0) }).forEach(([a, v]) => k.setAttribute(a, v));
+    const set = (e, o) => Object.entries(o).forEach(([a, v]) => e.setAttribute(a, v));
+    set(bayang, { x, y: y + 5, width: w, height: h });
+    set(r, { x, y, width: w, height: h });
+    set(kilap, { d: `M${x + rx} ${y + 4}H${x + Math.max(rx + 8, Math.min(w * 0.4, w - rx))}` });
   };
   return { g, ukur };
 }
@@ -104,15 +111,20 @@ export function kartu(l, pair, induk, rx = 12) {
  * besar `maks` (bawaan: sisa layar dari x ke tepi). Bantalan kotak tipis supaya kotak tidak terlalu besar.
  */
 export function label(l, x, y, baris, pair, anchor = "start", uk = 14, maks) {
-  const g = l.el("g"), kt = kartu(l, pair, g, 10);
+  const g = l.el("g", { "data-pop": 1 }), kt = kartu(l, pair, g, 10), sorot = l.el("rect", { rx: 3, fill: A[pair], "fill-opacity": 0.28, "data-sorot": 1 }, "", g);
   const lebar = maks ?? (anchor === "start" ? W - x - 26 : anchor === "end" ? x - 26 : 2 * Math.min(x, W - x) - 52);
-  let yy = y;
+  let yy = y, judul = null;
   baris.forEach((s, k) => {
     const u = k ? uk - 2 : uk, b = bungkus(l, x, yy, s, lebar, { uk: u, tebal: !k, anchor, jarak: 1.25 }, g, 3);
+    judul ??= b.g;
     yy += b.tinggi + (k ? 2 : 4);
   });
-  const b = g.getBBox();
-  kt.ukur(b.x - 10, b.y - 6, b.width + 20, b.height + 12);
+  // Stabilo di belakang baris judul: disapukan dari kiri setelah kartu mendarat (lini.muncul, data-sorot).
+  const j = judul.getBBox();
+  Object.entries({ x: j.x - 3, y: j.y + j.height * 0.5, width: j.width + 6, height: j.height * 0.45 }).forEach(([a, v]) => sorot.setAttribute(a, v));
+  const b = g.getBBox(), kiri = anchor === "start" ? 8 : 0;
+  kt.ukur(b.x - 10 - kiri, b.y - 6, b.width + 20 + kiri, b.height + 12);
+  if (kiri) l.el("rect", { x: b.x - 12, y: b.y - 1, width: 4, height: b.height + 2, rx: 2, fill: A[pair] }, "", g);
   return g;
 }
 
@@ -121,7 +133,7 @@ export function label(l, x, y, baris, pair, anchor = "start", uk = 14, maks) {
  * Mengembalikan {g, penanda, putusan} agar adegan bisa memunculkannya bertahap.
  */
 export function kartuUji(l, x, y, w, judul, tanya, p, alpha) {
-  const g = l.el("g"), lulus = p != null && p > alpha, pair = p == null ? "kuning" : lulus ? "hijau" : "pink";
+  const g = l.el("g", { "data-pop": 1 }), lulus = p != null && p > alpha, pair = p == null ? "kuning" : lulus ? "hijau" : "pink";
   kartu(l, pair, g, 14).ukur(x, y, w, 150);
   l.teks(x + 14, y + 26, judul, { uk: 14, tebal: true }, g);
   pas(l.teks(x + 14, y + 48, tanya, { uk: 11, kelas: "mut" }, g), w - 28);

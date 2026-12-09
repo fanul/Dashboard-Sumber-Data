@@ -7,6 +7,8 @@ import { clayDefs } from "./clay.js";
 const NS = "http://www.w3.org/2000/svg";
 export const W = 960, H = 540;
 const EASE = "cubic-bezier(.45,0,.2,1)";
+// Pegas ringan (melewati sedikit lalu kembali), untuk kartu dan benda yang "mendarat".
+export const PEGAS = "cubic-bezier(.34,1.5,.64,1)";
 
 export class Lini {
   constructor(svg) {
@@ -45,18 +47,37 @@ export class Lini {
     return t;
   }
 
-  _seg(el, prop, dari, ke, dur, easing = EASE) {
+  _seg(el, prop, dari, ke, dur, easing = EASE, t0 = this.t) {
     if (!this.trek.has(el)) this.trek.set(el, {});
     const tr = this.trek.get(el);
-    (tr[prop] ??= []).push({ t0: this.t, t1: this.t + dur, dari, ke, easing });
+    (tr[prop] ??= []).push({ t0, t1: t0 + dur, dari, ke, easing });
   }
 
   _maju(dur) { this.t += dur; return this; }
 
   muncul(el, dur = 450, geser = 0) {
     dur = this._d(dur);
-    this._seg(el, "opacity", 0, 1, dur);
-    if (geser) this._seg(el, "transform", `translateY(${geser}px)`, "translateY(0px)", dur);
+    this._seg(el, "opacity", 0, 1, Math.min(dur, el.dataset?.pop ? 220 : dur));
+    // Kartu (data-pop) muncul dengan pegas: membesar dari 92% dan sedikit melewati ukuran akhirnya.
+    if (el.dataset?.pop) {
+      el.style.transformBox = "fill-box";
+      el.style.transformOrigin = "center";
+      this._seg(el, "transform", `translateY(${geser}px) scale(.9)`, "translateY(0px) scale(1)", dur * 1.25, PEGAS);
+      for (const s of el.querySelectorAll("[data-sorot]")) {
+        s.style.transformBox = "fill-box";
+        s.style.transformOrigin = "left center";
+        this._seg(s, "transform", "scaleX(0)", "scaleX(1)", this._d(450), EASE, this.t + dur * 0.7);
+      }
+    } else if (geser) this._seg(el, "transform", `translateY(${geser}px)`, "translateY(0px)", dur);
+    return this._maju(dur);
+  }
+
+  /** Gerak bebas: transform dari `dari` ke `ke` (misalnya dadu dilempar, kotak terbang ke batang). */
+  gerak(el, dur, dari, ke = "translate(0px, 0px) rotate(0deg)", easing = PEGAS) {
+    dur = this._d(dur);
+    el.style.transformBox = "fill-box";
+    el.style.transformOrigin = "center";
+    this._seg(el, "transform", dari, ke, dur, easing);
     return this._maju(dur);
   }
 

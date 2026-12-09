@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 204, tokens: 4176039 }
+cost: { minutes: 219, tokens: 4461547 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -104,6 +104,7 @@ In the code: simtarget/services/kantor_rinci.py SKALA.
 - Izza (9 Des 2026): animasi diputar di depan stakeholder, jadi narasi harus bisa dipahami anak SD. Kata pura-pura, malas, galat, jitu, bocor, tebakan dihapus; istilah uji mentah (p-value, Ljung-Box) tidak tampil di layar, alasan gagal diterjemahkan ke bahasa sehari-hari. Setiap bab inti ditutup "Intinya: …".
 - Bab yang sifatnya informasi (FYI) diputar lebih cepat: `l.bab(judul, true)` memberi tempo 0,65. Ulangan banyak memakai `dinamis(n)` supaya makin cepat.
 - Tombol unduh video merekam kanvas yang digambar ulang dari SVG tiap bingkai (MediaRecorder, MP4 bila bisa). Dipilih karena tanpa pustaka tambahan dan tanpa server.
+Tombol Unduh video membuat MP4 dengan menggeser animasi ke setiap detik bingkai (30 fps) lalu mengodekannya dengan WebCodecs; efek suara dirender di OfflineAudioContext pada detik yang sama dan digabung mp4-muxer. Waktu dihitung, bukan diukur, jadi suara dan gambar tidak bisa bergeser dan tab boleh tersembunyi.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -209,6 +210,10 @@ In the code: simtarget/stats/komponen.py (CARA_LAJU, CARA_BARU, pilih), simtarge
 - Warna teks dari pasangan aksen pastel terlalu pucat di kartu putih; lini.teks mencampur 52% warna dengan --ink. Teks putih dikecualikan.
 
 In the code: web/js/ui/rekam.js, web/js/ui/lini.js (tempo, bab, teks), web/js/ui/adegan.js (dinamis, bungkus), web/js/ui/bunyi.js (aliranSuara).
+- Satu bingkai yang keadaannya sama dengan sebelumnya tidak digambar ulang; tanda keadaan dari opacity/transform/stroke-dashoffset semua elemen bergerak. Properti animasi baru di lini harus ditambahkan ke GERAK di rekam-bingkai.js.
+- Ukuran uji 9 Des 2026: animasi kantor 250 detik pada 2x selesai sekitar 190 detik, 30 MB, selisih bunyi bab dengan gambar di bawah 60 ms dan tetap dari awal sampai akhir (itu waktu naik amplop desir).
+
+In the code: web/js/ui/rekam.js, web/js/ui/rekam-bingkai.js, jadwalkan/rekamSuara di web/js/ui/bunyi.js.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.
@@ -225,3 +230,5 @@ Gerbang gabungan dengan p-value saja: dengan ratusan titik semua rumus ditolak d
 - Pilihan greedy murni dengan batas 15% akan memilih drift untuk TK JKK (47,69 juta); ditolak, karena yang paling akurat (arimax_covid 51,22 juta) tetap lolos.
 - LOOCV, Giacomini-White, ADF/KPSS/PP, ARCH-LM: titik terlalu sedikit. Winsorizing 2020-2021: dummy pandemi sudah ada.
 - Menulis semua gaya terhitung ke setiap elemen salinan: SVG per bingkai jadi terlalu besar, rekaman ~16 fps. Menulis hanya yang berbeda dari induk, menyematkan file huruf yang sama sekali saja, dan menyembunyikan elemen ber-opacity 0 menaikkan ke ~21 fps di panel tersembunyi.
+- MediaRecorder + canvas.captureStream real time: gambar SVG ke kanvas butuh 40 sampai 60 ms per bingkai pada adegan padat, jadi bingkai jadi 15 fps tidak rata dan suara (dibunyikan per bingkai animasi) bergeser dari gambar. Izza melaporkan suara dan film tidak sinkron.
+- HyperFrames atau GSAP: keduanya merender HTML lewat Chrome tanpa layar + FFmpeg di server (Node). Lini kita sudah bisa digeser ke detik mana pun (Web Animations API, yang juga salah satu adaptor HyperFrames), jadi keuntungannya hanya cara render bingkai demi bingkai, yang sekarang sudah ada di peramban tanpa ketergantungan baru.

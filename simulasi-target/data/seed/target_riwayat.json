@@ -1,0 +1,217 @@
+{
+ "judul": "Target tahunan peserta aktif dan iuran menurut LPP BPJS Ketenagakerjaan (kolom Target/RKAT), plus ICK 2026 yang disebut dokumen ICK 2027",
+ "catatan": [
+  "Angka disalin dari kolom Target atau RKAT pada tabel kepesertaan dan iuran di LPP tahun yang sama; halaman PDF disebut di kolom sumber.",
+  "LPP menyebut target ini sebagai target RKAT; LPP 2022 menyatakan target peserta aktifnya sesuai Peraturan DJSN (ICK).",
+  "TK JKK non-Jakon = target PU + BPU (PMI termasuk PU), sama dengan definisi realisasinya. Tahun tanpa target di LPP dibiarkan kosong.",
+  "Target 2027 tidak di sini; diambil dari ICK 2027 berbasis KPJ (data/seed/ick_2027.json)."
+ ],
+ "seri": {
+  "tk_jkk": {
+   "2014": [
+    14009802,
+    "LPP 2014 hal. PDF 48: target PU JKK 13.109.802 + BPU 900.000 (RKAT 2014)"
+   ],
+   "2015": [
+    16827270,
+    "LPP 2015 hal. PDF 60: target PU JKK 14.595.183 + BPU 2.232.087"
+   ],
+   "2016": [
+    16377500,
+    "LPP 2016 hal. PDF 89: target PU JKK 15.772.908 + BPU 604.592"
+   ],
+   "2017": [
+    17953562,
+    "LPP 2017 hal. PDF 89: target aktif PU 16.924.055 + BPU 1.029.507"
+   ],
+   "2018": [
+    21897247,
+    "LPP 2018 hal. PDF 95: target aktif PU 19.476.319 + BPU 2.420.928"
+   ],
+   "2019": [
+    26320439,
+    "LPP 2019 hal. PDF 69: target subtotal aktif PU + BPU (RKAT 2019)"
+   ],
+   "2020": [
+    22650900,
+    "LPP 2020 hal. PDF 80: RKAT subjumlah aktif PU + BPU"
+   ],
+   "2021": [
+    26053805,
+    "LPP 2021 hal. PDF 88: RKAT subjumlah aktif PU + BPU"
+   ],
+   "2022": [
+    30932720,
+    "LPP 2022 hal. PDF 104: target subjumlah aktif PU + BPU"
+   ],
+   "2023": [
+    35810000,
+    "LPP 2023 hal. PDF 94: target subjumlah aktif PU + BPU"
+   ],
+   "2024": [
+    43804355,
+    "LPP 2024 hal. PDF 98: target subjumlah aktif PU + BPU"
+   ],
+   "2025": [
+    49014237,
+    "LPP 2025 (Audited) hal. PDF 120: target subjumlah aktif PU (termasuk PMI) + BPU"
+   ]
+  },
+  "jakon": {
+   "2014": [
+    1188000,
+    "LPP 2014 hal. PDF 48: target Jasa Konstruksi"
+   ],
+   "2015": [
+    2272730,
+    "LPP 2015 hal. PDF 60: target Jasa Konstruksi"
+   ],
+   "2016": [
+    5541044,
+    "LPP 2016 hal. PDF 89: target Jasa Konstruksi"
+   ],
+   "2017": [
+    7253983,
+    "LPP 2017 hal. PDF 89: target Jakon aktif"
+   ],
+   "2018": [
+    7755584,
+    "LPP 2018 hal. PDF 95: target Jakon aktif"
+   ],
+   "2019": [
+    8033829,
+    "LPP 2019 hal. PDF 69: target Jakon aktif"
+   ],
+   "2020": [
+    6849100,
+    "LPP 2020 hal. PDF 80: RKAT Jakon aktif"
+   ],
+   "2021": [
+    7619397,
+    "LPP 2021 hal. PDF 88: RKAT Jakon aktif"
+   ],
+   "2022": [
+    7000000,
+    "LPP 2022 hal. PDF 104: target Jakon aktif"
+   ],
+   "2023": [
+    8110000,
+    "LPP 2023 hal. PDF 94: target Jakon aktif"
+   ],
+   "2024": [
+    10153105,
+    "LPP 2024 hal. PDF 98: target Jakon aktif"
+   ],
+   "2025": [
+    8541931,
+    "LPP 2025 (Audited) hal. PDF 120: target Jakon aktif"
+   ]
+  },
+  "tk_jht": {
+   "2014": [
+    13133346,
+    "LPP 2014 hal. PDF 48: target JHT PU 13.109.802 + BPU 23.544"
+   ],
+   "2015": [
+    14419415,
+    "LPP 2015 hal. PDF 60: target JHT PU 14.349.415 + BPU 70.000"
+   ],
+   "2016": [
+    15236415,
+    "LPP 2016 hal. PDF 89: target JHT PU 15.039.321 + BPU 197.094"
+   ],
+   "2018": [
+    17723717,
+    "LPP 2018 hal. PDF 96: target JHT PU 17.481.342 + BPU 242.375"
+   ],
+   "2019": [
+    18167054,
+    "LPP 2019 hal. PDF 70: target JHT PU 17.884.976 + BPU 282.078"
+   ],
+   "2020": [
+    15565928,
+    "LPP 2020 hal. PDF 81: RKAT JHT PU 15.175.142 + BPU 390.786"
+   ],
+   "2021": [
+    17500000,
+    "LPP 2021 hal. PDF 90: RKAT JHT PU 17.000.000 + BPU 500.000"
+   ]
+  },
+  "tk_jp": {
+   "2015": [
+    2000000,
+    "LPP 2015 hal. PDF 60: target JP"
+   ],
+   "2016": [
+    11000000,
+    "LPP 2016 hal. PDF 89: target JPN"
+   ],
+   "2018": [
+    10415345,
+    "LPP 2018 hal. PDF 96: target JP"
+   ],
+   "2019": [
+    13745346,
+    "LPP 2019 hal. PDF 70: target JP"
+   ],
+   "2020": [
+    12226275,
+    "LPP 2020 hal. PDF 81: RKAT JP"
+   ],
+   "2021": [
+    14500000,
+    "LPP 2021 hal. PDF 90: RKAT JP"
+   ]
+  },
+  "iuran": {
+   "2014": [
+    32166000000000,
+    "LPP 2014 hal. PDF 16: RKAT iuran Rp32.166 miliar"
+   ],
+   "2015": [
+    34347000000000,
+    "LPP 2015 hal. PDF 64: RKAT iuran Rp34.347 miliar"
+   ],
+   "2016": [
+    42656960000000,
+    "LPP 2016 hal. PDF 95: target iuran Rp42.656.960 juta"
+   ],
+   "2017": [
+    55375082000000,
+    "LPP 2017 hal. PDF 97: target iuran Rp55.375.082 juta"
+   ],
+   "2018": [
+    64366753000000,
+    "LPP 2018 hal. PDF 107: target iuran Rp64.366.753 juta"
+   ],
+   "2019": [
+    76037715000000,
+    "LPP 2019 hal. PDF 75: target iuran Rp76.037.715 juta"
+   ],
+   "2020": [
+    60500401000000,
+    "LPP 2020 hal. PDF 88: RKAT pendapatan iuran Rp60.500.401 juta"
+   ],
+   "2021": [
+    76576000000000,
+    "LPP 2021 hal. PDF 95: RKAT pendapatan iuran Rp76.576.000 juta"
+   ],
+   "2022": [
+    83089300000000,
+    "LPP 2022 hal. PDF 111: RKAT pendapatan iuran Rp83.089.300 juta"
+   ],
+   "2023": [
+    96089406000000,
+    "LPP 2023 hal. PDF 103: target pendapatan iuran Rp96.089.406 juta"
+   ],
+   "2024": [
+    107864151000000,
+    "LPP 2024 hal. PDF 106: RKAT pendapatan iuran Rp107.864.151 juta"
+   ],
+   "2025": [
+    117822176946071,
+    "LPP 2025 (Audited) hal. PDF 129: RKAT pendapatan iuran"
+   ]
+  }
+ }
+}

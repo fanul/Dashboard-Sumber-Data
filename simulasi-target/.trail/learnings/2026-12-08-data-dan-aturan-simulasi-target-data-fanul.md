@@ -24,7 +24,7 @@ touches:
 
 ## Decided
 - Data kantor dari sumbar_data#2.xlsx (nama file memang "sumbar"; config/app.json menerima juga sumber_data#2.xlsx), periode dari kolom blth_proses, bukan blth_itrf, because Izza mengoreksi file pertama yang salah memakai blth_itrf. Posisi Desember 2022 sampai 2026 per kantor; totalnya cocok dengan LPP.
-- File kantor tidak memuat Jasa Konstruksi, jadi TK JKK nasional dipecah: tk_jkk = non-Jakon (dibagi ke kantor) dan jakon (seri sendiri, tetap nasional). Target ICK non-Jakon (angka target) (PPU+PBPU+PMI), Jakon (angka target), total KPJ (angka target).
+- File kantor tidak memuat Jasa Konstruksi, jadi TK JKK nasional dipecah: tk_jkk = non-Jakon (dibagi ke kantor) dan jakon (seri sendiri, tetap nasional). Target ICK non-Jakon 54.729.381 (PPU+PBPU+PMI), Jakon 7.951.259, total KPJ 62.680.640.
 - Seri nasional = LPP posisi Desember (data/seed/nasional_lpp.json, halaman sumber per angka) + total file kantor untuk tahun sesudah LPP terakhir (services/observasi.py), because user melarang angka tebakan.
 - Iuran per kantor memakai tahun lengkap terakhir (kantor_tahun_iuran_lengkap = 2025) sampai user memastikan iuran blth_proses 2026-12 sudah setahun penuh.
 - Uji greedy nasional berhenti di model pertama yang lolos lima gerbang (MAPE <= 5%, relatif naive < 1, Ljung-Box, Shapiro, bias), because user meminta uji satu per satu sampai cocok berdasarkan bukti. Uji per kantor (services/kantor_technical.py): naive, drift, linear, loglinear; backtest h=1 dari 2023; lolos bila MAPE <= 10% dan lebih baik dari naive; gagal semua = MAPE terendah.
@@ -40,9 +40,9 @@ touches:
 - Izza meminta "tidak pakai local dulu": lapisan lokal dimatikan lewat saklar config, kode dan data provinsi tetap disimpan supaya bisa dinyalakan lagi tanpa crawling ulang.
 - Izza meminta simulasi bisa sampai 2050 ("bebas"). Proyeksi teknikal dihitung sekali sampai tahun_maks dan dipotong per permintaan; target ICK hanya untuk 2027, tahun lain dari isian pengguna per tahun (localStorage, kunci per tahun; format lama tanpa tahun dibaca sebagai 2027).
 - Angka proyeksi tidak dipangkas: model terpilih (misalnya ARIMA drift log pada TK JKK) memberi 549 juta di 2050, jauh di atas penduduk bekerja 147,7 juta. Aplikasi menampilkan peringatan, bukan mengarang plafon.
-- Semua target TK memakai basis KPJ: P1.1 (angka target) dan P2.1 sampai P2.4 (PPU (angka target), PBPU (angka target), Jakon (angka target), PMI (angka target)), yang jumlahnya sama dengan P1.1. P1.2 berbasis NIK (angka target) tidak dipakai karena realisasi LPP dan data kantor dihitung per KPJ. Izza menegaskan basis KPJ (8 Des 2026); angka aplikasi memang sudah KPJ sejak awal, hanya labelnya yang diperjelas.
+- Semua target TK memakai basis KPJ: P1.1 62.680.640 dan P2.1 sampai P2.4 (PPU 29.960.843, PBPU 23.268.538, Jakon 7.951.259, PMI 1.500.000), yang jumlahnya sama dengan P1.1. P1.2 berbasis NIK (51.246.030) tidak dipakai karena realisasi LPP dan data kantor dihitung per KPJ. Izza menegaskan basis KPJ (8 Des 2026); angka aplikasi memang sudah KPJ sejak awal, hanya labelnya yang diperjelas.
 - Grafik timeline melukis target di setiap tahun: 2014-2025 dari kolom Target/RKAT tabel kepesertaan dan iuran LPP tahun yang sama, 2027 dari ICK, tahun proyeksi lain dari isian pengguna. Garis vertikal gap diberi label % dan nominal ringkas, warna dari token --up (di bawah target) dan --down.
-- Izza menyediakan folder "ICK BADAN" (di ~/Documents/Claude/sumber data/) berisi dokumen ICK resmi. Target ICK penetapan DJSN sekarang diambil dari sana: 2023 (PPU (angka target), PBPU (angka target), Jakon (angka target)), 2024 (PPU (angka target), PBPU (angka target), Jakon (angka target)), 2025 KEP DJSN 04/2024 (PPU (angka target), PBPU (angka target), Jakon (angka target), JHT (angka target) + (angka target), JP (angka target)), JP 2026 (angka target), iuran 2018 dan 2019 dari self assessment pindaian.
+- Izza menyediakan folder "ICK BADAN" (di ~/Documents/Claude/sumber data/) berisi dokumen ICK resmi. Target ICK penetapan DJSN sekarang diambil dari sana: 2023 (PPU 28.160.000, PBPU 7.650.000, Jakon 8.110.000), 2024 (PPU 32.571.711, PBPU 11.948.387, Jakon 9.000.000), 2025 KEP DJSN 04/2024 (PPU 36.143.110, PBPU 18.122.968, Jakon 10.473.626, JHT 20.299.415 + 1.269.056, JP 17.280.236), JP 2026 18.866.000, iuran 2018 dan 2019 dari self assessment pindaian.
 - Izza: target RKAT dari LPP tidak diganti; ICK menambah titik. Grafik punya dua seri: ICK (utama, pink, label di tiap titik) dan RKAT (ungu kecil, label hanya di tahun tanpa ICK). Ini menggantikan catatan sebelumnya bahwa dokumen DJSN tidak tersedia.
 - Izza: label % dan nominal di setiap titik terlalu ramai; angka gap cukup untuk tahun simulasi saja (target ICK vs proyeksi). Tahun lain hanya penanda target, angkanya lewat tooltip.
 - Izza: grafik garis SVG tidak sesuai dasbor. Dasbor tidak punya grafik garis; grafik tahunannya batang clay (.bars/.col/.bar di css/chart.css). Timeline sekarang memakai itu: realisasi utuh, proyeksi berarsir dengan rentang 80%, target sebagai garis melintang (ICK pink, RKAT violet dari pasangan aksen).
@@ -51,7 +51,7 @@ In the code: web/js/nasional/chart.js, web/css/page-timeline.css.
 Grafik timeline Target Nasional tetap grafik garis. Versi batang (gaya `.bars` dasbor) sempat dibuat lalu ditolak pengguna: "jangan diagram batang, betul diagram garis seperti semula namun warnanya sesuaikan".
 Warnanya dari dasbor: pasangan aksen PASTEL indikator untuk garis, area bergradasi dan rentang proyeksi; bayangan clay feDropShadow ungu (#6e5abe, .22); makro oranye; target ICK titik merah muda PASTEL.pink; RKAT cincin abu var(--mut).
 Angka gap (% dan nominal compact) hanya satu pill di tahun simulasi: target ICK atau isian pengguna dibanding proyeksi. Tahun lain cukup lewat tooltip; label di setiap titik dinilai terlalu ramai.
-Izza minta titik ICK 2026 ditampilkan dari dokumen DJSN B 1907/032025. Penetapan DJSN 2026 untuk segmen PPU, PBPU, dan Jakon tidak ada di folder ICK BADAN (surat ICK 2027 hanya menyebut penetapan 2026 untuk JP (angka target) dan JHT/JKP PPU 22.475.000). Jadi dipakai target usulan ICK 2026 BPJS dari B 3054/052025 hal. PDF 22, revisi atas B 1907: PPU (angka target) (termasuk PMI) + PBPU (angka target) = TK JKK non-Jakon (angka target), Jakon (angka target), total (angka target). Sumbernya menyebut "usulan".
+Izza minta titik ICK 2026 ditampilkan dari dokumen DJSN B 1907/032025. Penetapan DJSN 2026 untuk segmen PPU, PBPU, dan Jakon tidak ada di folder ICK BADAN (surat ICK 2027 hanya menyebut penetapan 2026 untuk JP 18.866.000 dan JHT/JKP PPU 22.475.000). Jadi dipakai target usulan ICK 2026 BPJS dari B 3054/052025 hal. PDF 22, revisi atas B 1907: PPU 32.125.473 (termasuk PMI) + PBPU 18.273.549 = TK JKK non-Jakon 50.399.022, Jakon 8.114.834, total 58.513.856. Sumbernya menyebut "usulan".
 Izza minta setiap titik di satu tahun menampilkan informasi yang sama dan paling lengkap. Grafik timeline sekarang memakai satu kolom sorot per tahun (g.hit + rect.bg, gaya dasbor), dan semua titik di kolom itu berbagi tooltip yang memuat realisasi atau proyeksi dengan rentang 80%, pertumbuhan, target ICK dan RKAT, selisih, capaian, serta sumber.
 Efek 3D "seperti di tema" dibuat dari pasangan aksen PASTEL saja: gradasi linear untuk garis, gradasi radial berkilap kiri atas untuk titik (meniru grads() dasbor), bayangan feDropShadow ungu, dan garis kilap putih tipis di atas garis.
 Naskah akademik setiap model dan uji disimpan sebagai web/naskah/uji.json (bukan di JS) karena panjang dan batas 200 baris hanya berlaku untuk .js/.py/.css/.html/.yml. Tes test_naskah memastikan setiap kandidat di DAFTAR punya naskah.
@@ -71,7 +71,7 @@ Di Breakdown, naskah selalu memuat simulasi angka satu kantor cabang: riwayat, r
 - Pembagian dua tingkat (kanwil menurut sisa kolam, lalu kantor menurut porsi) diuji sebagai calon sendiri; galatnya lebih besar dari porsi untuk TK JKK. Bila bobotnya aditif, dua tingkat sama saja dengan satu tingkat.
 - Ketidakpastian target kantor dan kanwil diukur dengan Monte Carlo (2000 putaran, seed 2027): proyeksi nasional diacak dari rentang 80% modelnya, ramalan kantor diacak dari MAPE uji mundurnya. Peluang tercapai = bagian putaran yang hasil alaminya (tren tanpa usaha tambahan) menyentuh target resmi.
 - Pengguna bisa memaksa model nasional lain dan rumus kantor lain untuk simulasi; model paksaan tetap diuji mundur dan dilaporkan lolos atau tidak.
-- Izza (8 Des 2026): target yang dibagi ke kantor harus total P1.1 basis KPJ ((angka target) untuk 2027), bukan TK JKK non-Jakon (angka target) saja. Ini menggantikan aturan lama bahwa Jakon tetap nasional.
+- Izza (8 Des 2026): target yang dibagi ke kantor harus total P1.1 basis KPJ (62.680.640 untuk 2027), bukan TK JKK non-Jakon 54.729.381 saja. Ini menggantikan aturan lama bahwa Jakon tetap nasional.
 - Data kantor tidak punya peserta Jakon, jadi target dan proyeksi Jakon nasional dibagi menurut porsi potensi Jakon kabupaten/kota yang dilayani kantor (POT_JAKON sheet potensi). Bila sheet tidak ada, cadangannya porsi realisasi non-Jakon.
 - Izza minta algoritma hasil riset dikerjakan. Model nasional ditambah Theta (setelah Holt teredam) dan kombinasi Holt teredam + ARIMA(0,1,1) + Theta (paling akhir). Iuran berganti ke Theta, Jakon ke kombinasi; TK JKK, JHT, JP tetap.
 - Baseline kantor sekarang bawaannya "uji": memilih porsi realisasi, porsi tren, atau rekonsiliasi MinT menurut WAPE pembagian pada tahun asal 2024 dan 2025. TK JKK memilih porsi realisasi (11,9% lawan tren 14,1%, MinT 14,5%).
@@ -119,12 +119,12 @@ In the code: config/app.json "lapisan_lokal": false; breakdown.metode_aktif(); w
 - Browser menyimpan JS lama; server sekarang mengirim Cache-Control no-cache untuk file statis.
 
 In the code: config/app.json tahun_maks; national.tahun_sah(); web/js/core/api.js overrides(tahun); web/js/ui/tahun.js.
-- Tidak semua tahun punya target: JHT/JP kosong untuk 2017 dan 2022-2025 (LPP menulis N/A); JP 2026 (angka target) dari dokumen ICK 2027 hal. PDF 16.
+- Tidak semua tahun punya target: JHT/JP kosong untuk 2017 dan 2022-2025 (LPP menulis N/A); JP 2026 (18.866.000) dari dokumen ICK 2027 hal. PDF 16.
 - Target 2016 dan 2015 TK JKK = target PU JKK + BPU; Jakon punya baris target sendiri.
 
 In the code: data/seed/target_riwayat.json, simtarget/services/national.py target_seri, web/js/nasional/targets.js, tests/test_target_seri.py. Halaman PDF LPP ada di ~/Documents/Claude/sumber data/.
-- ICK 2025 diturunkan Rapat Tingkat Menteri Nov 2024 ke (angka target); angka itu sama dengan RKAT LPP 2025, jadi tampil sebagai titik RKAT. Seri ICK memakai KEP DJSN 04/2024.
-- ICK 2021 dan 2022 memakai persen cakupan, bukan jumlah peserta; ICK 2018 dan 2019 hanya total TK aktif dan iuran. Usulan BPJS (misalnya usulan ICK 2026 (angka target), Renstra (angka target)) bukan target penetapan dan tidak dipakai.
+- ICK 2025 diturunkan Rapat Tingkat Menteri Nov 2024 ke 57.556.168; angka itu sama dengan RKAT LPP 2025, jadi tampil sebagai titik RKAT. Seri ICK memakai KEP DJSN 04/2024.
+- ICK 2021 dan 2022 memakai persen cakupan, bukan jumlah peserta; ICK 2018 dan 2019 hanya total TK aktif dan iuran. Usulan BPJS (misalnya usulan ICK 2026 58.513.856, Renstra 70 juta) bukan target penetapan dan tidak dipakai.
 
 In the code: data/seed/ick_riwayat.json, national.ick_seri, web/js/nasional/targets.js.
 Pill gap di tepi kanan harus dijepit ke [L, W-R] supaya tidak terpotong.
@@ -171,7 +171,7 @@ In the code: simtarget/stats/candidates.py (_theta, _kombinasi), simtarget/servi
 Baris PU tanpa kode skala tetap tidak dihitung di skala (saat ini 0 baris). Catatan di data.json menyebut jumlahnya.
 
 In the code: scripts/ekspor_komposisi.py bangun(); output dipakai analisa/komposisi-tk/data.json di repo Dashboard-Sumber-Data.
-Animasi lama menampilkan target non-Jakon (angka target) sehingga pengguna mengira total tidak (angka target). Bab 8 "Total KPJ per segmen" sekarang menunjukkan jumlah semua segmen + Jakon dan cek habis terbagi.
+Animasi lama menampilkan target non-Jakon (54,73 juta) sehingga pengguna mengira total tidak 62,68 juta. Bab 8 "Total KPJ per segmen" sekarang menunjukkan jumlah semua segmen + Jakon dan cek habis terbagi.
 Kunci disimpan di localStorage per tahun; parameter API `kunci` (JSON) di /api/breakdown dan /api/monte-carlo.
 
 In the code: simtarget/services/segmen.py, simtarget/services/bagi_segmen.py, simtarget/services/breakdown.py, web/js/breakdown/kunci.js, web/js/breakdown/anim-kantor-segmen.js, tests/test_kunci.py
@@ -216,7 +216,7 @@ In the code: web/js/ui/rekam.js, web/js/ui/lini.js (tempo, bab, teks), web/js/ui
 
 In the code: scripts/unduh_makro.py, scripts/petakan_provinsi.py, scripts/bangun_provinsi.py, simtarget/services/lokal.py, data/eksternal/.
 - Mencari Keputusan DJSN tahun-tahun lalu di web: tidak ada teks per program yang bisa dikutip. Tabel LPP lebih lengkap dan punya halaman yang bisa dirujuk.
-Kolom "Renstra Badan" (angka target) yang di B 1907 berada di bawah judul Usulan ICK 2026 tidak dipakai, karena termasuk PBI dan tidak sebanding dengan realisasi KPJ. Target RPJMN 2026 (angka target) juga tidak dipakai.
+Kolom "Renstra Badan" (70.000.000) yang di B 1907 berada di bawah judul Usulan ICK 2026 tidak dipakai, karena termasuk PBI dan tidak sebanding dengan realisasi KPJ. Target RPJMN 2026 (46.908.064) juga tidak dipakai.
 - MathTex/Tex: BasicTeX di laptop ini tidak punya standalone.cls, jadi render gagal. Semua teks memakai Text (Pango, font Avenir Next), tidak butuh LaTeX.
 - Teori chaos (eksponen Lyapunov, atraktor): 13 titik tahunan nasional dan 5 titik per kantor terlalu sedikit. Jangan ditawarkan lagi tanpa data bulanan per kantor yang panjang.
 - Kolam potensi Jabodetabek sebagai satu kolam bersama: cakupan tetap 211% (11,78 juta peserta lawan 5,59 juta kolam), WAPE 82,4% lawan 82,0% kolam_campuran. Kelebihan cakupan DKI datang dari pemberi kerja seluruh Indonesia yang mendaftar di kantor pusatnya, bukan dari komuter Bodetabek.

@@ -1,0 +1,50 @@
+{
+ "judul": "Target Indikator Capaian Kinerja (ICK) BPJS Ketenagakerjaan 2027",
+ "sumber": "Keputusan DJSN Nomor 06 Tahun 2026, lampiran surat DJSN 160/DJSN/VI/2026 tanggal 29 Juni 2026",
+ "tahun": 2027,
+ "target": {
+  "tk_jkk": {
+   "nilai": 54729381,
+   "rincian": {
+    "PPU": 29960843,
+    "PBPU": 23268538,
+    "PMI": 1500000
+   },
+   "dasar": "Basis KPJ: P2.1, P2.2, dan P2.4 peserta aktif JKK (PPU + PBPU + PMI), tanpa Jakon. Ketiganya dinyatakan sebagai porsi dari P1.1 KPJ 62.680.640; dijumlahkan aplikasi"
+  },
+  "tk_jht": {
+   "nilai": 25703591,
+   "rincian": {
+    "PPU": 23516386,
+    "PBPU": 2096161,
+    "PMI": 91044
+   },
+   "dasar": "P4.1 sampai P4.3 peserta aktif JHT; total dijumlahkan aplikasi (ICK hanya punya satu versi angka JHT)"
+  },
+  "tk_jp": {
+   "nilai": 20285570,
+   "rincian": {
+    "PPU": 20285570
+   },
+   "dasar": "P5.1 peserta aktif JP PPU (ICK hanya punya satu versi angka JP)"
+  },
+  "iuran": {
+   "nilai": null,
+   "dasar": "ICK 2027 tidak menetapkan nominal iuran; hanya kolektibilitas iuran 98,5% (U2.4 sampai U6.4). Isi target RKAT di aplikasi bila ada."
+  },
+  "jakon": {
+   "nilai": 7951259,
+   "rincian": {
+    "Jakon": 7951259
+   },
+   "dasar": "Basis KPJ: P2.3 peserta aktif Pekerja Sektor Jasa Konstruksi (12,69% dari P1.1 KPJ 62.680.640)"
+  }
+ },
+ "target_total": {
+  "tk_aktif": {
+   "nilai": 62680640,
+   "dasar": "P1.1 jumlah peserta aktif berdasarkan KPJ (PPU, PBPU, Jakon, PMI). Bukan P1.2 berbasis NIK (51.246.030). Usulan BPJS 60.778.203."
+  }
+ },
+ "catatan_basis": "Semua target TK di aplikasi memakai basis KPJ (P1.1 dan P2). Target P1.2 berbasis NIK 51.246.030 tidak dipakai karena data realisasi LPP dan per kantor dihitung per KPJ."
+}

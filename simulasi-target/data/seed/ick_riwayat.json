@@ -1,0 +1,74 @@
+{
+ "judul": "Target Indikator Capaian Kinerja (ICK) yang ditetapkan DJSN untuk tahun-tahun sebelum 2027, dari folder sumber data/ICK BADAN",
+ "catatan": [
+  "Target penetapan DJSN dipakai bila ada. Untuk TK JKK non-Jakon dan Jakon 2026, penetapan DJSN tidak ada di folder, jadi dipakai target usulan ICK 2026 BPJS (B 3054/052025, revisi atas B 1907/032025): total 58.513.856 = PPU 32.125.473 + PBPU 18.273.549 + Jakon 8.114.834. Kolom Renstra Badan (70.000.000, termasuk PBI) dan target RPJMN 2026 (46.908.064) tidak dipakai.",
+  "ICK 2023 sampai 2025 menetapkan peserta aktif per segmen (PPU termasuk PMI, PBPU, Jakon); TK JKK non-Jakon = PPU + PBPU. Jumlahnya sama dengan P1 total.",
+  "ICK 2025 memakai KEP DJSN 04/2024 (total 64.739.704). Rapat Tingkat Menteri November 2024 menurunkannya menjadi 57.556.168; angka itu sama dengan target RKAT di LPP 2025, jadi sudah tampil sebagai titik RKAT.",
+  "ICK 2018 dan 2019 hanya punya total TK aktif dan penerimaan iuran; ICK 2021 dan 2022 memakai persen cakupan, bukan jumlah peserta, jadi tidak ada titik untuk indikator per program.",
+  "Target 2027 tidak di sini; diambil dari data/seed/ick_2027.json."
+ ],
+ "seri": {
+  "tk_jkk": {
+   "2023": [
+    35810000,
+    "DJSN Pengajuan ICK 2025 Updated Full - 25 Mar 2024.pdf hal. PDF 18 dan 25: target ICK 2023 PPU 28.160.000 + PBPU 7.650.000"
+   ],
+   "2024": [
+    44520098,
+    "DJSN Pengajuan ICK 2025 Updated Full - 25 Mar 2024.pdf hal. PDF 18: target ICK 2024 PPU 32.571.711 + PBPU 11.948.387 (sama dengan self assessment 2024)"
+   ],
+   "2025": [
+    54266078,
+    "Indikator Capaian Kinerja Tahun 2025 - 25 Mar 2025.pdf hal. PDF 5: KEP DJSN 04/2024 P2.1 PPU 36.143.110 + P2.2 PBPU 18.122.968"
+   ],
+   "2026": [
+    50399022,
+    "B 3054 052025 -PENYAMPAIAN DATA PENDUKUNG INDIKATOR CAPAIAN KINERJA TAHUN 2026.pdf hal. PDF 22: usulan ICK 2026 BPJS (belum penetapan DJSN), target 2026 PPU 32.125.473 + PBPU 18.273.549; versi awal di DJSN B 1907 032025 hal. PDF 18"
+   ]
+  },
+  "jakon": {
+   "2023": [
+    8110000,
+    "DJSN Pengajuan ICK 2025 Updated Full - 25 Mar 2024.pdf hal. PDF 18 dan 25: target ICK 2023 Jakon"
+   ],
+   "2024": [
+    9000000,
+    "DJSN Pengajuan ICK 2025 Updated Full - 25 Mar 2024.pdf hal. PDF 18: target ICK 2024 Jakon"
+   ],
+   "2025": [
+    10473626,
+    "Indikator Capaian Kinerja Tahun 2025 - 25 Mar 2025.pdf hal. PDF 5: KEP DJSN 04/2024 P2.3 Jakon"
+   ],
+   "2026": [
+    8114834,
+    "B 3054 052025 -PENYAMPAIAN DATA PENDUKUNG INDIKATOR CAPAIAN KINERJA TAHUN 2026.pdf hal. PDF 22: usulan ICK 2026 BPJS (belum penetapan DJSN), target 2026 Jakon"
+   ]
+  },
+  "tk_jht": {
+   "2025": [
+    21568471,
+    "Indikator Capaian Kinerja Tahun 2025 - 25 Mar 2025.pdf hal. PDF 6: KEP DJSN 04/2024 P4.1 PPU 20.299.415 + P4.2 PBPU 1.269.056"
+   ]
+  },
+  "tk_jp": {
+   "2025": [
+    17280236,
+    "Indikator Capaian Kinerja Tahun 2025 - 25 Mar 2025.pdf hal. PDF 6: KEP DJSN 04/2024 P5.1 PPU"
+   ],
+   "2026": [
+    18866000,
+    "160_Surat Penyampaian Penetapan ICK BPJS TK 2027 [CAP].pdf hal. PDF 16: target JP pada Penetapan ICK 2026"
+   ]
+  },
+  "iuran": {
+   "2018": [
+    64366753000000,
+    "B 2751 032020 KE DJSN SA KPI 2018.pdf hal. PDF 4 (pindaian): target 2018 KEP DJSN 09/2019, Rp64.366.753 juta"
+   ],
+   "2019": [
+    76037714000000,
+    "B 12497 112020(UPDATE) Penyampaian SA 2019 ke DJSN.pdf hal. PDF 3 (pindaian): target 2019 KEP DJSN 06/2020, Rp76.037.714 juta"
+   ]
+  }
+ }
+}

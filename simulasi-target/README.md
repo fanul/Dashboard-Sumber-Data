@@ -26,9 +26,9 @@ Tahun simulasi bisa dipilih dari 2027 sampai 2050 (atur `tahun_maks` di `config/
 | File | Isi | Ikut git |
 |---|---|---|
 | `data/seed/nasional_lpp.json` | Seri nasional TK JKK non-Jakon, Jakon, JHT, JP, dan iuran, dengan halaman LPP sumbernya | ya |
-| `data/seed/ick_2027.json` | Target ICK 2027 (Keputusan DJSN 06/2026), basis KPJ | tidak, hanya lokal (angka target ditahan dari repo publik) |
-| `data/seed/target_riwayat.json` | Target/RKAT tahunan 2014 sampai 2025 dari LPP, untuk grafik | tidak, hanya lokal (angka target ditahan dari repo publik) |
-| `data/seed/ick_riwayat.json` | Target ICK penetapan DJSN 2018 sampai 2026 dari folder ICK BADAN, untuk grafik | tidak, hanya lokal (angka target ditahan dari repo publik) |
+| `data/seed/ick_2027.json` | Target ICK 2027 (Keputusan DJSN 06/2026), basis KPJ | ya |
+| `data/seed/target_riwayat.json` | Target/RKAT tahunan 2014 sampai 2025 dari LPP, untuk grafik | ya |
+| `data/seed/ick_riwayat.json` | Target ICK penetapan DJSN 2018 sampai 2026 dari folder ICK BADAN, untuk grafik | ya |
 | `data/seed/kantor_master.json` | Daftar kantor, kanwil, kelas (dari Dashboard-Sumber-Data) | ya |
 | `sumbar_data#2.xlsx` | Realisasi per kantor per `blth_proses` (posisi Desember 2022 sampai 2026), tanpa Jakon | tidak (data internal) |
 | `data/eksternal/makro.csv` | Makro dan geopolitik: PDB, inflasi, pengangguran, Brent, GPR, BI-Rate (`scripts/unduh_makro.py`) | ya |

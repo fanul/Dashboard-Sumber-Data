@@ -1,5 +1,5 @@
 // Bab segmen animasi kantor: target nasional per segmen (dikunci atau dilepas) ditambah Jakon menjadi total yang dibagi
-// (TK JKK: total KPJ (angka target) di ICK 2027), lalu bagian kantor ini per segmen dan jumlah seluruh kantor.
+// (TK JKK: total KPJ 62,68 juta di ICK 2027), lalu bagian kantor ini per segmen dan jumlah seluruh kantor.
 import { A, label, paragraf } from "../ui/adegan.js";
 import { nf, val } from "../core/fmt.js";
 import { ikut, sumberLabel } from "../ui/kunci-ui.js";

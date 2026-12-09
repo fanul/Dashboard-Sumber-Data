@@ -15,9 +15,3 @@ graft/
 data/eksternal/raw/*
 !data/eksternal/raw/bi_rate.csv
 !data/eksternal/raw/bps_*.txt
-
-# Angka target (ICK DJSN dan RKAT) hanya disimpan lokal, tidak ikut repo publik (Izza, 9 Des 2026).
-data/seed/ick_2027.json
-data/seed/ick_riwayat.json
-data/seed/target_riwayat.json
-*.bundle

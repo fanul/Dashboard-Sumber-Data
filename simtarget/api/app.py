@@ -117,12 +117,12 @@ def get_uji_mundur(indikator: str = "tk_jkk", model: str | None = None, tahun: i
 
 
 @app.get("/api/uji-kantor")
-def get_uji_kantor(kode: str, indikator: str = "tk_jkk", tahun: int | None = None):
+def get_uji_kantor(kode: str, indikator: str = "tk_jkk", tahun: int | None = None, target_kantor: float | None = None):
     """Rumus kandidat yang dicoba untuk satu kantor beserta titik uji mundur dan ramalannya, untuk animasi."""
     if indikator not in config.INDIKATOR:
         raise HTTPException(400, f"indikator tidak dikenal: {indikator}")
     try:
-        return JSONResponse(_clean(uji_kantor.rincian(indikator, kode, _tahun(tahun))))
+        return JSONResponse(_clean(uji_kantor.rincian(indikator, kode, _tahun(tahun), target_kantor)))
     except KeyError as err:
         raise HTTPException(404, f"kantor tidak ditemukan: {kode}") from err
 

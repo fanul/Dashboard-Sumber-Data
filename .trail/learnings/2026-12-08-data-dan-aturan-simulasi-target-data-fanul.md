@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 174, tokens: 3675114 }
+cost: { minutes: 186, tokens: 3855720 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -89,6 +89,9 @@ Seri kantor hanya 4 sampai 5 titik, jadi Ljung-Box, Shapiro, dan uji t bias per 
 - Bab 5 dan 6 memakai angka efektif per segmen (alokasi_gap ÷ gap, segmen_mentah dari bagi_segmen), karena gap dibagi per segmen dengan bobot × campuran segmen kantor; rumus lama baseline × porsi + gap × bobot tidak sama dengan hasil sebenarnya dan membuat lompatan pembulatan terlihat besar.
 - Izza (9 Des 2026): TK Jakon sebelum 2021 dicatat open polis (per proyek), baru 2021 ke atas per individu. Angka 2014-2020 tidak sebanding, jadi model, backtest, skenario, dan Monte Carlo memakai 2021 ke atas saja. Grafik tetap menampilkan semua tahun dengan arsir kuning "Open polis: tidak dipakai proyeksi".
 - Dipilih memotong seri, bukan dummy patahan, karena hasilnya hampir sama dan lebih mudah dijelaskan.
+- Data kantor query-impala (9 Des 2026) punya peserta keluar per kantor, segmen, tahun 2022-2026. Peserta baru tersirat = aktif − aktif tahun lalu + keluar.
+- Laju keluar = keluar ÷ (aktif + keluar), bukan keluar ÷ aktif tahun lalu. BPU keluar-masuk berkali-kali dalam setahun sehingga keluar ÷ aktif awal bisa mendekati 60%; penyebut aktif + keluar tetap di bawah 100% dan bisa dibaca "dari semua yang pernah aktif".
+- Proyeksi komponen (laju rata-rata 3 tahun, peserta baru tren garis lurus) hanya pembanding di panel nasional dan bab animasi kantor. Backtest baru 3 pasang tahun; MAPE setara model terpilih (2,9% vs 2,8%) tapi angka 2027 jauh lebih rendah (47,5 vs 51,2 juta TK JKK), jadi tidak dipakai menggantikan model sampai Izza memutuskan.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -181,6 +184,9 @@ In the code: web/js/nasional/anim-uji-bt.js baris 43, scripts/cek_js.sh.
 - Kegagalan kurva S Jakon dulu (realisasi melewati potensi) berasal dari angka open polis 2017-2019.
 
 In the code: data/seed/nasional_lpp.json (jakon.mulai_model, jakon.patahan), simtarget/services/observasi.py (seri vs lengkap), simtarget/infra/seed_repo.py patahan(), web/js/nasional/chart.js arsir().
+- Asumsi: kolom keluar = jumlah keluar Jan-Des tahun itu. Belum dikonfirmasi Izza.
+- Desember 2026 di file ini tarikan lebih baru (TK JKK 45,18 juta vs 45,07 juta file lama).
+In the code: simtarget/stats/komponen.py, simtarget/services/peserta.py, kantor_repo.KELUAR/panel_segmen, web/js/nasional/peserta.js, web/js/breakdown/anim-kantor-arus.js.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

@@ -10,6 +10,7 @@ import { babAsalPeluang } from "./anim-kantor-peluang.js";
 import { babPeluangTercapai } from "./anim-kantor-tercapai.js";
 import { babBanding } from "./anim-kantor-banding.js";
 import { babAnalisa } from "./anim-kantor-analisa.js";
+import { babArus } from "./anim-kantor-arus.js";
 import { babSegmen } from "./anim-kantor-segmen.js";
 
 const KOTAK = { x: 80, y: 150, w: 520, h: 300 }, PANEL = 640;
@@ -42,7 +43,9 @@ export function adeganKantor(l, r, d, s, u, mc) {
   babTarget(l, c);
   babSegmen(l, c);
   babPeluangTercapai(l, c, babAsalPeluang(l, c));
-  babAnalisa(l, c, babBanding(l, c));
+  const b = babBanding(l, c);
+  babArus(l, c);
+  babAnalisa(l, c, b);
 }
 
 function babRiwayat(l, c) {

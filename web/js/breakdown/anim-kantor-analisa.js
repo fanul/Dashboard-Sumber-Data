@@ -26,7 +26,7 @@ export function babAnalisa(l, c, b) {
   if (!m || !r.realisasi) return;
   const a = analisa(r, m), isi = [];
   l.bab("Analisa cabang");
-  ket(`Bab 12 · Apa arti semua angka ini untuk ${r.nama}?`);
+  ket(`Bab ${c.u?.peserta ? 13 : 12} · Apa arti semua angka ini untuk ${r.nama}?`);
   l.tunggu(1500);
   const kartuIni = (y, baris, pair) => { const g = label(l, 80, y, baris, pair, "start", 14); isi.push(g); return g; };
   if (a.andalan) {

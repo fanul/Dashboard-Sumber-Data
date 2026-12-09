@@ -13,6 +13,7 @@ import { renderGap, initGap } from "./gap.js";
 import { renderKunciNasional, initKunciNasional } from "./kunci.js";
 import { renderPaket, initPaket } from "./paket.js";
 import { renderMakro } from "./makro.js";
+import { renderPeserta } from "./peserta.js";
 import { renderNotes, renderSources, initMethod } from "./notes.js";
 import { initNaskah } from "../ui/naskah.js";
 import { hasilNasional } from "./naskah-hasil.js";
@@ -28,6 +29,7 @@ function renderAll(_s, changed = []) {
   renderGap();
   renderKunciNasional();
   renderPaket();
+  renderPeserta();
   renderUji();
   renderMakro();
   renderSources();

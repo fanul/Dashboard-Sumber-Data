@@ -16,6 +16,8 @@ KOLOM = {
     "tk_jp": "sum(tk_aktif_jpn)",
     "iuran": "sum(nom_pendapatan_iuran)",
 }
+# Peserta keluar selama tahun berjalan sampai Desember (hanya ada di tarikan query-impala, 9 Des 2026).
+KELUAR = {"tk_jkk": "sum(tk_keluar_jkk)", "tk_jht": "sum(tk_keluar_jht)", "tk_jp": "sum(tk_keluar_jpn)"}
 DTYPE = {"kode_kantor": str, "kode_segmen": str, "kode_paket": str, "blth_proses": str}
 
 
@@ -58,6 +60,16 @@ def panel(key: str) -> pd.DataFrame:
             if th in p.columns:
                 p[th] = p[th] * 12 / bln
     return p.sort_index()
+
+
+@lru_cache(maxsize=8)
+def panel_segmen(key: str, kolom: str) -> pd.DataFrame:
+    """Index (kode kantor, segmen), kolom tahun; kolom = "aktif" atau "keluar". Kosong bila kolom keluar tidak ada."""
+    sumber = KOLOM[key] if kolom == "aktif" else KELUAR.get(key)
+    df = raw()
+    if sumber not in df.columns:
+        return pd.DataFrame()
+    return df.pivot_table(index=["kode_kantor", "kode_segmen"], columns="tahun", values=sumber, aggfunc="sum").fillna(0.0)
 
 
 def tahun_akhir(key: str) -> int:

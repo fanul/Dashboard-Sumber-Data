@@ -94,7 +94,7 @@ daftarAdegan("kantor", async ({ kode }) => {
   const r = state.data.kantor.find((x) => x.kode === kode);
   if (!r) throw new Error(`kantor ${kode} tidak ada di data yang sedang tampil`);
   const mcSiap = state.mc && !state.mc.gagal ? state.mc : null;
-  const [u, mc] = await Promise.all([ujiKantor(kode, state.ind, state.tahun),
+  const [u, mc] = await Promise.all([ujiKantor(kode, state.ind, state.tahun, r.target),
     mcSiap || monteCarlo(state.ind, state.met, state.lap, state.dasar, state.tahun, state.model, state.rumus).catch(() => null)]);
   return (l) => adeganKantor(l, r, state.data, satuan(), u, mc);
 });

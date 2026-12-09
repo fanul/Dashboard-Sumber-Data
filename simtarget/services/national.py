@@ -1,7 +1,7 @@
 """Halaman Target Nasional: riwayat, proyeksi teknikal dan makro, target ICK, dan gap."""
 from simtarget import config
 from simtarget.infra import external_repo, seed_repo
-from simtarget.services import kantor_technical, kunci_nasional, macro, observasi, skenario, technical
+from simtarget.services import kantor_technical, kunci_nasional, macro, observasi, peserta, skenario, technical
 
 
 def tahun_sah(tahun: int | None) -> int:
@@ -105,6 +105,8 @@ def payload(override: dict | None = None, tahun: int | None = None, kunci: dict 
             "kecocokan_kantor": observasi.kecocokan(key),
             "uji_kantor": kantor_technical.ringkasan(key, tahun) if key in config.INDIKATOR and cfg.kantor_xlsx.exists() else None,
         })
+        if cfg.kantor_xlsx.exists() and peserta.ada(key):
+            indikator[-1]["peserta"] = peserta.nasional(key, indikator[-1]["gap"]["target"], tahun)
     tot = total(override, tahun, kunci)
     rc = rencana(override, tahun, kunci)
     return {

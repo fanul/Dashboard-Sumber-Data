@@ -4,7 +4,7 @@ import { setSkenarioKw } from "../core/api.js";
 import { val, full, pct, nf, esc } from "../core/fmt.js";
 import { icon, PASTEL } from "../ui/icons.js";
 import { RUMUS } from "./anim-kanwil-proyeksi.js";
-import { baris, legenda } from "./panel-grafik.js";
+import { baris, legenda, pasangTip, tipAttr } from "./panel-grafik.js";
 
 const $ = (id) => document.getElementById(id);
 const unit = () => (state.data.indikator === "iuran" ? "rupiah" : "orang");
@@ -38,10 +38,13 @@ export function renderUji() {
   const ada = k.uji.langkah.filter((x) => x.wape != null).sort((a, b) => a.wape - b.wape), mk = Math.max(...ada.map((x) => x.wape), 0.01);
   $("uji").innerHTML = `<p class="sub">Setiap skenario membagi kenaikan nasional yang sebenarnya dari tahun asal ke tahun berikutnya ke kanwil, lalu dibandingkan dengan ` +
     `kenaikan nyata tiap kanwil (WAPE, makin kecil makin tepat). Yang terkecil dipilih otomatis; pengguna boleh memilih skenario lain.</p>` +
-    `<div style="margin:10px 0">${ada.map((x) => baris(x.label, [{ nilai: x.wape, c: x.terbaik ? "hijau" : "ungu" }], mk, `${pct(x.wape, 1)}${x.terbaik ? "  terbaik" : ""}`)).join("")}</div>` +
+    `<div style="margin:10px 0">${ada.map((x) => baris(x.label, [{ nilai: x.wape, c: x.terbaik ? "hijau" : "ungu" }], mk, `${pct(x.wape, 1)}${x.terbaik ? "  terbaik" : ""}`,
+      { title: x.label, rows: [...asal.map((t) => ({ label: `${t} ke ${t + 1}`, value: x.per_asal[t] == null ? "-" : pct(x.per_asal[t], 1) })), { label: "Rata-rata (WAPE)", value: pct(x.wape, 1) }],
+        note: x.terbaik ? "Terbaik menurut uji mundur" : "Makin kecil makin tepat" })).join("")}</div>` +
     `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Skenario</th>${asal.map((t) => `<th>${t} ke ${t + 1}</th>`).join("")}<th>Rata-rata</th><th>Keputusan</th><th></th></tr></thead>` +
     `<tbody>${rows}</tbody></table></div><p class="sm">Potensi domisili memakai sheet potensi kabupaten/kota (Pak Pram Cascading 2025) dikurangi realisasi tahun asal. ` +
     `Peserta DKI tercatat di alamat pemberi kerja sedangkan potensinya menurut tempat tinggal pekerja, jadi skenario Jabodetabek bersama menyatukan potensi DKI, Banten, dan sekitarnya.</p>`;
+  pasangTip("uji");
   $("uji").onclick = (e) => {
     const b = e.target.closest("[data-skw]");
     if (b) { setSkenarioKw(b.dataset.skw); document.dispatchEvent(new CustomEvent("skenario-kw")); }
@@ -53,8 +56,10 @@ export function renderMatriks() {
   const maks = Math.max(...rows.flatMap((r) => nama.map((n) => r.porsi[n])), 0.01);
   $("matriks").innerHTML = `<thead><tr><th class="l">Kanwil</th>${nama.map((n) => `<th title="${esc(k.skenario[n])}">${esc(k.skenario[n])}</th>`).join("")}` +
     `<th>Gap menurut skenario</th><th>Gap setelah pemeriksaan</th></tr></thead><tbody>` + rows.map((r) => `<tr><td class="l"><span class="nm kw">${esc(r.kanwil)}</span></td>` +
-    `${nama.map((n) => `<td ${panas(r.porsi[n], maks)}${n === k.dipakai ? ' class="on"' : ""}>${n === k.dipakai ? `<b>${pct(r.porsi[n], 1)}</b>` : pct(r.porsi[n], 1)}</td>`).join("")}` +
+    `${nama.map((n) => `<td ${panas(r.porsi[n], maks)} ${tipAttr({ title: r.kanwil, rows: [{ label: k.skenario[n], value: pct(r.porsi[n], 2) }, { label: "Realisasi sekarang", value: val(r.realisasi, s) },
+      { label: "Gap bila skenario ini", value: val(r.porsi[n] * k.gap, s) }], note: n === k.dipakai ? "Skenario yang dipakai" : "Porsi gap kanwil menurut skenario ini" })}${n === k.dipakai ? ' class="on"' : ""}>${n === k.dipakai ? `<b>${pct(r.porsi[n], 1)}</b>` : pct(r.porsi[n], 1)}</td>`).join("")}` +
     `<td>${val(r.gap_awal, s)}</td><td><b>${val(r.gap_akhir, s)}</b></td></tr>`).join("") + "</tbody>";
+  pasangTip("matriks");
 }
 
 /** Proyeksi tiap kanwil dengan uji statistik yang sama seperti cabang: gerbang gabungan per rumus, lalu rumus terpilih per kanwil. */
@@ -67,7 +72,9 @@ export function renderProyeksi() {
     `<td>${r.mape == null ? "-" : pct(r.mape, 1)}</td><td>${val(r.realisasi, s)}</td><td><b>${val(r.proyeksi, s)}</b></td></tr>`).join("");
   const mk = Math.max(...pj.kanwil.map((r) => Math.max(r.realisasi, r.proyeksi)), 1);
   const grafik = `<h4 class="ks-h">Realisasi dan proyeksi ${pj.ke} tiap kanwil</h4>` + [...pj.kanwil].sort((a, b) => b.proyeksi - a.proyeksi).map((r) =>
-    baris(r.kanwil, [{ nilai: r.realisasi, c: "ungu", pudar: true }, { nilai: r.proyeksi, c: "biru" }], mk, `${val(r.proyeksi, s)}  ${r.realisasi ? `${r.proyeksi >= r.realisasi ? "+" : "−"}${pct(Math.abs(r.proyeksi / r.realisasi - 1), 1)}` : ""}`)).join("") +
+    baris(r.kanwil, [{ nilai: r.realisasi, c: "ungu", pudar: true }, { nilai: r.proyeksi, c: "biru" }], mk, `${val(r.proyeksi, s)}  ${r.realisasi ? `${r.proyeksi >= r.realisasi ? "+" : "−"}${pct(Math.abs(r.proyeksi / r.realisasi - 1), 1)}` : ""}`,
+      { title: r.kanwil, rows: [{ label: "Realisasi", value: val(r.realisasi, s) }, { label: `Proyeksi ${pj.ke}`, value: val(r.proyeksi, s) }, { label: "Rumus", value: `${RUMUS[r.model] || r.model}${r.lolos ? "" : " *"}` },
+        { label: "MAPE uji", value: r.mape == null ? "-" : pct(r.mape, 1) }, { label: "Rumus dicoba", value: String(r.dicoba) }], note: r.lolos ? "Lolos gerbang gabungan" : "Tidak ada rumus yang lolos; dipakai MAPE terendah" })).join("") +
     legenda([["ungu", "realisasi"], ["biru", `proyeksi ${pj.ke}`]]);
   $("proyeksi").innerHTML = grafik + `<p class="sub" style="margin-top:14px">Skenario proyeksi melakukan forecasting tiap kanwil dengan rumus yang sama seperti cabang (data kanwil = jumlah kantornya, 4 sampai 5 titik Desember). ` +
     `Tiap rumus diuji mundur satu tahun di setiap kanwil, lalu semua kanwil diuji gabungan: bias rata-rata (uji t) dan autokorelasi antar tahun menjadi gerbang. ` +
@@ -75,4 +82,5 @@ export function renderProyeksi() {
     `<th>p bias</th><th>p autokorelasi</th><th>Gerbang</th><th class="l">Alasan</th></tr></thead><tbody>${gate}</tbody></table></div>` +
     `<p class="sub" style="margin-top:14px">Rumus terpilih tiap kanwil (greedy: pertama yang lolos MAPE, lebih jitu dari naive, dan lolos gerbang). Tanda * = tidak ada yang lolos, dipakai MAPE terendah.</p>` +
     `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Kanwil</th><th class="l">Rumus</th><th>MAPE uji</th><th>Realisasi</th><th>Proyeksi ${pj.ke}</th></tr></thead><tbody>${kw}</tbody></table></div>`;
+  pasangTip("proyeksi");
 }

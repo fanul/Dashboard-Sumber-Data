@@ -2,7 +2,7 @@
 // yang selesai oleh metode dan berapa yang perlu keputusan manual, gap kanwil sebelum dan sesudah, putaran, kantor di atas potensi.
 import { state } from "../core/state.js";
 import { val, pct, nf, esc } from "../core/fmt.js";
-import { baris, legenda, ubin } from "./panel-grafik.js";
+import { baris, legenda, pasangTip, ubin } from "./panel-grafik.js";
 
 const $ = (id) => document.getElementById(id);
 const unit = () => (state.data.indikator === "iuran" ? "rupiah" : "orang");
@@ -27,7 +27,8 @@ function contoh(k, s) {
     `Kantor ditahan di potensi dan kelebihannya, <b>${val(c.kelebihan, s)}</b>, dibagikan ke ${nf(c.n_penerima)} kantor lain di ${esc(c.kanwil)} yang belum penuh, ` +
     `sebanding dengan bobot gap masing-masing (hasil skenario kanwil dikali porsi peserta kantor). Rumusnya: tambahan kantor = kelebihan × bobot kantor ÷ jumlah bobot kantor yang belum penuh. ` +
     `Tidak ada undian, jadi hasilnya sama setiap dihitung ulang.</p>` +
-    c.penerima.map((x) => baris(x.nama, [{ nilai: x.bobot, c: "hijau" }], maks, `${pct(x.bobot, 1)}  +${val(x.tambah, s)}`)).join("") +
+    c.penerima.map((x) => baris(x.nama, [{ nilai: x.bobot, c: "hijau" }], maks, `${pct(x.bobot, 1)}  +${val(x.tambah, s)}`,
+      { title: x.nama, rows: [{ label: "Bobot gap", value: pct(x.bobot, 2) }, { label: `Tambahan dari ${c.nama}`, value: val(x.tambah, s) }, { label: "Kelebihan dibagikan", value: val(c.kelebihan, s) }], note: "tambahan = kelebihan × bobot ÷ jumlah bobot kantor yang belum penuh" })).join("") +
     (c.sisa_bobot ? `<p class="sm">Dan ${nf(c.n_penerima - c.penerima.length)} kantor lain dengan bobot gabungan ${pct(c.sisa_bobot, 1)}.</p>` : "") + `</div>`;
 }
 
@@ -35,7 +36,9 @@ function gapKanwil(k, s) {
   const rows = [...k.kanwil].sort((a, b) => b.gap_awal - a.gap_awal), maks = Math.max(...rows.map((r) => Math.max(r.gap_awal, r.gap_akhir)), 1);
   return `<h4 class="ks-h">Gap tiap kanwil sebelum dan sesudah pemeriksaan</h4>` +
     rows.map((r) => baris(r.kanwil, [{ nilai: r.gap_awal, c: "ungu", pudar: true }, { nilai: r.gap_akhir, c: "hijau" }], maks,
-      Math.abs(r.gap_akhir - r.gap_awal) < 1 ? `${val(r.gap_akhir, s)}  sama` : `${val(r.gap_akhir, s)}  ${r.gap_akhir > r.gap_awal ? "naik" : "turun"}`)).join("") +
+      Math.abs(r.gap_akhir - r.gap_awal) < 1 ? `${val(r.gap_akhir, s)}  sama` : `${val(r.gap_akhir, s)}  ${r.gap_akhir > r.gap_awal ? "naik" : "turun"}`,
+      { title: r.kanwil, rows: [{ color: "#8b74e8", label: "Menurut skenario", value: val(r.gap_awal, s) }, { label: "Setelah pemeriksaan", value: val(r.gap_akhir, s) },
+        { label: "Porsi dari gap", value: pct(r.gap_akhir / (k.gap || 1), 1) }], note: Math.abs(r.gap_akhir - r.gap_awal) < 1 ? "Tidak berubah: kelebihan selesai di dalam kanwil" : "Berubah karena kanwil lain penuh" })).join("") +
     legenda([["ungu", "menurut skenario"], ["hijau", "setelah pemeriksaan"]]);
 }
 
@@ -52,4 +55,5 @@ export function renderIter() {
     (lewat ? `<div class="kw-kartu"><h4>${nf(k.lewat.length)} kantor perlu keputusan manual</h4><p>Baseline kantor ini sendiri sudah di atas potensinya (atau tetap di atasnya setelah semua putaran). ` +
       `Gap tidak bisa menolong dan tidak ada kantor lain yang pantas menerima angkanya secara statistik, jadi potensinya perlu ditinjau atau targetnya diputuskan orang.</p></div>` +
       `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Kantor</th><th>Baseline</th><th>Potensi</th><th>Target</th></tr></thead><tbody>${lewat}</tbody></table></div>` : "");
+  pasangTip("iter");
 }

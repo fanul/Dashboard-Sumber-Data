@@ -79,3 +79,12 @@
     text-align: left;
   }
 }
+
+.kw-row.hit {
+  cursor: help;
+}
+
+.kw-row.hit:is(:hover, :focus-visible) .kw-trk {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}

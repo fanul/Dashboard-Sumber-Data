@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 193, tokens: 3960261 }
+cost: { minutes: 199, tokens: 4000759 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -98,6 +98,8 @@ Seri kantor hanya 4 sampai 5 titik, jadi Ljung-Box, Shapiro, dan uji t bias per 
 - Informasi saja: sMAPE, WAPE, hit rate arah, cakupan leave-one-out (conformal vs normal), Winkler, Chow 2020/2021.
 - Pop up kantor memuat semua program sekaligus lewat endpoint rincian kantor yang menjalankan breakdown keempat indikator (cepat setelah cache hangat, sekitar 0,1 detik).
 - Target per skala usaha dibuat dari target PU kantor x porsi realisasi PU per skala tahun terakhir, dibulatkan sisa terbesar. Karena proporsional, kenaikan yang diperlukan sama untuk semua skala; yang dibandingkan adalah pertumbuhan tahun lalu tiap skala.
+- Izza mengonfirmasi (9 Des 2026) arti kode skala_usaha di data kantor query-impala: 1 besar, 2 menengah, 3 kecil, 4 mikro, 5 non ASN. Label di pop up kantor tidak lagi disebut dugaan. BPU dan TKI memakai skala 0.
+In the code: simtarget/services/kantor_rinci.py SKALA.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).

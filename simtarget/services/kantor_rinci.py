@@ -6,8 +6,7 @@ menurut porsi realisasi PU kantor itu per skala pada tahun realisasi terakhir, d
 jumlahnya tepat sama dengan target PU. Iuran tidak punya target per segmen, jadi target totalnya dibagi ke
 PU per skala, BPU, dan PMI dengan cara yang sama.
 
-Nama skala dari kode skala_usaha 1 sampai 5 disimpulkan dari rata-rata peserta per pemberi kerja dan rincian LPP 2025
-Tabel III.8 (besar, menengah, kecil, mikro, non ASN); belum dikonfirmasi pemilik data.
+Kode skala_usaha 1 besar, 2 menengah, 3 kecil, 4 mikro, 5 non ASN (dikonfirmasi Izza 9 Des 2026).
 """
 from functools import lru_cache
 
@@ -103,5 +102,4 @@ def rinci(kode: str, opsi: dict) -> dict:
     m = next(x for x in breakdown.hitung("tk_jkk", **opsi["tk_jkk"])["kantor"] if x["kode"] == kode)
     return {"kode": kode, "nama": m["nama"], "kanwil": m["kanwil"], "kelas": m["kelas"], "tahun": tahun, "program": program,
             "skala_catatan": "Target per skala = target PU kantor x porsi realisasi PU per skala tahun terakhir, dibulatkan sisa "
-                             "terbesar. Iuran: target total x porsi realisasi per skala PU, BPU, dan PMI. Nama skala dari kode "
-                             "1 sampai 5 masih dugaan (rata-rata peserta per pemberi kerja dan LPP 2025 Tabel III.8)."}
+                             "terbesar. Iuran: target total x porsi realisasi per skala PU, BPU, dan PMI."}

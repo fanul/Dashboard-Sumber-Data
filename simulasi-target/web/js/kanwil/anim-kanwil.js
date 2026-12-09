@@ -1,4 +1,4 @@
-// Animasi skenario kanwil, sembilan bab: kenapa satu skenario tidak cukup, skenario, proyeksi, uji mundur, gap per kanwil, pemeriksaan
+// Animasi skenario kanwil, sepuluh bab: kenapa satu skenario tidak cukup, skenario, proyeksi, uji mundur, gap per kanwil, pemeriksaan
 // dari bawah (anim-kanwil-iter.js), target per segmen dan skala usaha (anim-kanwil-rinci.js), ringkasan. Angka dari payload /api/breakdown metode kanwil (skenario_kanwil).
 import { A, kartu, kepala, paragraf } from "../ui/adegan.js";
 import { nf, pct, val } from "../core/fmt.js";
@@ -6,6 +6,7 @@ import { X0, batang, grup, kartuNomor, sembunyi, tampil } from "./anim-kanwil-al
 import { babIterasi, babRingkas } from "./anim-kanwil-iter.js";
 import { babProyeksi } from "./anim-kanwil-proyeksi.js";
 import { babSegmen, babSkala } from "./anim-kanwil-rinci.js";
+import { babProgram } from "./anim-kanwil-program.js";
 
 const CARA = {
   porsi: ["Ukuran sekarang", "Gap mengikuti porsi peserta tiap kanwil sekarang"],
@@ -20,10 +21,10 @@ const CARA = {
 };
 const PAIR = ["ungu", "biru", "hijau", "kuning", "pink", "oranye", "violet", "cyan", "ungu"];
 
-export function adeganKanwil(l, d) {
+export function adeganKanwil(l, d, prog) {
   const sk = d.skenario_kanwil, s = d.indikator === "iuran" ? "rupiah" : "orang";
   const ket = kepala(l, "Dari gap nasional ke kanwil", `Target ${d.tahun}: gap ${val(sk.gap, s)} dibagi ke kanwil dulu, baru ke kantor cabang`);
-  const c = { d, sk, s, ket, kw: [...sk.kanwil].sort((a, b) => b.realisasi - a.realisasi) };
+  const c = { d, sk, s, prog, ket, kw: [...sk.kanwil].sort((a, b) => b.realisasi - a.realisasi) };
   babMasalah(l, c);
   babEnam(l, c);
   babProyeksi(l, c, 3);
@@ -32,6 +33,7 @@ export function adeganKanwil(l, d) {
   babIterasi(l, c);
   babSegmen(l, c, 7);
   babSkala(l, c, 8);
+  babProgram(l, c, 9);
   babRingkas(l, c);
 }
 

@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from simtarget import config
-from simtarget.services import (breakdown, kantor_rinci, kantor_technical, lokal, macro, monte_carlo, national, skenario, technical,
+from simtarget.services import (breakdown, kantor_rinci, program_kanwil, kantor_technical, lokal, macro, monte_carlo, national, skenario, technical,
                                 uji_kantor, uji_mundur, uji_porsi)
 
 app = FastAPI(title="Simulasi Target BPJS Ketenagakerjaan", docs_url="/api/docs")
@@ -100,12 +100,9 @@ def get_breakdown(indikator: str = "tk_jkk", metode: str = "kanwil", lapisan: st
     return JSONResponse(_clean(_hitung(indikator, metode, lapisan, dasar, target, tahun, model, rumus, kunci, skenario_kw)))
 
 
-@app.get("/api/kantor-rinci")
-def get_kantor_rinci(kode: str, indikator: str = "tk_jkk", metode: str = "kanwil", lapisan: str = "teknikal",
-                     dasar: str = "uji", target: str | None = None, tahun: int | None = None, model: str | None = None,
-                     rumus: str | None = None, kunci: str | None = None, skenario_kw: str | None = None):
-    """Satu kantor, semua program: target per program, segmen, dan skala usaha. Kunci memuat kantor per indikator;
-    model dan rumus hanya berlaku untuk `indikator` yang sedang tampil."""
+def _opsi_semua(metode, lapisan, dasar, target, tahun, model, rumus, kunci, skenario_kw, indikator) -> dict:
+    """Argumen breakdown.hitung untuk setiap indikator. Kunci memuat kantor per indikator; model dan rumus hanya berlaku
+    untuk `indikator` yang sedang tampil."""
     k = _kunci(kunci) or {}
     opsi = {}
     for key in config.INDIKATOR:
@@ -115,10 +112,27 @@ def get_kantor_rinci(kode: str, indikator: str = "tk_jkk", metode: str = "kanwil
                      "model_n": model if key == indikator and model in skenario.KODE else None,
                      "rumus_k": rumus if key == indikator and rumus in kantor_technical.RUMUS else None, "kunci": kk,
                      "skenario_kw": skenario_kw or None}
+    return opsi
+
+
+@app.get("/api/kantor-rinci")
+def get_kantor_rinci(kode: str, indikator: str = "tk_jkk", metode: str = "kanwil", lapisan: str = "teknikal",
+                     dasar: str = "uji", target: str | None = None, tahun: int | None = None, model: str | None = None,
+                     rumus: str | None = None, kunci: str | None = None, skenario_kw: str | None = None):
+    """Satu kantor, semua program: target per program, segmen, dan skala usaha."""
+    opsi = _opsi_semua(metode, lapisan, dasar, target, tahun, model, rumus, kunci, skenario_kw, indikator)
     try:
         return JSONResponse(_clean(kantor_rinci.rinci(kode, opsi)))
     except KeyError as err:
         raise HTTPException(404, f"kantor tidak ditemukan: {kode}") from err
+
+
+@app.get("/api/kanwil-program")
+def get_kanwil_program(indikator: str = "tk_jkk", metode: str = "kanwil", lapisan: str = "teknikal", dasar: str = "uji",
+                       target: str | None = None, tahun: int | None = None, model: str | None = None, rumus: str | None = None,
+                       kunci: str | None = None, skenario_kw: str | None = None):
+    """Target tiap kanwil untuk semua program (services/program_kanwil.py)."""
+    return JSONResponse(_clean(program_kanwil.hitung(_opsi_semua(metode, lapisan, dasar, target, tahun, model, rumus, kunci, skenario_kw, indikator))))
 
 
 @app.get("/api/monte-carlo")

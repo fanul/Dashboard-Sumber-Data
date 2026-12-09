@@ -97,6 +97,12 @@ export const ujiMundur = (params) => get("/api/uji-mundur", params);
 export const ujiKantor = (kode, indikator, tahun, target) => get("/api/uji-kantor", { kode, indikator, tahun, target_kantor: target });
 
 /** Satu kantor, semua program: target per program, segmen, dan skala usaha (kunci kantor semua indikator ikut). */
+/** Target tiap kanwil untuk semua program (TK JKK, JHT, JP, iuran). */
+export function kanwilProgram(indikator, tahun) {
+  const k = kunci(tahun);
+  return get("/api/kanwil-program", { indikator, metode: "kanwil", lapisan: "teknikal", dasar: "uji", tahun, ...(Object.keys(k).length ? { kunci: JSON.stringify(k) } : {}), ...(skenarioKw() ? { skenario_kw: skenarioKw() } : {}) });
+}
+
 export function kantorRinci(kode, indikator, metode, lapisan, dasar, tahun, model, rumus) {
   const k = kunci(tahun);
   return get("/api/kantor-rinci", { kode, indikator, metode, lapisan, dasar, tahun, ...(model ? { model } : {}), ...(rumus ? { rumus } : {}),

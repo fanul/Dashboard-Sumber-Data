@@ -25,7 +25,7 @@ export function renderTiles() {
   $("tiles").innerHTML = defs.map((x, i) => {
     const p = PASTEL[x.c];
     return `<div class="tile" style="--a:${p.aksen};--t:${p.latar};--n:${i}"><div class="ico">${icon(x.ic)}</div><p class="lb">${esc(x.lb)}</p>` +
-      `<span class="num" ${x.full ? `title="${esc(x.full)}"` : ""}${x.kecil ? ' style="font-size:1.05rem"' : ""}>${esc(x.v)}</span><span class="ch">${esc(x.ch)}</span></div>`;
+      `<span class="num" ${x.full ? `title="${esc(x.full)}"` : ""}${x.kecil ? ' style="font-size:1.05rem;white-space:normal;overflow-wrap:anywhere"' : ""}>${esc(x.v)}</span><span class="ch">${esc(x.ch)}</span></div>`;
   }).join("");
 }
 

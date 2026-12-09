@@ -9,7 +9,7 @@ const SK = { "PU-1": "ungu", "PU-2": "biru", "PU-3": "cyan", "PU-4": "hijau", "P
 const LEBAR = 560;
 
 /** Satu batang 100% bersusun: tiap potongan sepanjang porsinya, tulisan persen di potongan yang cukup lebar. */
-function susun(l, { gb, gt }, y, nama, bagian, warna, total, tebal) {
+export function susun(l, { gb, gt }, y, nama, bagian, warna, total, tebal) {
   pas(l.teks(60, y + 4, nama, { uk: 12, tebal: true, anchor: "start" }, gt), 145);
   const jml = bagian.reduce((t, b) => t + b.target, 0) || 1;
   let x = X0;

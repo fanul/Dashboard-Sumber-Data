@@ -85,7 +85,7 @@ export function babRingkas(l, c) {
     ["Rinci per segmen dan skala", "Target kanwil = jumlah kantornya; per segmen dari jumlah segmen kantor, per skala usaha dari komposisi realisasi.", "pink"],
   ];
   l.bab("Ringkasan", true);
-  ket("Bab 9 · Lima langkah dari gap nasional sampai target kantor. Skenario bisa diganti, hasilnya langsung dihitung ulang.");
+  ket("Bab 10 · Lima langkah dari gap nasional sampai target kantor. Skenario bisa diganti, hasilnya langsung dihitung ulang.");
   const gs = langkah.map(([j, k, p], i) => {
     const g = l.el("g", { "data-pop": 1 }), y = 150 + i * 70;
     kartu(l, p, g, 14).ukur(80, y, 800, 62);

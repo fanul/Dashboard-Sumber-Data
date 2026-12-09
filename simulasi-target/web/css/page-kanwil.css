@@ -68,7 +68,21 @@
   margin: 12px 0;
 }
 
+.ks-row.kw-ks-row {
+  grid-template-columns: 150px 1fr 110px;
+}
+
 @media (max-width: 560px) {
+  .ks-row.kw-ks-row {
+    grid-template-columns: 1fr;
+    gap: 3px;
+    margin: 10px 0;
+  }
+
+  .ks-row.kw-ks-row > span {
+    text-align: left;
+  }
+
   .kw-row {
     grid-template-columns: 1fr;
     gap: 3px;

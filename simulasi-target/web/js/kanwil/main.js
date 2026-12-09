@@ -1,7 +1,7 @@
 // Titik masuk halaman Kanwil: gap nasional dibagi ke kanwil menurut satu dari sembilan skenario (otomatis menurut uji mundur
 // atau pilihan manual), lalu pemeriksaan dari bawah. Pilihan skenario dibagi dengan halaman Breakdown lewat localStorage.
 import { state, subscribe, update } from "../core/state.js";
-import { breakdown, tahunAktif, setTahun, skenarioKw, setSkenarioKw } from "../core/api.js";
+import { breakdown, kanwilProgram, tahunAktif, setTahun, skenarioKw, setSkenarioKw } from "../core/api.js";
 import { esc } from "../core/fmt.js";
 import { wheelPick } from "../ui/wheelpick.js";
 import { initSidebar } from "../ui/sidebar.js";
@@ -11,6 +11,7 @@ import { NAMA } from "../breakdown/filters.js";
 import { renderTiles, renderUji, renderMatriks, renderProyeksi } from "./panel.js";
 import { renderIter } from "./panel-bawah.js";
 import { renderRinci } from "./panel-rinci.js";
+import { renderProgram } from "./panel-program.js";
 import "./adegan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -40,8 +41,11 @@ function gambar() {
   renderMatriks();
   renderIter();
   renderRinci();
+  renderProgram(null);
+  const ini = nomor;
+  kanwilProgram(state.ind, state.tahun).then((p) => ini === nomor && renderProgram(p)).catch(() => ini === nomor && ($("program").innerHTML = `<p class="sub">Target semua program gagal dimuat.</p>`));
   $("anim").innerHTML = blokAnimasi("kanwil", { indikator: state.ind, tahun: state.tahun },
-    "Animasi sembilan bab: kenapa satu skenario tidak cukup, skenario porsi dan proyeksi, uji statistik, uji mundur, gap per kanwil, pemeriksaan dari bawah (cara pemindahan dan porsi manual), target per segmen, target per skala usaha, ringkasan.");
+    "Animasi sepuluh bab: kenapa satu skenario tidak cukup, skenario porsi dan proyeksi, uji statistik, uji mundur, gap per kanwil, pemeriksaan dari bawah (cara pemindahan dan porsi manual), target per segmen, target per skala usaha, target per program, ringkasan.");
 }
 
 async function start() {

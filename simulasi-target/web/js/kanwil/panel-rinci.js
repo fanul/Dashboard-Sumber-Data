@@ -9,7 +9,6 @@ const $ = (id) => document.getElementById(id);
 const unit = () => (state.data.indikator === "iuran" ? "rupiah" : "orang");
 const SEG = { PPU: ["Penerima upah", "ungu"], PBPU: ["Bukan penerima upah", "oranye"], PMI: ["Pekerja migran", "pink"], Total: ["Total", "ungu"] };
 const SK = { "PU-1": "ungu", "PU-2": "biru", "PU-3": "cyan", "PU-4": "hijau", "PU-5": "kuning", BPU: "oranye", TKI: "pink" };
-const lebar = "grid-template-columns:150px 1fr 110px";
 
 const stack = (xs, warna, tip) => {
   const tot = xs.reduce((a, x) => a + x.target, 0) || 1;
@@ -23,9 +22,9 @@ export function renderRinci() {
   if (!rows.length) return void ($("rinci").innerHTML = `<p class="sub">Belum ada target kanwil untuk indikator ini.</p>`);
   const segKode = rows[0].segmen.map((x) => x.kode), skKode = [...new Set(rows.flatMap((r) => r.skala.map((x) => x.kode)))];
   const dariPU = rows[0].skala_dari === "PU";
-  const barSeg = rows.map((r) => `<div class="ks-row" style="${lebar}"><b>${esc(r.kanwil)}</b>${stack(r.segmen, (x) => SEG[x.kode]?.[1] || "ungu", (x) => ({ title: `${r.kanwil}: ${SEG[x.kode]?.[0] || x.kode}`, rows: [{ label: "Realisasi", value: val(x.realisasi, s) }, { label: "Baseline", value: val(x.baseline, s) },
+  const barSeg = rows.map((r) => `<div class="ks-row kw-ks-row"><b>${esc(r.kanwil)}</b>${stack(r.segmen, (x) => SEG[x.kode]?.[1] || "ungu", (x) => ({ title: `${r.kanwil}: ${SEG[x.kode]?.[0] || x.kode}`, rows: [{ label: "Realisasi", value: val(x.realisasi, s) }, { label: "Baseline", value: val(x.baseline, s) },
     { color: PASTEL[SEG[x.kode]?.[1] || "ungu"].aksen, label: "Target", value: val(x.target, s) }, { label: "Naik dari realisasi", value: naik(x.realisasi, x.target) }, { label: "Porsi di kanwil", value: pct(x.target / (r.target || 1), 1) }] }))}<span>${val(r.target, s)}</span></div>`).join("");
-  const barSk = rows.map((r) => `<div class="ks-row" style="${lebar}"><b>${esc(r.kanwil)}</b>${stack(r.skala, (x) => SK[x.kode] || "ungu", (x) => ({ title: `${r.kanwil}: ${x.nama}`, rows: [{ label: "Realisasi", value: val(x.realisasi, s) }, { label: "Porsi realisasi", value: pct(x.porsi, 1) },
+  const barSk = rows.map((r) => `<div class="ks-row kw-ks-row"><b>${esc(r.kanwil)}</b>${stack(r.skala, (x) => SK[x.kode] || "ungu", (x) => ({ title: `${r.kanwil}: ${x.nama}`, rows: [{ label: "Realisasi", value: val(x.realisasi, s) }, { label: "Porsi realisasi", value: pct(x.porsi, 1) },
     { color: PASTEL[SK[x.kode] || "ungu"].aksen, label: "Target", value: val(x.target, s) }], note: "Target skala = target penerima upah kanwil × porsi realisasi skala" }))}<span>${val(r.skala.reduce((a, x) => a + x.target, 0), s)}</span></div>`).join("");
   const tSeg = `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Kanwil</th>${segKode.map((c) => `<th>${esc(SEG[c]?.[0] || c)}<br><span class="sm">realisasi, target, naik</span></th>`).join("")}<th>Total target</th></tr></thead><tbody>` +
     rows.map((r) => `<tr><td class="l"><span class="nm kw">${esc(r.kanwil)}</span></td>${r.segmen.map((x) => `<td>${val(x.realisasi, s)} → <b>${val(x.target, s)}</b> <span class="sm">${naik(x.realisasi, x.target)}</span></td>`).join("")}<td><b>${val(r.target, s)}</b></td></tr>`).join("") + `</tbody></table></div>`;

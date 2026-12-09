@@ -1,0 +1,116 @@
+/* Roda tahun vertikal di dalam popover */
+
+.wheel {
+  position: relative;
+  height: 200px;
+  border-radius: 18px;
+  background: var(--frame);
+  overflow: hidden;
+  box-shadow: inset 0 3px 8px var(--sh);
+}
+
+.wheel::before,
+.wheel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 56px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wheel::before {
+  top: 0;
+  background: linear-gradient(var(--frame),transparent);
+}
+
+.wheel::after {
+  bottom: 0;
+  background: linear-gradient(transparent,var(--frame));
+}
+
+.lens {
+  position: absolute;
+  z-index: 0;
+  left: 8px;
+  right: 8px;
+  top: 80px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 4px 10px var(--sh),inset 0 2px 0 var(--hi);
+  pointer-events: none;
+}
+
+.wl {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 80px 0;
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.wl::-webkit-scrollbar {
+  display: none;
+}
+
+.wl li {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  scroll-snap-align: center;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mut);
+  transition: color .15s;
+}
+
+.wl li[aria-selected=true] {
+  color: #5b45c4;
+  font-weight: 900;
+  font-size: 19px;
+}
+
+.wl li.off {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.wl li.off[aria-selected=true] {
+  font-size: 14px;
+}
+
+.wl li[hidden] {
+  display: none;
+}
+
+.wl:focus-visible+.lens {
+  outline: 3px solid #8b74e8;
+  outline-offset: 2px;
+}
+
+.wnone[hidden] {
+  display: none;
+}
+
+.wnone {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13.5px;
+  color: var(--mut);
+  z-index: 3;
+  text-align: center;
+  padding: 0 16px;
+}

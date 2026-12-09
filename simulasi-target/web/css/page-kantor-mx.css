@@ -1,0 +1,150 @@
+/* Pop up kantor cabang, bagian kedua: matriks program x segmen dan skala x program, batang komposisi skala, rincian
+   perhitungan, dan kerangka memuat. Warna hanya dari token dan pasangan aksen. */
+
+.db table.kr-mx {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+}
+
+.kr-mx th {
+  text-align: left;
+  font-size: 12.5px;
+  color: var(--mut);
+  font-weight: 800;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+.kr-mx thead th:not(:first-child), .kr-mx td {
+  text-align: right;
+}
+
+.kr-mx tbody th {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.kr-mx td {
+  padding: 8px 10px;
+  vertical-align: top;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kr-mx td small, .kr-mx thead small {
+  display: block;
+}
+
+.kr-mx .kr-tot {
+  background: light-dark(var(--t), color-mix(in srgb, var(--a) 20%, #251d45));
+}
+
+.kr-mx .kr-nil {
+  color: var(--mut);
+}
+
+.kr-mx .kr-berat {
+  color: #ee6f92;
+}
+
+.kr-mx .kr-ringan {
+  color: #3fb27a;
+}
+
+.kr-stks {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.kr-stk-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  font-weight: 900;
+  font-size: 14px;
+}
+
+.kr-stk-row > span small {
+  display: block;
+}
+
+.kr-stk {
+  display: flex;
+  height: 30px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px var(--sh), inset 0 2px 0 var(--hi);
+}
+
+.kr-stk i {
+  display: grid;
+  place-items: center;
+  min-width: 2px;
+  color: #fff;
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, .55);
+}
+
+.kr-det {
+  border-radius: 18px;
+  padding: 10px 14px;
+  background: light-dark(var(--t), color-mix(in srgb, var(--a) 16%, #251d45));
+}
+
+.kr-det summary {
+  cursor: pointer;
+  font-weight: 900;
+}
+
+.kr-muat {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+}
+
+.kr-muat span {
+  height: 120px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--line), var(--t), var(--line));
+  background-size: 200% 100%;
+  animation: kr-kilau 1.2s linear infinite;
+}
+
+.kr-muat p {
+  grid-column: 1 / -1;
+}
+
+@keyframes kr-kilau {
+  to { background-position: -200% 0; }
+}
+
+@media (max-width: 640px) {
+  .kr-stk-row { grid-template-columns: 1fr; gap: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kr-muat span { animation: none; }
+}
+
+.kr-hit, .kr-card, .kr-stk i {
+  cursor: help;
+}
+
+.kr-mx td.kr-hit:is(:hover, :focus-visible) {
+  background: light-dark(var(--t), color-mix(in srgb, var(--a) 20%, #251d45));
+  outline: none;
+}
+
+.kr-stk i:hover {
+  filter: brightness(1.08);
+}

@@ -1,0 +1,2326 @@
+{
+"sumber": "Dashboard-Sumber-Data analisa/tk-grace/data.json (daftar kantor 2026)",
+"kanwil": [
+{
+"kode": 901,
+"nama": "Sumbagut"
+},
+{
+"kode": 902,
+"nama": "Sumbagsel"
+},
+{
+"kode": 903,
+"nama": "DKI Jakarta"
+},
+{
+"kode": 904,
+"nama": "Jawa Barat"
+},
+{
+"kode": 905,
+"nama": "Jateng & DIY"
+},
+{
+"kode": 906,
+"nama": "Jawa Timur"
+},
+{
+"kode": 907,
+"nama": "Kalimantan"
+},
+{
+"kode": 908,
+"nama": "Sulawesi Maluku"
+},
+{
+"kode": 909,
+"nama": "Sumbarriau"
+},
+{
+"kode": 910,
+"nama": "Banten"
+},
+{
+"kode": 911,
+"nama": "Banuspa"
+}
+],
+"kantor": [
+{
+"k": "000",
+"n": "Maluku",
+"w": 908,
+"c": "000",
+"kl": "Kelas 3"
+},
+{
+"k": "001",
+"n": "Ternate",
+"w": 908,
+"c": "001",
+"kl": "Kelas 3"
+},
+{
+"k": "002",
+"n": "Masohi Kepulauan Seram",
+"w": 908,
+"c": "000",
+"kl": "Kelas 3A"
+},
+{
+"k": "003",
+"n": "Tual Ohoitel Un",
+"w": 908,
+"c": "000",
+"kl": "Kelas 3A"
+},
+{
+"k": "004",
+"n": "Halmahera Selatan Labuha",
+"w": 908,
+"c": "001",
+"kl": "Kelas 3A"
+},
+{
+"k": "005",
+"n": "Halmahera Utara Tobelo",
+"w": 908,
+"c": "001",
+"kl": "Kelas 3A"
+},
+{
+"k": "100",
+"n": "Papua Barat",
+"w": 911,
+"c": "100",
+"kl": "Kelas 3"
+},
+{
+"k": "101",
+"n": "Papua Jayapura",
+"w": 911,
+"c": "101",
+"kl": "Kelas 3"
+},
+{
+"k": "102",
+"n": "Papua Mimika",
+"w": 911,
+"c": "102",
+"kl": "Kelas 3"
+},
+{
+"k": "103",
+"n": "Manokwari Esau Sesa",
+"w": 911,
+"c": "100",
+"kl": "Kelas 3A"
+},
+{
+"k": "104",
+"n": "Merauke Mandala",
+"w": 911,
+"c": "101",
+"kl": "Kelas 3A"
+},
+{
+"k": "105",
+"n": "Nabire Oyehe",
+"w": 911,
+"c": "102",
+"kl": "Kelas 3A"
+},
+{
+"k": "107",
+"n": "Biak Samofa",
+"w": 911,
+"c": "101",
+"kl": "Kelas 3A"
+},
+{
+"k": "108",
+"n": "Fakfak Salasa Namudat",
+"w": 911,
+"c": "100",
+"kl": "Kelas 3A"
+},
+{
+"k": "109",
+"n": "Raja Ampat Waisai",
+"w": 911,
+"c": "100",
+"kl": "Kelas 3A"
+},
+{
+"k": "A00",
+"n": "Lhokseumawe",
+"w": 901,
+"c": "A00",
+"kl": "Kelas 3"
+},
+{
+"k": "A01",
+"n": "Banda Aceh",
+"w": 901,
+"c": "A01",
+"kl": "Kelas 3"
+},
+{
+"k": "A02",
+"n": "Langsa",
+"w": 901,
+"c": "A02",
+"kl": "Kelas 3"
+},
+{
+"k": "A03",
+"n": "Meulaboh",
+"w": 901,
+"c": "A03",
+"kl": "Kelas 3"
+},
+{
+"k": "A05",
+"n": "Pidie Sigli",
+"w": 901,
+"c": "A01",
+"kl": "Kelas 3A"
+},
+{
+"k": "A06",
+"n": "Aceh Tengah Takengon",
+"w": 901,
+"c": "A00",
+"kl": "Kelas 3A"
+},
+{
+"k": "A07",
+"n": "Subulussalam",
+"w": 901,
+"c": "A03",
+"kl": "Kelas 3A"
+},
+{
+"k": "A08",
+"n": "Bireun Kota Juang",
+"w": 901,
+"c": "A00",
+"kl": "Kelas 3A"
+},
+{
+"k": "A09",
+"n": "Aceh Tenggara Kutacane",
+"w": 901,
+"c": "A02",
+"kl": "Kelas 3A"
+},
+{
+"k": "B00",
+"n": "Medan Kota",
+"w": 901,
+"c": "B00",
+"kl": "Kelas 1"
+},
+{
+"k": "B01",
+"n": "Pematangsiantar",
+"w": 901,
+"c": "B01",
+"kl": "Kelas 3"
+},
+{
+"k": "B02",
+"n": "Kisaran",
+"w": 901,
+"c": "B02",
+"kl": "Kelas 3"
+},
+{
+"k": "B03",
+"n": "Padang Sidempuan",
+"w": 901,
+"c": "B03",
+"kl": "Kelas 3"
+},
+{
+"k": "B04",
+"n": "Tanjung Morawa",
+"w": 901,
+"c": "B04",
+"kl": "Kelas 2"
+},
+{
+"k": "B05",
+"n": "Medan Utara",
+"w": 901,
+"c": "B05",
+"kl": "Kelas 2"
+},
+{
+"k": "B06",
+"n": "Binjai",
+"w": 901,
+"c": "B06",
+"kl": "Kelas 3"
+},
+{
+"k": "B07",
+"n": "Labuhanbatu Rantau Prapat",
+"w": 901,
+"c": "B02",
+"kl": "Kelas 3A"
+},
+{
+"k": "B10",
+"n": "Langkat Stabat",
+"w": 901,
+"c": "B06",
+"kl": "Kelas 3A"
+},
+{
+"k": "B11",
+"n": "Serdang Bedagai Sei Rampah",
+"w": 901,
+"c": "B04",
+"kl": "Kelas 3A"
+},
+{
+"k": "B12",
+"n": "Karo Kabanjahe",
+"w": 901,
+"c": "B00",
+"kl": "Kelas 3A"
+},
+{
+"k": "B13",
+"n": "Mandailing Natal Panyabungan",
+"w": 901,
+"c": "B03",
+"kl": "Kelas 3A"
+},
+{
+"k": "B14",
+"n": "Tebing Tinggi Juanda",
+"w": 901,
+"c": "B04",
+"kl": "Kelas 3A"
+},
+{
+"k": "B15",
+"n": "Labuhanbatu Utara Aek Kanopan",
+"w": 901,
+"c": "B02",
+"kl": "Kelas 3A"
+},
+{
+"k": "B16",
+"n": "Tapanuli Utara Tarutung",
+"w": 901,
+"c": "B01",
+"kl": "Kelas 3A"
+},
+{
+"k": "B17",
+"n": "Padang Lawas Sibuhuan",
+"w": 901,
+"c": "B03",
+"kl": "Kelas 3A"
+},
+{
+"k": "B18",
+"n": "Sibolga Kota",
+"w": 901,
+"c": "B03",
+"kl": "Kelas 3A"
+},
+{
+"k": "B19",
+"n": "Batu Bara Indrapura",
+"w": 901,
+"c": "B02",
+"kl": "Kelas 3A"
+},
+{
+"k": "B20",
+"n": "Humbang Hasundutan Dolong Sanggul",
+"w": 901,
+"c": "B01",
+"kl": "Kelas 3A"
+},
+{
+"k": "B21",
+"n": "Labuhanbatu Selatan Pinang",
+"w": 901,
+"c": "B02",
+"kl": "Kelas 3A"
+},
+{
+"k": "B22",
+"n": "Toba Samosir Balige",
+"w": 901,
+"c": "B01",
+"kl": "Kelas 3A"
+},
+{
+"k": "B23",
+"n": "Nias Gunung Sitoli",
+"w": 901,
+"c": "B05",
+"kl": "Kelas 3A"
+},
+{
+"k": "C00",
+"n": "Padang",
+"w": 909,
+"c": "C00",
+"kl": "Kelas 2"
+},
+{
+"k": "C01",
+"n": "Bukit Tinggi",
+"w": 909,
+"c": "C01",
+"kl": "Kelas 3"
+},
+{
+"k": "C02",
+"n": "Solok",
+"w": 909,
+"c": "C02",
+"kl": "Kelas 3"
+},
+{
+"k": "C03",
+"n": "Dharmasraya Gunung Medan",
+"w": 909,
+"c": "C02",
+"kl": "Kelas 3A"
+},
+{
+"k": "C04",
+"n": "Agam Lubuk Basung",
+"w": 909,
+"c": "C01",
+"kl": "Kelas 3A"
+},
+{
+"k": "C05",
+"n": "Pesisir Selatan Painan",
+"w": 909,
+"c": "C00",
+"kl": "Kelas 3A"
+},
+{
+"k": "C06",
+"n": "Pasaman Barat Soekarno Hatta",
+"w": 909,
+"c": "C01",
+"kl": "Kelas 3A"
+},
+{
+"k": "C07",
+"n": "Lima Puluh Kota Tanjung Pati",
+"w": 909,
+"c": "C01",
+"kl": "Kelas 3A"
+},
+{
+"k": "C08",
+"n": "Padang Pariaman Hos Cokroaminoto",
+"w": 909,
+"c": "C00",
+"kl": "Kelas 3A"
+},
+{
+"k": "C09",
+"n": "Tanah Datar Batusangkar",
+"w": 909,
+"c": "C01",
+"kl": "Kelas 3A"
+},
+{
+"k": "C10",
+"n": "Pasaman Lubuk Sikaping",
+"w": 909,
+"c": "C01",
+"kl": "Kelas 3A"
+},
+{
+"k": "C11",
+"n": "Solok Selatan Padang Aro",
+"w": 909,
+"c": "C02",
+"kl": "Kelas 3A"
+},
+{
+"k": "D00",
+"n": "Pekanbaru Kota",
+"w": 909,
+"c": "D00",
+"kl": "Kelas 1"
+},
+{
+"k": "D01",
+"n": "Tanjung Pinang",
+"w": 909,
+"c": "D01",
+"kl": "Kelas 3"
+},
+{
+"k": "D02",
+"n": "Batam Nagoya",
+"w": 909,
+"c": "D02",
+"kl": "Kelas 1"
+},
+{
+"k": "D03",
+"n": "Dumai",
+"w": 909,
+"c": "D03",
+"kl": "Kelas 3"
+},
+{
+"k": "D04",
+"n": "Rengat",
+"w": 909,
+"c": "D04",
+"kl": "Kelas 3"
+},
+{
+"k": "D05",
+"n": "Duri",
+"w": 909,
+"c": "D05",
+"kl": "Kelas 3"
+},
+{
+"k": "D06",
+"n": "Pekanbaru Panam",
+"w": 909,
+"c": "D06",
+"kl": "Kelas 3"
+},
+{
+"k": "D07",
+"n": "Batam Sekupang",
+"w": 909,
+"c": "D07",
+"kl": "Kelas 2"
+},
+{
+"k": "D08",
+"n": "Indragiri Hilir Tembilahan",
+"w": 909,
+"c": "D04",
+"kl": "Kelas 3A"
+},
+{
+"k": "D09",
+"n": "Karimun Tanjung Balai",
+"w": 909,
+"c": "D07",
+"kl": "Kelas 3A"
+},
+{
+"k": "D10",
+"n": "Kampar Bangkinang",
+"w": 909,
+"c": "D06",
+"kl": "Kelas 3A"
+},
+{
+"k": "D11",
+"n": "Kuantan Singingi Taluk Kuantan",
+"w": 909,
+"c": "D04",
+"kl": "Kelas 3A"
+},
+{
+"k": "D12",
+"n": "Rokan Hilir Bagan Sinembah",
+"w": 909,
+"c": "D03",
+"kl": "Kelas 3A"
+},
+{
+"k": "D13",
+"n": "Rokan Hulu Pasir Pengaraian",
+"w": 909,
+"c": "D06",
+"kl": "Kelas 3A"
+},
+{
+"k": "D14",
+"n": "Pelalawan Pangkalan Kerinci",
+"w": 909,
+"c": "D00",
+"kl": "Kelas 3A"
+},
+{
+"k": "D15",
+"n": "Siak Raja Kecik",
+"w": 909,
+"c": "D00",
+"kl": "Kelas 3A"
+},
+{
+"k": "D16",
+"n": "Natuna Ranai",
+"w": 909,
+"c": "D02",
+"kl": "Kelas 3A"
+},
+{
+"k": "E00",
+"n": "Jambi",
+"w": 902,
+"c": "E00",
+"kl": "Kelas 2"
+},
+{
+"k": "E01",
+"n": "Muaro Bungo",
+"w": 902,
+"c": "E01",
+"kl": "Kelas 3"
+},
+{
+"k": "E02",
+"n": "Merangin Bangko",
+"w": 902,
+"c": "E01",
+"kl": "Kelas 3A"
+},
+{
+"k": "E03",
+"n": "Muaro Jambi Sengeti",
+"w": 902,
+"c": "E00",
+"kl": "Kelas 3A"
+},
+{
+"k": "E04",
+"n": "Sarolangun Lintas Sumatera",
+"w": 902,
+"c": "E01",
+"kl": "Kelas 3A"
+},
+{
+"k": "E05",
+"n": "Kode E05",
+"w": 902,
+"c": "",
+"kl": ""
+},
+{
+"k": "E06",
+"n": "Batanghari Muara Bulian",
+"w": 902,
+"c": "E00",
+"kl": "Kelas 3A"
+},
+{
+"k": "E07",
+"n": "Tanjung Jabung Barat Kuala Tungkal",
+"w": 902,
+"c": "E00",
+"kl": "Kelas 3A"
+},
+{
+"k": "E08",
+"n": "Sungai Penuh Yos Sudarso",
+"w": 902,
+"c": "E01",
+"kl": "Kelas 3A"
+},
+{
+"k": "G00",
+"n": "Palembang",
+"w": 902,
+"c": "G00",
+"kl": "Kelas 1"
+},
+{
+"k": "G01",
+"n": "Bengkulu",
+"w": 902,
+"c": "G01",
+"kl": "Kelas 3"
+},
+{
+"k": "G02",
+"n": "Pangkal Pinang",
+"w": 902,
+"c": "G02",
+"kl": "Kelas 3"
+},
+{
+"k": "G03",
+"n": "Muara Enim",
+"w": 902,
+"c": "G03",
+"kl": "Kelas 3"
+},
+{
+"k": "G04",
+"n": "Banyuasin Pangkalan Balai",
+"w": 902,
+"c": "G00",
+"kl": "Kelas 3A"
+},
+{
+"k": "G05",
+"n": "Belitung Tanjung Pandan",
+"w": 902,
+"c": "G02",
+"kl": "Kelas 3A"
+},
+{
+"k": "G06",
+"n": "Lubuk Linggau Yos Sudarso",
+"w": 902,
+"c": "G03",
+"kl": "Kelas 3A"
+},
+{
+"k": "G07",
+"n": "Lahat Pasar Lama",
+"w": 902,
+"c": "G03",
+"kl": "Kelas 3A"
+},
+{
+"k": "G08",
+"n": "Ogan Komering Ulu Baturaja Timur",
+"w": 902,
+"c": "G03",
+"kl": "Kelas 3A"
+},
+{
+"k": "G09",
+"n": "Prabumulih Sudirman",
+"w": 902,
+"c": "G03",
+"kl": "Kelas 3A"
+},
+{
+"k": "G10",
+"n": "Arga Makmur",
+"w": 902,
+"c": "G01",
+"kl": "Kelas 3A"
+},
+{
+"k": "G11",
+"n": "Rejang Lebong Curup",
+"w": 902,
+"c": "G01",
+"kl": "Kelas 3A"
+},
+{
+"k": "H00",
+"n": "Bandar Lampung",
+"w": 902,
+"c": "H00",
+"kl": "Kelas 2"
+},
+{
+"k": "H01",
+"n": "Lampung Tengah",
+"w": 902,
+"c": "H01",
+"kl": "Kelas 3"
+},
+{
+"k": "H02",
+"n": "Lampung Selatan Kalianda",
+"w": 902,
+"c": "H00",
+"kl": "Kelas 3A"
+},
+{
+"k": "H03",
+"n": "Lampung Utara Kotabumi",
+"w": 902,
+"c": "H01",
+"kl": "Kelas 3A"
+},
+{
+"k": "H04",
+"n": "Pringsewu Sudirman",
+"w": 902,
+"c": "H00",
+"kl": "Kelas 3A"
+},
+{
+"k": "H05",
+"n": "Kota Metro Nasution",
+"w": 902,
+"c": "H00",
+"kl": "Kelas 3A"
+},
+{
+"k": "H06",
+"n": "Tulang Bawang Banjar Agung",
+"w": 902,
+"c": "H01",
+"kl": "Kelas 3A"
+},
+{
+"k": "J00",
+"n": "Jakarta Salemba",
+"w": 903,
+"c": "J00",
+"kl": "Kelas 1"
+},
+{
+"k": "J02",
+"n": "Jakarta Grogol",
+"w": 903,
+"c": "J02",
+"kl": "Kelas 1"
+},
+{
+"k": "J03",
+"n": "Jakarta Kelapa Gading",
+"w": 903,
+"c": "J03",
+"kl": "Kelas 1"
+},
+{
+"k": "J04",
+"n": "Jakarta Rawamangun",
+"w": 903,
+"c": "J04",
+"kl": "Kelas 1"
+},
+{
+"k": "J05",
+"n": "Jakarta Menara Jamsostek",
+"w": 903,
+"c": "J05",
+"kl": "Kelas 1"
+},
+{
+"k": "J06",
+"n": "Jakarta Cilandak",
+"w": 903,
+"c": "J06",
+"kl": "Kelas 1"
+},
+{
+"k": "J07",
+"n": "Jakarta Gambir",
+"w": 903,
+"c": "J07",
+"kl": "Kelas 1"
+},
+{
+"k": "J08",
+"n": "Jakarta Kebon Sirih",
+"w": 903,
+"c": "J08",
+"kl": "Kelas 1"
+},
+{
+"k": "J09",
+"n": "Jakarta Ceger",
+"w": 903,
+"c": "J09",
+"kl": "Kelas 2"
+},
+{
+"k": "J0P",
+"n": "Grha Bpjamsostek",
+"w": 903,
+"c": "J0P",
+"kl": "Kelas 1"
+},
+{
+"k": "J0X",
+"n": "Kode J0X",
+"w": 903,
+"c": "",
+"kl": ""
+},
+{
+"k": "J10",
+"n": "Jakarta Pluit",
+"w": 903,
+"c": "J10",
+"kl": "Kelas 2"
+},
+{
+"k": "J11",
+"n": "Tangerang Batuceper",
+"w": 910,
+"c": "J11",
+"kl": "Kelas 2"
+},
+{
+"k": "J12",
+"n": "Jakarta Buaran",
+"w": 903,
+"c": "J12",
+"kl": "Kelas 2"
+},
+{
+"k": "J13",
+"n": "Jakarta Kebayoran Baru",
+"w": 903,
+"c": "J13",
+"kl": "Kelas 2"
+},
+{
+"k": "J14",
+"n": "Jakarta Cilincing",
+"w": 903,
+"c": "J14",
+"kl": "Kelas 3"
+},
+{
+"k": "J15",
+"n": "Jakarta Mangga Dua",
+"w": 903,
+"c": "J15",
+"kl": "Kelas 3"
+},
+{
+"k": "J16",
+"n": "Plaza Bpjamsostek",
+"w": 903,
+"c": "J16",
+"kl": "Kelas 2"
+},
+{
+"k": "J17",
+"n": "Jakarta Mampang",
+"w": 903,
+"c": "J17",
+"kl": "Kelas 2"
+},
+{
+"k": "J18",
+"n": "Kode J18",
+"w": 903,
+"c": "",
+"kl": ""
+},
+{
+"k": "J19",
+"n": "Jakarta Cengkareng",
+"w": 903,
+"c": "J02",
+"kl": "Kelas 3A"
+},
+{
+"k": "J20",
+"n": "Kode J20",
+"w": 903,
+"c": "",
+"kl": ""
+},
+{
+"k": "J21",
+"n": "Jakarta Kebayoran Lama",
+"w": 903,
+"c": "J13",
+"kl": "Kelas 3A"
+},
+{
+"k": "J22",
+"n": "Kode J22",
+"w": 903,
+"c": "",
+"kl": ""
+},
+{
+"k": "J24",
+"n": "Jakarta Duren Sawit",
+"w": 903,
+"c": "J12",
+"kl": "Kelas 3A"
+},
+{
+"k": "K00",
+"n": "Bandung Suci",
+"w": 904,
+"c": "K00",
+"kl": "Kelas 1"
+},
+{
+"k": "K01",
+"n": "Bekasi Kota",
+"w": 904,
+"c": "K01",
+"kl": "Kelas 1"
+},
+{
+"k": "K02",
+"n": "Bogor Kota",
+"w": 904,
+"c": "K02",
+"kl": "Kelas 1"
+},
+{
+"k": "K03",
+"n": "Cirebon",
+"w": 904,
+"c": "K03",
+"kl": "Kelas 2"
+},
+{
+"k": "K04",
+"n": "Tangerang Cikokol",
+"w": 910,
+"c": "K04",
+"kl": "Kelas 1"
+},
+{
+"k": "K05",
+"n": "Serang",
+"w": 910,
+"c": "K05",
+"kl": "Kelas 1"
+},
+{
+"k": "K06",
+"n": "Sukabumi",
+"w": 904,
+"c": "K06",
+"kl": "Kelas 1"
+},
+{
+"k": "K07",
+"n": "Tasikmalaya",
+"w": 904,
+"c": "K07",
+"kl": "Kelas 2"
+},
+{
+"k": "K09",
+"n": "Purwakarta",
+"w": 904,
+"c": "K09",
+"kl": "Kelas 2"
+},
+{
+"k": "K10",
+"n": "Karawang",
+"w": 904,
+"c": "K10",
+"kl": "Kelas 1"
+},
+{
+"k": "K11",
+"n": "Cimahi",
+"w": 904,
+"c": "K11",
+"kl": "Kelas 2"
+},
+{
+"k": "K13",
+"n": "Kabupaten Tangerang",
+"w": 910,
+"c": "K13",
+"kl": "Kelas 1"
+},
+{
+"k": "K14",
+"n": "Bekasi Cikarang",
+"w": 904,
+"c": "K14",
+"kl": "Kelas 1"
+},
+{
+"k": "K15",
+"n": "Bandung Bojongsoang",
+"w": 904,
+"c": "K15",
+"kl": "Kelas 1"
+},
+{
+"k": "K16",
+"n": "Bogor Cileungsi",
+"w": 904,
+"c": "K16",
+"kl": "Kelas 2"
+},
+{
+"k": "K17",
+"n": "Tangerang Cimone",
+"w": 910,
+"c": "K17",
+"kl": "Kelas 2"
+},
+{
+"k": "K18",
+"n": "Depok",
+"w": 904,
+"c": "K18",
+"kl": "Kelas 2"
+},
+{
+"k": "K19",
+"n": "Tangerang Selatan",
+"w": 910,
+"c": "K19",
+"kl": "Kelas 2"
+},
+{
+"k": "K20",
+"n": "Indramayu Sudirman",
+"w": 904,
+"c": "K03",
+"kl": "Kelas 3A"
+},
+{
+"k": "K21",
+"n": "Cilegon Ahmad Yani",
+"w": 910,
+"c": "K05",
+"kl": "Kelas 3A"
+},
+{
+"k": "K22",
+"n": "Sukabumi Cianjur Sawah Gede",
+"w": 904,
+"c": "K06",
+"kl": "Kelas 3A"
+},
+{
+"k": "K23",
+"n": "Garut Kerkof",
+"w": 904,
+"c": "K07",
+"kl": "Kelas 3A"
+},
+{
+"k": "K24",
+"n": "Subang Otto Iskandardinata",
+"w": 904,
+"c": "K09",
+"kl": "Kelas 3A"
+},
+{
+"k": "K25",
+"n": "Bekasi Delta Mas",
+"w": 904,
+"c": "K14",
+"kl": "Kelas 3A"
+},
+{
+"k": "K26",
+"n": "Lebak Rangkas Bitung",
+"w": 910,
+"c": "K05",
+"kl": "Kelas 3A"
+},
+{
+"k": "K27",
+"n": "Tangerang Pasar Kemis",
+"w": 910,
+"c": "K13",
+"kl": "Kelas 3A"
+},
+{
+"k": "K28",
+"n": "Tangerang Selatan Bintaro",
+"w": 910,
+"c": "K19",
+"kl": "Kelas 3A"
+},
+{
+"k": "K29",
+"n": "Tangerang Selatan Ciputat",
+"w": 910,
+"c": "K19",
+"kl": "Kelas 3A"
+},
+{
+"k": "K30",
+"n": "Tangerang Bandara Soekarno Hatta",
+"w": 910,
+"c": "J11",
+"kl": "Kelas 3A"
+},
+{
+"k": "K31",
+"n": "Pandeglang Labuan",
+"w": 910,
+"c": "K05",
+"kl": "Kelas 3A"
+},
+{
+"k": "K32",
+"n": "Serang Cikande",
+"w": 910,
+"c": "K05",
+"kl": "Kelas 3A"
+},
+{
+"k": "K33",
+"n": "Bandung Barat Padalarang",
+"w": 904,
+"c": "K11",
+"kl": "Kelas 3A"
+},
+{
+"k": "K34",
+"n": "Kode K34",
+"w": 904,
+"c": "",
+"kl": ""
+},
+{
+"k": "K35",
+"n": "Majalengka Jatiwangi",
+"w": 904,
+"c": "K03",
+"kl": "Kelas 3A"
+},
+{
+"k": "K36",
+"n": "Bekasi Cifest Cibarusah",
+"w": 904,
+"c": "K14",
+"kl": "Kelas 3A"
+},
+{
+"k": "K37",
+"n": "Sukabumi Pelabuhan Ratu",
+"w": 904,
+"c": "K06",
+"kl": "Kelas 3A"
+},
+{
+"k": "K38",
+"n": "Banjar Husein Kartasasmita",
+"w": 904,
+"c": "K07",
+"kl": "Kelas 3A"
+},
+{
+"k": "K40",
+"n": "Sumedang",
+"w": 904,
+"c": "K40",
+"kl": "Kelas 3"
+},
+{
+"k": "L00",
+"n": "Semarang Pemuda",
+"w": 905,
+"c": "L00",
+"kl": "Kelas 1"
+},
+{
+"k": "L01",
+"n": "Surakarta",
+"w": 905,
+"c": "L01",
+"kl": "Kelas 1"
+},
+{
+"k": "L02",
+"n": "Cilacap",
+"w": 905,
+"c": "L02",
+"kl": "Kelas 3"
+},
+{
+"k": "L03",
+"n": "Yogyakarta",
+"w": 905,
+"c": "L03",
+"kl": "Kelas 1"
+},
+{
+"k": "L04",
+"n": "Pekalongan",
+"w": 905,
+"c": "L04",
+"kl": "Kelas 3"
+},
+{
+"k": "L05",
+"n": "Kudus",
+"w": 905,
+"c": "L05",
+"kl": "Kelas 1"
+},
+{
+"k": "L06",
+"n": "Magelang",
+"w": 905,
+"c": "L06",
+"kl": "Kelas 2"
+},
+{
+"k": "L07",
+"n": "Tegal",
+"w": 905,
+"c": "L07",
+"kl": "Kelas 3"
+},
+{
+"k": "L08",
+"n": "Klaten",
+"w": 905,
+"c": "L08",
+"kl": "Kelas 3"
+},
+{
+"k": "L09",
+"n": "Purwokerto",
+"w": 905,
+"c": "L09",
+"kl": "Kelas 2"
+},
+{
+"k": "L10",
+"n": "Ungaran",
+"w": 905,
+"c": "L10",
+"kl": "Kelas 2"
+},
+{
+"k": "L11",
+"n": "Semarang Majapahit",
+"w": 905,
+"c": "L11",
+"kl": "Kelas 2"
+},
+{
+"k": "L12",
+"n": "Sukoharjo Slamet Riyadi",
+"w": 905,
+"c": "L01",
+"kl": "Kelas 3A"
+},
+{
+"k": "L13",
+"n": "Sleman Godean",
+"w": 905,
+"c": "L03",
+"kl": "Kelas 3A"
+},
+{
+"k": "L14",
+"n": "Boyolali Randusari",
+"w": 905,
+"c": "L08",
+"kl": "Kelas 3A"
+},
+{
+"k": "L15",
+"n": "Purbalingga Ahmad Yani",
+"w": 905,
+"c": "L09",
+"kl": "Kelas 3A"
+},
+{
+"k": "L16",
+"n": "Bantul Ringin Harjo",
+"w": 905,
+"c": "L03",
+"kl": "Kelas 3A"
+},
+{
+"k": "L17",
+"n": "Gunung Kidul Wonosari",
+"w": 905,
+"c": "L03",
+"kl": "Kelas 3A"
+},
+{
+"k": "L18",
+"n": "Kulon Progo Wates",
+"w": 905,
+"c": "L03",
+"kl": "Kelas 3A"
+},
+{
+"k": "L19",
+"n": "Jepara Wakhid Hasyim",
+"w": 905,
+"c": "L05",
+"kl": "Kelas 3A"
+},
+{
+"k": "L20",
+"n": "Pati Susanto",
+"w": 905,
+"c": "L05",
+"kl": "Kelas 3A"
+},
+{
+"k": "L21",
+"n": "Grobogan Purwodadi",
+"w": 905,
+"c": "L11",
+"kl": "Kelas 3A"
+},
+{
+"k": "L22",
+"n": "Karanganyar Triyagan",
+"w": 905,
+"c": "L01",
+"kl": "Kelas 3A"
+},
+{
+"k": "L23",
+"n": "Pemalang Perintis Kemerdekaan",
+"w": 905,
+"c": "L04",
+"kl": "Kelas 3A"
+},
+{
+"k": "L24",
+"n": "Sragen Sukowati",
+"w": 905,
+"c": "L01",
+"kl": "Kelas 3A"
+},
+{
+"k": "L25",
+"n": "Kebumen Pemuda",
+"w": 905,
+"c": "L02",
+"kl": "Kelas 3A"
+},
+{
+"k": "L26",
+"n": "Banjarnegara Pemuda",
+"w": 905,
+"c": "L09",
+"kl": "Kelas 3A"
+},
+{
+"k": "L27",
+"n": "Blora Ahmad Yani",
+"w": 905,
+"c": "L05",
+"kl": "Kelas 3A"
+},
+{
+"k": "L28",
+"n": "Batang Kauman",
+"w": 905,
+"c": "L04",
+"kl": "Kelas 3A"
+},
+{
+"k": "L29",
+"n": "Temanggung Kertosari",
+"w": 905,
+"c": "L06",
+"kl": "Kelas 3A"
+},
+{
+"k": "L30",
+"n": "Purworejo Tentara Pelajar",
+"w": 905,
+"c": "L06",
+"kl": "Kelas 3A"
+},
+{
+"k": "L31",
+"n": "Wonosobo Muntang",
+"w": 905,
+"c": "L06",
+"kl": "Kelas 3A"
+},
+{
+"k": "L32",
+"n": "Rembang Kartini",
+"w": 905,
+"c": "L05",
+"kl": "Kelas 3A"
+},
+{
+"k": "L33",
+"n": "Brebes Ahmad Yani",
+"w": 905,
+"c": "L07",
+"kl": "Kelas 3A"
+},
+{
+"k": "L34",
+"n": "Kendal Soekarno Hatta",
+"w": 905,
+"c": "L00",
+"kl": "Kelas 3A"
+},
+{
+"k": "N00",
+"n": "Surabaya Karimunjawa",
+"w": 906,
+"c": "N00",
+"kl": "Kelas 1"
+},
+{
+"k": "N01",
+"n": "Kediri",
+"w": 906,
+"c": "N01",
+"kl": "Kelas 3"
+},
+{
+"k": "N02",
+"n": "Malang",
+"w": 906,
+"c": "N02",
+"kl": "Kelas 2"
+},
+{
+"k": "N03",
+"n": "Jember",
+"w": 906,
+"c": "N03",
+"kl": "Kelas 2"
+},
+{
+"k": "N04",
+"n": "Pasuruan",
+"w": 906,
+"c": "N04",
+"kl": "Kelas 2"
+},
+{
+"k": "N05",
+"n": "Mojokerto",
+"w": 906,
+"c": "N05",
+"kl": "Kelas 2"
+},
+{
+"k": "N06",
+"n": "Banyuwangi",
+"w": 906,
+"c": "N06",
+"kl": "Kelas 3"
+},
+{
+"k": "N07",
+"n": "Madiun",
+"w": 906,
+"c": "N07",
+"kl": "Kelas 3"
+},
+{
+"k": "N08",
+"n": "Blitar",
+"w": 906,
+"c": "N08",
+"kl": "Kelas 3"
+},
+{
+"k": "N09",
+"n": "Madura",
+"w": 906,
+"c": "N09",
+"kl": "Kelas 3"
+},
+{
+"k": "N10",
+"n": "Bojonegoro",
+"w": 906,
+"c": "N10",
+"kl": "Kelas 3"
+},
+{
+"k": "N11",
+"n": "Sidoarjo",
+"w": 906,
+"c": "N11",
+"kl": "Kelas 1"
+},
+{
+"k": "N12",
+"n": "Gresik",
+"w": 906,
+"c": "N12",
+"kl": "Kelas 2"
+},
+{
+"k": "N13",
+"n": "Surabaya Darmo",
+"w": 906,
+"c": "N13",
+"kl": "Kelas 2"
+},
+{
+"k": "N14",
+"n": "Surabaya Tanjung Perak",
+"w": 906,
+"c": "N14",
+"kl": "Kelas 3"
+},
+{
+"k": "N15",
+"n": "Juanda",
+"w": 906,
+"c": "N15",
+"kl": "Kelas 2"
+},
+{
+"k": "N16",
+"n": "Lumajang Ahmad Yani",
+"w": 906,
+"c": "N03",
+"kl": "Kelas 3A"
+},
+{
+"k": "N17",
+"n": "Probolinggo Imam Bonjol",
+"w": 906,
+"c": "N04",
+"kl": "Kelas 3A"
+},
+{
+"k": "N18",
+"n": "Pasuruan Pandaan",
+"w": 906,
+"c": "N04",
+"kl": "Kelas 3A"
+},
+{
+"k": "N19",
+"n": "Jombang Wahid Hasyim",
+"w": 906,
+"c": "N05",
+"kl": "Kelas 3A"
+},
+{
+"k": "N20",
+"n": "Tulungagung Plosokandang",
+"w": 906,
+"c": "N08",
+"kl": "Kelas 3A"
+},
+{
+"k": "N21",
+"n": "Tuban Wahidin",
+"w": 906,
+"c": "N10",
+"kl": "Kelas 3A"
+},
+{
+"k": "N22",
+"n": "Sidoarjo Krian",
+"w": 906,
+"c": "N11",
+"kl": "Kelas 3A"
+},
+{
+"k": "N23",
+"n": "Gresik Driyorejo",
+"w": 906,
+"c": "N12",
+"kl": "Kelas 3A"
+},
+{
+"k": "N24",
+"n": "Malang Kepanjen",
+"w": 906,
+"c": "N02",
+"kl": "Kelas 3A"
+},
+{
+"k": "N25",
+"n": "Lamongan Sunan Giri",
+"w": 906,
+"c": "N10",
+"kl": "Kelas 3A"
+},
+{
+"k": "N26",
+"n": "Sumenep Trunojoyo",
+"w": 906,
+"c": "N09",
+"kl": "Kelas 3A"
+},
+{
+"k": "N27",
+"n": "Ponorogo Soekarno Hatta",
+"w": 906,
+"c": "N07",
+"kl": "Kelas 3A"
+},
+{
+"k": "N28",
+"n": "Bondowoso Diponegoro",
+"w": 906,
+"c": "N03",
+"kl": "Kelas 3A"
+},
+{
+"k": "N29",
+"n": "Ngawi Sudirman",
+"w": 906,
+"c": "N07",
+"kl": "Kelas 3A"
+},
+{
+"k": "N30",
+"n": "Pamekasan Stadion",
+"w": 906,
+"c": "N09",
+"kl": "Kelas 3A"
+},
+{
+"k": "N31",
+"n": "Trenggalek Soekarno Hatta",
+"w": 906,
+"c": "N08",
+"kl": "Kelas 3A"
+},
+{
+"k": "N32",
+"n": "Situbondo Kenanga",
+"w": 906,
+"c": "N06",
+"kl": "Kelas 3A"
+},
+{
+"k": "N33",
+"n": "Pacitan Basuki Rahmat",
+"w": 906,
+"c": "N07",
+"kl": "Kelas 3A"
+},
+{
+"k": "N34",
+"n": "Batu Kota",
+"w": 906,
+"c": "N02",
+"kl": "Kelas 3A"
+},
+{
+"k": "N36",
+"n": "Nganjuk Gatot Subroto",
+"w": 906,
+"c": "N01",
+"kl": "Kelas 3A"
+},
+{
+"k": "P00",
+"n": "Pontianak",
+"w": 907,
+"c": "P00",
+"kl": "Kelas 1"
+},
+{
+"k": "P01",
+"n": "Sanggau Ahmad Yani",
+"w": 907,
+"c": "P00",
+"kl": "Kelas 3A"
+},
+{
+"k": "P02",
+"n": "Ketapang Panjaitan",
+"w": 907,
+"c": "P02",
+"kl": "Kelas 3"
+},
+{
+"k": "P03",
+"n": "Sintang Lintas Melawi",
+"w": 907,
+"c": "P00",
+"kl": "Kelas 3A"
+},
+{
+"k": "P04",
+"n": "Singkawang Diponegoro",
+"w": 907,
+"c": "P00",
+"kl": "Kelas 3A"
+},
+{
+"k": "P05",
+"n": "Kapuas Hulu Putussibau",
+"w": 907,
+"c": "P00",
+"kl": "Kelas 3A"
+},
+{
+"k": "R00",
+"n": "Banjarmasin",
+"w": 907,
+"c": "R00",
+"kl": "Kelas 2"
+},
+{
+"k": "R01",
+"n": "Sampit",
+"w": 907,
+"c": "R01",
+"kl": "Kelas 3"
+},
+{
+"k": "R02",
+"n": "Batulicin",
+"w": 907,
+"c": "R02",
+"kl": "Kelas 3"
+},
+{
+"k": "R03",
+"n": "Palangkaraya",
+"w": 907,
+"c": "R03",
+"kl": "Kelas 3"
+},
+{
+"k": "R04",
+"n": "Pangkalan Bun",
+"w": 907,
+"c": "R04",
+"kl": "Kelas 3"
+},
+{
+"k": "R05",
+"n": "Tabalong Tanjung",
+"w": 907,
+"c": "R00",
+"kl": "Kelas 3A"
+},
+{
+"k": "R06",
+"n": "Tanah Laut Pelaihari",
+"w": 907,
+"c": "R00",
+"kl": "Kelas 3A"
+},
+{
+"k": "R07",
+"n": "Seruyan Hanau",
+"w": 907,
+"c": "R01",
+"kl": "Kelas 3A"
+},
+{
+"k": "R08",
+"n": "Pulau Laut Kotabaru",
+"w": 907,
+"c": "R02",
+"kl": "Kelas 3A"
+},
+{
+"k": "R09",
+"n": "Hulu Sungai Selatan Kandangan",
+"w": 907,
+"c": "R00",
+"kl": "Kelas 3A"
+},
+{
+"k": "R10",
+"n": "Kapuas Kuala Kapuas",
+"w": 907,
+"c": "R03",
+"kl": "Kelas 3A"
+},
+{
+"k": "R11",
+"n": "Barito Utara Muara Teweh",
+"w": 907,
+"c": "R03",
+"kl": "Kelas 3A"
+},
+{
+"k": "R12",
+"n": "Lamandau Nanga Bulik",
+"w": 907,
+"c": "R04",
+"kl": "Kelas 3A"
+},
+{
+"k": "S00",
+"n": "Balikpapan",
+"w": 907,
+"c": "S00",
+"kl": "Kelas 2"
+},
+{
+"k": "S01",
+"n": "Samarinda",
+"w": 907,
+"c": "S01",
+"kl": "Kelas 2"
+},
+{
+"k": "S02",
+"n": "Tarakan",
+"w": 907,
+"c": "S02",
+"kl": "Kelas 3"
+},
+{
+"k": "S03",
+"n": "Bontang",
+"w": 907,
+"c": "S03",
+"kl": "Kelas 3"
+},
+{
+"k": "S04",
+"n": "Berau",
+"w": 907,
+"c": "S04",
+"kl": "Kelas 3"
+},
+{
+"k": "S05",
+"n": "Paser Tanah Grogot",
+"w": 907,
+"c": "S00",
+"kl": "Kelas 3A"
+},
+{
+"k": "S06",
+"n": "Kutai Kertanegara Tenggarong",
+"w": 907,
+"c": "S01",
+"kl": "Kelas 3A"
+},
+{
+"k": "S07",
+"n": "Kutai Barat Sendawar",
+"w": 907,
+"c": "S01",
+"kl": "Kelas 3A"
+},
+{
+"k": "S08",
+"n": "Kutai Timur Sangatta",
+"w": 907,
+"c": "S03",
+"kl": "Kelas 3A"
+},
+{
+"k": "S09",
+"n": "Nunukan Bhayangkara",
+"w": 907,
+"c": "S02",
+"kl": "Kelas 3A"
+},
+{
+"k": "S10",
+"n": "Bulungan Tanjung Selor",
+"w": 907,
+"c": "S02",
+"kl": "Kelas 3A"
+},
+{
+"k": "T00",
+"n": "Manado",
+"w": 908,
+"c": "T00",
+"kl": "Kelas 2"
+},
+{
+"k": "T01",
+"n": "Palu",
+"w": 908,
+"c": "T01",
+"kl": "Kelas 3"
+},
+{
+"k": "T02",
+"n": "Gorontalo",
+"w": 908,
+"c": "T02",
+"kl": "Kelas 3"
+},
+{
+"k": "T03",
+"n": "Banggai Luwuk",
+"w": 908,
+"c": "T01",
+"kl": "Kelas 3A"
+},
+{
+"k": "T04",
+"n": "Morowali Bungku",
+"w": 908,
+"c": "T04",
+"kl": "Kelas 3"
+},
+{
+"k": "T05",
+"n": "Parigi Moutong Loji",
+"w": 908,
+"c": "T01",
+"kl": "Kelas 3A"
+},
+{
+"k": "T06",
+"n": "Donggala Banawa",
+"w": 908,
+"c": "T01",
+"kl": "Kelas 3A"
+},
+{
+"k": "T07",
+"n": "Poso Gebang Rejo",
+"w": 908,
+"c": "T01",
+"kl": "Kelas 3A"
+},
+{
+"k": "T08",
+"n": "Buol Kali",
+"w": 908,
+"c": "T01",
+"kl": "Kelas 3A"
+},
+{
+"k": "T09",
+"n": "Tojo Una-Una Ampana",
+"w": 908,
+"c": "T01",
+"kl": "Kelas 3A"
+},
+{
+"k": "T10",
+"n": "Minahasa Tondano",
+"w": 908,
+"c": "T00",
+"kl": "Kelas 3A"
+},
+{
+"k": "T11",
+"n": "Bitung Woltermonginsidi",
+"w": 908,
+"c": "T00",
+"kl": "Kelas 3A"
+},
+{
+"k": "T12",
+"n": "Kotamobagu Veteran",
+"w": 908,
+"c": "T00",
+"kl": "Kelas 3A"
+},
+{
+"k": "T13",
+"n": "Pohuwato Marisa",
+"w": 908,
+"c": "T02",
+"kl": "Kelas 3A"
+},
+{
+"k": "W00",
+"n": "Makassar",
+"w": 908,
+"c": "W00",
+"kl": "Kelas 1"
+},
+{
+"k": "W01",
+"n": "Kendari",
+"w": 908,
+"c": "W01",
+"kl": "Kelas 3"
+},
+{
+"k": "W02",
+"n": "Palopo",
+"w": 908,
+"c": "W02",
+"kl": "Kelas 3"
+},
+{
+"k": "W04",
+"n": "Pare Pare Bau Mesepe",
+"w": 908,
+"c": "W04",
+"kl": "Kelas 3"
+},
+{
+"k": "W05",
+"n": "Kode W05",
+"w": 908,
+"c": "",
+"kl": ""
+},
+{
+"k": "W06",
+"n": "Bone Watampone",
+"w": 908,
+"c": "W04",
+"kl": "Kelas 3A"
+},
+{
+"k": "W07",
+"n": "Pangkajene Dan Kepulauan Hasanuddin",
+"w": 908,
+"c": "W00",
+"kl": "Kelas 3A"
+},
+{
+"k": "W08",
+"n": "Maros Gladiol",
+"w": 908,
+"c": "W00",
+"kl": "Kelas 3A"
+},
+{
+"k": "W09",
+"n": "Baubau Betoambari",
+"w": 908,
+"c": "W01",
+"kl": "Kelas 3A"
+},
+{
+"k": "W10",
+"n": "Luwu Timur Malili",
+"w": 908,
+"c": "W02",
+"kl": "Kelas 3A"
+},
+{
+"k": "W11",
+"n": "Polewali Mandar",
+"w": 908,
+"c": "W26",
+"kl": "Kelas 3A"
+},
+{
+"k": "W12",
+"n": "Mamuju Utara Pasangkayu",
+"w": 908,
+"c": "W26",
+"kl": "Kelas 3A"
+},
+{
+"k": "W13",
+"n": "Majene Banggae",
+"w": 908,
+"c": "W26",
+"kl": "Kelas 3A"
+},
+{
+"k": "W14",
+"n": "Kepulauan Selayar Benteng",
+"w": 908,
+"c": "W00",
+"kl": "Kelas 3A"
+},
+{
+"k": "W15",
+"n": "Bulukumba Sam Ratulangi",
+"w": 908,
+"c": "W00",
+"kl": "Kelas 3A"
+},
+{
+"k": "W16",
+"n": "Sidenreng Rappang Pangkajene",
+"w": 908,
+"c": "W04",
+"kl": "Kelas 3A"
+},
+{
+"k": "W17",
+"n": "Luwu Utara Masamba",
+"w": 908,
+"c": "W02",
+"kl": "Kelas 3A"
+},
+{
+"k": "W18",
+"n": "Tana Toraja Makale",
+"w": 908,
+"c": "W02",
+"kl": "Kelas 3A"
+},
+{
+"k": "W19",
+"n": "Kode W19",
+"w": 908,
+"c": "",
+"kl": ""
+},
+{
+"k": "W20",
+"n": "Bantaeng Lamalaka",
+"w": 908,
+"c": "W00",
+"kl": "Kelas 3A"
+},
+{
+"k": "W21",
+"n": "Sinjai Persatuan Raya",
+"w": 908,
+"c": "W00",
+"kl": "Kelas 3A"
+},
+{
+"k": "W22",
+"n": "Soppeng Kemakmuran",
+"w": 908,
+"c": "W04",
+"kl": "Kelas 3A"
+},
+{
+"k": "W23",
+"n": "Wajo Sengkang",
+"w": 908,
+"c": "W04",
+"kl": "Kelas 3A"
+},
+{
+"k": "W24",
+"n": "Kolaka Tahoa",
+"w": 908,
+"c": "W01",
+"kl": "Kelas 3A"
+},
+{
+"k": "W25",
+"n": "Konawe Selatan Punggaluku",
+"w": 908,
+"c": "W01",
+"kl": "Kelas 3A"
+},
+{
+"k": "W26",
+"n": "Sulawesi Barat",
+"w": 908,
+"c": "W26",
+"kl": "Kelas 3"
+},
+{
+"k": "X00",
+"n": "Bali Denpasar",
+"w": 911,
+"c": "X00",
+"kl": "Kelas 1"
+},
+{
+"k": "X01",
+"n": "Nusa Tenggara Timur",
+"w": 911,
+"c": "X01",
+"kl": "Kelas 3"
+},
+{
+"k": "X03",
+"n": "Nusa Tenggara Barat",
+"w": 911,
+"c": "X03",
+"kl": "Kelas 2"
+},
+{
+"k": "X04",
+"n": "Bali Gianyar",
+"w": 911,
+"c": "X04",
+"kl": "Kelas 3"
+},
+{
+"k": "X05",
+"n": "Badung Kuta",
+"w": 911,
+"c": "X00",
+"kl": "Kelas 3A"
+},
+{
+"k": "X06",
+"n": "Sikka Maumere",
+"w": 911,
+"c": "X01",
+"kl": "Kelas 3A"
+},
+{
+"k": "X07",
+"n": "Sumbawa Bugis",
+"w": 911,
+"c": "X03",
+"kl": "Kelas 3A"
+},
+{
+"k": "X08",
+"n": "Buleleng Singaraja",
+"w": 911,
+"c": "X00",
+"kl": "Kelas 3A"
+},
+{
+"k": "X09",
+"n": "Tabanan By Pass",
+"w": 911,
+"c": "X00",
+"kl": "Kelas 3A"
+},
+{
+"k": "X10",
+"n": "Karangasem Amlapura",
+"w": 911,
+"c": "X04",
+"kl": "Kelas 3A"
+},
+{
+"k": "X11",
+"n": "Lombok Timur Selong",
+"w": 911,
+"c": "X03",
+"kl": "Kelas 3A"
+},
+{
+"k": "X12",
+"n": "Lombok Tengah Praya",
+"w": 911,
+"c": "X03",
+"kl": "Kelas 3A"
+},
+{
+"k": "X13",
+"n": "Bima Soekarno Hatta",
+"w": 911,
+"c": "X03",
+"kl": "Kelas 3A"
+},
+{
+"k": "X14",
+"n": "Ende Mautapaga",
+"w": 911,
+"c": "X01",
+"kl": "Kelas 3A"
+},
+{
+"k": "X15",
+"n": "Sumba Timur Waingapu",
+"w": 911,
+"c": "X01",
+"kl": "Kelas 3A"
+},
+{
+"k": "X16",
+"n": "Manggarai Barat Labuan Bajo",
+"w": 911,
+"c": "X01",
+"kl": "Kelas 3A"
+},
+{
+"k": "X17",
+"n": "Belu Atambua",
+"w": 911,
+"c": "X01",
+"kl": "Kelas 3A"
+},
+{
+"k": "X18",
+"n": "Jembrana Negara",
+"w": 911,
+"c": "X00",
+"kl": "Kelas 3A"
+}
+]
+}

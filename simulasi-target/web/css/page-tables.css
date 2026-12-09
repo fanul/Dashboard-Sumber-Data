@@ -1,0 +1,73 @@
+/* Tabel kanwil dan kantor, chip tanda, dan halaman tabel */
+
+.tbl {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tbl th {
+  padding: 11px 10px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--mut);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  vertical-align: bottom;
+}
+
+.tbl th:first-child, .tbl td:first-child, .tbl th.l, .tbl td.l { text-align: left; }
+.tbl th[aria-sort=ascending]::after { content: " \25B2"; }
+.tbl th[aria-sort=descending]::after { content: " \25BC"; }
+.tbl th:hover { color: #5b45c4; }
+
+.tbl td {
+  padding: 10px 10px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.tbl th:first-child, .tbl td:first-child { min-width: 170px; }
+
+.tbl tbody tr { cursor: pointer; }
+.tbl tbody tr:hover td { background: color-mix(in srgb,#8b74e8 7%,var(--card)); }
+.tbl tbody tr.on td { background: color-mix(in srgb,#8b74e8 14%,var(--card)); }
+.tbl tfoot td { font-weight: 900; border-bottom: 0; background: var(--frame); }
+.tbl .nm::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--grace); margin-right: 8px; vertical-align: 1px; }
+.tbl .nm.kw::before { background: var(--pay); }
+.tbl .nm { font-weight: 800; }
+.tbl .code { color: var(--mut); font-size: 12px; margin-right: 6px; }
+
+.pp {
+  display: inline-block;
+  min-width: 58px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.pp.up { background: #ffe3ea; }
+.pp.down { background: #dcf5e6; }
+.pp.flat { background: var(--frame); }
+
+.flag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 900;
+  background: var(--frame);
+  color: #4a3a9a;
+}
+
+.flag.f-lonjak { background: #ffe6d6; color: #8f3d0e; }
+.flag.f-bersih { background: #e1ecff; color: #234f9e; }
+.flag.f-bayar { background: #ffe3ea; color: #9b2c48; }
+.flag.f-tinggi { background: #fff7d6; color: #6b4e00; }
+
+.pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; font-size: 13px; }
+.pager .nb[disabled] { opacity: .4; pointer-events: none; }
+
+.dtbl td, .dtbl th { cursor: default; }

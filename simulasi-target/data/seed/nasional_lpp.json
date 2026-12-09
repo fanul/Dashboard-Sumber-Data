@@ -1,0 +1,286 @@
+{
+ "judul": "Seri nasional posisi Desember dari Laporan Pengelolaan Program (LPP) BPJS Ketenagakerjaan",
+ "catatan": [
+  "TK JKK non-Jakon = seluruh peserta aktif JKK dan JKM (PU, BPU, PMI) dikurangi Jasa Konstruksi. Jakon dipisah karena dihitung per proyek aktif dan tidak ada di data per kantor.",
+  "TK aktif total (dasar target KPJ ICK) = TK JKK non-Jakon + TK Jakon.",
+  "TK JHT adalah peserta aktif yang ikut JHT (sudah pasti ikut JKK dan JKM). TK JP adalah peserta aktif yang ikut JP (sudah pasti ikut JHT, JKK, dan JKM). Jadi JKK >= JHT >= JP.",
+  "Program JP baru berjalan 1 Juli 2015, sehingga seri JP dimulai 2015.",
+  "Iuran 2014 sampai 2019 adalah penerimaan iuran; mulai 2020 LPP memakai pendapatan iuran. LPP 2025 memakai PSAK 117 untuk JKK, JKM, dan JKP.",
+  "Angka di sini disalin dari halaman LPP yang disebut di kolom sumber; tidak ada angka hasil tebakan."
+ ],
+ "seri": {
+  "tk_jkk": {
+   "nama": "TK aktif JKK non-Jakon",
+   "satuan": "orang",
+   "data": {
+    "2014": [
+     13703292,
+     "LPP 2014 hal. PDF 48: total 16.791.397 dikurangi Jakon 3.088.105"
+    ],
+    "2015": [
+     14328657,
+     "LPP 2016 hal. PDF 89 (kolom 2015): total 19.275.061 dikurangi Jakon 4.946.404"
+    ],
+    "2016": [
+     15950863,
+     "LPP 2016 hal. PDF 89: total 22.631.094 dikurangi Jakon 6.680.231"
+    ],
+    "2017": [
+     17782622,
+     "LPP 2017 hal. PDF 90: total 26.242.032 dikurangi Jakon 8.459.410"
+    ],
+    "2018": [
+     21820172,
+     "LPP 2018 hal. PDF 96: total 30.460.072 dikurangi Jakon 8.639.900"
+    ],
+    "2019": [
+     22886503,
+     "LPP 2019 hal. PDF 70: total 34.166.257 dikurangi Jakon 11.279.754"
+    ],
+    "2020": [
+     22458690,
+     "LPP 2020 hal. PDF 81: total 29.980.082 dikurangi Jakon 7.521.392"
+    ],
+    "2021": [
+     24384113,
+     "LPP 2021 hal. PDF 90: total 30.660.901 dikurangi Jakon 6.276.788"
+    ],
+    "2022": [
+     28843484,
+     "LPP 2022 hal. PDF 106: total 35.864.017 dikurangi Jakon 7.020.533"
+    ],
+    "2023": [
+     34197138,
+     "LPP 2023 hal. PDF 96: total 41.560.938 dikurangi Jakon 7.363.800"
+    ],
+    "2024": [
+     39207829,
+     "LPP 2024 hal. PDF 100: total 45.224.676 dikurangi Jakon 6.016.847"
+    ],
+    "2025": [
+     41601913,
+     "LPP 2025 (Audited) hal. PDF 121: total 48.649.425 dikurangi Jakon 7.047.512"
+    ]
+   }
+  },
+  "jakon": {
+   "nama": "TK aktif Jasa Konstruksi",
+   "satuan": "orang",
+   "mulai_model": 2021,
+   "patahan": {
+    "sampai": 2020,
+    "label": "Open polis",
+    "keterangan": "Sebelum 2021 TK Jakon dicatat open polis (per proyek, belum per individu), sehingga angkanya tidak sebanding dengan 2021 ke atas. Proyeksi memakai 2021 ke atas.",
+    "sumber": "Arahan Izza 2026-12-09"
+   },
+   "data": {
+    "2014": [
+     3088105,
+     "LPP 2014 hal. PDF 48 (Jasa Konstruksi)"
+    ],
+    "2015": [
+     4946404,
+     "LPP 2016 hal. PDF 89 (kolom 2015)"
+    ],
+    "2016": [
+     6680231,
+     "LPP 2016 hal. PDF 89"
+    ],
+    "2017": [
+     8459410,
+     "LPP 2017 hal. PDF 90"
+    ],
+    "2018": [
+     8639900,
+     "LPP 2018 hal. PDF 96"
+    ],
+    "2019": [
+     11279754,
+     "LPP 2019 hal. PDF 70"
+    ],
+    "2020": [
+     7521392,
+     "LPP 2020 hal. PDF 81"
+    ],
+    "2021": [
+     6276788,
+     "LPP 2021 hal. PDF 90"
+    ],
+    "2022": [
+     7020533,
+     "LPP 2022 hal. PDF 106"
+    ],
+    "2023": [
+     7363800,
+     "LPP 2023 hal. PDF 96"
+    ],
+    "2024": [
+     6016847,
+     "LPP 2024 hal. PDF 100"
+    ],
+    "2025": [
+     7047512,
+     "LPP 2025 (Audited) hal. PDF 121"
+    ]
+   }
+  },
+  "tk_jht": {
+   "nama": "TK aktif JHT",
+   "satuan": "orang",
+   "data": {
+    "2014": [
+     12724248,
+     "LPP 2014 hal. PDF 48 (PU 12.675.917 + BPU 48.331)"
+    ],
+    "2015": [
+     13154786,
+     "LPP 2016 hal. PDF 89 (PU 13.112.283 + BPU 42.503)"
+    ],
+    "2016": [
+     13773079,
+     "LPP 2016 hal. PDF 89 (PU 13.677.912 + BPU 95.167)"
+    ],
+    "2017": [
+     14570283,
+     "LPP 2017 hal. PDF 90"
+    ],
+    "2018": [
+     15476727,
+     "LPP 2018 hal. PDF 97"
+    ],
+    "2019": [
+     16240645,
+     "LPP 2019 hal. PDF 70"
+    ],
+    "2020": [
+     15804106,
+     "LPP 2020 hal. PDF 81"
+    ],
+    "2021": [
+     16571744,
+     "LPP 2021 hal. PDF 90"
+    ],
+    "2022": [
+     17502783,
+     "LPP 2022 hal. PDF 106"
+    ],
+    "2023": [
+     18276138,
+     "LPP 2023 hal. PDF 96"
+    ],
+    "2024": [
+     19100050,
+     "LPP 2024 hal. PDF 100"
+    ],
+    "2025": [
+     19949527,
+     "LPP 2025 (Audited) hal. PDF 121"
+    ]
+   }
+  },
+  "tk_jp": {
+   "nama": "TK aktif JP",
+   "satuan": "orang",
+   "data": {
+    "2015": [
+     6481983,
+     "LPP 2016 hal. PDF 89 (kolom 2015)"
+    ],
+    "2016": [
+     9130671,
+     "LPP 2016 hal. PDF 89"
+    ],
+    "2017": [
+     10633387,
+     "LPP 2017 hal. PDF 90"
+    ],
+    "2018": [
+     11846051,
+     "LPP 2018 hal. PDF 97"
+    ],
+    "2019": [
+     12935471,
+     "LPP 2019 hal. PDF 70"
+    ],
+    "2020": [
+     12529760,
+     "LPP 2020 hal. PDF 81"
+    ],
+    "2021": [
+     13253230,
+     "LPP 2021 hal. PDF 90"
+    ],
+    "2022": [
+     14010523,
+     "LPP 2022 hal. PDF 106"
+    ],
+    "2023": [
+     14419675,
+     "LPP 2023 hal. PDF 96"
+    ],
+    "2024": [
+     14959033,
+     "LPP 2024 hal. PDF 100"
+    ],
+    "2025": [
+     15443399,
+     "LPP 2025 (Audited) hal. PDF 121"
+    ]
+   }
+  },
+  "iuran": {
+   "nama": "Iuran (akumulatif semua program)",
+   "satuan": "rupiah",
+   "data": {
+    "2014": [
+     28721000000000,
+     "LPP 2014 hal. PDF 5 (Rp28.721 miliar, penerimaan)"
+    ],
+    "2015": [
+     36191000000000,
+     "LPP 2015 hal. PDF 12 (Rp36.191 miliar, penerimaan)"
+    ],
+    "2016": [
+     48623000000000,
+     "LPP 2016 hal. PDF 6 (Rp48.623 miliar, penerimaan)"
+    ],
+    "2017": [
+     56412000000000,
+     "LPP 2017 hal. PDF 143 (Rp56.412 miliar, penerimaan)"
+    ],
+    "2018": [
+     65099000000000,
+     "LPP 2018 hal. PDF 14 (Rp65.099 miliar, penerimaan)"
+    ],
+    "2019": [
+     73427000000000,
+     "LPP 2019 hal. PDF 10 (Rp73.427 miliar, penerimaan)"
+    ],
+    "2020": [
+     73264000000000,
+     "LPP 2020 hal. PDF 10 (Rp73.264 miliar, pendapatan)"
+    ],
+    "2021": [
+     80147000000000,
+     "LPP 2021 hal. PDF 14 (Rp80.147 miliar, pendapatan)"
+    ],
+    "2022": [
+     88310000000000,
+     "LPP 2022 hal. PDF 14 (Rp88,31 triliun, pendapatan)"
+    ],
+    "2023": [
+     97140000000000,
+     "LPP 2023 hal. PDF 12 (Rp97,14 triliun, pendapatan)"
+    ],
+    "2024": [
+     104920000000000,
+     "LPP 2024 hal. PDF 13 (Rp104,92 triliun, pendapatan)"
+    ],
+    "2025": [
+     113460000000000,
+     "LPP 2025 (Audited) hal. PDF 14 (Rp113,46 triliun, pendapatan)"
+    ]
+   }
+  }
+ }
+}

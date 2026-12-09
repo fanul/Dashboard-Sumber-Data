@@ -1,0 +1,93 @@
+/* Pop up kantor cabang: lebar, kartu semua program, matriks program x segmen dan skala x program, batang komposisi skala.
+   Warna hanya dari token dan pasangan aksen (--ka aksen, --kt latar per program). */
+
+dialog.kantor {
+  width: min(1120px, calc(100vw - 24px));
+}
+
+.kr-sec {
+  margin: 4px 0 18px;
+}
+
+.kr-sec > h4 {
+  margin-top: 6px;
+}
+
+.kr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+  gap: 12px;
+}
+
+.kr-card {
+  --ka: var(--a);
+  --kt: var(--t);
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: light-dark(linear-gradient(180deg, #fff, var(--kt)), color-mix(in srgb, var(--ka) 18%, #251d45));
+  box-shadow: 0 6px 16px var(--sh), inset 0 2px 0 var(--hi);
+}
+
+.kr-card.on {
+  outline: 3px solid var(--ka);
+  outline-offset: 2px;
+}
+
+.kr-card header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+  font-size: 14px;
+}
+
+.kr-tag {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--ka);
+}
+
+.kr-big {
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kr-card small, .kr-mx small, .kr-stk-row small {
+  color: var(--mut);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.kr-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ka, var(--a));
+  margin-right: 6px;
+  flex: none;
+}
+
+.kr-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ka) 18%, transparent);
+  overflow: hidden;
+  margin: 6px 0 2px;
+}
+
+.kr-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ka) 55%, #fff), var(--ka));
+}

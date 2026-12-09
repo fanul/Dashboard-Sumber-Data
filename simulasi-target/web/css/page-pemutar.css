@@ -1,0 +1,138 @@
+/* Pemutar animasi naskah (web/js/ui/pemutar.js): layar SVG, layar jeda/ulangi, garis waktu, dan tombol bab */
+.pm-layar {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.pm-layar > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  font-family: Nunito, sans-serif;
+  transition: opacity .3s, filter .3s;
+}
+
+.pm text:not([fill]) { fill: var(--ink); }
+.pm text.mut:not([fill]) { fill: var(--mut); }
+.pm .pg-grid { stroke: var(--line); stroke-width: 1; }
+.pm .pg-ax { fill: none; stroke: var(--mut); stroke-width: 1.5; stroke-opacity: .6; }
+.pm .pg-tutup { fill: var(--card); fill-opacity: .94; }
+
+.pm-ov {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+.pm-ov svg {
+  width: 72px;
+  height: 72px;
+  padding: 18px;
+  border-radius: 50%;
+  fill: currentColor;
+  background: color-mix(in srgb, var(--a) 88%, #000000);
+  box-shadow: 0 8px 24px var(--sh);
+}
+
+.pm-ov span { color: var(--ink); }
+.pm.jeda .pm-ov, .pm.selesai .pm-ov { display: grid; }
+.pm.jeda .pm-ov svg { width: 56px; height: 56px; padding: 14px; opacity: .9; }
+.pm.selesai .pm-layar > svg { opacity: .28; filter: saturate(.4) blur(1.5px); }
+
+.pm-ctl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.pm-pp, .pm-kec, .pm-suara {
+  all: unset;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 2px 6px var(--sh);
+  color: var(--ink);
+}
+
+.pm-pp { width: 34px; height: 34px; }
+.pm-pp svg { width: 18px; height: 18px; fill: currentColor; }
+.pm-kec { padding: 0 10px; height: 28px; font-weight: 800; font-size: 13px; }
+.pm-suara { width: 30px; height: 28px; }
+.pm-suara svg { width: 17px; height: 17px; fill: currentColor; }
+.pm-pp:focus-visible, .pm-kec:focus-visible, .pm-suara:focus-visible { outline: 3px solid var(--a); }
+.pm-wkt { font: 700 13px/1 Nunito, sans-serif; color: var(--mut); min-width: 84px; font-variant-numeric: tabular-nums; }
+
+.pm-jalur { position: relative; flex: 1; }
+
+.pm-geser {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--a);
+  cursor: pointer;
+}
+
+.pm-tanda { position: absolute; inset: -6px 0 auto; height: 6px; pointer-events: none; }
+.pm-tanda i { position: absolute; top: 0; width: 2px; height: 6px; border-radius: 1px; background: var(--mut); opacity: .6; }
+
+.pm-bab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pm-bab button {
+  all: unset;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mut);
+  background: var(--card);
+}
+
+.pm-bab button.on { color: #ffffff; background: var(--a); }
+.pm-bab button:focus-visible { outline: 3px solid var(--a); }
+
+.pm-penuh {
+  all: unset;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  box-shadow: 0 2px 6px var(--sh);
+}
+
+.pm-penuh svg { width: 18px; height: 18px; }
+.pm-penuh:focus-visible { outline: 3px solid var(--a); }
+.pm:fullscreen { display: flex; flex-direction: column; justify-content: center; padding: 16px 24px; background: var(--bg, var(--card)); overflow: auto; }
+.pm:fullscreen .pm-layar { width: min(100%, calc((100vh - 140px) * 16 / 9)); margin: 0 auto; }
+.pm-unduh { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 9px;
+  border-radius: 999px; background: var(--card); box-shadow: 0 2px 6px var(--sh); color: var(--ink); font: 800 12px/1 Nunito, sans-serif; white-space: nowrap; }
+.pm-unduh svg { width: 16px; height: 16px; }
+.pm-unduh:focus-visible { outline: 3px solid var(--a); }
+.pm.merekam .pm-unduh { background: var(--a); color: #fff; }
+.pm.merekam .pm-layar, .pm.merekam .pm-pp, .pm.merekam .pm-geser, .pm.merekam .pm-kec, .pm.merekam .pm-suara, .pm.merekam .pm-bab { pointer-events: none; }
+.pm.merekam .pm-bab, .pm.merekam .pm-kec, .pm.merekam .pm-suara { opacity: .5; }

@@ -1,0 +1,87 @@
+/* Tabel semua indikator */
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14.5px;
+}
+
+th,
+td {
+  padding: 11px 10px;
+  border-bottom: 2px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+  min-width: 200px;
+  position: sticky;
+  left: 0;
+  background: var(--card);
+  z-index: 1;
+}
+
+th.hid,
+td.hid {
+  display: none;
+}
+
+th[data-j],
+td[data-j] {
+  min-width: 150px;
+}
+
+th.on,
+td.on {
+  background: color-mix(in srgb,#8b74e8 9%,var(--card));
+}
+
+thead th {
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--mut);
+  white-space: nowrap;
+}
+
+td:first-child b {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 800;
+}
+
+td:first-child b::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--a);
+  flex: none;
+}
+
+.cell {
+  all: unset;
+  cursor: pointer;
+  font-weight: 900;
+  white-space: nowrap;
+  border-bottom: 2px dotted var(--a);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell.na {
+  font-weight: 600;
+  color: var(--mut);
+  border-bottom-color: var(--line);
+}
+
+.cell:focus-visible {
+  outline: 3px solid var(--a);
+  outline-offset: 3px;
+}

@@ -1,0 +1,48 @@
+/* Tombol dan panggung animasi SVG (gaya Manim) di dalam pop up naskah */
+.db .nk-anim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--frame);
+  box-shadow: inset 0 2px 5px var(--sh);
+}
+
+.db .nk-anim p {
+  flex: 1 1 260px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--mut);
+}
+
+.db .nk-play {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 900;
+  color: #ffffff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--a) 70%, #ffffff), var(--a));
+  box-shadow: 0 4px 10px var(--sh), inset 0 1px 0 var(--hi);
+}
+
+.db .nk-play:focus-visible {
+  outline: 3px solid var(--a);
+  outline-offset: 2px;
+}
+
+.db .nk-anim.memuat .nk-play {
+  opacity: .6;
+  cursor: progress;
+}
+
+.db .nk-anim.main {
+  display: block;
+  padding: 8px;
+}

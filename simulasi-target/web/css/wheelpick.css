@@ -1,0 +1,80 @@
+/* Varian pemilih roda (js/ui/wheelpick.js). Dasar tombol dan popover ada di picker.css dan wheel.css. */
+
+.yp.yp-left,
+.fbar .yp,
+.rg .yp {
+  margin-left: 0;
+}
+
+.yp-left .ypp,
+.rg .yp .ypp {
+  left: 0;
+  right: auto;
+  transform-origin: top left;
+}
+
+.ypb .ypv {
+  white-space: nowrap;
+}
+
+/* Tombol pil ungu menandai filter yang sedang tidak di nilai bawaan dengan titik putih */
+.ypb.set::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.35);
+}
+
+/* Varian sebaris: tampil seperti pilihan tahun di filter tabel "Semua indikator" */
+.yp-inline .ypb {
+  min-height: 32px;
+  padding: 0 10px 0 12px;
+  gap: 6px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13.5px;
+  box-shadow: 0 3px 8px var(--sh),inset 0 2px 0 var(--hi);
+}
+
+.yp-inline .ypb small {
+  display: none;
+}
+
+.yp-inline .ypb .cv {
+  color: #6f59d4;
+  width: 12px;
+  height: 12px;
+}
+
+.yp-inline .ypb:focus-visible {
+  outline: 3px solid #8b74e8;
+  outline-offset: 2px;
+}
+
+.yp-inline .ypb.set {
+  box-shadow: 0 0 0 2px #b9a9f6,0 3px 8px var(--sh);
+}
+
+.yp-inline .ypb.set::after {
+  display: none;
+}
+
+@media(max-width: 560px) {
+  .fbar .yp,
+  .rg .yp {
+    flex: 0 1 auto;
+  }
+  .fbar .yp .ypb {
+    width: auto;
+  }
+  .fbar .yp .ypp,
+  .rg .yp .ypp {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    width: auto;
+  }
+}

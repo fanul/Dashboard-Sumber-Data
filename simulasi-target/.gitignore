@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/cache/
+# Data internal tidak ikut repo: taruh di akar folder secara lokal.
+*.xlsx
+*.pdf
+.env
+.DS_Store
+graft/
+.claude/settings.local.json
+
+# Unduhan mentah data eksternal (dibuat ulang oleh scripts/unduh_makro.py); bi_rate.csv tetap ikut git.
+data/eksternal/raw/*
+!data/eksternal/raw/bi_rate.csv
+!data/eksternal/raw/bps_*.txt
+
+# Angka target (ICK DJSN dan RKAT) hanya disimpan lokal, tidak ikut repo publik (Izza, 9 Des 2026).
+data/seed/ick_2027.json
+data/seed/ick_riwayat.json
+data/seed/target_riwayat.json
+*.bundle

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakdown Target</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/sidebar.css">
+<link rel="stylesheet" href="css/picker.css">
+<link rel="stylesheet" href="css/wheel.css">
+<link rel="stylesheet" href="css/wheelpick.css">
+<link rel="stylesheet" href="css/search.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/loading.css">
+<link rel="stylesheet" href="css/chart.css">
+<link rel="stylesheet" href="css/table.css">
+<link rel="stylesheet" href="css/dialog.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/page-base.css">
+<link rel="stylesheet" href="css/page-charts.css">
+<link rel="stylesheet" href="css/page-tables.css">
+<link rel="stylesheet" href="css/page-notes.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/page-detail.css">
+<link rel="stylesheet" href="css/page-anim.css">
+<link rel="stylesheet" href="css/page-pemutar.css">
+<link rel="stylesheet" href="css/page-kantor.css">
+<link rel="stylesheet" href="css/page-kantor-mx.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/page-motion.css">
+<script type="module" src="js/breakdown/main.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side" aria-label="Menu" aria-hidden="true">
+    <button class="xs" id="xs" aria-label="Tutup menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="who">
+      <div class="logo"><svg width="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6a5f5"/><stop offset="1" stop-color="#7d68dc"/></linearGradient></defs><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z" fill="url(#lg)"/><path d="M24 4l16 6v12c0 10-7 18-16 22z" fill="#000" opacity=".08"/><path d="M17 24l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div><b>Simulasi Target</b><br><span>BPJS Ketenagakerjaan</span></div>
+    </div>
+    <ul class="nav" id="nav">
+      <li><a href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg>Target Nasional</a></li>
+      <li><button aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v6M12 9l-7 6M12 9l7 6M5 15v6M19 15v6M12 9v12"/></svg>Breakdown Target</button></li>
+    </ul>
+    <div class="promo"><b>Aplikasi lokal</b><p>Seri nasional dari LPP 2014 sampai 2025, target dari ICK 2027 (DJSN), porsi kantor dari sumber_data.xlsx.</p></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <div class="top">
+      <button class="ham" id="ham" aria-label="Buka menu" aria-controls="side" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <div class="search" role="search">
+        <svg class="mg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="search" autocomplete="off" placeholder="Cari kantor, misalnya Tasikmalaya atau K07" aria-label="Cari kantor">
+      </div>
+      <div id="pk-ind"></div>
+    </div>
+    <div class="head">
+      <h1 id="judul">Breakdown Target</h1>
+      <p class="sm" style="margin:0" id="subjudul">Memuat data…</p>
+    </div>
+
+    <div class="fbar">
+      <div id="pk-th"></div>
+      <div id="pk-met"></div>
+      <div id="pk-dasar"></div>
+      <div id="pk-lap"></div>
+      <div id="pk-model"></div>
+      <div id="pk-rumus"></div>
+      <div id="pk-kw"></div>
+      <button class="nb" id="f-reset">Atur ulang</button>
+      <button class="nb" id="btn-metode" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Definisi dan metode</button>
+      <p class="sm scope" id="scope" aria-live="polite"></p>
+    </div>
+
+    <section class="tiles" id="tiles" aria-label="Ringkasan breakdown" aria-busy="true">
+      <div class="tile skel" style="--n:0" aria-hidden="true"><span></span><span></span><span></span></div><div class="tile skel" style="--n:1" aria-hidden="true"><span></span><span></span><span></span></div><div class="tile skel" style="--n:2" aria-hidden="true"><span></span><span></span><span></span></div><div class="tile skel" style="--n:3" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+
+    <section class="clay panel">
+      <div class="ph"><div class="pht"><h3>Target per segmen dan kunci kantor</h3></div><span class="sm">Kunci nasional diatur di halaman Target Nasional</span></div>
+      <div id="kunci"></div>
+    </section>
+
+    <section class="clay panel">
+      <div class="ph"><h3>Gap per kanwil</h3><span class="sm">Klik kanwil untuk memfilter</span></div>
+      <p class="sub" id="kw-sub"></p>
+      <div class="chart svgc" id="kwchart"></div>
+    </section>
+
+    <section class="clay panel">
+      <div class="ph"><div class="pht"><h3>Ringkasan per kanwil</h3><button class="nb" id="btn-csv-kw"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export CSV</button></div></div>
+      <div class="scroll"><table class="tbl" id="tb-kw"></table></div>
+    </section>
+
+    <section class="clay panel">
+      <div class="ph"><div class="pht"><h3>Simulasi Monte Carlo</h3></div><span class="sm">Rentang target dan peluang tercapai</span></div>
+      <div id="mc"><p class="sub">Menghitung simulasi…</p></div>
+    </section>
+
+    <section class="clay panel">
+      <div class="ph"><div class="pht"><h3>Target per kantor cabang</h3><button class="nb" id="btn-csv"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export CSV</button></div>
+        <div class="rg" role="group" aria-label="Filter tabel kantor"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Saring</span><input type="search" id="q2" placeholder="Kode atau nama" aria-label="Saring tabel kantor"></div></div>
+      <p class="sm" style="margin:-4px 0 0" id="kc-hint"></p>
+      <div class="scroll"><table class="tbl" id="tb-kc"></table></div>
+      <div class="pager" id="pager"></div>
+    </section>
+
+    <section class="clay panel">
+      <div class="ph"><div class="pht"><h3>Uji dasar baseline kantor</h3></div></div>
+      <div id="uji-dasar"></div>
+    </section>
+
+    <section class="clay panel">
+      <div class="ph"><div class="pht"><h3>Uji ekonometrika lokal</h3></div></div>
+      <div id="lokal"></div>
+    </section>
+
+    <div class="row">
+      <section class="clay panel"><div class="ph"><h3>Cek keseimbangan</h3></div><div id="cek"></div></section>
+      <section class="clay panel"><div class="ph"><h3>Catatan dan data yang diperlukan</h3></div><ul class="notes" id="catatan"></ul></section>
+    </div>
+  </main>
+</div>
+
+<div class="tip" id="tip" role="status" hidden></div>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dh"><div class="ico" id="di"></div><div><h2 id="dt"></h2><p id="dp"></p></div><button class="x" id="dx" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="db" id="db"></div>
+</dialog>
+</body>
+</html>

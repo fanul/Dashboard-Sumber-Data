@@ -1,0 +1,30 @@
+{
+  "kantor_xlsx": [
+    "kantor_impala.xlsx",
+    "sumbar_data#2.xlsx",
+    "sumber_data#2.xlsx"
+  ],
+  "sumber_data_dir": "../../sumber data",
+  "tahun_target": 2027,
+  "tahun_maks": 2050,
+  "kurva_s": {
+    "mulai": 2030,
+    "transisi": 5
+  },
+  "lapisan_lokal": true,
+  "uji": {
+    "mape_maks": 0.15,
+    "alpha": 0.05,
+    "asal_backtest_awal": 2017,
+    "horizon": 2
+  },
+  "kantor_iuran_bulan": {
+    "2026": 11
+  },
+  "uji_kantor": {
+    "mape_maks": 0.1,
+    "asal_backtest_awal": 2023,
+    "bias_min": 0.02,
+    "autokorelasi_min": 0.2
+  }
+}

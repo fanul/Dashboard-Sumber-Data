@@ -1,0 +1,109 @@
+/* Tambahan rangka halaman analisa di atas CSS dasbor utama: warna seri, pilihan perbandingan, bar filter */
+
+:root {
+  --pay: #8b74e8;
+  --grace: #f0874a;
+  --up: #b23a56;
+  --down: #257a4c;
+  --neutral: #d4cbee;
+}
+
+.fbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.fbar .rg {
+  margin-left: 0;
+  flex-wrap: wrap;
+}
+
+.fbar .rg label {
+  margin-left: 4px;
+}
+
+.nb[aria-pressed=true] {
+  background: linear-gradient(180deg,#9a85ec,#6f59d4);
+  color: #fff;
+}
+
+.nb[aria-pressed=false] {
+  text-decoration: line-through;
+  opacity: .8;
+}
+
+.scope {
+  flex-basis: 100%;
+  margin: 0 4px;
+}
+
+.rg > input[type=search] {
+  font: inherit;
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--ink);
+  border: 0;
+  border-radius: 99px;
+  min-height: 32px;
+  padding: 0 12px;
+  background: var(--card);
+  box-shadow: 0 3px 8px var(--sh),inset 0 2px 0 var(--hi);
+  min-width: 200px;
+}
+
+.rg > input[type=search]:focus-visible {
+  outline: 3px solid #8b74e8;
+  outline-offset: 2px;
+}
+
+.tile .ch.dn {
+  color: var(--up);
+}
+
+.tile .sm2 {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--mut);
+  font-weight: 700;
+}
+
+.up { color: var(--up); }
+.down { color: var(--down); }
+.flat { color: var(--mut); }
+
+dialog {
+  width: min(720px,calc(100vw - 24px));
+}
+
+.db .kvs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.db .kvs div {
+  background: light-dark(var(--t),color-mix(in srgb,var(--a) 22%,#251d45));
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+
+.db .kvs small {
+  display: block;
+  color: var(--mut);
+  font-weight: 800;
+  font-size: 12.5px;
+}
+
+.db .kvs b {
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .rg > input[type=search] { min-width: 0; width: 100%; }
+}

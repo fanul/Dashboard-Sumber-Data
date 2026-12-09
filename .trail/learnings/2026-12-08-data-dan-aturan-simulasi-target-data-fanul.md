@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 168, tokens: 3416020 }
+cost: { minutes: 169, tokens: 3622994 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -171,6 +171,10 @@ In the code: simtarget/stats/kandidat_kantor.py, simtarget/stats/uji_gabungan.py
 - Ekonometrika panel R² sekitar 0,05 (TK JKK); hanya dipakai sebagai rambu, teks animasi menyebut ini.
 
 In the code: web/js/breakdown/anim-kantor-banding.js, anim-kantor-analisa.js (WAJAR, BERAT), anim-kantor-bulat.js, simtarget/services/peluang_banding.py, simtarget/stats/ekonometrika_kantor.py, simtarget/services/ilustrasi.py.
+- Penggantian kata galat menjadi deviasi-error (commit a0dc0c5) juga mengubah satu nama variabel JS (`const galat` di animasi uji mundur nasional) menjadi `const deviasi-error`. Itu SyntaxError, sehingga seluruh halaman Target Nasional berhenti di "Memuat dan menguji model…" tanpa error di log server (yang terlihat hanya 304 untuk file JS). Ditemukan 2026-12-09 dari laporan Izza.
+- Setelah mengganti istilah di banyak file, jalankan scripts/cek_js.sh (node --check semua modul) selain pytest; pytest tidak menyentuh JS.
+
+In the code: web/js/nasional/anim-uji-bt.js baris 43, scripts/cek_js.sh.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

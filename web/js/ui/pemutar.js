@@ -4,6 +4,7 @@
 import { Lini, W, H } from "./lini.js";
 import { esc } from "../core/fmt.js";
 import { bunyi, setSuara, suaraAktif } from "./bunyi.js";
+import { bisaRekam, rekam } from "./rekam.js";
 
 const IKON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l10.6-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg>',
@@ -12,6 +13,7 @@ const IKON = {
   bisu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   layar: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
   kecil: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>',
+  unduh: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>',
   ulang: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 1-7.1 5.1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M3.2 4.2l1.9 5.9 5.7-2.2z"/></svg>',
 };
 const KEC = [1, 1.5, 2, 0.75];
@@ -23,7 +25,8 @@ export class Pemutar {
       `<button type="button" class="pm-ov" aria-label="Putar"></button><button type="button" class="pm-penuh" aria-label="Layar penuh">${IKON.layar}</button></div>` +
       `<div class="pm-ctl"><button type="button" class="pm-pp" aria-label="Jeda">${IKON.pause}</button>` +
       `<span class="pm-wkt">0:00</span><div class="pm-jalur"><input type="range" class="pm-geser" min="0" step="10" value="0" aria-label="Posisi animasi"><div class="pm-tanda"></div></div>` +
-      `<button type="button" class="pm-suara"></button><button type="button" class="pm-kec" aria-label="Kecepatan">1×</button></div><div class="pm-bab"></div></div>`;
+      `<button type="button" class="pm-suara"></button><button type="button" class="pm-kec" aria-label="Kecepatan">1×</button>` +
+      `<button type="button" class="pm-unduh" title="Unduh video: animasi diputar dari awal sambil direkam, pada kecepatan yang dipilih">${IKON.unduh}<span>Unduh video</span></button></div><div class="pm-bab"></div></div>`;
     const q = (s) => host.querySelector(s);
     Object.assign(this, { root: q(".pm"), pp: q(".pm-pp"), ov: q(".pm-ov"), wkt: q(".pm-wkt"), geser: q(".pm-geser"),
       kec: q(".pm-kec"), suara: q(".pm-suara"), babEl: q(".pm-bab"), tanda: q(".pm-tanda"), k: 0 });
@@ -47,6 +50,9 @@ export class Pemutar {
     this.kec.addEventListener("click", () => this.setKec((this.k + 1) % KEC.length));
     this.suara.addEventListener("click", () => { setSuara(!suaraAktif()); this.ikonSuara(); });
     this.ikonSuara();
+    this.judul = judul;
+    const unduh = q(".pm-unduh");
+    if (bisaRekam()) unduh.addEventListener("click", () => this.rekam(unduh)); else unduh.hidden = true;
     const penuh = q(".pm-penuh");
     penuh.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -62,6 +68,25 @@ export class Pemutar {
       if (b) { this.ke(Number(b.dataset.t)); this.main(); }
     });
     this.main();
+  }
+
+  /** Tombol unduh: rekam dari awal sampai akhir; klik lagi saat merekam untuk membatalkan. */
+  async rekam(btn) {
+    const isi = btn.querySelector("span");
+    if (this.rek) { this.rek.batal(); return; }
+    this.root.classList.add("merekam");
+    isi.textContent = "Menyiapkan…";
+    const kepala = this.root.querySelector(".pm-layar > svg text")?.textContent || this.judul;
+    const nama = kepala.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "animasi";
+    try {
+      this.rek = await rekam(this, nama, (f) => { isi.textContent = `Merekam ${Math.round(f * 100)}% · klik untuk batal`; });
+      await this.rek.selesai;
+    } catch (err) {
+      alert(`Video tidak bisa dibuat: ${err.message}`);
+    }
+    this.rek = null;
+    this.root.classList.remove("merekam");
+    isi.textContent = "Unduh video";
   }
 
   get waktu() { return this.anims[0]?.currentTime ?? 0; }

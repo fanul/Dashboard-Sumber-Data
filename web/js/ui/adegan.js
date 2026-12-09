@@ -7,6 +7,32 @@ import { nf } from "../core/fmt.js";
 export const A = Object.fromEntries(Object.entries(PASTEL).map(([k, v]) => [k, v.aksen]));
 export const T = Object.fromEntries(Object.entries(PASTEL).map(([k, v]) => [k, v.latar]));
 
+/** Kecepatan per komponen: makin banyak komponen yang diulang, makin cepat tiap ulangan (paling cepat 0,35). */
+export const dinamis = (n, dasar = 4) => Math.max(0.35, Math.min(1, dasar / Math.max(n, 1)));
+
+/**
+ * Teks yang dibungkus per kata menurut lebar terukur (bukan perkiraan jumlah huruf), paling banyak `maksBaris` baris;
+ * bila tetap tidak muat, ukurannya diperkecil. Mengembalikan {g, tinggi, baris}.
+ */
+export function bungkus(l, x, y, teks, maks, opsi = {}, induk, maksBaris = 99) {
+  const g = l.el("g", {}, "", induk), uk = opsi.uk ?? 13, jarak = opsi.jarak ?? 1.45;
+  let ukuran = uk, baris = [];
+  for (let coba = 0; coba < 4; coba++) {
+    const ukur = l.teks(x, y, "", { ...opsi, uk: ukuran }, g);
+    baris = [];
+    for (const w of String(teks).split(" ")) {
+      const calon = baris.length ? `${baris.at(-1)} ${w}` : w;
+      ukur.textContent = calon;
+      if (baris.length && ukur.getComputedTextLength() > maks) baris.push(w); else if (baris.length) baris[baris.length - 1] = calon; else baris.push(w);
+    }
+    ukur.remove();
+    if (baris.length <= maksBaris) break;
+    ukuran *= 0.9;
+  }
+  baris.forEach((b, k) => pas(l.teks(x, y + k * ukuran * 1.2 * jarak, b, { ...opsi, uk: ukuran }, g), maks));
+  return { g, tinggi: baris.length * ukuran * 1.2 * jarak, baris: baris.length };
+}
+
 /** Teks tidak boleh lebih lebar dari maks piksel: perkecil ukurannya bila perlu. */
 export function pas(t, maks) {
   const w = t.getComputedTextLength();
@@ -21,8 +47,10 @@ export function kepala(l, atas, bawah) {
   const g = l.el("path", { d: `M40 80H${W - 40}`, stroke: A.ungu, "stroke-width": 1.5, "stroke-opacity": 0.35 });
   l.bersama((x) => x.muncul(j, 500, 8), (x) => x.muncul(s, 500, 8), (x) => x.muncul(g, 500));
   let lama = null;
+  // Keterangan paling banyak dua baris di antara garis judul (y 80) dan area gambar (y 140).
   return (teks, warna) => {
-    const k = pas(l.teks(W / 2, 108, teks, { uk: 15, anchor: "middle", warna }), 900);
+    const b = bungkus(l, W / 2, 98, teks, 880, { uk: 14, anchor: "middle", warna, tebal: !!warna, jarak: 1.25 }, undefined, 2), k = b.g;
+    if (b.baris === 1) k.setAttribute("transform", "translate(0 8)");
     if (lama) {
       const o = lama;
       l.bersama((x) => x.hilang(o, 250), (x) => x.tunggu(150).muncul(k, 350, 6));
@@ -71,12 +99,20 @@ export function kartu(l, pair, induk, rx = 12) {
   return { g, ukur };
 }
 
-/** Kotak label kartu clay; baris pertama tebal. */
-export function label(l, x, y, baris, pair, anchor = "start", uk = 14) {
+/**
+ * Kotak label kartu clay; baris pertama tebal. Setiap baris dibungkus agar kotak tidak keluar layar: lebar paling
+ * besar `maks` (bawaan: sisa layar dari x ke tepi). Bantalan kotak tipis supaya kotak tidak terlalu besar.
+ */
+export function label(l, x, y, baris, pair, anchor = "start", uk = 14, maks) {
   const g = l.el("g"), kt = kartu(l, pair, g, 10);
-  baris.forEach((s, k) => l.teks(x, y + k * uk * 1.45, s, { uk: k ? uk - 2 : uk, tebal: !k, anchor }, g));
+  const lebar = maks ?? (anchor === "start" ? W - x - 26 : anchor === "end" ? x - 26 : 2 * Math.min(x, W - x) - 52);
+  let yy = y;
+  baris.forEach((s, k) => {
+    const u = k ? uk - 2 : uk, b = bungkus(l, x, yy, s, lebar, { uk: u, tebal: !k, anchor, jarak: 1.25 }, g, 3);
+    yy += b.tinggi + (k ? 2 : 4);
+  });
   const b = g.getBBox();
-  kt.ukur(b.x - 12, b.y - 8, b.width + 24, b.height + 16);
+  kt.ukur(b.x - 10, b.y - 6, b.width + 20, b.height + 12);
   return g;
 }
 
@@ -105,11 +141,6 @@ export function kartuUji(l, x, y, w, judul, tanya, p, alpha) {
 
 /** Paragraf beberapa baris mulai (x, y) dengan lebar kira-kira; mengembalikan grup dan tinggi yang terpakai. */
 export function paragraf(l, x, y, teks, lebar, uk = 13, opsi = {}) {
-  const g = l.el("g"), maks = Math.max(8, Math.floor(lebar / (uk * 1.2 * 0.52)));
-  const baris = teks.split(" ").reduce((b, w) => {
-    if (b.length && (b.at(-1) + " " + w).length <= maks) b[b.length - 1] += " " + w; else b.push(w);
-    return b;
-  }, []);
-  baris.forEach((s, k) => l.teks(x, y + k * uk * 1.5, s, { uk, ...opsi }, g));
-  return { g, tinggi: baris.length * uk * 1.5 };
+  const b = bungkus(l, x, y, teks, Math.min(lebar, W - x - 20), { uk, ...opsi, jarak: 1.25 });
+  return { g: b.g, tinggi: b.tinggi };
 }

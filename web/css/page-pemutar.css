@@ -129,3 +129,10 @@
 .pm-penuh:focus-visible { outline: 3px solid var(--a); }
 .pm:fullscreen { display: flex; flex-direction: column; justify-content: center; padding: 16px 24px; background: var(--bg, var(--card)); overflow: auto; }
 .pm:fullscreen .pm-layar { width: min(100%, calc((100vh - 140px) * 16 / 9)); margin: 0 auto; }
+.pm-unduh { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 9px;
+  border-radius: 999px; background: var(--card); box-shadow: 0 2px 6px var(--sh); color: var(--ink); font: 800 12px/1 Nunito, sans-serif; white-space: nowrap; }
+.pm-unduh svg { width: 16px; height: 16px; }
+.pm-unduh:focus-visible { outline: 3px solid var(--a); }
+.pm.merekam .pm-unduh { background: var(--a); color: #fff; }
+.pm.merekam .pm-layar, .pm.merekam .pm-pp, .pm.merekam .pm-geser, .pm.merekam .pm-kec, .pm.merekam .pm-suara, .pm.merekam .pm-bab { pointer-events: none; }
+.pm.merekam .pm-bab, .pm.merekam .pm-kec, .pm.merekam .pm-suara { opacity: .5; }

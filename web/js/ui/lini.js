@@ -16,7 +16,13 @@ export class Lini {
     this.trek = new Map();
     this.babs = [];
     this.isyarat = [];
+    this.skala = 1;
   }
+
+  /** Kecepatan langkah berikutnya: 1 normal, di bawah 1 lebih cepat (bagian yang hanya informasi, atau banyak komponen). */
+  tempo(f) { this.skala = f; return this; }
+
+  _d(dur) { return dur * this.skala; }
 
   /** Efek suara pendek (bunyi.js) pada detik saat ini; tidak memajukan waktu. nada menggeser tinggi nada. */
   bunyi(jenis, nada = 0) { this.isyarat.push({ t: this.t, jenis, nada }); return this; }
@@ -32,7 +38,9 @@ export class Lini {
 
   teks(x, y, s, { uk = 16, kelas = "", warna, tebal = false, anchor = "start" } = {}, induk) {
     const t = this.el("text", { x, y, "font-size": uk * 1.2, "font-weight": tebal ? 800 : 500, "text-anchor": anchor,
-      class: kelas || null, fill: warna || null }, "", induk);
+      class: kelas || null }, "", induk);
+    // Warna aksen dipakai sebagai tulisan dicampur dengan warna tinta agar kontrasnya cukup di latar terang maupun gelap.
+    if (warna) t.style.fill = /^#f{3}(f{3})?$/i.test(warna) ? warna : `color-mix(in srgb, ${warna} 52%, var(--ink))`;
     t.textContent = s;
     return t;
   }
@@ -46,15 +54,17 @@ export class Lini {
   _maju(dur) { this.t += dur; return this; }
 
   muncul(el, dur = 450, geser = 0) {
+    dur = this._d(dur);
     this._seg(el, "opacity", 0, 1, dur);
     if (geser) this._seg(el, "transform", `translateY(${geser}px)`, "translateY(0px)", dur);
     return this._maju(dur);
   }
 
-  hilang(el, dur = 300) { this._seg(el, "opacity", 1, 0, dur); return this._maju(dur); }
+  hilang(el, dur = 300) { dur = this._d(dur); this._seg(el, "opacity", 1, 0, dur); return this._maju(dur); }
 
   /** Menggambar garis dari awal ke akhir (semua path di dalam el); elemen ikut dimunculkan. */
   gambar(el, dur = 900) {
+    dur = this._d(dur);
     const ps = el.tagName === "path" ? [el] : [...el.querySelectorAll("path")];
     for (const p of ps) {
       p.setAttribute("pathLength", "1");
@@ -67,6 +77,7 @@ export class Lini {
 
   /** Tumbuh dari sisi kiri (batang mendatar) atau dari bawah (kolom); elemen ikut dimunculkan. */
   tumbuh(el, dur = 700, dari = "kiri") {
+    dur = this._d(dur);
     el.style.transformBox = "fill-box";
     el.style.transformOrigin = dari === "kiri" ? "left center" : "center bottom";
     const s = dari === "kiri" ? "scaleX" : "scaleY";
@@ -75,7 +86,7 @@ export class Lini {
     return this._maju(dur);
   }
 
-  tunggu(ms) { return this._maju(ms); }
+  tunggu(ms) { return this._maju(this._d(ms)); }
 
   /** Jalankan beberapa langkah mulai dari detik yang sama; waktu maju ke yang paling akhir selesai. */
   bersama(...fns) {
@@ -90,8 +101,11 @@ export class Lini {
     return this;
   }
 
-  /** Tandai awal bab; pemutar menampilkannya sebagai tombol lompat dan tanda di garis waktu. */
-  bab(judul) { this.babs.push({ t: this.t, judul }); return this.bunyi("bab"); }
+  /**
+   * Tandai awal bab; pemutar menampilkannya sebagai tombol lompat dan tanda di garis waktu. Bab yang hanya informasi
+   * (info = true) diputar lebih cepat (tempo 0,65); bab inti diputar normal.
+   */
+  bab(judul, info = false) { this.skala = info ? 0.65 : 1; this.babs.push({ t: this.t, judul }); return this.bunyi("bab"); }
 
   /** Rakit semua segmen menjadi animasi yang dijeda di detik 0. */
   rakit() {

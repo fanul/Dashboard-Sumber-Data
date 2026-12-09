@@ -14,7 +14,7 @@ function batang(l, baris, maks, s) {
   return baris.map(([yy, v, nama, pair]) => {
     const t = l.teks(X0 - 14, yy + 25, nama, { uk: 13, tebal: true, anchor: "end" });
     const r = l.el("rect", { x: X0, y: yy, width: Math.max((LEBAR * Math.abs(v)) / maks, 3), height: 38, rx: 10, fill: `url(#pgL-${pair})`, filter: "url(#pgsh)" });
-    const n = l.teks(X0 + (LEBAR * Math.abs(v)) / maks - 10, yy + 25, val(v, s), { uk: 13, tebal: true, anchor: "end", warna: "#ffffff" });
+    const n = l.teks(X0 + (LEBAR * Math.abs(v)) / maks - 10, yy + 25, val(v, s), { uk: 13, tebal: true, anchor: "end" });
     return [t, r, n];
   });
 }
@@ -27,10 +27,10 @@ export function babBaseline(l, c) {
   l.bab("Ramalan ke baseline");
   pilihDasar(l, c);
   if (d.dasar === "mint") {
-    ket("Bab 3 · Rekonsiliasi MinT: ramalan nasional, kanwil, dan kantor digabung dengan bobot ketepatan masing-masing.");
+    ket("Bab 3 · Ramalan nasional, kanwil, dan kantor digabung (rekonsiliasi MinT). Ramalan yang lebih tepat diberi bobot lebih besar.");
     l.tunggu(1500);
     const a = label(l, 180, 175, [`Ramalan ${r.nama} sendiri`, lengkap(r.proyeksi_kantor || 0, s)], "violet", "start", 15);
-    const p = paragraf(l, 182, 245, "Ramalan yang deviasi-error uji mundurnya besar diberi bobot kecil, yang jitu diberi bobot besar. Hasilnya ramalan kantor yang jumlahnya cocok dengan kanwil dan nasional sekaligus.", 600, 12, { kelas: "mut" });
+    const p = paragraf(l, 182, 245, "Ramalan yang selisihnya besar saat uji mundur diberi bobot kecil; yang tepat diberi bobot besar. Hasilnya, jumlah ramalan semua kantor sama dengan ramalan kanwil dan nasional.", 600, 12, { kelas: "mut" });
     const b = label(l, 180, 245 + p.tinggi + 30, ["Porsi MinT", pct(r.porsi_dasar, 3)], "biru", "start", 15);
     const g = label(l, 180, 245 + p.tinggi + 100, [`Baseline ${r.nama}`, `${val(n.baseline, s)} × ${pct(r.porsi_dasar, 3)} ≈ ${lengkap(r.baseline, s)}`], "hijau", "start", 15);
     l.muncul(a, 500, 6).tunggu(2000).muncul(p.g, 500).tunggu(3500).muncul(b, 500, 6).tunggu(2000).muncul(g, 500, 6).tunggu(3500);
@@ -38,21 +38,21 @@ export function babBaseline(l, c) {
   }
   if (d.dasar === "tren") {
     const sigma = d.kantor.reduce((t, k) => t + (k.proyeksi_kantor || 0), 0), f = n.baseline / sigma;
-    ket(`Bab 3 · Ramalan ${jumlah(d)} kantor dijumlahkan, lalu disetarakan dengan proyeksi nasional (rekonsiliasi).`);
+    ket(`Bab 3 · Ramalan ${jumlah(d)} kantor dijumlahkan, lalu disamakan dengan proyeksi nasional (rekonsiliasi).`);
     l.tunggu(1500);
     const els = batang(l, [[160, sigma, `Jumlah ramalan ${jumlah(d)} kantor`, "ungu"], [215, n.baseline, `Proyeksi nasional ${d.tahun}`, "biru"]],
       Math.max(sigma, n.baseline), s);
     tampil(l, els, 900);
-    ket("Proyeksi nasional diuji dengan 13 tahun data, jadi dipakai sebagai patokan jumlah. Ramalan kantor dipakai untuk membaginya.");
+    ket("Proyeksi nasional diuji dengan data yang lebih panjang, jadi dipakai sebagai patokan jumlah. Ramalan kantor dipakai untuk membaginya.");
     l.tunggu(3500);
-    const a = label(l, 180, 310, ["Faktor penyetara", `${val(n.baseline, s)} ÷ ${val(sigma, s)} = ${nf(f, 4)}`], "violet", "start", 15);
+    const a = label(l, 180, 310, ["Faktor penyesuai", `${val(n.baseline, s)} ÷ ${val(sigma, s)} = ${nf(f, 4)}`], "violet", "start", 15);
     const b = label(l, 180, 380, [`Baseline ${r.nama}`, `ramalan kantor ${lengkap(r.proyeksi_kantor, s)} × ${nf(f, 4)} ≈ ${lengkap(r.baseline, s)}`], "hijau", "start", 15);
-    const p = paragraf(l, 182, 445, `Sama artinya dengan porsi tren ${pct(r.porsi_dasar, 3)} dikali proyeksi nasional. Kantor yang ramalan statistiknya tumbuh cepat mendapat porsi lebih besar.`, 600, 12, { kelas: "mut" });
+    const p = paragraf(l, 182, 445, `Artinya sama dengan porsi kantor ${pct(r.porsi_dasar, 3)} dikali proyeksi nasional. Kantor yang ramalannya tumbuh cepat mendapat porsi lebih besar.`, 600, 12, { kelas: "mut" });
     l.muncul(a, 500, 6).tunggu(2500).muncul(b, 500, 6).tunggu(2500).muncul(p.g, 500).tunggu(4000);
     hapus(l, [...els, [a, b, p.g]]);
   } else {
     const sumR = d.kantor.reduce((t, k) => t + (k.realisasi || 0), 0);
-    ket(d.dasar_pilihan === "uji" ? "Bab 3 · Porsi realisasi terakhir paling jitu, jadi baseline = proyeksi nasional × bagian kantor dari realisasi semua kantor."
+    ket(d.dasar_pilihan === "uji" ? "Bab 3 · Porsi realisasi terakhir paling tepat saat diuji, jadi baseline = proyeksi nasional × bagian kantor dari realisasi semua kantor."
       : "Bab 3 · Baseline dari porsi realisasi terakhir. Pilihan ini tidak memakai ramalan statistik kantor.", d.dasar_pilihan === "uji" ? null : A.pink);
     l.tunggu(1500);
     const els = batang(l, [[170, n.baseline, `Proyeksi nasional ${d.tahun}`, "biru"]], n.baseline, s);
@@ -68,7 +68,7 @@ export function babGap(l, c) {
   const { r, d, s, ket } = c, n = d.nasional;
   l.bab("Bagian gap");
   const nt = d.jakon ? `Target non-Jakon ${d.tahun}` : `Target nasional ${d.tahun}`;
-  ket(`Bab 5 · Gap = ${d.jakon ? "target non-Jakon (jumlah segmen PPU, PBPU, PMI)" : "target nasional"} − proyeksi. Gap dibagi ke kantor dengan metode ${d.metode.replace("_", " ")}.${d.jakon ? " Jakon menyusul di bab 8." : ""}`);
+  ket(`Bab 5 · Gap = ${d.jakon ? "target non-Jakon (segmen PPU, PBPU, PMI)" : "target nasional"} − proyeksi, yaitu kekurangan yang harus dikejar. Gap dibagi ke kantor dengan metode ${d.metode.replace("_", " ")}.${d.jakon ? " Jakon menyusul di bab 8." : ""}`);
   l.tunggu(1500);
   const els = batang(l, [[160, n.target, nt, "pink"], [215, n.baseline, "Proyeksi nasional", "biru"]], Math.max(n.target, n.baseline), s);
   tampil(l, els, 700);
@@ -117,7 +117,7 @@ export function babTarget(l, c) {
   const lg = label(l, xt + 140, dy - Math.max(r.baseline, r.target) * k + 12, [`Bagian gap: ${alok < 0 ? "−" : "+"}${lengkap(Math.abs(alok), s)}`], "pink");
   l.bunyi("pop", 4).tumbuh(g, 700, "bawah").muncul(lg, 400);
   const lt = l.el("g"), top = dy - Math.max(r.target, r.baseline) * k;
-  l.teks(xt + 60, top - 30, `Target ${d.tahun}`, { uk: 12, kelas: "mut", anchor: "middle" }, lt);
+  l.teks(xt + 60, top - 38, `Target ${d.tahun}`, { uk: 12, kelas: "mut", anchor: "middle" }, lt);
   l.teks(xt + 60, top - 10, lengkap(r.target, s), { uk: 19, tebal: true, anchor: "middle" }, lt);
   l.bunyi("hasil").muncul(lt, 400, 6).tunggu(1500);
   const isi = [real, lr, b, lb, g, lg, lt];
@@ -134,7 +134,7 @@ export function babTarget(l, c) {
     const naik = r.target / r.realisasi - 1, ya = dy - 40, p = l.el("g");
     l.el("path", { d: `M${xr + 135} ${ya}H${xt - 18}`, stroke: A.violet, "stroke-width": 4, "stroke-linecap": "round" }, "", p);
     l.el("path", { d: `M${xt - 22} ${ya - 8}L${xt - 8} ${ya}L${xt - 22} ${ya + 8}Z`, fill: A.violet }, "", p);
-    l.teks((xr + xt + 120) / 2, ya - 30, "perlu tumbuh", { uk: 12, warna: A.violet, anchor: "middle" }, p);
+    l.teks((xr + xt + 120) / 2, ya - 38, "perlu tumbuh", { uk: 12, warna: A.violet, anchor: "middle" }, p);
     l.teks((xr + xt + 120) / 2, ya - 10, `${naik >= 0 ? "+" : ""}${pct(naik, 1)}`, { uk: 19, tebal: true, warna: A.violet, anchor: "middle" }, p);
     l.muncul(p, 600).tunggu(1500);
     isi.push(p);

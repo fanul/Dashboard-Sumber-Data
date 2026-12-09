@@ -59,7 +59,7 @@ export function babAnalisa(l, c, b) {
     berat: `Faktor X antara ${nf(WAJAR, 1)} dan ${nf(BERAT, 0)}: target berat, perlu program tambahan yang jelas di segmen yang kurang.`,
     tanya: "Tanda tanya: kenaikan yang diminta jauh di atas tren dan jarang pernah terjadi. Perlu ditinjau ulang, atau dijelaskan sumber tambahannya.",
   }[a.status];
-  const p = paragraf(l, 82, 430, `Kesimpulan ${r.nama}: ${putus}${a.e && a.e.r2 < 0.2 ? ` Ekonometrika hanya menjelaskan ${pct(a.e.r2, 0)} variasi, jadi pakai sebagai rambu, bukan vonis.` : ""}`, 800, 13, { tebal: true });
+  const p = paragraf(l, 82, 430, `Kesimpulan ${r.nama}: ${putus}${a.e && a.e.r2 < 0.2 ? ` Ekonometrika hanya menjelaskan ${pct(a.e.r2, 0)} variasi, jadi pakai sebagai rambu, bukan keputusan akhir.` : ""}`, 800, 13, { tebal: true });
   ket(a.status === "tanya" ? "Faktor X terlalu besar." : "Ringkasan untuk kantor ini.", a.status === "tanya" ? A.pink : a.status === "berat" ? A.oranye : A.hijau);
   l.bunyi(a.status === "tanya" ? "gagal" : "hasil").muncul(p.g, 500).tunggu(8000);
   l.bersama(...[...isi, p.g].map((e) => (q) => q.hilang(e, 300)));

@@ -57,7 +57,7 @@ function simModel(u, i, a) {
       `Untuk ukuran seri sekarang, itu kira-kira <b>± ${val(m.mape * y.at(-1), s)}</b>. Batasnya ${pct(a.mape_maks, 0)}, jadi ${m.mape <= a.mape_maks ? "lulus" : "tidak lulus"}.`);
     if (m.mpe != null) step.push(`Arah melesetnya rata-rata ${m.mpe < 0 ? "terlalu rendah" : "terlalu tinggi"} ${pct(Math.abs(m.mpe), 2)}.`);
   }
-  if (m.theil_u != null) step.push(`Theil U (kesalahan kuadrat dibanding naive, syarat kedua): ${nf(m.theil_u, 2)}, ${m.theil_u < 1 ? "lebih jitu dari naive" : "tidak lebih jitu"}.`);
+  if (m.theil_u != null) step.push(`Theil U (kesalahan kuadrat dibanding naive, syarat kedua): ${nf(m.theil_u, 2)}, ${m.theil_u < 1 ? "lebih tepat dari naive" : "tidak lebih tepat"}.`);
   if (m.relatif_naive != null) step.push(`Dibanding tebakan "sama dengan tahun lalu", kesalahannya ${m.relatif_naive < 1 ? `${pct(1 - m.relatif_naive, 0)} lebih kecil` : `${pct(m.relatif_naive - 1, 0)} lebih besar`} (nilai ${nf(m.relatif_naive, 2)}).`);
   const uji = [["pola kesalahan (Ljung-Box)", t.ljung_box_p], ["sebaran kesalahan (Shapiro-Wilk)", t.shapiro_p], ["kecondongan (uji t)", t.bias_p]];
   step.push("Pemeriksaan kesalahan: " + uji.map(([lb, p]) => p == null ? `${lb} tidak bisa diuji` :
@@ -82,7 +82,7 @@ function perModel(kode, i, a) {
     const v = f(u);
     const s = v == null ? "-" : isP ? p3(v) : kode === "mape" ? `${pct(v, 2)} (± ${val(v * last, i.satuan)})` : nf(v, 2);
     const arti = v == null ? "tidak bisa diuji" : isP ? (v > a.alpha ? "lulus" : "tidak lulus")
-      : kode === "mape" ? (v <= a.mape_maks ? "lulus" : "di atas batas") : v < 1 ? "lebih jitu dari tebakan malas" : "tidak lebih jitu";
+      : kode === "mape" ? (v <= a.mape_maks ? "lulus" : "di atas batas") : v < 1 ? "lebih tepat dari patokan sederhana" : "tidak lebih tepat";
     return [`${u.urutan}. ${esc(u.model)}${u.dipilih ? " (dipakai)" : ""}`, s, arti];
   });
   const pick = i.uji.find((u) => u.dipilih), pv = f(pick);
@@ -114,7 +114,7 @@ function isiNasional(kode) {
   if (kode === "makro") {
     const h = state.data.makro.hasil?.[i.key];
     return h ? `<p>Variabel ekonomi yang terpakai: ${esc(h.variabel.join(", ") || "tidak ada")}. Saat diuji mundur, rumus makro meleset rata-rata ` +
-      `${pct(h.metrik.mape, 2)}, rumus teknikal ${pct(h.metrik_teknikal.mape, 2)}. ${h.lebih_baik ? "Rumus makro lebih jitu." : "Rumus teknikal tetap lebih jitu."}</p>`
+      `${pct(h.metrik.mape, 2)}, rumus teknikal ${pct(h.metrik_teknikal.mape, 2)}. ${h.lebih_baik ? "Rumus makro lebih tepat." : "Rumus teknikal tetap lebih tepat."}</p>`
       : `<p>Lapisan makro belum punya hasil untuk ${esc(i.nama)}.</p>`;
   }
   return "";
@@ -129,7 +129,7 @@ export function hasilNasional(kode) {
   if (!rumus && !ANIM.has(kode)) return isi;
   const model = rumus ? kode : i.proyeksi.model;
   return blokAnimasi("nasional", { indikator: i.key, model, tahun: th },
-    `Animasi per bab: data, cara kerja rumus ${model}, uji mundur, banding naive, pemeriksaan kesalahan, pemilihan, dan proyeksi ${th} pada ${i.nama}.`) + isi;
+    `Animasi per bab: data, cara kerja rumus ${model}, uji mundur, banding patokan naive, pemeriksaan selisih, pemilihan, dan proyeksi ${th} pada ${i.nama}.`) + isi;
 }
 
 daftarAdegan("nasional", async (q) => {

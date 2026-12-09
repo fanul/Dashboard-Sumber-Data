@@ -9,7 +9,7 @@ function daftar(m, mc) {
   return [
     ["Monte Carlo normal", `${nf(mc.putaran)} ulangan dengan angka acak lonceng (bab 9 dan 10)`, m.peluang, "ungu"],
     ["Rumus z", "tanpa ulangan: jarak target ke P50 dibaca di tabel lonceng", m.peluang_z, "biru"],
-    ["Bootstrap historis", "angka acak diambil dari deviasi-error backtest yang pernah terjadi", m.peluang_bootstrap, "violet"],
+    ["Bootstrap historis", "angka acak diambil dari selisih ramalan yang benar-benar pernah terjadi", m.peluang_bootstrap, "violet"],
     ["Ekonometrika panel", m.eko ? `regresi laju tumbuh semua kantor (${nf(m.eko.n)} kantor-tahun, R² ${nf(m.eko.r2, 2)})` : "data kantor kurang", m.eko?.peluang, "oranye"],
   ].filter((x) => x[2] != null && Number.isFinite(x[2]));
 }
@@ -18,8 +18,8 @@ export function babBanding(l, c) {
   const { r, ket, mc } = c, m = mc?.kantor?.find((x) => x.kode === r.kode);
   if (!m || m.peluang_z == null) return null;
   const cara = daftar(m, mc);
-  l.bab("Pembanding peluang");
-  ket(`Bab 11 · Apakah ${pct(m.peluang, 0)} masuk akal? Kita hitung ulang dengan ${cara.length - 1} cara lain yang asumsinya berbeda.`);
+  l.bab("Pembanding peluang", true);
+  ket(`Bab 11 · Apakah peluang ${pct(m.peluang, 0)} masuk akal? Peluang dihitung ulang dengan ${cara.length - 1} cara lain yang asumsinya berbeda.`);
   l.tunggu(1800);
   const isi = [];
   cara.forEach(([nama, cr, p, pair], i) => {
@@ -41,7 +41,7 @@ export function babBanding(l, c) {
       : "Rentangnya lebar, jadi angka peluang ini peka terhadap asumsi; pakai rentangnya, bukan satu angka. ") +
     (m.eko && m.eko.r2 < 0.2 ? `Ekonometrika hanya menjelaskan ${pct(m.eko.r2, 0)} naik-turun laju kantor, jadi dipakai sebagai pembanding saja.` : "");
   const p = paragraf(l, 64, yk + 4, teks, 820, 12, { tebal: true });
-  ket(seia ? "Semua cara searah." : "Cara-cara ini tidak sepakat, perhatikan rentangnya.", seia ? A.hijau : A.oranye);
+  ket(seia ? "Intinya: semua cara memberi angka yang mirip." : "Intinya: hasil antarcara cukup berbeda, jadi perhatikan rentangnya.", seia ? A.hijau : A.oranye);
   l.bunyi(seia ? "lulus" : "tik").muncul(p.g, 500).tunggu(7000);
   l.bersama(...[...isi, p.g].map((e) => (q) => q.hilang(e, 300)));
   return { m, lo, hi, rata };

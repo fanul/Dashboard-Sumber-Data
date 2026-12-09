@@ -16,7 +16,7 @@ export function babSegmen(l, c) {
   const total = isi.reduce((t, x) => t + x.nas, 0), totKc = isi.reduce((t, x) => t + x.kc, 0);
   const tk = d.tk_total, tkKunci = tk?.kunci && d.indikator !== "iuran";
   ket(tkKunci ? `Bab 8 · TK aktif total dikunci di ${nf(Math.round(tk.target))}; bagian yang tidak diisi menyesuaikan komposisinya, lalu dipecah per segmen.`
-    : `Bab 8 · Target nasional dipecah per segmen. Bagian dikunci memakai angkanya (bawaan ICK); bagian dilepas dihitung dari proyeksinya.`);
+    : `Bab 8 · Target nasional dipecah per segmen. Segmen yang dikunci memakai angka kuncinya (bawaan ICK); segmen yang dilepas memakai proyeksinya.`);
   l.tunggu(1500);
   const X0 = 250, LB = 430, maks = Math.max(...isi.map((x) => x.nas)), tinggi = 36, y0 = 150, semua = [];
   isi.forEach((x, i) => {
@@ -31,7 +31,7 @@ export function babSegmen(l, c) {
   const tot = label(l, 180, yt, [d.jakon ? "Total KPJ yang dibagi ke kantor" : "Total yang dibagi ke kantor", lengkap(total, s)], "pink", "start", 16);
   l.muncul(tot, 500, 6).tunggu(3000);
   semua.push(tot);
-  ket("Tiap segmen dibagi terpisah: baseline segmen diseimbangkan dua arah (RAS) dengan baseline kantor, lalu gap segmen dibagi menurut bobot gap.", A.ungu);
+  ket("Tiap segmen dibagi terpisah: baseline disesuaikan sampai jumlah per segmen dan jumlah per kantor sama-sama cocok (RAS), lalu gap segmen dibagi menurut bobot gap.", A.ungu);
   l.tunggu(3500);
   l.bersama(...semua.map((e) => (x) => x.hilang(e, 300)));
   ket(`Bagian ${r.nama} dari setiap segmen, disusun dalam satu batang.`);

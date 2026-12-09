@@ -1,6 +1,6 @@
 // Bab 10 animasi kantor: garis target resmi ditarik di atas plot 20 titik, titik di kanannya dihitung, lalu layar
 // penjelasan yang menghubungkan "target x% di atas P50" dengan "peluang y%" lewat lebar sebaran (P10 sampai P90).
-import { A, label, paragraf, titik } from "../ui/adegan.js";
+import { A, dinamis, label, paragraf, titik } from "../ui/adegan.js";
 import { full, nf, pct, val } from "../core/fmt.js";
 import { AY, LB, X0, lonceng } from "./anim-kantor-peluang.js";
 
@@ -20,11 +20,11 @@ export function babPeluangTercapai(l, c, a) {
   ket(`Bab 10 · Garis target resmi ${r.nama} dari bab 7 ditarik di atas 20 titik tadi.`);
   l.tunggu(1500);
   const gr = l.el("g"), kanan = x > X0 + LB / 2;
-  l.el("path", { d: `M${x} 126V${AY + 6}`, stroke: A.hijau, "stroke-width": 3.5, "stroke-dasharray": "8 6" }, "", gr);
-  l.teks(kanan ? x - 10 : x + 10, 136, `Target resmi ${full(r.target, s)}`, { uk: 13, tebal: true, warna: A.hijau, anchor: kanan ? "end" : "start" }, gr);
+  l.el("path", { d: `M${x} 148V${AY + 6}`, stroke: A.hijau, "stroke-width": 3.5, "stroke-dasharray": "8 6" }, "", gr);
+  l.teks(kanan ? x - 10 : x + 10, 144, `Target resmi ${full(r.target, s)}`, { uk: 13, tebal: true, warna: A.hijau, anchor: kanan ? "end" : "start" }, gr);
   l.bunyi("garis").gambar(gr, 1100).tunggu(1500);
   const capai = dots.filter((d) => d.cx >= x), gagal = dots.filter((d) => d.cx < x);
-  ket("Titik di kanan garis: ulangan yang realisasinya sampai target hanya dengan tren. Kita hitung satu per satu.");
+  ket("Titik di kanan garis adalah ulangan yang realisasinya sampai target hanya dengan mengikuti tren. Mari dihitung satu per satu.");
   const redup = l.el("g");
   gagal.forEach((d) => l.el("circle", { cx: d.cx, cy: d.cy, r: d.R, fill: "#ffffff", "fill-opacity": 0.7 }, "", redup));
   l.muncul(redup, 600).tunggu(800);
@@ -33,7 +33,7 @@ export function babPeluangTercapai(l, c, a) {
     titik(l, d.cx, d.cy, "hijau", d.R - 1, g);
     l.teks(d.cx, d.cy + 4, String(k + 1), { uk: 10, tebal: true, anchor: "middle" }, g);
     hijau.push(g);
-    l.bunyi("pop", 3 + k).muncul(g, 250).tunggu(450);
+    l.bunyi("pop", 3 + k).muncul(g, 250).tunggu(450 * dinamis(capai.length, 5));
   });
   ket(capai.length ? `${capai.length} dari 20 titik ada di kanan garis, kira-kira ${pct(capai.length / 20, 0)} ulangan.`
     : "Tidak ada satu titik pun di kanan garis: hampir tidak ada ulangan yang sampai ke target.", capai.length ? A.hijau : A.pink);

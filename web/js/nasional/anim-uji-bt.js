@@ -1,7 +1,7 @@
-// Bab 3 dan 4 animasi nasional: uji mundur titik demi titik dengan papan meleset di kanan, lalu perbandingan
-// kesalahan rata-rata rumus dengan tebakan malas (naive) pada titik uji yang sama.
+// Bab 3 dan 4 animasi nasional: uji mundur titik demi titik dengan papan selisih di kanan, lalu perbandingan
+// selisih rata-rata rumus dengan patokan naive (tahun depan sama dengan tahun ini) pada titik uji yang sama.
 import { tube } from "../ui/clay.js";
-import { A, jalur, label, titik } from "../ui/adegan.js";
+import { A, dinamis, jalur, label, titik } from "../ui/adegan.js";
 import { nf, pct, val } from "../core/fmt.js";
 import { KOTAK, PANEL } from "./anim-uji.js";
 
@@ -9,27 +9,28 @@ export function babUjiMundur(l, c) {
   const { d, px, py, ket, th, y, wadah } = c;
   if (!d.bt.length) return;
   l.bab("Uji mundur");
-  ket("Bab 3 · Uji mundur: pura-pura berada di masa lalu, meramal, lalu dicocokkan dengan kenyataan.");
+  ket("Bab 3 · Uji mundur: rumus diberi data sampai tahun tertentu saja, meramal tahun berikutnya, lalu ramalannya dicocokkan dengan angka nyata.");
   l.tunggu(1800);
   const pe = d.bt.map((b) => Math.abs(b.prediksi - b.aktual) / b.aktual);
   const n = d.bt.length, top = 150, row = Math.min(24, 270 / n), bx = PANEL + 80, bw = 120;
   const skala = Math.max(...pe, d.mape_maks * 1.3), sx = (v) => bx + (bw * v) / skala;
   const papan = l.el("g");
-  l.teks(PANEL, top + 12, "Papan meleset", { uk: 13, tebal: true }, papan);
+  l.teks(PANEL, top + 12, "Selisih ramalan dari angka nyata", { uk: 12, tebal: true }, papan);
   const bawah = top + 30 + n * row;
   l.el("path", { d: `M${sx(d.mape_maks)} ${top + 24}V${bawah}`, stroke: A.pink, "stroke-width": 1.5, "stroke-dasharray": "4 4" }, "", papan);
   l.teks(sx(d.mape_maks), bawah + 16, `batas ${pct(d.mape_maks, 0)}`, { uk: 10, warna: A.pink, anchor: "middle" }, papan);
   l.muncul(papan, 500);
   const asal = [...new Set(d.bt.map((b) => b.asal))].sort((a, b) => a - b);
   let i = 0;
+  const cepat = dinamis(asal.length - 1, 3);
   for (const [k, a] of asal.entries()) {
-    const pelan = k === 0, akhir = k === asal.length - 1, kali = pelan ? 1 : 0.6;
+    const pelan = k === 0, akhir = k === asal.length - 1, kali = pelan ? 1 : 0.6 * cepat;
     const titikA = d.bt.filter((b) => b.asal === a), ia = th.indexOf(a), xl = px(a + 0.5);
     const tutup = l.el("rect", { x: xl, y: KOTAK.y - 4, width: KOTAK.x + KOTAK.w - xl + 4, height: KOTAK.h + 8, class: "pg-tutup" }, "", wadah);
     const kini = l.el("g", {}, "", wadah);
     l.el("path", { d: `M${xl} ${KOTAK.y - 4}V${KOTAK.y + KOTAK.h}`, stroke: A.ungu, "stroke-width": 2, "stroke-dasharray": "5 4" }, "", kini);
-    l.teks(xl, KOTAK.y - 10, `pura-pura akhir ${a}`, { uk: 11, tebal: true, warna: A.ungu, anchor: "middle" }, kini);
-    if (pelan) ket(`Langkah 1: pura-pura sekarang akhir ${a}. Data sesudahnya ditutup; rumus tidak boleh melihatnya.`);
+    l.teks(xl, KOTAK.y - 10, `data sampai ${a}`, { uk: 11, tebal: true, warna: A.ungu, anchor: "middle" }, kini);
+    if (pelan) ket(`Langkah 1: anggap sekarang akhir ${a}. Data sesudah ${a} ditutup, rumus tidak boleh melihatnya.`);
     l.bersama((x) => x.muncul(tutup, 600 * kali), (x) => x.muncul(kini, 600 * kali));
     if (pelan) l.tunggu(2200);
     if (pelan) ket(`Langkah 2: rumus ${d.model} dihitung ulang hanya dengan data ${th[0]}–${a}, lalu meramal ${titikA.map((b) => b.asal + b.h).join(" dan ")}.`);
@@ -38,7 +39,7 @@ export function babUjiMundur(l, c) {
     ram.slice(1).forEach(([x, yy]) => titik(l, x, yy, "oranye", 5, ramal));
     l.muncul(ramal, 900 * kali, 4);
     if (pelan) l.tunggu(2400);
-    if (pelan) ket("Langkah 3: tutup dibuka. Garis pink = jarak ramalan ke realisasi, dicatat sebagai batang di papan kanan.");
+    if (pelan) ket("Langkah 3: tutup dibuka. Garis merah muda = jarak ramalan ke angka nyata, dicatat sebagai batang di sebelah kanan.");
     l.hilang(tutup, 500 * kali);
     const galat = l.el("g", {}, "", wadah), baris = [];
     titikA.forEach((b, j) => {
@@ -58,13 +59,13 @@ export function babUjiMundur(l, c) {
     if (pelan) {
       l.tunggu(3000);
       ket("Langkah yang sama diulang untuk setiap tahun di masa lalu.");
-    } else l.tunggu(600);
+    } else l.tunggu(600 * cepat);
     l.bersama((x) => x.hilang(ramal, 300 * kali), (x) => x.hilang(galat, 300 * kali), (x) => x.hilang(kini, 300 * kali));
   }
   const mape = d.metrik.mape, lulus = mape <= d.mape_maks, w = lulus ? A.hijau : A.pink;
   const garis = l.el("path", { d: `M${sx(mape)} ${top + 24}V${bawah}`, stroke: A.violet, "stroke-width": 3 }, "", papan);
-  const lab = l.teks(sx(mape), top + 22, `MAPE ${pct(mape, 2)}`, { uk: 11, tebal: true, warna: A.violet, anchor: "middle" }, papan);
-  ket(`MAPE = rata-rata panjang semua batang = ${pct(mape, 2)}. Batasnya ${pct(d.mape_maks, 0)}, jadi ${lulus ? "lulus uji akurasi" : "tidak lulus uji akurasi"}.`, w);
+  const lab = l.teks(sx(mape), bawah + 34, `MAPE ${pct(mape, 1)}`, { uk: 12, tebal: true, warna: A.violet, anchor: "middle" }, papan);
+  ket(`Rata-rata semua batang (MAPE) = ${pct(mape, 1)}: rata-rata ramalan meleset sebesar itu. Batasnya ${pct(d.mape_maks, 0)}, jadi ${lulus ? "lulus uji ketepatan" : "belum lulus uji ketepatan"}.`, w);
   l.bersama((x) => x.gambar(garis, 900), (x) => x.muncul(lab, 500));
   l.tunggu(4000);
   c.papan = papan;
@@ -75,8 +76,8 @@ export function babNaive(l, c) {
   const kunci = (b) => `${b.asal}-${b.h}`, nv = new Map(d.bt_naive.map((b) => [kunci(b), Math.abs(b.prediksi - b.aktual)]));
   const pas = d.bt.filter((b) => nv.has(kunci(b)));
   if (!pas.length) return;
-  l.bab("Banding tebakan malas");
-  ket('Bab 4 · Apakah rumus ini lebih jitu daripada tebakan malas "sama dengan tahun lalu" (naive)?');
+  l.bab("Banding patokan");
+  ket('Bab 4 · Apakah rumus ini lebih tepat daripada patokan paling sederhana, "tahun depan sama dengan tahun ini" (naive)?');
   c.sembunyikan();
   const ae = pas.reduce((s, b) => s + Math.abs(b.prediksi - b.aktual), 0) / pas.length;
   const an = pas.reduce((s, b) => s + nv.get(kunci(b)), 0) / pas.length;
@@ -84,14 +85,14 @@ export function babNaive(l, c) {
   const bar = (yy, v, nama, pair) => {
     l.teks(x0 - 14, yy + 26, nama, { uk: 14, tebal: true, anchor: "end" }, g);
     const r = l.el("rect", { x: x0, y: yy, width: Math.max((lebar * v) / maks, 3), height: 40, rx: 10, fill: `url(#pgL-${pair})`, filter: "url(#pgsh)" }, "", g);
-    const t = l.teks(x0 + (lebar * v) / maks + 10, yy + 26, `± ${val(v, d.satuan)} per titik`, { uk: 13, tebal: true });
+    const t = l.teks(x0 + (lebar * v) / maks + 10, yy + 26, `rata-rata meleset ± ${val(v, d.satuan)}`, { uk: 13, tebal: true });
     return [r, t];
   };
   l.muncul(g, 1);
-  const [r1, t1] = bar(190, an, "Naive (tahun lalu)", "kuning");
+  const [r1, t1] = bar(190, an, "Patokan naive", "kuning");
   l.tumbuh(r1, 900).muncul(t1, 300).tunggu(1200);
   if (d.model === "naive") {
-    ket("Naive adalah patokannya sendiri; rumus lain harus mengalahkan kesalahan ini.");
+    ket("Rumus yang dipakai adalah patokan itu sendiri; rumus lain harus meleset lebih kecil dari ini.");
     l.tunggu(3500).bersama((x) => x.hilang(g, 300), (x) => x.hilang(t1, 300));
     return;
   }
@@ -99,9 +100,9 @@ export function babNaive(l, c) {
   l.tumbuh(r2, 900).muncul(t2, 300).tunggu(1000);
   const sq = (f) => Math.sqrt(pas.reduce((s, b) => s + f(b) ** 2, 0) / pas.length);
   const rel = d.metrik.theil_u ?? sq((b) => b.prediksi - b.aktual) / sq((b) => nv.get(kunci(b))), lebih = rel < 1;
-  const v = label(l, x0, 380, [`Theil U = √(rata-rata kuadrat meleset rumus ÷ naive) = ${nf(rel, 2)}`, lebih ? "di bawah 1: rumus memberi nilai tambah"
-    : "1 atau lebih: tidak memberi nilai tambah"], lebih ? "hijau" : "pink");
-  ket(lebih ? "Lulus syarat kedua: rumus harus lebih jitu daripada tebakan malas." : "Tidak lulus syarat kedua: rumus tidak lebih jitu daripada tebakan malas.", lebih ? A.hijau : A.pink);
+  const v = label(l, x0, 380, [`Theil U = ${nf(rel, 2)}`, "meleset rumus dibagi meleset patokan (meleset besar dihitung lebih berat)",
+    lebih ? "di bawah 1: rumus lebih tepat daripada patokan" : "1 atau lebih: rumus belum lebih tepat daripada patokan"], lebih ? "hijau" : "pink", "start", 14, 560);
+  ket(lebih ? "Lulus syarat kedua: rumus lebih tepat daripada patokan sederhana." : "Belum lulus syarat kedua: rumus tidak lebih tepat daripada patokan sederhana.", lebih ? A.hijau : A.pink);
   l.muncul(v, 500, 6).tunggu(4000);
   l.bersama(...[g, t1, t2, v].map((e) => (x) => x.hilang(e, 300)));
 }

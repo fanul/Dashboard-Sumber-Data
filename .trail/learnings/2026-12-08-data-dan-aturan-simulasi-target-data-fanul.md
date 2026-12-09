@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 203, tokens: 4171538 }
+cost: { minutes: 204, tokens: 4176039 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -101,6 +101,9 @@ Seri kantor hanya 4 sampai 5 titik, jadi Ljung-Box, Shapiro, dan uji t bias per 
 - Izza mengonfirmasi (9 Des 2026) arti kode skala_usaha di data kantor query-impala: 1 besar, 2 menengah, 3 kecil, 4 mikro, 5 non ASN. Label di pop up kantor tidak lagi disebut dugaan. BPU dan TKI memakai skala 0.
 In the code: simtarget/services/kantor_rinci.py SKALA.
 - Izza bertanya apakah proyeksi peserta keluar 2027 ke atas diuji statistik, bukan cara naif. Sekarang laju keluar dan peserta baru masing-masing punya tiga cara (angka terakhir, rata-rata 3 tahun, tren garis lurus, laju dibatasi 0 sampai 95%); sembilan kombinasi diuji mundur dan dipakai MAPE terkecil (seri: bawaan rata-rata 3 tahun untuk laju dan tren untuk peserta baru).
+- Izza (9 Des 2026): animasi diputar di depan stakeholder, jadi narasi harus bisa dipahami anak SD. Kata pura-pura, malas, galat, jitu, bocor, tebakan dihapus; istilah uji mentah (p-value, Ljung-Box) tidak tampil di layar, alasan gagal diterjemahkan ke bahasa sehari-hari. Setiap bab inti ditutup "Intinya: …".
+- Bab yang sifatnya informasi (FYI) diputar lebih cepat: `l.bab(judul, true)` memberi tempo 0,65. Ulangan banyak memakai `dinamis(n)` supaya makin cepat.
+- Tombol unduh video merekam kanvas yang digambar ulang dari SVG tiap bingkai (MediaRecorder, MP4 bila bisa). Dipilih karena tanpa pustaka tambahan dan tanpa server.
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -202,6 +205,10 @@ In the code: simtarget/stats/greedy.py (pilih, lebar, pita), simtarget/stats/uji
 In the code: simtarget/services/kantor_rinci.py (SKALA, _skala), /api/kantor-rinci di simtarget/api/app.py, web/js/breakdown/kantor-rinci.js.
 - Data kantor baru 2022-2026, jadi uji mundurnya hanya 3 pasang tahun dan horizon 3 tahun ke atas tidak teruji. Jangan klaim cara terpilih pasti lebih baik; selisih MAPE antarcara kecil.
 In the code: simtarget/stats/komponen.py (CARA_LAJU, CARA_BARU, pilih), simtarget/services/peserta.py ringkas.
+- Perekaman mengikuti jam dinding: kalau tab disembunyikan, requestAnimationFrame melambat dan video patah-patah.
+- Warna teks dari pasangan aksen pastel terlalu pucat di kartu putih; lini.teks mencampur 52% warna dengan --ink. Teks putih dikecualikan.
+
+In the code: web/js/ui/rekam.js, web/js/ui/lini.js (tempo, bab, teks), web/js/ui/adegan.js (dinamis, bungkus), web/js/ui/bunyi.js (aliranSuara).
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.
@@ -217,3 +224,4 @@ Kolom "Renstra Badan" (angka target) yang di B 1907 berada di bawah judul Usulan
 Gerbang gabungan dengan p-value saja: dengan ratusan titik semua rumus ditolak dan hampir semua kantor jatuh ke naive. Sekarang gagal hanya bila p <= 0,05 dan |MPE| >= 2% atau |r| >= 0,2. Fallback bila tidak ada yang lolos adalah MAPE terendah di antara semua kandidat, bukan naive.
 - Pilihan greedy murni dengan batas 15% akan memilih drift untuk TK JKK (47,69 juta); ditolak, karena yang paling akurat (arimax_covid 51,22 juta) tetap lolos.
 - LOOCV, Giacomini-White, ADF/KPSS/PP, ARCH-LM: titik terlalu sedikit. Winsorizing 2020-2021: dummy pandemi sudah ada.
+- Menulis semua gaya terhitung ke setiap elemen salinan: SVG per bingkai jadi terlalu besar, rekaman ~16 fps. Menulis hanya yang berbeda dari induk, menyematkan file huruf yang sama sekali saja, dan menyembunyikan elemen ber-opacity 0 menaikkan ke ~21 fps di panel tersembunyi.

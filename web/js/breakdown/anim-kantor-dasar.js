@@ -1,7 +1,7 @@
 // Bab 3 bagian uji dasar baseline: tiga cara membagi proyeksi nasional ke kantor dibuktikan dengan backtest. Kantor yang
 // diklik dipakai sebagai contoh: perkiraan tiap cara dibanding realisasinya, lalu deviasi-error (WAPE) semua kantor.
 // Angka dari /api/uji-kantor (services/ilustrasi.py dasar) dan d.uji_dasar (services/mint.py uji).
-import { A, label, paragraf } from "../ui/adegan.js";
+import { A, dinamis, label, paragraf } from "../ui/adegan.js";
 import { nf, pct, val } from "../core/fmt.js";
 
 const NAMA = { porsi: "Porsi realisasi", tren: "Porsi tren", mint: "Rekonsiliasi MinT" };
@@ -13,12 +13,12 @@ export function pilihDasar(l, c) {
   if (d.dasar_pilihan !== "uji" || !ud?.asal?.length || !x) return;
   const urut = Object.keys(NAMA).filter((m) => x.cara[m]), X0 = 300, LB = 440;
   const maks = Math.max(x.aktual, ...urut.map((m) => x.cara[m].perkiraan)) * 1.04, px = (v) => X0 + (LB * v) / maks;
-  ket(`Bab 3 · Proyeksi nasional bisa dibagi ke kantor dengan ${urut.length} cara. Yang dipakai dibuktikan dengan backtest.`);
+  ket(`Bab 3 · Proyeksi nasional bisa dibagi ke kantor dengan ${urut.length} cara. Cara yang dipakai dipilih lewat uji mundur.`);
   l.tunggu(1800);
-  ket(`Backtest ${x.uji}: bagi realisasi ${x.uji} semua kantor (${val(x.total, s)}) memakai porsi dari data sampai ${x.asal}, lalu cocokkan dengan realisasi ${r.nama}.`);
+  ket(`Uji mundur ${x.uji}: realisasi ${x.uji} semua kantor (${val(x.total, s)}) dibagi memakai porsi dari data sampai ${x.asal}, lalu hasilnya dicocokkan dengan realisasi ${r.nama}.`);
   const garis = l.el("g");
-  l.el("path", { d: `M${px(x.aktual)} 140V${160 + urut.length * 78}`, stroke: A.hijau, "stroke-width": 3, "stroke-dasharray": "7 5" }, "", garis);
-  l.teks(px(x.aktual), 134, `realisasi ${x.uji}: ${nf(x.aktual)}`, { uk: 12, tebal: true, warna: A.hijau, anchor: "middle" }, garis);
+  l.el("path", { d: `M${px(x.aktual)} 148V${160 + urut.length * 78}`, stroke: A.hijau, "stroke-width": 3, "stroke-dasharray": "7 5" }, "", garis);
+  l.teks(px(x.aktual), 142, `realisasi ${x.uji}: ${nf(x.aktual)}`, { uk: 12, tebal: true, warna: A.hijau, anchor: "middle" }, garis);
   l.bunyi("garis").gambar(garis, 700).tunggu(1200);
   const isi = [garis];
   urut.forEach((m, i) => {
@@ -32,18 +32,18 @@ export function pilihDasar(l, c) {
     l.teks(Math.max(px(v.perkiraan), px(x.aktual)) + 10, y + 36, `selisih ${nf(v.selisih)}`, { uk: 11, tebal: true, warna: A.pink }, e);
     if (i === 0) ket(`${NAMA[m]}: ${CARA[m]}. ${pct(v.porsi, 3)} × ${val(x.total, s)} = ${nf(v.perkiraan)}, meleset ${nf(v.selisih)} dari realisasi.`);
     else ket(`${NAMA[m]}: ${CARA[m]}. Perkiraannya ${nf(v.perkiraan)}, meleset ${nf(v.selisih)}.`);
-    l.bunyi("pop", i * 2).muncul(g, 300).tumbuh(b, 700).gambar(e, 500).tunggu(i === 0 ? 3500 : 2600);
+    l.bunyi("pop", i * 2).muncul(g, 300).tumbuh(b, 700).gambar(e, 500).tunggu(i === 0 ? 3500 : 2600 * dinamis(urut.length - 1, 2));
     isi.push(g, b, e);
   });
   const t = urut[0], w = x.cara[t], yb = 175 + urut.length * 78;
-  const p = paragraf(l, 62, yb, `Deviasi-error satu kantor belum cukup. Selisih ${r.nama} dijumlah dengan selisih semua kantor lain, lalu dibagi jumlah realisasi (WAPE). ` +
+  const p = paragraf(l, 62, yb, `Selisih satu kantor saja belum cukup. Selisih ${r.nama} dijumlah dengan selisih semua kantor lain, lalu dibagi jumlah realisasi (WAPE). ` +
     `Contoh ${NAMA[t].toLowerCase()} di ${x.uji}: ${val(w.jumlah_selisih, s)} ÷ ${val(x.total, s)} = ${pct(w.wape, 1)}.`, 820, 12);
-  ket("Dari selisih satu kantor ke deviasi-error semua kantor.");
+  ket("Dari selisih satu kantor ke selisih semua kantor.");
   l.muncul(p.g, 500).tunggu(5000);
-  const kartu = urut.map((m, i) => label(l, 62 + i * 290, yb + p.tinggi + 34, [NAMA[m], `deviasi-error rata-rata ${ud.asal.join(" dan ")}: ${pct(ud.wape[m], 1)}`],
+  const kartu = urut.map((m, i) => label(l, 62 + i * 290, yb + p.tinggi + 34, [NAMA[m], `rata-rata selisih ${ud.asal.join(" dan ")}: ${pct(ud.wape[m], 1)}`],
     m === ud.terbaik ? "hijau" : "kuning", "start", 13));
   kartu.forEach((k, i) => l.bunyi("pop", i + 3).muncul(k, 400, 6).tunggu(500));
-  ket(`Dipakai ${NAMA[ud.terbaik].toLowerCase()} karena deviasi-error rata-ratanya paling kecil. Kantor yang kebetulan lebih dekat dengan cara lain tetap ikut cara yang paling jitu untuk semua kantor.`, A.hijau);
+  ket(`Intinya: dipakai ${NAMA[ud.terbaik].toLowerCase()} karena rata-rata selisihnya paling kecil. Semua kantor memakai cara yang sama, yaitu cara yang paling tepat untuk semua kantor bersama-sama.`, A.hijau);
   l.bunyi("lulus").tunggu(5500);
   l.bersama(...[...isi, p.g, ...kartu].map((e) => (q) => q.hilang(e, 300)));
 }

@@ -21,7 +21,7 @@ export function babPembulatan(l, c) {
   const utama = sg.reduce((a, b) => ((r.segmen_mentah[b] ?? 0) > (r.segmen_mentah[a] ?? 0) ? b : a));
   const h = hitung(d, utama), saya = h.urut.findIndex((x) => x.kode === r.kode), dapat = saya < h.sisa;
   const v = r.segmen_mentah[utama];
-  l.bab("Pembulatan");
+  l.bab("Pembulatan", true);
   ket(`Bab 6 · Target ${utama} ${r.nama} sebelum dibulatkan ${nf(v, 2)} orang. Orang tidak bisa pecahan, jadi harus dibulatkan.`);
   l.tunggu(2000);
   const langkah = [

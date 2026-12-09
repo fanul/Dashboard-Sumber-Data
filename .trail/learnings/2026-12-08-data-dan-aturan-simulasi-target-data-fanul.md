@@ -3,7 +3,7 @@ title: "Data dan aturan simulasi target (data kantor per blth_proses, Jakon dipi
 author: Fanul
 date: 2026-12-08
 branch: main
-cost: { minutes: 199, tokens: 4000759 }
+cost: { minutes: 203, tokens: 4171538 }
 id: l-8c22c592
 scope: repo
 status: active
@@ -100,6 +100,7 @@ Seri kantor hanya 4 sampai 5 titik, jadi Ljung-Box, Shapiro, dan uji t bias per 
 - Target per skala usaha dibuat dari target PU kantor x porsi realisasi PU per skala tahun terakhir, dibulatkan sisa terbesar. Karena proporsional, kenaikan yang diperlukan sama untuk semua skala; yang dibandingkan adalah pertumbuhan tahun lalu tiap skala.
 - Izza mengonfirmasi (9 Des 2026) arti kode skala_usaha di data kantor query-impala: 1 besar, 2 menengah, 3 kecil, 4 mikro, 5 non ASN. Label di pop up kantor tidak lagi disebut dugaan. BPU dan TKI memakai skala 0.
 In the code: simtarget/services/kantor_rinci.py SKALA.
+- Izza bertanya apakah proyeksi peserta keluar 2027 ke atas diuji statistik, bukan cara naif. Sekarang laju keluar dan peserta baru masing-masing punya tiga cara (angka terakhir, rata-rata 3 tahun, tren garis lurus, laju dibatasi 0 sampai 95%); sembilan kombinasi diuji mundur dan dipakai MAPE terkecil (seri: bawaan rata-rata 3 tahun untuk laju dan tren untuk peserta baru).
 
 ## Watch out
 - Definisi iuran berubah di 2020 (penerimaan ke pendapatan) dan 2025 (PSAK 117).
@@ -199,6 +200,8 @@ In the code: simtarget/stats/komponen.py, simtarget/services/peserta.py, kantor_
 In the code: simtarget/stats/greedy.py (pilih, lebar, pita), simtarget/stats/uji_info.py, config/app.json uji.mape_maks, web/naskah/uji.json greedy/rentang80/cakupan/chow.
 - Kode skala_usaha 1-5 dinamai besar, menengah, kecil, mikro, non ASN dari dugaan (rata-rata peserta per pemberi kerja dan LPP 2025 Tabel III.8). Tanyakan Izza sebelum dipakai di laporan.
 In the code: simtarget/services/kantor_rinci.py (SKALA, _skala), /api/kantor-rinci di simtarget/api/app.py, web/js/breakdown/kantor-rinci.js.
+- Data kantor baru 2022-2026, jadi uji mundurnya hanya 3 pasang tahun dan horizon 3 tahun ke atas tidak teruji. Jangan klaim cara terpilih pasti lebih baik; selisih MAPE antarcara kecil.
+In the code: simtarget/stats/komponen.py (CARA_LAJU, CARA_BARU, pilih), simtarget/services/peserta.py ringkas.
 
 ## Tried and ruled out
 - Mengubah User-Agent skrip agar IMF tidak menolak (403): ditolak; JSON IMF diambil sekali lewat curl biasa dan disimpan di raw/.

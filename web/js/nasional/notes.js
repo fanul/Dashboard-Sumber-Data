@@ -1,4 +1,4 @@
-// Catatan data, tabel sumber angka riwayat, dan dialog definisi serta metode.
+// Tombol di bilah atas: sumber angka riwayat, catatan data, serta definisi dan metode; isinya muncul di pop up.
 import { state } from "../core/state.js";
 import { full, pct, esc } from "../core/fmt.js";
 import { openDialog } from "../ui/detail.js";
@@ -8,18 +8,17 @@ import { nk } from "../ui/naskah.js";
 
 const $ = (id) => document.getElementById(id);
 
-export function renderNotes() {
-  $("catatan").innerHTML = [...state.data.catatan, `Target: ${state.data.sumber_ick}.`]
-    .map((c) => `<li>${esc(c)}</li>`).join("");
+function catatanHtml() {
+  return `<ul class="notes">${[...state.data.catatan, `Target: ${state.data.sumber_ick}.`].map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`;
 }
 
-export function renderSources() {
+function sumberHtml() {
   const i = ind();
-  $("tb-src").innerHTML = `<thead><tr><th class="l">Tahun</th><th>${esc(i.nama)}</th><th class="l">Sumber</th></tr></thead><tbody>` +
+  return `<div class="scroll"><table class="tbl dtbl"><thead><tr><th class="l">Tahun</th><th>${esc(i.nama)}</th><th class="l">Sumber</th></tr></thead><tbody>` +
     i.riwayat.tahun.map((y, j) => `<tr><td class="l">${y}</td><td>${esc(full(i.riwayat.nilai[j], i.satuan))}</td>` +
       `<td class="l">${esc(i.riwayat.sumber[j])}</td></tr>`).join("") + `</tbody>` +
     (i.kecocokan_kantor.length ? `<tfoot><tr><td class="l" colspan="3">Kecocokan jumlah data per kantor dengan LPP: ` +
-      i.kecocokan_kantor.map((k) => `${k.tahun} ${pct(k.selisih, 2)}`).join(", ") + `</td></tr></tfoot>` : "");
+      i.kecocokan_kantor.map((k) => `${k.tahun} ${pct(k.selisih, 2)}`).join(", ") + `</td></tr></tfoot>` : "") + `</table></div>`;
 }
 
 const DEF = [
@@ -36,6 +35,10 @@ const DEF = [
 ];
 
 export function initMethod() {
+  $("btn-sumber").addEventListener("click", () => openDialog({ icon: "clip", accent: PASTEL.biru, title: "Sumber angka riwayat",
+    subtitle: `${ind().nama}, posisi Desember tiap tahun`, html: sumberHtml() }));
+  $("btn-catatan").addEventListener("click", () => openDialog({ icon: "clip", accent: PASTEL.hijau, title: "Catatan data",
+    subtitle: "Asal data, penyesuaian, dan batasannya", html: catatanHtml() }));
   $("btn-metode").addEventListener("click", () => openDialog({
     icon: "clip", accent: PASTEL.ungu, title: "Definisi dan metode", subtitle: "Cara membaca angka di halaman ini",
     html: `<dl>${DEF.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl><h4>Naskah akademik</h4><p>` +

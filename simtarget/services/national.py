@@ -1,7 +1,7 @@
 """Halaman Target Nasional: riwayat, proyeksi teknikal dan makro, target ICK, dan gap."""
 from simtarget import config
 from simtarget.infra import external_repo, seed_repo
-from simtarget.services import kantor_technical, kunci_nasional, macro, observasi, peserta, skenario, technical
+from simtarget.services import kantor_technical, komposisi, kunci_nasional, macro, observasi, peserta, skenario, technical
 
 
 def tahun_sah(tahun: int | None) -> int:
@@ -120,6 +120,7 @@ def payload(override: dict | None = None, tahun: int | None = None, kunci: dict 
         "total": tot,
         "rekonsiliasi": tek["rekonsiliasi"],
         "paket": technical.komposisi_paket(tahun),
+        "komposisi": komposisi.hitung(rc),
         "peringatan": _peringatan(indikator, tot, tahun),
         "makro": _makro_sampai(tahun),
         "catatan": seed_repo.catatan_nasional(),

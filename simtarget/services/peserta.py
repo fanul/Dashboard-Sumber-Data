@@ -35,7 +35,9 @@ def ringkas(key: str, target: float | None, tahun: int, kode: str | None = None)
         return None
     th, a, k = s
     u = komponen.urai(th, a, k)
-    p = komponen.proyeksi(th, a, k, tahun)
+    pl = komponen.pilih(th, a, k)
+    cara = tuple(pl["cara"])
+    p = komponen.proyeksi(th, a, k, tahun, cara)
     if p is None:
         return None
     seg = []
@@ -48,7 +50,8 @@ def ringkas(key: str, target: float | None, tahun: int, kode: str | None = None)
                     "laju": ux["laju"][-1], "laju_lalu": ux["laju"][-2] if len(ux["laju"]) > 1 else None})
     h = tahun - th[-1]
     perlu = komponen.butuh(float(a[-1]), p["laju"], target, h, u["baru"][-1]) if target else None
-    return {"riwayat": u, "proyeksi": p, "uji": komponen.backtest(th, a, k), "perlu": perlu, "segmen": seg,
+    jalur = [komponen.proyeksi(th, a, k, y, cara) for y in range(th[-1] + 1, tahun + 1)]
+    return {"riwayat": u, "proyeksi": p, "jalur": [{"tahun": th[-1] + j + 1, **x} for j, x in enumerate(jalur)], "uji": {**komponen.backtest(th, a, k, 2, cara), "kandidat": pl["kandidat"]}, "perlu": perlu, "segmen": seg,
             "baru_tertinggi": max(u["baru"]), "laju_terendah": min(u["laju"]), "target": target, "tahun": tahun}
 
 

@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/page-notes.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/page-detail.css">
+<link rel="stylesheet" href="css/page-komposisi.css">
 <link rel="stylesheet" href="css/page-anim.css">
 <link rel="stylesheet" href="css/page-pemutar.css">
 <link rel="stylesheet" href="css/motion.css">
@@ -60,6 +61,8 @@
 
     <div class="fbar">
       <button class="nb" id="btn-metode" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Definisi dan metode</button>
+      <button class="nb" id="btn-sumber" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Sumber angka riwayat</button>
+      <button class="nb" id="btn-catatan" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Catatan data</button>
       <a class="nb" href="breakdown.html">Buka breakdown ke kantor</a>
       <p class="sm scope" id="scope" aria-live="polite"></p>
     </div>
@@ -92,6 +95,12 @@
       </section>
     </div>
 
+    <section class="clay panel">
+      <div class="ph"><h3>Komposisi per segmen dan skala usaha</h3><span class="sm">Semua batang selebar 100% agar porsinya sebanding antarprogram</span></div>
+      <p class="sub">Batang target memakai target nasional per segmen; target per skala = target penerima upah x porsi realisasi tiap skala tahun terakhir. Arahkan kursor ke potongan batang untuk angka rinci dan riwayatnya.</p>
+      <div id="komposisi"></div>
+    </section>
+
     <section class="clay panel" id="peserta-p" hidden>
       <div class="ph"><h3>Peserta masuk dan keluar</h3><span class="sm">Proyeksi komponen sebagai pembanding</span></div>
       <p class="sub" id="peserta-sub"></p>
@@ -102,6 +111,7 @@
       <div class="ph"><h3>Uji statistik dan pemilihan model</h3><span class="sm" id="uji-hint"></span></div>
       <p class="sub" id="uji-sub"></p>
       <div class="scroll"><table class="tbl dtbl" id="tb-uji"></table></div>
+      <button class="nb more" id="uji-more" aria-controls="tb-uji" hidden></button>
     </section>
 
     <section class="clay panel">
@@ -109,10 +119,6 @@
       <div id="makro"></div>
     </section>
 
-    <div class="row">
-      <section class="clay panel"><div class="ph"><h3>Catatan data</h3></div><ul class="notes" id="catatan"></ul></section>
-      <section class="clay panel"><div class="ph"><h3>Sumber angka riwayat</h3></div><div class="scroll"><table class="tbl dtbl" id="tb-src"></table></div></section>
-    </div>
   </main>
 </div>
 

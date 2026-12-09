@@ -5,6 +5,7 @@ import { val, nf, pct, esc } from "../core/fmt.js";
 import { PASTEL } from "../ui/icons.js";
 import { clayDefs } from "../ui/clay.js";
 import { ind } from "./filters.js";
+import { CARA, caraTeks } from "../core/cara-komponen.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -21,6 +22,20 @@ function batang(r) {
   return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Peserta baru dan keluar per tahun">${clayDefs("p")}${kol}</svg></div>`;
 }
 
+function ujiCara(p) {
+  const ks = p.uji.kandidat || [], baris = (x, n) => `<tr class="${n === 0 ? "on" : ""}"><td class="l">${n + 1}. ${CARA[x.cara[0]]}</td><td class="l">${CARA[x.cara[1]]}</td>` +
+    `<td>${pct(x.mape, 2)}</td><td>${pct(x.mape_h1, 2)}</td><td>${pct(x.mape_h2, 2)}</td><td>${x.theil_u == null ? "-" : nf(x.theil_u, 2)}</td>` +
+    `<td>${x.bias == null ? "-" : pct(x.bias, 2)}</td><td class="l">${n === 0 ? "<b>Dipakai</b>" : ""}</td></tr>`;
+  if (!ks.length) return "";
+  const head = `<thead><tr><th class="l">Laju keluar</th><th class="l">Peserta baru</th><th>MAPE</th><th>MAPE h1</th><th>MAPE h2</th><th>Theil U</th><th>Bias</th><th class="l"></th></tr></thead>`;
+  return `<h4 class="ks-h">Uji cara proyeksi komponen</h4><p class="sm">Tiap komponen diproyeksikan dengan tiga cara (angka terakhir, rata-rata 3 tahun, tren garis lurus). ` +
+    `Kesembilan kombinasinya diuji mundur pada ${p.uji.n} pasang tahun yang sama, lalu dipakai MAPE terkecil; cara yang sama dipakai untuk tiap tahun sampai ${p.tahun}. ` +
+    `Theil U di bawah 1 berarti lebih tepat dari naive (aktif tetap, MAPE ${pct(p.uji.mape_naive, 1)}). Titik ujinya baru ${p.uji.n} karena data mulai 2022, jadi selisih antarcara yang kecil belum berarti banyak.</p>` +
+    `<div class="scroll"><table class="tbl dtbl">${head}<tbody>${ks.slice(0, 5).map(baris).join("")}</tbody></table></div>` +
+    (ks.length > 5 ? `<details class="ks-det"><summary>Tampilkan ${ks.length - 5} cara lainnya</summary><div class="scroll"><table class="tbl dtbl">${head}<tbody>` +
+      ks.slice(5).map((x, n) => baris(x, n + 5)).join("") + `</tbody></table></div></details>` : "");
+}
+
 export function renderPeserta() {
   const i = ind(), p = i.peserta, box = $("peserta"), sec = $("peserta-p");
   if (!box) return;
@@ -31,7 +46,7 @@ export function renderPeserta() {
   ket.textContent = `Peserta baru = aktif Desember − aktif Desember tahun lalu + peserta keluar selama tahun itu. Laju keluar = keluar ÷ (aktif + keluar): ` +
     `dari semua yang pernah aktif di tahun itu, berapa yang keluar. Sumber: data kantor (jumlah semua kantor, TK non-Jakon), ${r.tahun[0] - 1} sampai ${akhir}.`;
   const kartu = [
-    [`Proyeksi komponen ${th}`, val(p.proyeksi.aktif, s), `(aktif ${akhir} + baru ${val(p.proyeksi.baru, s)}) × (1 − ${pct(p.proyeksi.laju, 1)})`],
+    [`Proyeksi komponen ${th}`, val(p.proyeksi.aktif, s), `${caraTeks(p.proyeksi.cara)}; ${p.jalur.map((j) => `${j.tahun} ${val(j.aktif, s)}`).join(", ")}`],
     [`Model terpilih (${esc(m.model || "")})`, val(m.proyeksi, s), m.mape != null ? `backtest yang sama: ${pct(m.mape, 1)} lawan komponen ${pct(p.uji.mape, 1)}` : ""],
     ["Backtest komponen", pct(p.uji.mape, 1), `${p.uji.n} pasang (${p.uji.pasang.map(([a, b]) => `${a}→${b}`).join(", ")}); naive ${pct(p.uji.mape_naive, 1)}`],
   ];
@@ -43,5 +58,5 @@ export function renderPeserta() {
     p.segmen.map((g) => `<tr><td>${g.kode}</td><td>${val(g.aktif, s)}</td><td>${val(g.baru, s)}</td><td>${val(g.keluar, s)}</td>` +
       `<td>${pct(g.laju, 1)}${g.laju_lalu != null ? ` <span class="sm">(${g.laju >= g.laju_lalu ? "naik" : "turun"} dari ${pct(g.laju_lalu, 1)})</span>` : ""}</td></tr>`).join("") + "</tbody></table></div>" : "";
   box.innerHTML = `<div class="legend"><span><i style="background:${PASTEL.hijau.aksen}"></i>Peserta baru</span><span><i style="background:${PASTEL.pink.aksen}"></i>Peserta keluar</span></div>` +
-    batang(r) + `<div class="kvs pk-ratio">${kartu.map(([a, b, c]) => `<div><small>${a}</small><b>${b}</b><span class="sm">${c}</span></div>`).join("")}</div>` + seg;
+    batang(r) + `<div class="kvs pk-ratio">${kartu.map(([a, b, c]) => `<div><small>${a}</small><b>${b}</b><span class="sm">${c}</span></div>`).join("")}</div>` + ujiCara(p) + seg;
 }

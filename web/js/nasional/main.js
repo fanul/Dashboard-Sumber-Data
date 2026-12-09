@@ -8,13 +8,14 @@ import { hideTip } from "../ui/tip.js";
 import { initFilters, renderFilters } from "./filters.js";
 import { renderTiles, initTiles } from "./tiles.js";
 import { renderChart } from "./chart.js";
-import { renderUji } from "./uji.js";
+import { renderUji, initUji } from "./uji.js";
 import { renderGap, initGap } from "./gap.js";
 import { renderKunciNasional, initKunciNasional } from "./kunci.js";
 import { renderPaket, initPaket } from "./paket.js";
+import { renderKomposisi, initKomposisi } from "./komposisi.js";
 import { renderMakro } from "./makro.js";
 import { renderPeserta } from "./peserta.js";
-import { renderNotes, renderSources, initMethod } from "./notes.js";
+import { initMethod } from "./notes.js";
 import { initNaskah } from "../ui/naskah.js";
 import { hasilNasional } from "./naskah-hasil.js";
 
@@ -29,10 +30,10 @@ function renderAll(_s, changed = []) {
   renderGap();
   renderKunciNasional();
   renderPaket();
+  renderKomposisi();
   renderPeserta();
   renderUji();
   renderMakro();
-  renderSources();
 }
 
 export async function load() {
@@ -60,9 +61,10 @@ async function start() {
   initGap();
   initKunciNasional(async () => { if (await load()) update({ data: state.data, t: Date.now() }); });
   initPaket();
+  initKomposisi();
+  initUji();
   initMethod();
   initNaskah(hasilNasional);
-  renderNotes();
   renderAll();
   subscribe(renderAll);
 }

@@ -1,6 +1,7 @@
 // Bab animasi kantor: peserta masuk dan keluar seperti ember yang diisi keran dan bocor. Air terjun (waterfall)
 // aktif tahun lalu + peserta baru − peserta keluar = aktif tahun ini, lalu versi target: berapa peserta baru yang perlu,
 // dan seberapa besar pengaruh menekan laju keluar. Angka dari /api/uji-kantor peserta (services/peserta.py).
+import { caraTeks } from "../core/cara-komponen.js";
 import { A, label, paragraf } from "../ui/adegan.js";
 import { nf, pct, val } from "../core/fmt.js";
 
@@ -55,7 +56,7 @@ export function babArus(l, c) {
   l.bunyi("pop", 5).muncul(k2, 450, 8).tunggu(4000);
   l.bersama(...[...b2, k1, k2].map((e) => (q) => q.hilang(e, 300)));
   const pr = p.proyeksi, m = c.r.proyeksi_kantor;
-  const p3 = paragraf(l, 92, 170, `Kalau peserta baru mengikuti trennya (${val(pr.baru, s)}) dan laju keluar tetap, akhir ${t} ${r.nama} sekitar ${val(pr.aktif, s)}` +
+  const p3 = paragraf(l, 92, 170, `Dengan ${caraTeks(pr.cara)} (cara yang paling tepat pada uji mundur), peserta baru ${val(pr.baru, s)} dan laju keluar ${pct(pr.laju, 1)}: akhir ${t} ${r.nama} sekitar ${val(pr.aktif, s)}` +
     `${m ? `; ramalan statistik kantor ${val(m, s)}` : ""}. Cara ember ini diuji mundur pada ${p.uji.n} pasang tahun: deviasi-error ${pct(p.uji.mape, 1)}, naive ${pct(p.uji.mape_naive, 1)}. ` +
     "Datanya baru mulai 2022, jadi cara ini dipakai sebagai pembanding, belum menggantikan model kantor.", 780, 13);
   ket("Pembanding dari sisi arus peserta.");

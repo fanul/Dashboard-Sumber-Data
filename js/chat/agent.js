@@ -1,5 +1,6 @@
 // Putaran percakapan dengan tool calling (format chat completions yang kompatibel dengan OpenAI).
-import { API_KEY, BASE_URL, MODEL, MAX_PUTARAN } from "./config.js";
+import { API_KEY, BASE_URL, MAX_PUTARAN } from "./config.js";
+import { getModel } from "./model.js";
 import { TOOLS, runTool } from "./tools.js";
 import { pageContext } from "./data.js";
 
@@ -26,14 +27,14 @@ async function call(messages, signal) {
     res = await fetch(`${BASE_URL}/chat/completions`, {
       method: "POST", signal,
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: MODEL, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.2 }),
+      body: JSON.stringify({ model: getModel(), messages, tools: TOOLS, tool_choice: "auto", temperature: 0.2 }),
     });
   } catch (e) {
     if (e.name === "AbortError") throw e;
     throw new Error("Tidak bisa menghubungi layanan AI. Periksa koneksi, atau layanan menolak permintaan dari browser (CORS).");
   }
   if (res.status === 401 || res.status === 403) throw new Error("API key ditolak layanan AI (HTTP " + res.status + ").");
-  if (!res.ok) throw new Error(`Layanan AI membalas galat HTTP ${res.status}.`);
+  if (!res.ok) throw new Error(`Layanan AI membalas galat HTTP ${res.status} untuk model ${getModel()}. Coba pilih model lain di bagian atas panel.`);
   const data = await res.json();
   const msg = data.choices?.[0]?.message;
   if (!msg) throw new Error("Balasan layanan AI kosong.");

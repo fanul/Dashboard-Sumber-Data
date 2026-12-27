@@ -1,6 +1,8 @@
 // Widget Asisten Data: tombol melayang di kanan bawah yang membuka panel chat dengan tool calling.
 // Dipasang di setiap halaman dengan <script type="module" src=".../js/chat/main.js">.
 import { SARAN, MODEL } from "./config.js";
+import { wheelPick } from "../ui/wheelpick.js";
+import { getModel, setModel, daftarModel, muatModel } from "./model.js";
 import { ask, resetHistory, dropLast } from "./agent.js";
 import { TOOL_LABEL } from "./tools.js";
 import { md, esc } from "./render.js";
@@ -21,9 +23,10 @@ function mount() {
   wrap.className = "cb";
   wrap.innerHTML = `<button class="cb-fab" id="cb-fab" aria-label="Buka asisten data" aria-expanded="false" aria-controls="cb-panel">${ICON.bot}<span>Asisten</span></button>
   <section class="cb-panel clay" id="cb-panel" role="dialog" aria-label="Asisten data" hidden>
-    <header class="cb-h"><div class="ico">${ICON.bot}</div><div><b>Asisten Data</b><small>${esc(MODEL)} · mengumpulkan data lewat tool</small></div>
+    <header class="cb-h"><div class="ico">${ICON.bot}</div><div><b>Asisten Data</b><small>Mengumpulkan data lewat tool</small></div>
       <button class="cb-ib" id="cb-new" title="Percakapan baru" aria-label="Percakapan baru">${ICON.baru}</button>
       <button class="cb-ib" id="cb-x" aria-label="Tutup asisten">${ICON.x}</button></header>
+    <div class="cb-model"><span>Model AI</span><div id="cb-model"></div></div>
     <div class="cb-log" id="cb-log" aria-live="polite"></div>
     <form class="cb-in" id="cb-in"><textarea id="cb-q" rows="1" placeholder="Tanya tentang data dasbor, misalnya rasio grace Jawa Barat" aria-label="Pertanyaan"></textarea>
       <button class="cb-send" id="cb-send" type="submit" aria-label="Kirim">${ICON.send}</button></form>
@@ -47,12 +50,23 @@ function welcome() {
     `<div class="cb-sug">${SARAN.map((s) => `<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div>`);
 }
 
+let pilih = null, termuat = false;
+
+function initModel() {
+  pilih = wheelPick($("#cb-model"), {
+    label: "Model", variant: "inline", placeholder: "Cari model", empty: "Model tidak ditemukan.",
+    options: () => daftarModel().map((id) => ({ value: id, label: id })),
+    get: getModel, set: (v) => { setModel(v); pilih.render(); }, isDefault: (v) => v === MODEL,
+  });
+}
+
 function toggle(open) {
   $("#cb-panel").hidden = !open;
   $("#cb-fab").setAttribute("aria-expanded", String(open));
   document.querySelector(".cb").classList.toggle("open", open);
   if (!open) return $("#cb-fab").focus();
   $("#cb-q").focus();
+  if (!termuat) { termuat = true; muatModel().then(() => pilih.render()); }
 }
 
 async function send(text) {
@@ -107,5 +121,6 @@ function bind() {
 }
 
 mount();
+initModel();
 welcome();
 bind();

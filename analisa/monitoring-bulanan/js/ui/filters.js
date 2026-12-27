@@ -1,7 +1,7 @@
 // Semua filter memakai pemilih roda dasbor (wheelpick.js), bukan <select> bawaan.
 import { wheelPick } from "../../../../js/ui/wheelpick.js";
 import { state, update } from "../state.js";
-import { METRIK, metrik, labelBulan, semuaTahun } from "../calc.js";
+import { METRIK, KOLEK, metrik, labelBulan, semuaTahun } from "../calc.js";
 
 const $ = (id) => document.getElementById(id);
 const SVG = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -26,6 +26,9 @@ export function initFilters() {
   mk("pk-mode", { label: "Penyajian", icon: ICON.mode, placeholder: "Pilih penyajian",
     options: () => [{ value: "kum", label: "Kumulatif dari Januari (apa adanya)" }, { value: "bln", label: "Per bulan (selisih bulan ke bulan)" }],
     get: () => state.mode, set: (v) => update({ mode: v }), isDefault: (v) => v === "kum" });
+  mk("pk-kol", { label: "Kolektibilitas", icon: ICON.mode, placeholder: "Ketik kolektibilitas, misal macet",
+    options: () => [{ value: "", label: "Semua kolektibilitas" }, ...Object.entries(KOLEK).map(([value, label]) => ({ value, label }))],
+    get: () => state.kol, set: (v) => update({ kol: v }), isDefault: (v) => !v });
   mk("pk-seg", { label: "Segmen", icon: ICON.seg, placeholder: "Ketik segmen, misal BPU", options: () => dim("segmen", d.segmen),
     get: () => state.seg, set: (v) => update({ seg: Number(v) }), isDefault: (v) => Number(v) < 0 });
   mk("pk-wil", { label: "Wilayah", icon: ICON.map, placeholder: "Ketik wilayah atau kode", empty: "Wilayah itu tidak ada.", options: () => dim("wilayah", d.wilayah),
@@ -35,15 +38,18 @@ export function initFilters() {
   mk("pk-bln", { label: "Bulan acuan", icon: ICON.cal, placeholder: "Ketik bulan, misal Jun 2026",
     options: () => d.bulan.map((_, i) => ({ value: i, label: labelBulan(i), cari: d.bulan[i] })).reverse(),
     get: () => state.acuan, set: (v) => update({ acuan: Number(v) }), isDefault: (v) => Number(v) === last });
-  $("f-reset").onclick = () => update({ metrik: "tk_aktif_jkk", mode: "kum", seg: -1, wil: -1, ska: -1, acuan: last, tahun: new Set(semuaTahun()) });
+  $("f-reset").onclick = () => update({ metrik: "tk_aktif_jkk", mode: "kum", seg: -1, wil: -1, ska: -1, kol: "", acuan: last, tahun: new Set(semuaTahun()) });
 }
 
 export function renderFilters() {
   pickers.forEach((p) => p.render());
   const d = state.data, m = metrik();
+  const pi = m.sumber === "piutang";
   $("pk-mode").hidden = m.jenis !== "kum";
+  $("pk-kol").hidden = !pi;
+  $("pk-seg").hidden = pi;
   const nama = (daftar, i, semua) => (i < 0 ? semua : daftar[i].nama);
-  $("scope").textContent = `Cakupan: ${nama(d.segmen, state.seg, "semua segmen")}, ${nama(d.wilayah, state.wil, "semua wilayah")}, ` +
+  $("scope").textContent = `Cakupan: ${pi ? "tanpa segmen (piutang tidak punya kode segmen)" : nama(d.segmen, state.seg, "semua segmen")}, ${nama(d.wilayah, state.wil, "semua wilayah")}, ` +
     `${nama(d.skala, state.ska, "semua skala usaha").toLowerCase()}. ${m.nama}` +
-    `${m.jenis === "kum" ? (state.mode === "kum" ? ", kumulatif dari Januari" : ", per bulan") : ""}. Bulan acuan kartu: ${labelBulan(state.acuan)}.`;
+    `${pi ? `, ${state.kol ? KOLEK[state.kol] : "semua kolektibilitas"}` : ""}${m.jenis === "kum" ? (state.mode === "kum" ? ", kumulatif dari Januari" : ", per bulan") : ""}. Bulan acuan kartu: ${labelBulan(state.acuan)}.`;
 }

@@ -6,6 +6,7 @@ export const state = {
   seg: -1,          // indeks segmen, -1 = semua
   wil: -1,
   ska: -1,
+  kol: "",          // kolektibilitas piutang, "" = semua
   tahun: new Set(), // tahun yang digambar
   acuan: 0,         // indeks bulan acuan kartu
 };

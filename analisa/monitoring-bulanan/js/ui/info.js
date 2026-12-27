@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 const catatan = () => {
   const d = state.data.dibuang, n = state.data.baris.length;
   return [
-    `Sumber: file data_per_bulan_perusahaan_aktif_only.xlsx, hasil query mis.mis_rkp_perusahaan dengan aktif = Y (hanya perusahaan aktif) per bulan, segmen, wilayah, dan skala usaha. Data internal, bukan LPP. Isinya ${nf(d.asal)} baris, Januari 2016 sampai Desember 2026; diubah ke data.json oleh scripts/ekspor_bulanan.py.`,
+    `Sumber TK dan iuran: file data_per_bulan_perusahaan_aktif_only.xlsx, hasil query mis.mis_rkp_perusahaan dengan aktif = Y (hanya perusahaan aktif) per bulan, segmen, wilayah, dan skala usaha. Data internal, bukan LPP. Isinya ${nf(d.asal)} baris, Januari 2016 sampai Desember 2026; diubah ke data.json oleh scripts/ekspor_bulanan.py.`,
     `${nf(d.nol)} baris yang semua angkanya nol tidak dimuat. Tersisa ${nf(n)} baris; jumlah tidak berubah.`,
     "Skala usaha kosong atau NULL dimasukkan ke kode 0, sama dengan query sumber. Karena itu kode 0 berisi BPU, PMI, dan sebagian PU yang tidak punya kode skala. Kode 1 sampai 5 mengikuti label halaman Komposisi TK Aktif (LPP 2025 Tabel III.8); sebagian BPU di file ini juga punya kode 1 sampai 4.",
     "File tidak memuat segmen Jasa Konstruksi (Jakon), sama dengan halaman Komposisi TK Aktif.",
@@ -19,7 +19,9 @@ const catatan = () => {
     "Bulan terakhir (Desember 2026) kemungkinan belum final karena bulan masih berjalan saat data diambil; nilainya bisa berubah.",
     "Kode wilayah 1 sampai 11 tidak diberi nama di file. Padanannya dengan kanwil (misalnya 3 dengan DKI Jakarta) hanya dugaan dari urutan dan besar angkanya: TK aktif JKK Desember 2026 per kode di sini 2 sampai 4 persen lebih besar daripada kanwil berurutan sama di halaman Komposisi TK Aktif, kecuali kode 9 (sekitar 12 persen). Belum dikonfirmasi.",
     "Kode wilayah 12 baru muncul April 2023, puncaknya September 2024 (308.688 TK aktif JKK), lalu mengecil menjadi 146 pada Desember 2026. \"Tanpa kode wilayah\" hanya satu baris (Desember 2018). Asal keduanya tidak dijelaskan di file.",
-    "Data piutang (file detil_per_bulan_dengan_piutang.xlsx) sudah dicocokkan tetapi tidak dimuat. Bagian RKP-nya sama persis dengan file ini (selisih hanya pembulatan desimal), namun bagian piutangnya tidak bisa digabung: kode skala usaha di tabel piutang berupa teks (BESAR, MENENGAH, KECIL, MIKRO, NON ASN) bukan kode 1 sampai 5, dan tabel itu tidak punya kode segmen.",
+    "Piutang (file detil_per_bulan_dengan_piutang.xlsx, tabel detil_piutang_inv aktif = Y) dicocokkan dengan data ini: bagian RKP-nya sama persis (selisih hanya pembulatan desimal). Kode skala piutang yang berupa teks dipetakan BESAR=1, MENENGAH=2, KECIL=3, MIKRO=4, NON ASN=5 (pemetaan dikonfirmasi pemilik data), lalu digabung per bulan, wilayah, dan skala. Semua 2.805 kombinasi bulan, wilayah, dan skala piutang punya pasangan di data RKP.",
+    "Piutang tidak punya kode segmen, jadi filter segmen tidak berlaku untuk indikator piutang. Datanya hanya ada pada November 2020, November dan Desember 2021, Desember 2022, serta Januari 2023 sampai November 2026 (51 bulan); bulan lain kosong, bukan nol. Kolektibilitas mengikuti query sumber berdasarkan umur piutang (1 sampai 3 lancar, lebih dari 3 sampai 6 kurang lancar, lebih dari 6 sampai 12 macet, lebih dari 12 diragukan); satuan umur tidak tertulis di file. Piutang plus denda dihitung dari kolom piutang dan denda; selisihnya dengan kolom total di file nol.",
+    "Satu baris piutang September 2024 (wilayah 2, skala 0, lancar) muncul dua kali di file karena join tanpa segmen (untuk BPU dan TKI); dihitung sekali.",
     "Penerimaan iuran di file berdesimal (sen); di sini dibulatkan ke rupiah penuh.",
   ];
 };

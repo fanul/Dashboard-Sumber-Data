@@ -10,7 +10,12 @@ export const METRIK = [
   { kode: "tk_keluar_jht", nama: "TK keluar JHT", satuan: "orang", jenis: "kum", buruk: true, ket: "Jumlah TK keluar dari JHT; pola tahunannya sama dengan TK keluar JKK." },
   { kode: "tk_keluar_jpn", nama: "TK keluar JP", satuan: "orang", jenis: "kum", buruk: true, ket: "Jumlah TK keluar dari JP; pola tahunannya sama dengan TK keluar JKK." },
   { kode: "penerimaan_iuran", nama: "Penerimaan iuran", satuan: "rupiah", jenis: "kum", ket: "Penerimaan iuran dalam rupiah; di data naik sepanjang tahun lalu mulai lagi dari Januari." },
+  { kode: "piutang", nama: "Piutang iuran", satuan: "rupiah", jenis: "stok", buruk: true, sumber: "piutang", col: 4,
+    ket: "Nominal piutang iuran per bulan (detil_piutang_inv, aktif = Y). Tidak punya kode segmen; hanya ada Nov 2020, Nov dan Des 2021, Des 2022, serta Jan 2023 sampai Nov 2026." },
+  { kode: "denda", nama: "Denda piutang", satuan: "rupiah", jenis: "stok", buruk: true, sumber: "piutang", col: 5, ket: "Nominal denda atas piutang iuran; sumber dan cakupan bulan sama dengan Piutang iuran." },
+  { kode: "piutang_denda", nama: "Piutang plus denda", satuan: "rupiah", jenis: "stok", buruk: true, sumber: "piutang", col: -1, ket: "Jumlah piutang iuran dan denda; sumber dan cakupan bulan sama dengan Piutang iuran." },
 ];
+export const KOLEK = { lancar: "Lancar (umur 1 sampai 3)", kurang_lancar: "Kurang lancar (umur lebih dari 3 sampai 6)", macet: "Macet (umur lebih dari 6 sampai 12)", diragukan: "Diragukan (umur lebih dari 12)" };
 
 export const metrik = () => METRIK.find((m) => m.kode === state.metrik);
 export const tahunMulai = (i) => Number(state.data.bulan[i].slice(0, 4));
@@ -19,13 +24,26 @@ export const semuaTahun = () => [...new Set(state.data.bulan.map((b) => Number(b
 
 const cocok = (r) => (state.seg < 0 || r[1] === state.seg) && (state.wil < 0 || r[2] === state.wil) && (state.ska < 0 || r[3] === state.ska);
 
-/** Nilai per bulan (indeks sama dengan data.bulan) untuk indikator dan filter terpilih. */
+function perBulanPiutang(m) {
+  const pt = state.data.piutang, out = Array(state.data.bulan.length).fill(null);
+  pt.bulan_ada.forEach((i) => { out[i] = 0; });
+  const k = state.kol ? pt.kolek.indexOf(state.kol) : -1;
+  for (const r of pt.baris) {
+    if ((state.wil >= 0 && r[1] !== state.wil) || (state.ska >= 0 && r[2] !== state.ska) || (k >= 0 && r[3] !== k)) continue;
+    out[r[0]] += m.col < 0 ? r[4] + r[5] : r[m.col];
+  }
+  return out;
+}
+
+/** Nilai per bulan; null untuk bulan yang tidak punya data (hanya piutang). */
 export function perBulan() {
-  const d = state.data, m = metrik(), col = 4 + d.kolom.indexOf(m.kode);
-  const out = new Float64Array(d.bulan.length);
+  const d = state.data, m = metrik();
+  if (m.sumber === "piutang") return perBulanPiutang(m);
+  const col = 4 + d.kolom.indexOf(m.kode);
+  const out = Array(d.bulan.length).fill(0);
   for (const r of d.baris) if (cocok(r)) out[r[0]] += r[col];
   if (m.jenis === "kum" && state.mode === "bln") {
-    const asli = Float64Array.from(out);
+    const asli = [...out];
     d.bulan.forEach((b, i) => { if (!b.endsWith("-01") && i > 0) out[i] = asli[i] - asli[i - 1]; });
   }
   return out;
@@ -40,6 +58,13 @@ export function perTahun(v) {
     peta.get(y).v[Number(b.slice(5)) - 1] = v[i];
   });
   return [...peta.values()];
+}
+
+/** Bulan acuan efektif: bulan terakhir sampai acuan yang punya nilai. */
+export function acuanEfektif(v) {
+  let i = state.acuan;
+  while (i > 0 && v[i] == null) i--;
+  return i;
 }
 
 export const bagi = (a, b) => (b ? a / b : null);

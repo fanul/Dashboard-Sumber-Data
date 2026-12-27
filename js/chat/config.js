@@ -13,4 +13,6 @@ export const SARAN = [
   "Kanwil mana yang paling memburuk rasio grace-nya dari 2025 ke 2026?",
   "Tampilkan 5 kantor dengan tambahan TK grace terbesar",
   "Bandingkan tenaga kerja aktif 2023 sampai 2025 dan sebutkan sumbernya",
+  "Berapa TK aktif JKK Penerima Upah di Jawa Barat per Desember 2026 dan berapa pertumbuhannya?",
+  "Kanwil mana yang piutang iurannya paling banyak berstatus diragukan?",
 ];

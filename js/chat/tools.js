@@ -1,6 +1,7 @@
 // Tool yang bisa dipanggil asisten untuk mengumpulkan informasi dari data dasbor. Semua berjalan di browser.
 import { loadLpp, loadGrace, slimRecord } from "./data.js";
 import { compare, series, byKanwil, flagsOf, FLAGS } from "../../analisa/tk-grace/js/calc.js";
+import { TOOLS_EXTRA, IMPL_EXTRA, LABEL_EXTRA } from "./tools-extra.js";
 
 const fn = (name, description, properties = {}, required = []) =>
   ({ type: "function", function: { name, description, parameters: { type: "object", properties, required } } });
@@ -10,6 +11,7 @@ const TAHUN_G = str("Tahun posisi data grace: 2024, 2025, atau 2026", { enum: ["
 const METRIK = ["tambahan_grace", "rasio_akhir", "perubahan_rasio", "tk_aktif_akhir", "pertumbuhan_membayar", "tk_grace_akhir"];
 
 export const TOOLS = [
+  ...TOOLS_EXTRA,
   fn("daftar_indikator", "Daftar indikator LPP di dasbor (id, nama, satuan, deskripsi, tahun yang tersedia) dan catatan data umum."),
   fn("ambil_indikator", "Nilai satu indikator LPP per tahun beserta sumber halaman LPP, rincian, keterangan, dan catatan perbedaan antartahun.",
     { id: str("id atau nama indikator, misalnya tenaga_kerja_aktif"), tahun_awal: num("tahun awal, opsional"), tahun_akhir: num("tahun akhir, opsional") }, ["id"]),
@@ -40,6 +42,7 @@ const metr = (m) => ({ tk_aktif: [m.aA, m.aB], tk_grace: [m.gA, m.gB], tk_membay
   perubahan_rasio_pp: r4(m.dpp * 100), pertumbuhan_aktif: r4(m.ga), pertumbuhan_membayar: r4(m.gp), pertumbuhan_grace: r4(m.gg), tambahan_grace: m.dg });
 
 const IMPL = {
+  ...IMPL_EXTRA,
   async daftar_indikator() {
     const { katalog, records } = await loadLpp();
     return { indikator: katalog.indikator.map((i) => ({ id: i.id, nama: i.nama, satuan: i.satuan, deskripsi: i.deskripsi, tahun: Object.keys(records[i.id]).sort() })),
@@ -120,6 +123,7 @@ export async function runTool(name, argsText) {
 }
 
 export const TOOL_LABEL = {
+  ...LABEL_EXTRA,
   daftar_indikator: "Membaca daftar indikator LPP", ambil_indikator: "Mengambil angka indikator LPP", cari_catatan: "Mencari catatan data",
   ringkasan_grace: "Merangkum TK grace", bandingkan_kanwil_grace: "Membandingkan kanwil", peringkat_kantor_grace: "Menyusun peringkat kantor",
   detail_kantor_grace: "Membuka detail kantor", hitung: "Menghitung",

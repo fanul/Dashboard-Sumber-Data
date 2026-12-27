@@ -3,7 +3,7 @@
 
 const ROOT = new URL("../../", import.meta.url);
 const url = (p) => new URL(p, ROOT).href;
-let lpp = null, grace = null;
+let lpp = null, grace = null, komposisi = null, bulanan = null;
 
 async function getJson(p) {
   const res = await fetch(url(p), { cache: "no-cache" });
@@ -39,6 +39,18 @@ export function loadLpp() {
 export function loadGrace() {
   grace ??= getJson("analisa/tk-grace/data.json").catch((e) => { grace = null; throw e; });
   return grace;
+}
+
+/** Data Komposisi TK Aktif per kantor (Desember 2022 sampai 2026). */
+export function loadKomposisi() {
+  komposisi ??= getJson("analisa/komposisi-tk/data.json").catch((e) => { komposisi = null; throw e; });
+  return komposisi;
+}
+
+/** Data Monitoring Bulanan (TK aktif, TK keluar, iuran, piutang per bulan, segmen, wilayah, skala). */
+export function loadBulanan() {
+  bulanan ??= getJson("analisa/monitoring-bulanan/data.json").catch((e) => { bulanan = null; throw e; });
+  return bulanan;
 }
 
 /** Ringkas satu rekaman LPP untuk jawaban tool: buang kunci kosong. */

@@ -38,7 +38,7 @@ async function start() {
   }
   state.acuan = state.data.bulan.length - 1;
   state.tahun = new Set(semuaTahun());
-  $("subjudul").textContent = `Data internal per bulan, ${labelBulan(0)} sampai ${labelBulan(state.acuan)}. Satu garis per tahun.`;
+  $("subjudul").textContent = `Data internal bulanan periode ${labelBulan(0)} sampai ${labelBulan(state.acuan)}. Setiap garis mewakili satu tahun.`;
   initSidebar();
   initFilters();
   initChart();

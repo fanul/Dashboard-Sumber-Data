@@ -20,7 +20,7 @@ export function temuanAnggota() {
     let t1 = `Peringkat ${pn} dari ${rows.length}, ${pc(r.porsi)} dari cakupan (${short(r.nilai, s)}).`;
     if (r.tumbuh != null && kw.tumbuh != null) {
       const k = peringkat(tr, (x) => x.tumbuh, r.id), beda = r.tumbuh - kw.tumbuh;
-      t1 += ` Tumbuh ${growth(r.tumbuh)} dari ${labelBulan(lalu)}, ${pt(beda)} dibanding cakupan (${growth(kw.tumbuh)}), peringkat ${k} dari ${tr.length}.`;
+      t1 += ` Tumbuh ${growth(r.tumbuh)} dibandingkan ${labelBulan(lalu)}, ${pt(beda)} dibandingkan cakupan (${growth(kw.tumbuh)}), peringkat ${k} dari ${tr.length}.`;
       if (k === 1) tag.push("Tumbuh tercepat");
       if (k === tr.length) tag.push("Tumbuh paling lambat");
     }
@@ -36,10 +36,10 @@ export function temuanAnggota() {
       }
     }
     if (ciri && Math.abs(ciri.dev) >= 0.02) {
-      baris.push(`Ciri paling menyimpang: ${ciri.nama} (${ciri.jenis}) ${pc(ciri.share)} dari kanwil ini, cakupan ${pc(ciri.nat)} (${pt(ciri.dev)}).`);
+      baris.push(`Karakteristik yang paling menyimpang: ${ciri.nama} (${ciri.jenis}) ${pc(ciri.share)} dari kanwil ini, cakupan ${pc(ciri.nat)} (${pt(ciri.dev)}).`);
       tag.push(ciri.dev > 0 ? `${ciri.nama} dominan` : `${ciri.nama} rendah`);
     }
-    if (drv && drv.bag > 0.3) baris.push(`Perubahan kanwil ini terutama dari ${drv.nama} (${drv.jenis}; ${short(Math.abs(drv.d), s)}${s === "orang" ? " TK" : ""}, ${nf(drv.bag * 100, 0)}% dari seluruh perubahan di cakupan).`);
+    if (drv && drv.bag > 0.3) baris.push(`Perubahan pada kanwil ini terutama berasal dari ${drv.nama} (${drv.jenis}; ${short(Math.abs(drv.d), s)}${s === "orang" ? " TK" : ""}, ${nf(drv.bag * 100, 0)}% dari seluruh perubahan di cakupan).`);
     if (r.churn != null && ch.length > 2) {
       const k = peringkat(ch, (x) => x.churn, r.id);
       baris.push(`TK keluar tahun berjalan setara ${pc(r.churn)} dari TK aktif (cakupan ${pc(ch.reduce((a, c) => a + c.churn * c.nilai, 0) / kw.T)}), tertinggi ke-${k} dari ${ch.length}.`);

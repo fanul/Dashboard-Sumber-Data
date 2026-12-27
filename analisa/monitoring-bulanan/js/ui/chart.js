@@ -65,8 +65,8 @@ export function renderChart() {
   $("grafik").innerHTML = ys.length
     ? `<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="Grafik garis ${esc(m.nama)} per bulan, satu garis per tahun. Gunakan panah kiri dan kanan untuk memilih bulan.">` +
       `${g}${lines(ys, Y, m.satuan)}${kotak(ys, Y, drops)}${endLabels(ys, Y)}<g id="ov"></g></svg>`
-    : '<div class="empty">Pilih minimal satu tahun.</div>';
-  $("grafik-sub").textContent = `${m.nama}${m.jenis === "kum" && state.mode === "bln" ? " per bulan" : ""}, ${ys.length} dari ${semuaTahun().length} tahun. Arahkan kursor ke grafik untuk membandingkan tahun pada bulan yang sama.${drops.size ? " Kotak menandai bulan penurunan tertajam tiap tahun dibanding tahun lalu (hanya bila turun)." : ""}`;
+    : '<div class="empty">Pilih sedikitnya satu tahun.</div>';
+  $("grafik-sub").textContent = `${m.nama}${m.jenis === "kum" && state.mode === "bln" ? " per bulan" : ""}, ${ys.length} dari ${semuaTahun().length} tahun. Arahkan kursor ke grafik untuk membandingkan seluruh tahun pada bulan yang sama.${drops.size ? " Kotak menandai bulan dengan penurunan terdalam pada setiap tahun dibandingkan bulan yang sama pada tahun sebelumnya (hanya jika terjadi penurunan)." : ""}`;
   overlay();
 }
 
@@ -83,7 +83,7 @@ function tip(i, x, y) {
   const { ys, m, drops } = model;
   const rows = ys.filter((t) => t.v[i] != null).sort((a, b) => b.v[i] - a.v[i])
     .map((t) => ({ color: warnaTahun(t.y), label: drops.get(t.y)?.i === i ? `${t.y} ▼ drop` : String(t.y), value: full(t.v[i], m.satuan) }));
-  showTip(x, y, { title: BLN[i], rows, note: (m.satuan === "rupiah" ? "Angka rupiah penuh." : "Angka orang penuh.") + (drops.size ? " ▼ drop = penurunan tertajam tahun itu dibanding tahun lalu." : "") });
+  showTip(x, y, { title: BLN[i], rows, note: (m.satuan === "rupiah" ? "Angka rupiah penuh." : "Angka orang penuh.") + (drops.size ? " ▼ drop = penurunan terdalam pada tahun tersebut dibandingkan tahun sebelumnya." : "") });
 }
 
 export function initChart() {

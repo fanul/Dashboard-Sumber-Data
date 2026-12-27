@@ -16,15 +16,15 @@ function build() {
     return { text: `${growth(g)} (${signed(now - then, (x) => short(x, s))}) dari ${ket}`, bad: m.buruk ? naik && now !== then : !naik };
   };
   const yoy = a >= 12 ? v[a - 12] : null;
-  const sama = m.sumber === "piutang" && a !== state.acuan ? ` (data terakhir; ${labelBulan(state.acuan)} tidak ada)` : "";
+  const sama = m.sumber === "piutang" && a !== state.acuan ? ` (data terakhir; ${labelBulan(state.acuan)} tidak tersedia)` : "";
   const awalTahun = state.data.bulan[a].endsWith("-01");
   const mom = a > 0 && v[a - 1] != null && !(m.jenis === "kum" && state.mode === "kum" && awalTahun) ? v[a - 1] : null;
   const puncak = v.reduce((b, x, i) => (x != null && (v[b] == null || x > v[b]) ? i : b), 0);
   return [
     { c: "ungu", ic: "users", lb: `${m.nama} ${labelBulan(a)}${sama}`, v: v[a], t: short(v[a], s), ch: { text: m.ket, bad: false, plain: true } },
-    { c: "biru", ic: "grow", lb: "Dibanding bulan sama tahun lalu", v: yoy, t: sel(yoy), ch: yoy == null ? { text: "Data tahun lalu tidak ada", bad: false } : ch(v[a], yoy, labelBulan(a - 12)) },
-    { c: "hijau", ic: "act", lb: "Dibanding bulan sebelumnya", v: mom, t: sel(mom), ch: mom == null ? { text: "Awal tahun kumulatif: tidak ada pembanding bulan lalu", bad: false } : ch(v[a], mom, labelBulan(a - 1)) },
-    { c: "oranye", ic: "clip", lb: "Tertinggi sepanjang data", v: v[puncak], t: short(v[puncak], s), ch: { text: `Pada ${labelBulan(puncak)}`, bad: false, plain: true } },
+    { c: "biru", ic: "grow", lb: "Dibandingkan bulan yang sama tahun lalu", v: yoy, t: sel(yoy), ch: yoy == null ? { text: "Data tahun sebelumnya tidak tersedia", bad: false } : ch(v[a], yoy, labelBulan(a - 12)) },
+    { c: "hijau", ic: "act", lb: "Dibandingkan bulan sebelumnya", v: mom, t: sel(mom), ch: mom == null ? { text: "Awal tahun kumulatif: tidak ada pembanding bulan sebelumnya", bad: false } : ch(v[a], mom, labelBulan(a - 1)) },
+    { c: "oranye", ic: "clip", lb: "Nilai tertinggi dalam data", v: v[puncak], t: short(v[puncak], s), ch: { text: `Pada ${labelBulan(puncak)}`, bad: false, plain: true } },
   ];
 }
 

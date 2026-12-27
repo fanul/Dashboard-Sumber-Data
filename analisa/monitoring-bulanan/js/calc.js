@@ -3,15 +3,15 @@ import { state } from "./state.js";
 import { BLN } from "./fmt.js";
 
 export const METRIK = [
-  { kode: "tk_aktif_jkk", nama: "TK aktif JKK", satuan: "orang", jenis: "stok", ket: "Jumlah TK aktif program JKK pada bulan itu." },
-  { kode: "tk_aktif_jht", nama: "TK aktif JHT", satuan: "orang", jenis: "stok", ket: "Jumlah TK aktif program JHT pada bulan itu." },
-  { kode: "tk_aktif_jpn", nama: "TK aktif JP", satuan: "orang", jenis: "stok", ket: "Jumlah TK aktif program JP (kolom tk_aktif_jpn) pada bulan itu." },
-  { kode: "tk_keluar_jkk", nama: "TK keluar JKK", satuan: "orang", jenis: "kum", buruk: true, ket: "Jumlah TK keluar dari JKK; di data naik sepanjang tahun lalu mulai lagi dari Januari." },
+  { kode: "tk_aktif_jkk", nama: "TK aktif JKK", satuan: "orang", jenis: "stok", ket: "Jumlah TK aktif program JKK pada bulan yang bersangkutan." },
+  { kode: "tk_aktif_jht", nama: "TK aktif JHT", satuan: "orang", jenis: "stok", ket: "Jumlah TK aktif program JHT pada bulan yang bersangkutan." },
+  { kode: "tk_aktif_jpn", nama: "TK aktif JP", satuan: "orang", jenis: "stok", ket: "Jumlah TK aktif program JP (kolom tk_aktif_jpn) pada bulan yang bersangkutan." },
+  { kode: "tk_keluar_jkk", nama: "TK keluar JKK", satuan: "orang", jenis: "kum", buruk: true, ket: "Jumlah TK keluar dari JKK; nilainya meningkat sepanjang tahun dan dimulai kembali setiap Januari." },
   { kode: "tk_keluar_jht", nama: "TK keluar JHT", satuan: "orang", jenis: "kum", buruk: true, ket: "Jumlah TK keluar dari JHT; pola tahunannya sama dengan TK keluar JKK." },
   { kode: "tk_keluar_jpn", nama: "TK keluar JP", satuan: "orang", jenis: "kum", buruk: true, ket: "Jumlah TK keluar dari JP; pola tahunannya sama dengan TK keluar JKK." },
-  { kode: "penerimaan_iuran", nama: "Penerimaan iuran", satuan: "rupiah", jenis: "kum", ket: "Penerimaan iuran dalam rupiah; di data naik sepanjang tahun lalu mulai lagi dari Januari." },
+  { kode: "penerimaan_iuran", nama: "Penerimaan iuran", satuan: "rupiah", jenis: "kum", ket: "Penerimaan iuran dalam rupiah; nilainya meningkat sepanjang tahun dan dimulai kembali setiap Januari." },
   { kode: "piutang", nama: "Piutang iuran", satuan: "rupiah", jenis: "stok", buruk: true, sumber: "piutang", col: 4,
-    ket: "Nominal piutang iuran per bulan (detil_piutang_inv, aktif = Y). Tidak punya kode segmen; hanya ada Nov 2020, Nov dan Des 2021, Des 2022, serta Jan 2023 sampai Nov 2026." },
+    ket: "Nominal piutang iuran per bulan (detil_piutang_inv, aktif = Y). Tidak memiliki kode segmen; tersedia hanya untuk Nov 2020, Nov dan Des 2021, Des 2022, serta Jan 2023 sampai Nov 2026." },
   { kode: "denda", nama: "Denda piutang", satuan: "rupiah", jenis: "stok", buruk: true, sumber: "piutang", col: 5, ket: "Nominal denda atas piutang iuran; sumber dan cakupan bulan sama dengan Piutang iuran." },
   { kode: "piutang_denda", nama: "Piutang plus denda", satuan: "rupiah", jenis: "stok", buruk: true, sumber: "piutang", col: -1, ket: "Jumlah piutang iuran dan denda; sumber dan cakupan bulan sama dengan Piutang iuran." },
 ];

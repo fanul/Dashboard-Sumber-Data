@@ -49,7 +49,7 @@ export function renderFilters() {
   $("pk-kol").hidden = !pi;
   $("pk-seg").hidden = pi;
   const nama = (daftar, i, semua) => (i < 0 ? semua : daftar[i].nama);
-  $("scope").textContent = `Cakupan: ${pi ? "tanpa segmen (piutang tidak punya kode segmen)" : nama(d.segmen, state.seg, "semua segmen")}, ${nama(d.wilayah, state.wil, "semua wilayah")}, ` +
+  $("scope").textContent = `Cakupan: ${pi ? "tanpa segmen (piutang tidak memiliki kode segmen)" : nama(d.segmen, state.seg, "semua segmen")}, ${nama(d.wilayah, state.wil, "semua wilayah")}, ` +
     `${nama(d.skala, state.ska, "semua skala usaha").toLowerCase()}. ${m.nama}` +
     `${pi ? `, ${state.kol ? KOLEK[state.kol] : "semua kolektibilitas"}` : ""}${m.jenis === "kum" ? (state.mode === "kum" ? ", kumulatif dari Januari" : ", per bulan") : ""}. Bulan acuan kartu: ${labelBulan(state.acuan)}.`;
 }

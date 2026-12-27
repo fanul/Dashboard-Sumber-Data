@@ -40,12 +40,12 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           python3 scripts/build_manifest.py
-          if git diff --quiet -- data/manifest.json; then
-            echo "Manifest sudah mutakhir"
+          if git diff --quiet -- data/manifest.json data/bundle.json; then
+            echo "Manifest dan bundle sudah mutakhir"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add data/manifest.json
-          git commit -m "Perbarui data/manifest.json"
+          git add data/manifest.json data/bundle.json
+          git commit -m "Perbarui data/manifest.json dan data/bundle.json"
           git push

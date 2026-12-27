@@ -1,5 +1,5 @@
 // Akses data: hanya modul ini yang memanggil fetch.
-import { katalogUrl, manifestUrl, recordUrl } from "./paths.js";
+import { bundleUrl, katalogUrl, manifestUrl, recordUrl } from "./paths.js";
 
 async function getJson(url) {
   // no-cache: browser tetap memakai cache, tetapi selalu bertanya ke server
@@ -27,7 +27,8 @@ export function latestPerYear(dates) {
  */
 export async function loadAll(onProgress = () => {}) {
   onProgress(0, 0);
-  const [katalog, manifest] = await Promise.all([getJson(katalogUrl()), getJson(manifestUrl())]);
+  // Satu permintaan bundle.json memuat semua rekaman; bila tidak ada atau belum lengkap, sisanya dimuat per file.
+  const [katalog, manifest, bundle] = await Promise.all([getJson(katalogUrl()), getJson(manifestUrl()), getJson(bundleUrl()).catch(() => null)]);
   const plan = [];
   for (const ind of katalog.indikator) {
     const latest = latestPerYear(manifest.indikator[ind.id] || []);
@@ -37,10 +38,9 @@ export async function loadAll(onProgress = () => {}) {
   let done = 2;
   onProgress(done, total);
   const records = Object.fromEntries(katalog.indikator.map((ind) => [ind.id, {}]));
-  await Promise.all(plan.map(([id, year, tanggal]) =>
-    getJson(recordUrl(id, tanggal)).then((rec) => {
-      records[id][year] = rec;
-      onProgress(++done, total);
-    })));
+  await Promise.all(plan.map(async ([id, year, tanggal]) => {
+    records[id][year] = bundle?.rekaman?.[id]?.[tanggal] ?? await getJson(recordUrl(id, tanggal));
+    onProgress(++done, total);
+  }));
   return { katalog, records };
 }

@@ -3,11 +3,24 @@ import { nf } from "../format.js";
 import { $ } from "./dom.js";
 
 const SKELETONS = 8;
+const TUNDA_MS = 350; // pemuatan cepat tidak perlu bilah progres; tampilkan hanya bila lebih lama dari ini
+let timer = null, tergambar = false;
 
-/** Gambar kerangka sekali, lalu perbarui bilahnya lewat updateLoading. */
+/** Tandai sibuk; kerangka dan bilah progres baru digambar bila pemuatan melewati TUNDA_MS. */
 export function showLoading() {
+  $("tiles").setAttribute("aria-busy", "true");
+  timer = setTimeout(gambar, TUNDA_MS);
+}
+
+/** Hentikan penundaan saat data selesai dimuat atau gagal. */
+export function endLoading() {
+  clearTimeout(timer);
+  tergambar = false;
+}
+
+function gambar() {
+  tergambar = true;
   const tiles = $("tiles");
-  tiles.setAttribute("aria-busy", "true");
   tiles.innerHTML = `<div class="load clay" role="progressbar" id="lp" aria-label="Memuat data"
       aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="load-h"><b>Memuat data</b><span id="lpt">Menyiapkan daftar file…</span></div>
@@ -18,7 +31,7 @@ export function showLoading() {
 
 export function updateLoading(done, total) {
   const bar = $("lp");
-  if (!bar) return;
+  if (!tergambar || !bar) return;
   const pct = total ? Math.round((done / total) * 100) : 0;
   bar.setAttribute("aria-valuenow", String(pct));
   $("lpf").style.width = `${total ? Math.max(4, pct) : 4}%`;

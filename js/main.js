@@ -15,7 +15,7 @@ import { initSearch } from "./ui/search.js";
 import { renderSidebar, initSidebar } from "./ui/sidebar.js";
 import { initNotes } from "./ui/notes.js";
 import { initExport } from "./ui/export.js";
-import { showLoading, updateLoading } from "./ui/loading.js";
+import { showLoading, updateLoading, endLoading } from "./ui/loading.js";
 
 function renderAll(_state, changed = ["cur", "dy"]) {
   setAccent(currentIndicator());
@@ -59,6 +59,7 @@ function bindEvents() {
 }
 
 function showError(err) {
+  endLoading();
   const hint = location.protocol === "file:"
     ? " Halaman ini perlu dibuka lewat server http, misalnya python3 -m http.server, bukan langsung dari file."
     : "";
@@ -71,6 +72,7 @@ async function start() {
   try {
     showLoading();
     const model = buildModel(await loadAll(updateLoading));
+    endLoading();
     Object.assign(state, { model, cur: 0, dy: model.terakhir });
   } catch (err) {
     showError(err);

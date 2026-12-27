@@ -29,7 +29,7 @@ function sel(dim, id) {
 function tabel(u) {
   const m = metrik(), s = m.satuan, { dim, rows, ai, lalu } = u, churn = rows.some((r) => r.churn != null);
   const head = `<tr><th class="l">${esc(dim.judul[0].toUpperCase() + dim.judul.slice(1))}</th><th>${labelBulan(ai)}</th><th>Porsi</th>` +
-    `<th>${lalu == null ? "Dibandingkan tahun sebelumnya" : `Dibandingkan ${labelBulan(lalu)}`}</th><th>Sumbangan (poin)</th>${churn ? "<th>TK keluar / TK aktif</th>" : ""}<th>Tren 36 bulan</th></tr>`;
+    `<th>${lalu == null ? "Dibandingkan tahun sebelumnya" : `Dibandingkan ${labelBulan(lalu)}`}</th><th>Sumbangan ke pertumbuhan total (poin persentase)</th>${churn ? "<th>TK keluar / TK aktif</th>" : ""}<th>Tren 36 bulan</th></tr>`;
   const body = rows.map((r) => `<tr${sel(dim, r.id) ? ' class="on"' : ""}><td class="l">${esc(r.nama)}</td>` +
     `<td title="${r.nilai == null ? "" : esc(full(r.nilai, s))}">${esc(short(r.nilai, s))}</td><td>${pc(r.porsi)}</td>` +
     `<td class="${r.tumbuh == null ? "" : (r.tumbuh >= 0) === !m.buruk ? "down" : "up"}">${r.tumbuh == null ? "-" : growth(r.tumbuh)}</td><td>${pp(r.sumbangan)}</td>` +
@@ -47,6 +47,6 @@ export function renderUraian() {
   $("tm-h").textContent = `Analisis ${nm}`;
   $("temuan").innerHTML = `<div class="cards">${nas}</div>${ang.kartu.length ? `<h4 class="th">Rincian per ${esc(ang.judul)}${nm === "Nasional" ? "" : ` dalam ${esc(nm)}`}</h4><div class="cards kw">${kws}</div>` : ""}`;
   $("uraian").innerHTML = us.map((u) => `<section class="clay panel"><div class="ph"><h3>Rincian per ${esc(u.dim.judul)}</h3><span class="sm">${esc(m.nama)}, ${labelBulan(u.ai)}</span></div>` +
-    `<p class="sm" style="margin:-4px 0 0">Filter ${esc(u.dim.judul)} tidak diterapkan pada tabel ini agar seluruh anggota ditampilkan; filter lainnya tetap berlaku. Sumbangan adalah perubahan anggota dibagi total tahun sebelumnya, dalam poin persentase. ` +
+    `<p class="sm" style="margin:-4px 0 0">Filter ${esc(u.dim.judul)} tidak diterapkan pada tabel ini agar seluruh anggota ditampilkan; filter lainnya tetap berlaku. Sumbangan adalah perubahan nilai anggota dalam setahun dibagi total tahun sebelumnya, dinyatakan dalam poin persentase; jumlah sumbangan seluruh anggota sama dengan pertumbuhan total. ` +
     `${m.buruk ? "Warna merah menunjukkan peningkatan yang tidak diharapkan." : "Warna hijau menunjukkan peningkatan."}</p>${tabel(u)}</section>`).join("");
 }

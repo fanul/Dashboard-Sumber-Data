@@ -45,7 +45,7 @@ export function temuan() {
     const arah = u.T >= u.TL ? 1 : -1, r = lawan(u.rows.filter((x) => x.sumbangan != null), arah);
     if (r.length < 2 || u.rows.filter((x) => x.porsi >= 0.01).length < 2) continue;
     out.push({ c: "hijau", j: `Per ${d.judul}: ${r[0].nama} menjadi ${arah > 0 ? "pendorong utama" : "penyebab utama"} (${nf((r[0].sumbangan / u.tumbuh) * 100, 0)}% dari perubahan)`,
-      t: `Total ${growth(u.tumbuh)}. ${r.slice(0, 3).map((x) => `${x.nama} ${pt(x.sumbangan)}`).join("; ")}${arah * r.at(-1).sumbangan < 0 && Math.abs(r.at(-1).sumbangan) >= 0.001 ? `. Arah berlawanan: ${r.at(-1).nama} ${pt(r.at(-1).sumbangan)}` : ""}.` });
+      t: `Pertumbuhan total ${growth(u.tumbuh)}; sumbangan per anggota (poin persentase): ${r.slice(0, 3).map((x) => `${x.nama} ${pt(x.sumbangan)}`).join("; ")}${arah * r.at(-1).sumbangan < 0 && Math.abs(r.at(-1).sumbangan) >= 0.001 ? `. Arah berlawanan: ${r.at(-1).nama} ${pt(r.at(-1).sumbangan)}` : ""}.` });
   }
   if (!nas) {
     const dev = bebas.filter((x) => x.key !== "kol").flatMap((d) => uraikan(d).rows.map((a) => ({ ...a, jenis: d.judul, nat: perBulan({ ...NAS, [d.key]: a.id })[ai] / Tn })).filter((a) => a.porsi != null && (a.porsi >= 0.01 || a.nat >= 0.01) && a.porsi > 0 && a.porsi < 0.99))

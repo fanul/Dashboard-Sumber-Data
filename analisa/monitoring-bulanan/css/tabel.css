@@ -1,0 +1,22 @@
+/* Tabel bulan x tahun, catatan data, dan isi dialog */
+
+.tbl { font-size: 14px; font-variant-numeric: tabular-nums; }
+.tbl th { padding: 11px 10px; font-size: 13px; font-weight: 900; color: var(--mut); white-space: nowrap; }
+.tbl td { padding: 10px; white-space: nowrap; vertical-align: middle; }
+.tbl th:first-child, .tbl td:first-child { min-width: 80px; text-align: left; }
+.tbl tbody tr:hover td { background: color-mix(in srgb,#8b74e8 7%,var(--card)); }
+.tbl tbody tr.on td { background: color-mix(in srgb,#8b74e8 14%,var(--card)); font-weight: 900; }
+
+.notes {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+dialog { width: min(720px,calc(100vw - 24px)); }
+.db h4 { margin: 14px 0 8px; }
+.db p { margin: 0; font-size: 14px; line-height: 1.5; }

@@ -55,5 +55,6 @@ export function pageContext() {
   const p = location.pathname;
   if (p.includes("/analisa/tk-grace")) return "Pengguna sedang membuka halaman Analisa TK Grace BPU (data internal MIS).";
   if (p.includes("/analisa/komposisi-tk")) return "Pengguna sedang membuka halaman Komposisi TK Aktif per segmen, program, skala usaha, kanwil, dan kantor (data internal per kantor).";
+  if (p.includes("/analisa/monitoring-bulanan")) return "Pengguna sedang membuka halaman Monitoring Bulanan: grafik garis TK aktif, TK keluar, dan penerimaan iuran per bulan, satu garis per tahun, dengan filter segmen, wilayah, dan skala usaha (data internal Januari 2016 sampai Desember 2026).";
   return "Pengguna sedang membuka halaman utama dasbor Sumber Data (angka LPP 2014 sampai 2025).";
 }

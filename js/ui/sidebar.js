@@ -9,6 +9,8 @@ const GRACE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" 
 const BAR_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' +
   '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
 
+const TREND_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 7-8"/><path d="M15 7h5v5"/></svg>';
+
 function setMenu(open) {
   $("side").classList.toggle("open", open);
   $("scrim").classList.toggle("open", open);
@@ -22,7 +24,8 @@ export function renderSidebar() {
   const { katalog, periode, terakhir } = state.model;
   $("nav").innerHTML = `<li><button data-d="utama" aria-pressed="true">${HOME_ICON}Dashboard</button></li>` +
     `<li><a href="analisa/tk-grace/">${GRACE_ICON}Analisa TK Grace</a></li>` +
-    `<li><a href="analisa/komposisi-tk/">${BAR_ICON}Komposisi TK Aktif</a></li>`;
+    `<li><a href="analisa/komposisi-tk/">${BAR_ICON}Komposisi TK Aktif</a></li>` +
+    `<li><a href="analisa/monitoring-bulanan/">${TREND_ICON}Monitoring Bulanan</a></li>`;
   $("pb").textContent = `${katalog.jumlah_halaman_terindeks} halaman`;
   $("pp").textContent = `LPP ${periode[0].label} sampai ${periode[terakhir].label} sudah terindeks di bank_data.sqlite`;
 }

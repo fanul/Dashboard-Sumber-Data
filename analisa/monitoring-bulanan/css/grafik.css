@@ -56,3 +56,6 @@
 .tip .r strong { font-weight: 900; font-variant-numeric: tabular-nums; }
 .tip .k { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .tip .n { margin: 8px 0 0; color: var(--mut); font-size: 12px; font-weight: 700; }
+
+.chart .dt { stroke: #fff; stroke-width: 1.5; }
+.chart .vl { fill: var(--ink); font-size: 11px; font-weight: 900; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }

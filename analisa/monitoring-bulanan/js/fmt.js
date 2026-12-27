@@ -21,6 +21,12 @@ export function axis(v, satuan) {
   return v >= 1e6 ? `${nf(v / 1e6, v % 1e6 ? 1 : 0)} jt` : v >= 1e3 ? `${nf(v / 1e3)} rb` : nf(v);
 }
 
+/** Label titik grafik, satu desimal: "46,7 jt", "Rp1,6 T". */
+export function lab(v, satuan) {
+  if (satuan === "rupiah") return Math.abs(v) < 1e12 ? `Rp${nf(v / 1e9)} M` : `Rp${nf(v / 1e12, 1)} T`;
+  return Math.abs(v) >= 1e6 ? `${nf(v / 1e6, 1)} jt` : Math.abs(v) >= 1e3 ? `${nf(v / 1e3)} rb` : nf(v);
+}
+
 /** Pertumbuhan relatif bertanda: 0.151 menjadi "+15,1%". */
 export function growth(v) {
   if (v == null || !Number.isFinite(v)) return "-";

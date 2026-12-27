@@ -22,27 +22,31 @@ export const tahunMulai = (i) => Number(state.data.bulan[i].slice(0, 4));
 export const labelBulan = (i) => `${BLN[Number(state.data.bulan[i].slice(5)) - 1]} ${tahunMulai(i)}`;
 export const semuaTahun = () => [...new Set(state.data.bulan.map((b) => Number(b.slice(0, 4))))];
 
-const cocok = (r) => (state.seg < 0 || r[1] === state.seg) && (state.wil < 0 || r[2] === state.wil) && (state.ska < 0 || r[3] === state.ska);
+const filt = (o) => ({ seg: state.seg, wil: state.wil, ska: state.ska, kol: state.kol, mode: state.mode, ...o });
+const cocok = (r, f) => (f.seg < 0 || r[1] === f.seg) && (f.wil < 0 || r[2] === f.wil) && (f.ska < 0 || r[3] === f.ska);
 
-function perBulanPiutang(m) {
+function perBulanPiutang(m, f) {
   const pt = state.data.piutang, out = Array(state.data.bulan.length).fill(null);
   pt.bulan_ada.forEach((i) => { out[i] = 0; });
-  const k = state.kol ? pt.kolek.indexOf(state.kol) : -1;
+  const k = f.kol ? pt.kolek.indexOf(f.kol) : -1;
   for (const r of pt.baris) {
-    if ((state.wil >= 0 && r[1] !== state.wil) || (state.ska >= 0 && r[2] !== state.ska) || (k >= 0 && r[3] !== k)) continue;
+    if ((f.wil >= 0 && r[1] !== f.wil) || (f.ska >= 0 && r[2] !== f.ska) || (k >= 0 && r[3] !== k)) continue;
     out[r[0]] += m.col < 0 ? r[4] + r[5] : r[m.col];
   }
   return out;
 }
 
-/** Nilai per bulan; null untuk bulan yang tidak punya data (hanya piutang). */
-export function perBulan() {
-  const d = state.data, m = metrik();
-  if (m.sumber === "piutang") return perBulanPiutang(m);
+/**
+ * Nilai per bulan; null untuk bulan tanpa data (hanya piutang).
+ * `o` menimpa filter halaman: { seg, wil, ska, kol, mode, metrik } (dipakai analisa per dimensi).
+ */
+export function perBulan(o = {}) {
+  const d = state.data, f = filt(o), m = o.metrik ? METRIK.find((x) => x.kode === o.metrik) : metrik();
+  if (m.sumber === "piutang") return perBulanPiutang(m, f);
   const col = 4 + d.kolom.indexOf(m.kode);
   const out = Array(d.bulan.length).fill(0);
-  for (const r of d.baris) if (cocok(r)) out[r[0]] += r[col];
-  if (m.jenis === "kum" && state.mode === "bln") {
+  for (const r of d.baris) if (cocok(r, f)) out[r[0]] += r[col];
+  if (m.jenis === "kum" && f.mode === "bln") {
     const asli = [...out];
     d.bulan.forEach((b, i) => { if (!b.endsWith("-01") && i > 0) out[i] = asli[i] - asli[i - 1]; });
   }

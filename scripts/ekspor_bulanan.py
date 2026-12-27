@@ -25,7 +25,7 @@ KW = {"1": "Sumbagut", "2": "Sumbagsel", "3": "DKI Jakarta", "4": "Jawa Barat", 
 
 def wilayah_nama(kode):
     if kode in KW:
-        return f"Wilayah {kode} (diduga {KW[kode]})"
+        return KW[kode]
     return {"0": "Wilayah 0 (kode tanpa label)", "12": "Wilayah 12 (kode tanpa label)", "NULL": "Tanpa kode wilayah"}[kode]
 
 

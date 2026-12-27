@@ -7,6 +7,7 @@ import { renderTiles } from "./ui/tiles.js";
 import { initSidebar } from "./ui/sidebar.js";
 import { initChart, renderChart, initChips, renderChips } from "./ui/chart.js";
 import { renderTable } from "./ui/table.js";
+import { renderUraian } from "./ui/uraian.js";
 import { renderNotes, initInfo } from "./ui/info.js";
 import { initCsv } from "./ui/csv.js";
 import { hideTip } from "./ui/tip.js";
@@ -20,6 +21,7 @@ function renderAll() {
   renderChips();
   renderChart();
   renderTable();
+  renderUraian();
 }
 
 async function start() {

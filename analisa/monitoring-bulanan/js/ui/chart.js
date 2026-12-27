@@ -1,7 +1,7 @@
 // Grafik garis per bulan: satu garis per tahun, sumbu x Januari sampai Desember.
 import { state, update } from "../state.js";
 import { metrik, perBulan, perTahun, warnaTahun, semuaTahun } from "../calc.js";
-import { BLN, axis, full, esc } from "../fmt.js";
+import { BLN, axis, lab, full, esc } from "../fmt.js";
 import { showTip, hideTip } from "./tip.js";
 
 const $ = (id) => document.getElementById(id);
@@ -16,12 +16,15 @@ function nice(max) {
   return { top: Math.ceil(max / step) * step, step };
 }
 
-function lines(ys, Y) {
+function lines(ys, Y, satuan) {
   return ys.map((t) => {
     const pts = t.v.map((x, i) => (x == null ? null : [X(i), Y(x)]));
     const d = pts.map((p, i) => (p ? `${i && pts[i - 1] ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}` : "")).join("");
     const ult = t.y === semuaTahun().at(-1);
-    return `<path class="ln${ult ? " ult" : ""}" d="${d}" style="stroke:${warnaTahun(t.y)}"/>`;
+    const c = warnaTahun(t.y);
+    const dots = pts.map((p) => (p ? `<circle class="dt${ult ? " ult" : ""}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${ult ? 4 : 2.6}" style="fill:${c}"/>` : "")).join("");
+    const nil = ult ? t.v.map((x, i) => (x == null ? "" : `<text class="vl" x="${X(i).toFixed(1)}" y="${(Y(x) - 10).toFixed(1)}">${lab(x, satuan)}</text>`)).join("") : "";
+    return `<path class="ln${ult ? " ult" : ""}" d="${d}" style="stroke:${c}"/>${dots}${nil}`;
   }).join("");
 }
 
@@ -50,7 +53,7 @@ export function renderChart() {
   g += BLN.map((b, i) => `<text class="ax" x="${X(i)}" y="${H - 12}">${b}</text>`).join("");
   $("grafik").innerHTML = ys.length
     ? `<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="Grafik garis ${esc(m.nama)} per bulan, satu garis per tahun. Gunakan panah kiri dan kanan untuk memilih bulan.">` +
-      `${g}${lines(ys, Y)}${endLabels(ys, Y)}<g id="ov"></g></svg>`
+      `${g}${lines(ys, Y, m.satuan)}${endLabels(ys, Y)}<g id="ov"></g></svg>`
     : '<div class="empty">Pilih minimal satu tahun.</div>';
   $("grafik-sub").textContent = `${m.nama}${m.jenis === "kum" && state.mode === "bln" ? " per bulan" : ""}, ${ys.length} dari ${semuaTahun().length} tahun. Arahkan kursor ke grafik untuk membandingkan tahun pada bulan yang sama.`;
   overlay();

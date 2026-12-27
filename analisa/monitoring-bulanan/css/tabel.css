@@ -20,3 +20,30 @@
 dialog { width: min(720px,calc(100vw - 24px)); }
 .db h4 { margin: 14px 0 8px; }
 .db p { margin: 0; font-size: 14px; line-height: 1.5; }
+
+#uraian { display: contents; }
+.tbl .l { text-align: left; }
+.tbl td.up { color: #b23a56; font-weight: 800; }
+.tbl td.down { color: #257a4c; font-weight: 800; }
+.tbl td:last-child, .tbl th:last-child { text-align: center; }
+
+.spark { display: block; margin: 0 auto; }
+.spark path { fill: none; stroke: #8b74e8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark circle { fill: #f0874a; stroke: #fff; stroke-width: 1.5; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap: 12px; }
+
+.card {
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--t);
+  box-shadow: 0 8px 18px var(--sh),inset 0 2px 0 var(--hi),inset 0 -4px 10px color-mix(in srgb,var(--a) 16%,transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card .ico { width: 36px; height: 36px; border-radius: 11px; }
+.card .ico svg { width: 18px; height: 18px; }
+.card h4 { margin: 4px 0 0; font-size: 15px; font-weight: 900; line-height: 1.3; }
+.card p { margin: 0; font-size: 14px; line-height: 1.5; }

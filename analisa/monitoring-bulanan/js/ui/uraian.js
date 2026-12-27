@@ -3,6 +3,7 @@ import { state } from "../state.js";
 import { metrik, labelBulan } from "../calc.js";
 import { dimensi, uraikan } from "../analisa.js";
 import { temuan } from "./temuan.js";
+import { temuanKanwil } from "./temuan-kanwil.js";
 import { short, full, growth, nf, esc } from "../fmt.js";
 import { icon, PASTEL } from "./icons.js";
 
@@ -38,8 +39,12 @@ function tabel(u) {
 
 export function renderUraian() {
   const items = temuan(), us = dimensi().map(uraikan), m = metrik();
-  $("temuan").innerHTML = items.map((t, i) => { const p = PASTEL[t.c];
+  const nas = items.map((t, i) => { const p = PASTEL[t.c];
     return `<div class="card" style="--a:${p.aksen};--t:${p.latar};--n:${i}"><div class="ico">${icon("grow", 18)}</div><h4>${esc(t.j)}</h4><p>${esc(t.t)}</p></div>`; }).join("");
+  const kws = temuanKanwil().map((k, i) => { const p = Object.values(PASTEL)[i % 6];
+    return `<div class="card kc" style="--a:${p.aksen};--t:${p.latar};--n:${i}"><h4>${esc(k.nama)}</h4>` +
+      `${k.tag.length ? `<div class="tags">${k.tag.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}<ul>${k.baris.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>`; }).join("");
+  $("temuan").innerHTML = `<h4 class="th">Nasional</h4><div class="cards">${nas}</div><h4 class="th">Per kanwil</h4><div class="cards kw">${kws}</div>`;
   $("uraian").innerHTML = us.map((u) => `<section class="clay panel"><div class="ph"><h3>Uraian per ${esc(u.dim.judul)}</h3><span class="sm">${esc(m.nama)}, ${labelBulan(u.ai)}</span></div>` +
     `<p class="sm" style="margin:-4px 0 0">Filter ${esc(u.dim.judul)} tidak berlaku di tabel ini agar semua anggota tampil; filter lain berlaku. Sumbangan adalah perubahan anggota dibagi total tahun lalu, dalam poin persen. ` +
     `${m.buruk ? "Merah berarti kenaikan yang tidak diinginkan." : "Hijau berarti naik."}</p>${tabel(u)}</section>`).join("");

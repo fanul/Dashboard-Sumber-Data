@@ -63,3 +63,10 @@ dialog { width: min(720px,calc(100vw - 24px)); }
 .cat[open] summary::after { transform: rotate(180deg); }
 .cat summary:focus-visible { outline: 3px solid var(--a); outline-offset: 4px; border-radius: 12px; }
 .cat .notes { margin-top: 14px; }
+
+.th { margin: 4px 0 10px; font-size: 14px; font-weight: 900; color: var(--mut); text-transform: uppercase; letter-spacing: .04em; }
+.th:not(:first-child) { margin-top: 22px; }
+.cards.kw { grid-template-columns: repeat(auto-fill,minmax(340px,1fr)); }
+.kc ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5; }
+.kc .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.kc .tags span { font-size: 12px; font-weight: 900; padding: 3px 10px; border-radius: 99px; background: var(--a); color: #fff; }

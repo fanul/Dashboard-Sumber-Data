@@ -11,7 +11,7 @@ export function temuan() {
   const m = metrik(), s = m.satuan, out = [], dims = dimensi().map(uraikan), D = (k) => dims.find((x) => x.dim.key === k);
   const u = dims[0], ai = u.ai, ini = labelBulan(ai);
   const naik = u.TL != null && u.T >= u.TL, banding = u.lalu == null ? null : labelBulan(u.lalu);
-  if (banding) out.push({ c: "ungu", j: "Gambaran umum", t: `${m.nama} ${ini} sebesar ${short(u.T, s)}, ${naik ? "naik" : "turun"} ${pc(Math.abs(u.tumbuh))} (${short(Math.abs(u.T - u.TL), s)}) dari ${banding}.` });
+  if (banding) out.push({ c: "ungu", j: "Posisi nasional", t: `${m.nama} ${ini} sebesar ${short(u.T, s)}, ${naik ? "naik" : "turun"} ${pc(Math.abs(u.tumbuh))} (${short(Math.abs(u.T - u.TL), s)}) dari ${banding}.` });
   const pd = D("seg") || D("ska"), gerak = pd.rows.filter((r) => r.sumbangan != null);
   if (banding && gerak.length > 1) {
     const arah = naik ? 1 : -1, atas = [...gerak].sort((a, b) => arah * (b.sumbangan - a.sumbangan))[0];

@@ -47,3 +47,19 @@ dialog { width: min(720px,calc(100vw - 24px)); }
 .card .ico svg { width: 18px; height: 18px; }
 .card h4 { margin: 4px 0 0; font-size: 15px; font-weight: 900; line-height: 1.3; }
 .card p { margin: 0; font-size: 14px; line-height: 1.5; }
+
+.cat summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.cat summary::-webkit-details-marker { display: none; }
+.cat summary h3 { margin: 0; }
+.cat summary::after { content: "\25BE"; color: var(--mut); font-size: 18px; transition: transform .2s; }
+.cat[open] summary::after { transform: rotate(180deg); }
+.cat summary:focus-visible { outline: 3px solid var(--a); outline-offset: 4px; border-radius: 12px; }
+.cat .notes { margin-top: 14px; }

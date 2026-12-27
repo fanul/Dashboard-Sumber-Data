@@ -1,4 +1,4 @@
-// Temuan per kanwil: posisi, pertumbuhan dibanding nasional, ciri yang paling menyimpang dari komposisi nasional, dan pendorong perubahan.
+// Temuan per anggota dimensi (kanwil bila tidak difilter, kalau tidak segmen atau skala usaha): posisi, pertumbuhan dibanding nasional, ciri yang paling menyimpang dari komposisi nasional, dan pendorong perubahan.
 import { metrik, perBulan, labelBulan } from "../calc.js";
 import { dimensi, uraikan } from "../analisa.js";
 import { short, growth, nf } from "../fmt.js";
@@ -7,18 +7,20 @@ const pc = (v) => `${nf(v * 100, 1)}%`;
 const pt = (v) => `${v >= 0 ? "+" : "−"}${nf(Math.abs(v) * 100, 1)} poin`;
 const peringkat = (rows, f, id) => [...rows].sort((a, b) => f(b) - f(a)).findIndex((r) => r.id === id) + 1;
 
-export function temuanKanwil() {
-  const m = metrik(), s = m.satuan, dims = dimensi().map(uraikan), kw = dims.find((u) => u.dim.key === "wil");
-  const { ai, lalu } = kw, lain = dims.filter((u) => u.dim.key !== "wil");
+export function temuanAnggota() {
+  const m = metrik(), s = m.satuan, bebas = dimensi().filter((x) => !x.terfilter), dm = ["wil", "seg", "ska"].map((k) => bebas.find((x) => x.key === k)).find(Boolean);
+  if (!dm) return { judul: "", kartu: [] };
+  const kw = uraikan(dm), { ai, lalu } = kw, lain = bebas.filter((x) => x.key !== dm.key).map(uraikan);
   const rows = kw.rows.filter((r) => r.porsi >= 0.005 && r.nilai != null);
+  if (rows.length < 2) return { judul: "", kartu: [] };
   const tr = rows.filter((r) => r.tumbuh != null), ch = rows.filter((r) => r.churn != null);
-  return rows.map((r) => {
+  const kartu = rows.map((r) => {
     const baris = [], tag = [];
     const pn = peringkat(rows, (x) => x.nilai, r.id);
-    let t1 = `Peringkat ${pn} dari ${rows.length}, ${pc(r.porsi)} dari total nasional (${short(r.nilai, s)}).`;
+    let t1 = `Peringkat ${pn} dari ${rows.length}, ${pc(r.porsi)} dari cakupan (${short(r.nilai, s)}).`;
     if (r.tumbuh != null && kw.tumbuh != null) {
       const k = peringkat(tr, (x) => x.tumbuh, r.id), beda = r.tumbuh - kw.tumbuh;
-      t1 += ` Tumbuh ${growth(r.tumbuh)} dari ${labelBulan(lalu)}, ${pt(beda)} dibanding nasional (${growth(kw.tumbuh)}), peringkat ${k} dari ${tr.length}.`;
+      t1 += ` Tumbuh ${growth(r.tumbuh)} dari ${labelBulan(lalu)}, ${pt(beda)} dibanding cakupan (${growth(kw.tumbuh)}), peringkat ${k} dari ${tr.length}.`;
       if (k === 1) tag.push("Tumbuh tercepat");
       if (k === tr.length) tag.push("Tumbuh paling lambat");
     }
@@ -34,15 +36,16 @@ export function temuanKanwil() {
       }
     }
     if (ciri && Math.abs(ciri.dev) >= 0.02) {
-      baris.push(`Ciri paling menyimpang: ${ciri.nama} (${ciri.jenis}) ${pc(ciri.share)} dari kanwil ini, nasional ${pc(ciri.nat)} (${pt(ciri.dev)}).`);
+      baris.push(`Ciri paling menyimpang: ${ciri.nama} (${ciri.jenis}) ${pc(ciri.share)} dari kanwil ini, cakupan ${pc(ciri.nat)} (${pt(ciri.dev)}).`);
       tag.push(ciri.dev > 0 ? `${ciri.nama} dominan` : `${ciri.nama} rendah`);
     }
-    if (drv && drv.bag > 0.3) baris.push(`Perubahan kanwil ini terutama dari ${drv.nama} (${drv.jenis}; ${short(Math.abs(drv.d), s)}${s === "orang" ? " TK" : ""}, ${nf(drv.bag * 100, 0)}% dari seluruh perubahan).`);
+    if (drv && drv.bag > 0.3) baris.push(`Perubahan kanwil ini terutama dari ${drv.nama} (${drv.jenis}; ${short(Math.abs(drv.d), s)}${s === "orang" ? " TK" : ""}, ${nf(drv.bag * 100, 0)}% dari seluruh perubahan di cakupan).`);
     if (r.churn != null && ch.length > 2) {
       const k = peringkat(ch, (x) => x.churn, r.id);
-      baris.push(`TK keluar tahun berjalan setara ${pc(r.churn)} dari TK aktif (nasional ${pc(ch.reduce((a, c) => a + c.churn * c.nilai, 0) / kw.T)}), tertinggi ke-${k} dari ${ch.length}.`);
+      baris.push(`TK keluar tahun berjalan setara ${pc(r.churn)} dari TK aktif (cakupan ${pc(ch.reduce((a, c) => a + c.churn * c.nilai, 0) / kw.T)}), tertinggi ke-${k} dari ${ch.length}.`);
       if (k === 1) tag.push("TK keluar tertinggi");
     }
     return { nama: r.nama, tag, baris };
   });
+  return { judul: dm.judul, kartu };
 }

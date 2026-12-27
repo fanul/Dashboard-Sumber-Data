@@ -6,12 +6,13 @@ import { metrik, perBulan, acuanEfektif, KOLEK } from "./calc.js";
 export function dimensi() {
   const d = state.data, pi = metrik().sumber === "piutang";
   const nama = (daftar) => daftar.map((x, i) => ({ id: i, nama: x.nama }));
-  return [
+  const L = [
     ...(pi ? [] : [{ key: "seg", judul: "segmen", semua: -1, anggota: nama(d.segmen) }]),
     { key: "wil", judul: "kanwil", semua: -1, anggota: nama(d.wilayah) },
     { key: "ska", judul: "skala usaha", semua: -1, anggota: nama(d.skala) },
     ...(pi ? [{ key: "kol", judul: "kolektibilitas", semua: "", anggota: Object.entries(KOLEK).map(([id, n]) => ({ id, nama: n })) }] : []),
   ];
+  return L.map((x) => ({ ...x, terfilter: state[x.key] !== x.semua }));
 }
 
 const ada = (v) => v.some((x) => x);

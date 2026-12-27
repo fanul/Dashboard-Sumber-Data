@@ -1,59 +1,93 @@
-// Temuan otomatis: kalimat yang dihitung dari data dan filter yang sedang aktif.
+// Analisa cakupan yang sedang difilter: setiap kartu berjudul kesimpulan, isinya angka pendukung.
+// Tanpa filter cakupannya nasional; dengan filter (misalnya PU) analisa membedah cakupan itu dan membandingkannya dengan nasional.
 import { state } from "../state.js";
-import { metrik, perBulan, perTahun, labelBulan } from "../calc.js";
+import { metrik, perBulan, perTahun, labelBulan, acuanEfektif } from "../calc.js";
 import { dimensi, uraikan, lonjakan, efekJanuari, dropEvents } from "../analisa.js";
 import { short, growth, nf } from "../fmt.js";
 
-const pp = (v) => `${v >= 0 ? "+" : "−"}${nf(Math.abs(v) * 100, 1)} poin`;
+export const NAS = { seg: -1, wil: -1, ska: -1, kol: "" };
 const pc = (v) => `${nf(v * 100, 1)}%`;
+const pt = (v) => `${v >= 0 ? "+" : "−"}${nf(Math.abs(v) * 100, 1)} poin`;
+const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+export function namaScope() {
+  const d = state.data, pi = metrik().sumber === "piutang", p = [];
+  if (!pi && state.seg >= 0) p.push(d.segmen[state.seg].nama);
+  if (state.wil >= 0) p.push(d.wilayah[state.wil].nama);
+  if (state.ska >= 0) p.push(d.skala[state.ska].nama);
+  if (pi && state.kol) p.push(state.kol.replace("_", " "));
+  return p.length ? p.join(", ") : "Nasional";
+}
+
+const lawan = (rows, arah) => [...rows].sort((a, b) => arah * (b.sumbangan - a.sumbangan));
 
 export function temuan() {
-  const m = metrik(), s = m.satuan, out = [], dims = dimensi().map(uraikan), D = (k) => dims.find((x) => x.dim.key === k);
-  const u = dims[0], ai = u.ai, ini = labelBulan(ai);
-  const naik = u.TL != null && u.T >= u.TL, banding = u.lalu == null ? null : labelBulan(u.lalu);
-  if (banding) out.push({ c: "ungu", j: "Posisi nasional", t: `${m.nama} ${ini} sebesar ${short(u.T, s)}, ${naik ? "naik" : "turun"} ${pc(Math.abs(u.tumbuh))} (${short(Math.abs(u.T - u.TL), s)}) dari ${banding}.` });
-  const pd = D("seg") || D("ska"), gerak = pd.rows.filter((r) => r.sumbangan != null);
-  if (banding && gerak.length > 1) {
-    const arah = naik ? 1 : -1, atas = [...gerak].sort((a, b) => arah * (b.sumbangan - a.sumbangan))[0];
-    const lawan = [...gerak].sort((a, b) => arah * (a.sumbangan - b.sumbangan))[0];
-    const bagian = u.T !== u.TL ? atas.sumbangan / ((u.T - u.TL) / u.TL) : null;
-    out.push({ c: "biru", j: `Pendorong per ${pd.dim.judul}`, t: `${atas.nama} menyumbang ${pp(atas.sumbangan)} dari ${growth(u.tumbuh)} perubahan total${bagian ? ` (${nf(bagian * 100, 0)}% dari seluruh perubahan)` : ""}. ` +
-      (arah * lawan.sumbangan < 0 ? `Arah sebaliknya datang dari ${lawan.nama} (${pp(lawan.sumbangan)}).` : `Yang paling kecil sumbangannya: ${lawan.nama} (${pp(lawan.sumbangan)}).`) });
+  const m = metrik(), s = m.satuan, nama = namaScope(), nas = nama === "Nasional", out = [];
+  const v = perBulan(), vn = nas ? v : perBulan(NAS), ai = acuanEfektif(v), la = ai >= 12 ? ai - 12 : null;
+  const T = v[ai], TL = la == null ? null : v[la], Tn = vn[ai], g = (a, b) => (b ? (a - b) / b : null);
+  const yoy = g(T, TL), yoyN = la == null ? null : g(Tn, vn[la]), up = (x) => (x >= 0 ? "naik" : "turun");
+  const dims = dimensi(), bebas = dims.filter((x) => !x.terfilter);
+  const bandingTahun = la == null ? "" : ` dibanding ${labelBulan(la)}`;
+
+  if (nas) out.push({ c: "ungu", j: `${m.nama} nasional ${short(T, s)}, ${yoy == null ? "tanpa pembanding tahun lalu" : `${up(yoy)} ${pc(Math.abs(yoy))} setahun`}`, t: yoy == null ? labelBulan(ai) : `${labelBulan(ai)}${bandingTahun}: ${up(yoy)} ${short(Math.abs(T - TL), s)}.` });
+  else {
+    const sh = T / Tn, shL = TL == null || !vn[la] ? null : TL / vn[la];
+    out.push({ c: "ungu", j: `${nama} memegang ${pc(sh)} ${m.nama} nasional`, t: `${short(T, s)} dari ${short(Tn, s)} pada ${labelBulan(ai)}${shL == null ? "" : `; porsi ${up(sh - shL)} ${nf(Math.abs(sh - shL) * 100, 1)} poin dari ${pc(shL)} setahun sebelumnya`}.` });
+  }
+  if (yoy != null) {
+    const g0 = la >= 12 && v[la - 12] ? g(v[la], v[la - 12]) : null, cagr = ai >= 36 && v[ai - 36] > 0 && T > 0 ? (T / v[ai - 36]) ** (1 / 3) - 1 : null;
+    out.push({ c: "biru", j: nas ? `Laju tahunan ${growth(yoy)}${g0 == null ? "" : `, ${yoy > g0 ? "menguat" : "melambat"} dari ${growth(g0)}`}` : `Tumbuh ${growth(yoy)}, ${yoy > yoyN ? "lebih cepat" : "lebih lambat"} ${nf(Math.abs(yoy - yoyN) * 100, 1)} poin dari nasional (${growth(yoyN)})`,
+      t: `Perubahan ${short(Math.abs(T - TL), s)} dalam setahun${nas || g0 == null ? "" : `; setahun sebelumnya ${growth(g0)}`}${cagr == null ? "" : `; rata-rata 3 tahun terakhir ${growth(cagr)} per tahun`}.` });
+  }
+  for (const d of bebas.filter((x) => x.key !== "kol").slice(0, 3)) {
+    const u = uraikan(d);
+    if (u.TL == null || !u.tumbuh) continue;
+    const arah = u.T >= u.TL ? 1 : -1, r = lawan(u.rows.filter((x) => x.sumbangan != null), arah);
+    if (r.length < 2 || u.rows.filter((x) => x.porsi >= 0.01).length < 2) continue;
+    out.push({ c: "hijau", j: `Per ${d.judul}: ${r[0].nama} menjadi ${arah > 0 ? "pendorong" : "penyebab"} ${nf((r[0].sumbangan / u.tumbuh) * 100, 0)}% perubahan`,
+      t: `Total ${growth(u.tumbuh)}. ${r.slice(0, 3).map((x) => `${x.nama} ${pt(x.sumbangan)}`).join("; ")}${arah * r.at(-1).sumbangan < 0 ? `. Berlawanan arah: ${r.at(-1).nama} ${pt(r.at(-1).sumbangan)}` : ""}.` });
+  }
+  if (!nas) {
+    const dev = bebas.filter((x) => x.key !== "kol").flatMap((d) => uraikan(d).rows.map((a) => ({ ...a, jenis: d.judul, nat: perBulan({ ...NAS, [d.key]: a.id })[ai] / Tn })).filter((a) => a.porsi != null && (a.porsi >= 0.01 || a.nat >= 0.01) && a.porsi > 0 && a.porsi < 0.99))
+      .map((a) => ({ ...a, dev: a.porsi - a.nat })).sort((a, b) => Math.abs(b.dev) - Math.abs(a.dev)).slice(0, 3);
+    if (dev.length && Math.abs(dev[0].dev) >= 0.02) out.push({ c: "oranye", j: `Ciri khas ${nama}: ${dev[0].nama} ${pc(dev[0].porsi)} (nasional ${pc(dev[0].nat)})`,
+      t: `Penyimpangan terbesar dari komposisi nasional: ${dev.map((a) => `${a.nama} (${a.jenis}) ${pc(a.porsi)} vs ${pc(a.nat)}, ${pt(a.dev)}`).join("; ")}.` });
+  }
+  const kw = bebas.find((x) => x.key === "wil");
+  if (kw) {
+    const u = uraikan(kw), cm = u.rows.filter((r) => r.porsi >= 0.005 && r.tumbuh != null).sort((a, b) => b.tumbuh - a.tumbuh);
+    if (cm.length > 2) out.push({ c: "hijau", j: `Kanwil: ${cm[0].nama} tumbuh tercepat (${growth(cm[0].tumbuh)}), ${cm.at(-1).nama} terlambat (${growth(cm.at(-1).tumbuh)})`, t: `Selisih ${nf((cm[0].tumbuh - cm.at(-1).tumbuh) * 100, 1)} poin; ${nama} secara keseluruhan ${growth(u.tumbuh)}.` });
+    const top = u.rows.slice(0, 3), sh = top.reduce((a, r) => a + r.porsi, 0), shL = top.reduce((a, r) => a + (r.porsiLalu ?? 0), 0);
+    out.push({ c: "oranye", j: `Tiga kanwil terbesar (${top.map((r) => r.nama).join(", ")}) memegang ${pc(sh)}`, t: `${shL ? `Setahun sebelumnya ${pc(shL)}, ${up(sh - shL)}. ` : ""}${nama === "Nasional" ? "" : `Porsi dihitung dalam ${nama}.`}`.trim() });
   }
   if (m.kode.startsWith("tk_aktif_")) {
-    const ev = [...dropEvents(perTahun(perBulan())).entries()].sort((a, b) => a[1].pct - b[1].pct), BL = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-    out.push({ c: "pink", j: "Drop event", t: ev.length
-      ? `Penurunan tertajam dibanding bulan sama tahun lalu: ${ev.map(([y, e]) => `${BL[e.i]} ${y} (−${nf(Math.abs(e.pct) * 100, 1)}%, ${short(Math.abs(e.dx), s)})`).join(", ")}. Tahun lain tidak pernah turun dari tahun sebelumnya di bulan mana pun.`
-      : "Tidak ada bulan yang turun dibanding bulan sama tahun lalu." });
+    const rs = (o, i) => { const a = perBulan({ ...o, metrik: "tk_aktif_jkk" })[i]; return a ? [perBulan({ ...o, metrik: "tk_aktif_jht" })[i] / a, perBulan({ ...o, metrik: "tk_aktif_jpn" })[i] / a] : null; };
+    const r = rs({}, ai), rn = nas ? null : rs(NAS, ai), rl = la == null ? null : rs({}, la), k = m.kode.slice(9);
+    if (r) out.push({ c: "kuning", j: `${pc(r[0])} TK JKK ${nas ? "nasional" : nama} ikut JHT dan ${pc(r[1])} ikut JP`, t: nas || !rn ? `Setahun lalu ${rl ? `${pc(rl[0])} JHT dan ${pc(rl[1])} JP` : "tidak ada pembanding"}.` : `Nasional ${pc(rn[0])} JHT (${pt(r[0] - rn[0])}) dan ${pc(rn[1])} JP (${pt(r[1] - rn[1])}).` });
+    const cr = (o, i) => perBulan({ ...o, metrik: `tk_keluar_${k}`, mode: "kum" })[i] / perBulan(o)[i], c = cr({}, ai);
+    if (Number.isFinite(c)) out.push({ c: "pink", j: `TK keluar tahun berjalan ${pc(c)} dari TK aktif${nas ? "" : ` (nasional ${pc(cr(NAS, ai))})`}`, t: la == null ? "Tidak ada pembanding tahun lalu." : `Pada bulan yang sama setahun lalu ${pc(cr({}, la))}; kumulatif dari Januari, jadi makin besar menjelang Desember.` });
   }
-  const kw = D("wil");
-  if (kw) {
-    const cm = kw.rows.filter((r) => r.porsi >= 0.005 && r.tumbuh != null).sort((a, b) => b.tumbuh - a.tumbuh);
-    if (cm.length > 2 && banding) {
-      const a = cm[0], z = cm.at(-1);
-      out.push({ c: "hijau", j: "Sebaran kanwil", t: `Kanwil tumbuh tercepat ${a.nama} (${growth(a.tumbuh)}), terlambat ${z.nama} (${growth(z.tumbuh)}), selisih ${nf((a.tumbuh - z.tumbuh) * 100, 1)} poin; total ${growth(kw.tumbuh)}.` });
-    }
-    const top = kw.rows.slice(0, 3), sh = top.reduce((a, r) => a + r.porsi, 0), shL = top.reduce((a, r) => a + (r.porsiLalu ?? 0), 0);
-    out.push({ c: "oranye", j: "Konsentrasi", t: `Tiga kanwil terbesar (${top.map((r) => r.nama).join(", ")}) memegang ${pc(sh)} dari total${banding && shL ? `, ${sh >= shL ? "naik" : "turun"} dari ${pc(shL)} setahun sebelumnya` : ""}.` });
-  }
-  const tot = perBulan();
   if (m.jenis === "stok" && m.sumber !== "piutang") {
-    const j = efekJanuari(tot), l = lonjakan(tot), x = l.atas[0];
-    if (j.n) out.push({ c: "kuning", j: "Pola Januari", t: `Dari Desember ke Januari, nilai rata-rata ${j.rata < 0 ? "turun" : "naik"} ${pc(Math.abs(j.rata))}; ${j.turun} dari ${j.n} tahun turun.` });
-    if (x) out.push({ c: "pink", j: "Lonjakan paling tidak biasa", t: `${labelBulan(x.i)}: berubah ${short(Math.abs(x.dx), s)} dari bulan sebelumnya, ${nf(x.kali, 0)} kali selisih bulanan tipikal (${short(l.tip, s)}). Kalau bukan perubahan nyata, cek definisi data pada bulan itu.` });
+    const j = efekJanuari(v), l = lonjakan(v), x = l.atas[0], w = v.slice(Math.max(0, ai - 11), ai + 1), lo = w.indexOf(Math.min(...w)), hi = w.indexOf(Math.max(...w)), o = Math.max(0, ai - 11);
+    if (ai >= 3 && v[ai - 3]) out.push({ c: "biru", j: `Tiga bulan terakhir ${up(T - v[ai - 3])} ${pc(Math.abs(g(T, v[ai - 3])))}`, t: `Dari ${short(v[ai - 3], s)} (${labelBulan(ai - 3)}) ke ${short(T, s)}. Dua belas bulan terakhir: terendah ${labelBulan(o + lo)} ${short(w[lo], s)}, tertinggi ${labelBulan(o + hi)} ${short(w[hi], s)}.` });
+    if (j.n) out.push({ c: "kuning", j: `Setiap Januari rata-rata ${j.rata < 0 ? "turun" : "naik"} ${pc(Math.abs(j.rata))} dari Desember`, t: `${j.turun} dari ${j.n} tahun turun di Januari.` });
+    if (x) out.push({ c: "pink", j: `Lonjakan paling tidak biasa: ${labelBulan(x.i)}, ${nf(x.kali, 0)} kali perubahan bulanan tipikal`, t: `Berubah ${short(Math.abs(x.dx), s)} dari bulan sebelumnya; tipikalnya ${short(l.tip, s)}. Kalau bukan perubahan nyata, cek definisi data bulan itu.` });
+  }
+  if (m.kode.startsWith("tk_aktif_")) {
+    const ev = [...dropEvents(perTahun(v)).entries()].sort((a, b) => a[1].pct - b[1].pct);
+    out.push({ c: "pink", j: ev.length ? `Drop event ${nama === "Nasional" ? "" : `${nama} `}terdalam: ${BULAN[ev[0][1].i]} ${ev[0][0]} (−${nf(Math.abs(ev[0][1].pct) * 100, 1)}%)` : `${nama}: tidak pernah turun dibanding tahun lalu`,
+      t: ev.length ? `Semua: ${ev.map(([y, e]) => `${BULAN[e.i].slice(0, 3)} ${y} (−${nf(Math.abs(e.pct) * 100, 1)}%, ${short(Math.abs(e.dx), s)})`).join(", ")}. Tahun lain tidak pernah turun di bulan mana pun.` : "Tidak ada bulan yang turun dibanding bulan sama tahun lalu." });
   }
   if (m.jenis === "kum") {
     const b = perBulan({ mode: "bln" }), per = Array(12).fill(0), cn = Array(12).fill(0);
     state.data.bulan.forEach((x, i) => { if (+x.slice(0, 4) >= 2023 && b[i] != null) { per[+x.slice(5) - 1] += b[i]; cn[+x.slice(5) - 1]++; } });
-    const rt = per.map((v, i) => (cn[i] ? v / cn[i] : 0)), t = rt.indexOf(Math.max(...rt));
-    out.push({ c: "kuning", j: "Musim", t: `Sejak 2023, bulan dengan tambahan bulanan rata-rata terbesar adalah ${["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"][t]} (${short(rt[t], s)}).` });
+    const rt = per.map((q, i) => (cn[i] ? q / cn[i] : 0)), t = rt.indexOf(Math.max(...rt));
+    out.push({ c: "kuning", j: `Tambahan bulanan terbesar sejak 2023 jatuh pada ${BULAN[t]}`, t: `Rata-rata ${short(rt[t], s)} per ${BULAN[t]}.` });
   }
-  const churn = kw && kw.rows.filter((r) => r.churn != null && r.porsi >= 0.005).sort((a, b) => b.churn - a.churn);
-  if (churn && churn.length > 2) out.push({ c: "pink", j: "TK keluar dibanding TK aktif", t: `TK keluar kumulatif tahun berjalan setara ${pc(churn.reduce((a, r) => a + (r.churn * r.nilai), 0) / kw.T)} dari TK aktif. Tertinggi di ${churn[0].nama} (${pc(churn[0].churn)}), terendah di ${churn.at(-1).nama} (${pc(churn.at(-1).churn)}).` });
-  const kl = D("kol");
+  const kl = bebas.find((x) => x.key === "kol");
   if (kl) {
-    const r = kl.rows.find((x) => x.id === "diragukan");
-    if (r) out.push({ c: "pink", j: "Kualitas piutang", t: `Piutang diragukan ${pc(r.porsi)} dari total${r.porsiLalu != null ? `, ${r.porsi >= r.porsiLalu ? "naik" : "turun"} dari ${pc(r.porsiLalu)} setahun sebelumnya` : ""}. Lancar ${pc(kl.rows[0].porsi)}.` });
+    const r = uraikan(kl).rows.find((x) => x.id === "diragukan"), nat = nas ? null : perBulan({ ...NAS, kol: "diragukan" })[ai] / Tn;
+    if (r) out.push({ c: "pink", j: `${pc(r.porsi)} piutang ${nas ? "" : `${nama} `}berstatus diragukan`, t: `${r.porsiLalu != null ? `Setahun lalu ${pc(r.porsiLalu)}. ` : ""}${nat == null ? "" : `Nasional ${pc(nat)}. `}Lancar ${pc(uraikan(kl).rows[0].porsi)}.` });
   }
   return out;
 }

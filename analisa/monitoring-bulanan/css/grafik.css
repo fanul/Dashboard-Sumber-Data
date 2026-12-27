@@ -59,3 +59,6 @@
 
 .chart .dt { stroke: #fff; stroke-width: 1.5; }
 .chart .vl { fill: var(--ink); font-size: 11px; font-weight: 900; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+
+.chart .dr rect { fill: #b23a56; fill-opacity: .12; stroke: #b23a56; stroke-width: 2; stroke-dasharray: 4 3; }
+.chart .dr text { fill: #b23a56; font-size: 11px; font-weight: 900; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }

@@ -1,13 +1,23 @@
 // Grafik garis per bulan: satu garis per tahun, sumbu x Januari sampai Desember.
 import { state, update } from "../state.js";
 import { metrik, perBulan, perTahun, warnaTahun, semuaTahun } from "../calc.js";
-import { BLN, axis, lab, full, esc } from "../fmt.js";
+import { dropEvents } from "../analisa.js";
+import { BLN, axis, lab, full, nf, esc } from "../fmt.js";
 import { showTip, hideTip } from "./tip.js";
 
 const $ = (id) => document.getElementById(id);
 const W = 900, H = 380, ML = 66, MR = 46, MT = 18, MB = 36;
 const X = (i) => ML + (i * (W - ML - MR)) / 11;
 let model = null, hover = -1;
+
+/** Kotak penanda drop event pada tiap garis tahun (hanya TK aktif). */
+function kotak(ys, Y, drops) {
+  return ys.filter((t) => drops.has(t.y)).map((t) => {
+    const e = drops.get(t.y), x = X(e.i), y = Y(t.v[e.i]);
+    return `<g class="dr"><rect x="${(x - 12).toFixed(1)}" y="${(y - 12).toFixed(1)}" width="24" height="24" rx="5" />` +
+      `<text x="${x.toFixed(1)}" y="${(y + 26).toFixed(1)}">−${nf(Math.abs(e.pct) * 100, 1)}%</text></g>`;
+  }).join("");
+}
 
 function nice(max) {
   if (max <= 0) return { top: 1, step: 0.25 };
@@ -45,7 +55,8 @@ export function renderChart() {
   const m = metrik(), ys = perTahun(perBulan()).filter((t) => state.tahun.has(t.y));
   const max = Math.max(0, ...ys.flatMap((t) => t.v.filter((x) => x != null)));
   const { top, step } = nice(max), Y = (v) => MT + (1 - v / top) * (H - MT - MB);
-  model = { ys, m, Y };
+  const drops = m.kode.startsWith("tk_aktif_") ? dropEvents(perTahun(perBulan())) : new Map();
+  model = { ys, m, Y, drops };
   let g = "";
   for (let v = 0; v <= top + step / 2; v += step) {
     g += `<line class="gr" x1="${ML}" x2="${W - MR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="al" x="${ML - 8}" y="${Y(v) + 4}">${axis(v, m.satuan)}</text>`;
@@ -53,9 +64,9 @@ export function renderChart() {
   g += BLN.map((b, i) => `<text class="ax" x="${X(i)}" y="${H - 12}">${b}</text>`).join("");
   $("grafik").innerHTML = ys.length
     ? `<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="Grafik garis ${esc(m.nama)} per bulan, satu garis per tahun. Gunakan panah kiri dan kanan untuk memilih bulan.">` +
-      `${g}${lines(ys, Y, m.satuan)}${endLabels(ys, Y)}<g id="ov"></g></svg>`
+      `${g}${lines(ys, Y, m.satuan)}${kotak(ys, Y, drops)}${endLabels(ys, Y)}<g id="ov"></g></svg>`
     : '<div class="empty">Pilih minimal satu tahun.</div>';
-  $("grafik-sub").textContent = `${m.nama}${m.jenis === "kum" && state.mode === "bln" ? " per bulan" : ""}, ${ys.length} dari ${semuaTahun().length} tahun. Arahkan kursor ke grafik untuk membandingkan tahun pada bulan yang sama.`;
+  $("grafik-sub").textContent = `${m.nama}${m.jenis === "kum" && state.mode === "bln" ? " per bulan" : ""}, ${ys.length} dari ${semuaTahun().length} tahun. Arahkan kursor ke grafik untuk membandingkan tahun pada bulan yang sama.${drops.size ? " Kotak menandai bulan penurunan tertajam tiap tahun dibanding tahun lalu (hanya bila turun)." : ""}`;
   overlay();
 }
 
@@ -69,10 +80,10 @@ function overlay() {
 }
 
 function tip(i, x, y) {
-  const { ys, m } = model;
+  const { ys, m, drops } = model;
   const rows = ys.filter((t) => t.v[i] != null).sort((a, b) => b.v[i] - a.v[i])
-    .map((t) => ({ color: warnaTahun(t.y), label: String(t.y), value: full(t.v[i], m.satuan) }));
-  showTip(x, y, { title: BLN[i], rows, note: m.satuan === "rupiah" ? "Angka rupiah penuh." : "Angka orang penuh." });
+    .map((t) => ({ color: warnaTahun(t.y), label: drops.get(t.y)?.i === i ? `${t.y} ▼ drop` : String(t.y), value: full(t.v[i], m.satuan) }));
+  showTip(x, y, { title: BLN[i], rows, note: (m.satuan === "rupiah" ? "Angka rupiah penuh." : "Angka orang penuh.") + (drops.size ? " ▼ drop = penurunan tertajam tahun itu dibanding tahun lalu." : "") });
 }
 
 export function initChart() {

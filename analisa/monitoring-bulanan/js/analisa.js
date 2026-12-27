@@ -57,3 +57,22 @@ export function efekJanuari(total) {
   });
   return { n: hasil.length, turun: hasil.filter((x) => x < 0).length, rata: hasil.length ? hasil.reduce((a, c) => a + c, 0) / hasil.length : null };
 }
+
+/**
+ * Drop event: untuk tiap tahun, bulan dengan penurunan tertajam dibanding bulan yang sama tahun sebelumnya (hanya bila turun).
+ * `ys` = perTahun(deret) lengkap. Hasil: Map tahun -> { i: indeks bulan 0..11, pct, dx }.
+ */
+export function dropEvents(ys) {
+  const out = new Map();
+  for (let k = 1; k < ys.length; k++) {
+    let best = null;
+    ys[k].v.forEach((x, i) => {
+      const p = ys[k - 1].v[i];
+      if (x == null || !p) return;
+      const pct = (x - p) / p;
+      if (pct < 0 && (!best || pct < best.pct)) best = { i, pct, dx: x - p };
+    });
+    if (best) out.set(ys[k].y, best);
+  }
+  return out;
+}

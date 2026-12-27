@@ -1,7 +1,7 @@
 // Temuan otomatis: kalimat yang dihitung dari data dan filter yang sedang aktif.
 import { state } from "../state.js";
-import { metrik, perBulan, labelBulan } from "../calc.js";
-import { dimensi, uraikan, lonjakan, efekJanuari } from "../analisa.js";
+import { metrik, perBulan, perTahun, labelBulan } from "../calc.js";
+import { dimensi, uraikan, lonjakan, efekJanuari, dropEvents } from "../analisa.js";
 import { short, growth, nf } from "../fmt.js";
 
 const pp = (v) => `${v >= 0 ? "+" : "−"}${nf(Math.abs(v) * 100, 1)} poin`;
@@ -19,6 +19,12 @@ export function temuan() {
     const bagian = u.T !== u.TL ? atas.sumbangan / ((u.T - u.TL) / u.TL) : null;
     out.push({ c: "biru", j: `Pendorong per ${pd.dim.judul}`, t: `${atas.nama} menyumbang ${pp(atas.sumbangan)} dari ${growth(u.tumbuh)} perubahan total${bagian ? ` (${nf(bagian * 100, 0)}% dari seluruh perubahan)` : ""}. ` +
       (arah * lawan.sumbangan < 0 ? `Arah sebaliknya datang dari ${lawan.nama} (${pp(lawan.sumbangan)}).` : `Yang paling kecil sumbangannya: ${lawan.nama} (${pp(lawan.sumbangan)}).`) });
+  }
+  if (m.kode.startsWith("tk_aktif_")) {
+    const ev = [...dropEvents(perTahun(perBulan())).entries()].sort((a, b) => a[1].pct - b[1].pct), BL = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    out.push({ c: "pink", j: "Drop event", t: ev.length
+      ? `Penurunan tertajam dibanding bulan sama tahun lalu: ${ev.map(([y, e]) => `${BL[e.i]} ${y} (−${nf(Math.abs(e.pct) * 100, 1)}%, ${short(Math.abs(e.dx), s)})`).join(", ")}. Tahun lain tidak pernah turun dari tahun sebelumnya di bulan mana pun.`
+      : "Tidak ada bulan yang turun dibanding bulan sama tahun lalu." });
   }
   const kw = D("wil");
   if (kw) {
